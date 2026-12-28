@@ -1,0 +1,62 @@
+const CACHE_NAME = "minegram-v1";
+const PRECACHE_URLS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon.svg"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Network-first: always pull latest version from GitHub Pages when online,
+  // update cache in place, and fall back to cache seamlessly when offline.
+  event.respondWith(
+    fetch(request, { cache: "no-cache" })
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.ok && networkResponse.type === "basic") {
+          const copyForReq = networkResponse.clone();
+          const copyForIndex = request.mode === "navigate" ? networkResponse.clone() : null;
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(request, copyForReq);
+            if (copyForIndex) cache.put("./index.html", copyForIndex);
+          }).catch(() => {});
+        }
+        return networkResponse;
+      })
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        if (request.mode === "navigate") {
+          return (await caches.match("./index.html")) || (await caches.match("./"));
+        }
+        return new Response("Offline", { status: 503, statusText: "Offline" });
+      })
+  );
+});
