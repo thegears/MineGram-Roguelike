@@ -1497,6 +1497,20 @@
       cursor: default;
     }
 
+    .upgrade-buy-btn.is-toggle-on {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .upgrade-buy-btn.is-toggle-off,
+    .upgrade-buy-btn:disabled {
+      border-color: rgba(148, 163, 184, 0.28);
+      background: rgba(100, 116, 139, 0.14);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
     .rogue-pill.has-shield {
       border-color: rgba(56, 189, 248, 0.45);
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.14);
@@ -4156,6 +4170,17 @@
       background: rgba(71, 85, 105, 0.1);
       border-color: rgba(71, 85, 105, 0.3);
     }
+    html[data-theme="light"] .upgrade-buy-btn.is-toggle-on {
+      border-color: rgba(5, 150, 105, 0.5);
+      background: rgba(5, 150, 105, 0.12);
+      color: #047857;
+    }
+    html[data-theme="light"] .upgrade-buy-btn.is-toggle-off,
+    html[data-theme="light"] .upgrade-buy-btn:disabled {
+      border-color: rgba(71, 85, 105, 0.3);
+      background: rgba(71, 85, 105, 0.08);
+      color: #475569;
+    }
   </style>
 </head>
 <body>
@@ -4916,6 +4941,7 @@
           planetDeploy: "DEPLOY / PLAY",
           planetResume: "RESUME MISSION",
           planetRescued: "RESCUED",
+          planetSkippedRescued: "SKIPPED · RESCUED",
           planetNextBtn: "NEXT PLANET",
           planetSavedDescNext: "FINAL MINE DISARMED — {code} is safe! Next target: {next}. Your gold, hints, cards and upgrades carry over.",
           expeditionCompleteTitle: "ALL PLANETS RESCUED",
@@ -4961,6 +4987,14 @@
           upgHintDesc: "+1 Starting Hint at the start of every run (carries across floors).",
           upgGoldTitle: "Gold Multiplier",
           upgGoldDesc: "+20% permanent Gold bonus from combos.",
+          upgSkipAquaTitle: "AQUA-01 Skip / Quick Start",
+          upgSkipAquaDesc: "Start new expeditions on BUZUL-03. Get 3 hints each skipped run and +250G once.",
+          upgSkipAquaLocked: "Complete AQUA-01 once to unlock this upgrade.",
+          upgSkipAquaEnabled: "ON",
+          upgSkipAquaDisabled: "OFF",
+          upgLocked: "LOCKED",
+          upgSkipAquaOnToast: "AQUA-01 Skip enabled for new runs.",
+          upgSkipAquaOffToast: "AQUA-01 Skip disabled. New runs start on AQUA-01.",
           upgMaxed: "MAX",
           upgLevel: "Lv {cur}/{max}",
           toastUpgBought: "{name} upgraded!",
@@ -5199,6 +5233,7 @@
           planetDeploy: "GİRİŞ / OYNA",
           planetResume: "GÖREVE DEVAM ET",
           planetRescued: "KURTARILDI",
+          planetSkippedRescued: "ATLANDI · KURTARILDI",
           planetNextBtn: "SONRAKİ GEZEGENE GEÇ",
           planetSavedDescNext: "SON MAYIN İMHA EDİLDİ — {code} güvende! Sıradaki hedef: {next}. Altın, ipucu, kart ve yükseltmelerin yeni gezegene taşınır.",
           expeditionCompleteTitle: "TÜM GEZEGENLER KURTARILDI",
@@ -5244,6 +5279,14 @@
           upgHintDesc: "Her koşuya +1 Başlangıç İpucu ile başlarsın (katlar arası taşınır).",
           upgGoldTitle: "Altın Çarpanı",
           upgGoldDesc: "Kombolardan kazanılan altını kalıcı +%20 artırır.",
+          upgSkipAquaTitle: "AQUA-01 Atlama / Hızlı Başlangıç",
+          upgSkipAquaDesc: "Yeni seferlere BUZUL-03'ten başla. Atlanan her seferde 3 ipucu ve bir kez +250 altın kazan.",
+          upgSkipAquaLocked: "Bu yükseltmeyi açmak için AQUA-01'i bir kez tamamla.",
+          upgSkipAquaEnabled: "AÇIK",
+          upgSkipAquaDisabled: "KAPALI",
+          upgLocked: "KİLİTLİ",
+          upgSkipAquaOnToast: "Yeni seferler için AQUA-01 atlama açıldı.",
+          upgSkipAquaOffToast: "AQUA-01 atlama kapatıldı. Yeni seferler AQUA-01'de başlar.",
           upgMaxed: "MAX",
           upgLevel: "Sv {cur}/{max}",
           toastUpgBought: "{name} yükseltildi!",
@@ -5510,6 +5553,8 @@
       const MAX_LIVES = 3;
       const HINTS_PER_GAME = 0;
       const HINT_GOLD_COST = 75;
+      const SKIP_AQUA_START_GOLD = 250;
+      const SKIP_AQUA_START_HINTS = 3;
 
       const META_UPGRADES = [
         {
@@ -5551,6 +5596,18 @@
           color: "#fbbf24",
           bg: "rgba(251, 191, 36, 0.16)",
           icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="none" stroke="#92400e" stroke-width="1.8"/></svg>`
+        },
+        {
+          id: "skipAqua",
+          maxLevel: 1,
+          costs: [450],
+          titleKey: "upgSkipAquaTitle",
+          descKey: "upgSkipAquaDesc",
+          color: "#22d3ee",
+          bg: "rgba(34, 211, 238, 0.16)",
+          requiresAquaCleared: true,
+          toggle: true,
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h15"/><path d="m13 6 6 6-6 6"/><path d="M5 5v14"/></svg>`
         }
       ];
 
@@ -6099,7 +6156,10 @@
             maxHp: 0,
             startShield: 0,
             startHint: 0,
-            goldBonus: 0
+            goldBonus: 0,
+            skipAqua: 0,
+            skipAquaEnabled: false,
+            skipAquaGoldClaimed: false
           },
           settings: {
             lang: "en",
@@ -6151,7 +6211,7 @@
             mergedPlanets[p.id] = {
               bestSector: bestSec,
               clearedSectors: cleared,
-              rescued: Boolean(prev.rescued),
+              rescued: Boolean(prev.rescued || cleared >= p.totalSectors),
               checkpointFloor: typeof prev.checkpointFloor === "number" ? prev.checkpointFloor : null,
               checkpointUsed: Boolean(prev.checkpointUsed)
             };
@@ -6187,6 +6247,11 @@
           };
         }
         return save.planets[planetId];
+      }
+
+      function hasCompletedAqua() {
+        const aqua = getPlanetRecord(PLANETS[0].id);
+        return Boolean(aqua.rescued || aqua.clearedSectors >= PLANETS[0].totalSectors || aqua.bestSector >= PLANETS[0].totalSectors);
       }
 
       function updatePlanetRecord(planetId, patch) {
@@ -7067,6 +7132,7 @@
         return {
           planetId: "aqua_01",
           floor: 1,
+          skipAquaUsed: false,
           shields: 0,
           pendingPlanetVictory: false,
           pendingPlanetAdvance: false,
@@ -7779,7 +7845,8 @@
         const idx = isRogue ? getPlanetIndex(savedRun.run.planetId) : 0;
         const floor = isRogue ? (savedRun.run.floor || 1) : 1;
         const cleared = isRogue ? Math.max(0, Math.min(PLANETS[idx].totalSectors, savedRun.status === "won" ? floor : floor - 1)) : 0;
-        return { savedRun, isRogue, idx, planet: PLANETS[idx], cleared };
+        const skipAquaUsed = isRogue && Boolean(savedRun.run.skipAquaUsed);
+        return { savedRun, isRogue, idx, planet: PLANETS[idx], cleared, skipAquaUsed };
       }
 
       function renderPlanetsSheet() {
@@ -7791,23 +7858,26 @@
         PLANETS.forEach((planet, idx) => {
           let state = "locked";
           if (planet.locked) state = "soon";
+          else if (idx === 0 && road.skipAquaUsed) state = "skipped";
           else if (idx < road.idx) state = "done";
           else if (idx === road.idx) state = "active";
           else if (idx === road.idx + 1) state = "next";
 
           const card = document.createElement("div");
-          card.className = `planet-card is-${state}${(state === "next" || state === "locked" || state === "soon") ? " is-locked" : ""}`;
+          const visualState = state === "skipped" ? "done" : state;
+          card.className = `planet-card is-${visualState}${(state === "next" || state === "locked" || state === "soon") ? " is-locked" : ""}`;
           card.style.setProperty("--planet-accent", planet.accent);
 
           const diff = planet.difficulty || { tier: "easy", labelKey: "diffEasy", goldMultiplier: 1.0 };
           const multStr = Number(diff.goldMultiplier || 1).toFixed(diff.goldMultiplier % 1 === 0 ? 1 : (diff.goldMultiplier * 10 % 1 === 0 ? 1 : 2));
           const gridRange = `${planet.baseGridSize}×${planet.baseGridSize}→${planet.maxGridSize}×${planet.maxGridSize}`;
-          const showProgress = state === "done" || state === "active";
-          const cleared = state === "done" ? planet.totalSectors : (state === "active" ? road.cleared : 0);
+          const showProgress = state === "done" || state === "skipped" || state === "active";
+          const cleared = state === "done" || state === "skipped" ? planet.totalSectors : (state === "active" ? road.cleared : 0);
           const pct = Math.round((cleared / planet.totalSectors) * 100);
 
           let pill = "";
           if (state === "done") pill = `<span class="planet-status st-done">✓ ${t("planetRescued")}</span>`;
+          else if (state === "skipped") pill = `<span class="planet-status st-done">✓ ${t("planetSkippedRescued")}</span>`;
           else if (state === "active") pill = `<span class="planet-status st-active">${t("planetActive")}</span>`;
           else if (state === "next") pill = `<span class="planet-lock-pill">${lockSvg} ${t("planetNext")}</span>`;
           else if (state === "soon") pill = `<span class="planet-lock-pill">${lockSvg} ${t("planetComingSoon")}</span>`;
@@ -7865,7 +7935,10 @@
           const lv = (save.upgrades && save.upgrades[upg.id]) || 0;
           const isMax = lv >= upg.maxLevel;
           const cost = isMax ? 0 : upg.costs[lv];
-          const canAfford = !isMax && (save.gold || 0) >= cost;
+          const isLocked = Boolean(upg.requiresAquaCleared && lv === 0 && !hasCompletedAqua());
+          const isToggle = Boolean(upg.toggle && isMax);
+          const toggleEnabled = Boolean(save.upgrades.skipAquaEnabled);
+          const canAfford = !isMax && !isLocked && (save.gold || 0) >= cost;
 
           const card = document.createElement("div");
           card.className = "upgrade-card";
@@ -7876,15 +7949,26 @@
                 <span class="upgrade-title">${t(upg.titleKey)}</span>
                 <span class="upgrade-lvl">${t("upgLevel", { cur: lv, max: upg.maxLevel })}</span>
               </div>
-              <span class="upgrade-desc">${t(upg.descKey)}</span>
+              <span class="upgrade-desc">${t(isLocked ? "upgSkipAquaLocked" : upg.descKey)}</span>
             </div>
-            <button type="button" class="upgrade-buy-btn${isMax ? " is-max" : !canAfford ? " cant-afford" : ""}">
-              ${isMax ? t("upgMaxed") : `💰 ${cost}`}
+            <button type="button" class="upgrade-buy-btn${isToggle ? (toggleEnabled ? " is-toggle-on" : " is-toggle-off") : isMax ? " is-max" : !canAfford ? " cant-afford" : ""}"${isToggle ? ` aria-pressed="${toggleEnabled}"` : ""}${isLocked ? ` disabled title="${t("upgSkipAquaLocked")}"` : ""}>
+              ${isLocked ? t("upgLocked") : isToggle ? t(toggleEnabled ? "upgSkipAquaEnabled" : "upgSkipAquaDisabled") : isMax ? t("upgMaxed") : `💰 ${cost}`}
             </button>
           `;
 
           const buyBtn = card.querySelector(".upgrade-buy-btn");
           buyBtn.addEventListener("click", () => {
+            if (isLocked) return;
+            if (isToggle) {
+              Sound.unlock();
+              save.upgrades.skipAquaEnabled = !toggleEnabled;
+              persistSave();
+              Sound.uiTap();
+              showToast(t(save.upgrades.skipAquaEnabled ? "upgSkipAquaOnToast" : "upgSkipAquaOffToast"));
+              renderUpgradesSheet();
+              renderHome();
+              return;
+            }
             if (isMax) return;
             Sound.unlock();
             if ((save.gold || 0) < cost) {
@@ -7896,6 +7980,7 @@
             }
             save.gold -= cost;
             save.upgrades[upg.id] = lv + 1;
+            if (upg.id === "skipAqua") save.upgrades.skipAquaEnabled = true;
             persistSave();
             Sound.cardPick();
             vibrate(18);
@@ -10112,12 +10197,25 @@
       }
 
       function startRoguelikeRun() {
-        const targetPlanet = PLANETS[0];
+        const skipAqua = Number(save.upgrades.skipAqua || 0) > 0 &&
+          Boolean(save.upgrades.skipAquaEnabled) &&
+          hasCompletedAqua();
+        const targetPlanet = skipAqua ? (getNextPlanet(PLANETS[0].id) || PLANETS[0]) : PLANETS[0];
         clearActiveRun();
         game.kind = "roguelike";
         resetRoguelikeRun();
         game.run.planetId = targetPlanet.id;
+        game.run.skipAquaUsed = skipAqua;
         PLANETS.forEach(p => updatePlanetRecord(p.id, { checkpointFloor: null, checkpointUsed: false }));
+        if (skipAqua) {
+          game.hintsLeft += SKIP_AQUA_START_HINTS;
+          if (!save.upgrades.skipAquaGoldClaimed) {
+            save.gold = (save.gold || 0) + SKIP_AQUA_START_GOLD;
+            game.run.gold += SKIP_AQUA_START_GOLD;
+            save.upgrades.skipAquaGoldClaimed = true;
+            persistSave();
+          }
+        }
         const cfg = getFloorConfig(1, targetPlanet);
         const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg);
         initGameSession(puzzle, "", "", true);
