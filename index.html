@@ -147,9 +147,9 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: -1;
+      z-index: 0;
       pointer-events: none;
-      opacity: 0.92;
+      opacity: 0.22;
       transition: opacity 0.25s ease;
     }
 
@@ -162,6 +162,7 @@
       max-height: 100dvh;
       background: rgba(5, 9, 18, 0.34);
       position: relative;
+      z-index: 1;
       overflow: hidden;
       touch-action: manipulation;
     }
@@ -1611,7 +1612,7 @@
       transform: perspective(600px) translate3d(0, 1px, 0) rotateX(7deg) scale3d(0.97, 0.97, 1);
     }
 
-    /* 5. Distinct Rarity Tiers: Common (Matte Silver), Rare (Thick Electric Blue + Corner Brackets), Legendary (Ornate Bold Gold/Violet + Under-glow) */
+    /* Distinct Rarity Tiers: Common, Rare, Legendary and Mythic */
     .reward-card.rarity-common {
       border: 1.5px solid rgba(148, 163, 184, 0.44);
       border-bottom: 3.5px solid #334155;
@@ -1655,6 +1656,21 @@
     .reward-card.rarity-legendary::before {
       background: linear-gradient(115deg, transparent 18%, rgba(253, 224, 71, 0.24) 44%, rgba(232, 121, 249, 0.22) 56%, rgba(56, 189, 248, 0.16) 66%, transparent 80%);
       animation: cardAutoShimmer 2.8s ease-in-out infinite;
+    }
+    .reward-card.rarity-mythic {
+      border: 2.5px solid #a5f3fc;
+      border-bottom: 6px solid #0891b2;
+      background:
+        radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.62) 0, rgba(255, 255, 255, 0.62) 5px, transparent 6px),
+        radial-gradient(circle at 100% 0, rgba(103, 232, 249, 0.56) 0, rgba(103, 232, 249, 0.56) 5px, transparent 6px),
+        radial-gradient(circle at 0 100%, rgba(196, 181, 253, 0.46) 0, rgba(196, 181, 253, 0.46) 5px, transparent 6px),
+        radial-gradient(circle at 100% 100%, rgba(255, 255, 255, 0.5) 0, rgba(255, 255, 255, 0.5) 5px, transparent 6px),
+        linear-gradient(145deg, rgba(18, 61, 77, 0.98) 0%, rgba(12, 27, 45, 0.98) 54%, rgba(34, 28, 63, 0.96) 100%);
+      box-shadow: 0 5px 14px rgba(34, 211, 238, 0.22), inset 0 -8px 14px -8px rgba(255, 255, 255, 0.3);
+    }
+    .reward-card.rarity-mythic::before {
+      background: linear-gradient(115deg, transparent 16%, rgba(255, 255, 255, 0.3) 38%, rgba(103, 232, 249, 0.28) 50%, rgba(196, 181, 253, 0.25) 62%, transparent 82%);
+      animation: cardAutoShimmer 2.4s ease-in-out infinite;
     }
 
     @keyframes cardAutoShimmer {
@@ -1714,6 +1730,7 @@
     .rarity-common .reward-rarity-tag { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
     .rarity-rare .reward-rarity-tag { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
     .rarity-legendary .reward-rarity-tag { background: linear-gradient(90deg, rgba(250, 204, 21, 0.24), rgba(192, 132, 252, 0.26)); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.55); }
+    .rarity-mythic .reward-rarity-tag { background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(103, 232, 249, 0.24), rgba(196, 181, 253, 0.24)); color: #ecfeff; border: 1px solid rgba(165, 243, 252, 0.72); }
 
     .reward-card-icon {
       width: 44px;
@@ -3510,6 +3527,12 @@
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(192, 132, 252, 0.18));
       border-width: 2.5px;
     }
+    .help-rarity.r-mythic {
+      color: #cffafe;
+      border-color: rgba(165, 243, 252, 0.9);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(34, 211, 238, 0.2), rgba(167, 139, 250, 0.18));
+      border-width: 2.5px;
+    }
 
     .help-foot {
       flex-shrink: 0;
@@ -3635,7 +3658,7 @@
       --num-8: #0F172A;
     }
 
-    html[data-theme="light"] .bg-swirl-canvas { opacity: 0.92; }
+    html[data-theme="light"] .bg-swirl-canvas { opacity: 0.18; }
     html[data-theme="light"] .app { background: rgba(238, 236, 230, 0.46); }
     html[data-theme="light"] .app::before {
       background-image:
@@ -4038,9 +4061,22 @@
       border-bottom: 6px solid #92400E;
       box-shadow: 0 4px 10px rgba(147, 51, 234, 0.16), inset 0 -8px 12px -8px rgba(217, 119, 6, 0.26);
     }
+    html[data-theme="light"] .reward-card.rarity-mythic {
+      background:
+        radial-gradient(circle at 0 0, rgba(8, 145, 178, 0.4) 0, rgba(8, 145, 178, 0.4) 5px, transparent 6px),
+        radial-gradient(circle at 100% 0, rgba(14, 116, 144, 0.36) 0, rgba(14, 116, 144, 0.36) 5px, transparent 6px),
+        radial-gradient(circle at 0 100%, rgba(124, 58, 237, 0.3) 0, rgba(124, 58, 237, 0.3) 5px, transparent 6px),
+        radial-gradient(circle at 100% 100%, rgba(255, 255, 255, 0.7) 0, rgba(255, 255, 255, 0.7) 5px, transparent 6px),
+        linear-gradient(145deg, #ecfeff 0%, #e0f2fe 54%, #f3e8ff 100%);
+      border-color: #0891b2;
+      border-bottom: 6px solid #155e75;
+      box-shadow: 0 5px 14px rgba(8, 145, 178, 0.16), inset 0 -8px 12px -8px rgba(14, 116, 144, 0.22);
+    }
     html[data-theme="light"] .rarity-common .reward-rarity-tag { color: #475569; }
     html[data-theme="light"] .rarity-rare .reward-rarity-tag { color: #0369A1; }
     html[data-theme="light"] .rarity-legendary .reward-rarity-tag { color: #92400E; }
+    html[data-theme="light"] .rarity-mythic .reward-rarity-tag { color: #155e75; }
+    html[data-theme="light"] .help-rarity.r-mythic { color: #155e75; border-color: #0891b2; background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(103, 232, 249, 0.24), rgba(196, 181, 253, 0.24)); }
     html[data-theme="light"] .reward-lore {
       background: #E8E3D9;
       border-color: rgba(2, 132, 199, 0.3);
@@ -4929,6 +4965,7 @@
               <span class="help-rarity r-common" data-i18n="rarityCommon">Common</span>
               <span class="help-rarity r-rare" data-i18n="rarityRare">Rare</span>
               <span class="help-rarity r-legendary" data-i18n="rarityLegendary">Legendary</span>
+              <span class="help-rarity r-mythic" data-i18n="rarityMythic">Mythic</span>
             </div>
           </section>
           <section class="help-card">
@@ -5135,6 +5172,7 @@
           rarityCommon: "Common",
           rarityRare: "Rare",
           rarityLegendary: "Legendary",
+          rarityMythic: "Mythic",
           inspectBoard: "Inspect Board",
           mainMenu: "Main Menu",
           pickCard: "Pick Card",
@@ -5277,7 +5315,8 @@
             overdrive: { title: "Overdrive", desc: "Every 5-combo streak highlights 1 random safe cell.", meta: () => "5-Combo Hint" },
             golden_age: { title: "Golden Age", desc: "Gain +10% of current Gold at each floor start (max +50/floor).", meta: (r) => `Max +${((r.goldenAgeStacks || 0) + 1) * 50}G/Floor` },
             bastion: { title: "Bastion", desc: "Each active Shield boosts combo Gold by an extra +15%.", meta: (r) => `+${((r.bastionStacks || 0) + 1) * 15}% / Shield` },
-            xray_lens: { title: "X-Ray Lens", desc: "Auto-flags up to 1 mine hit per floor when the assist limit has room.", meta: () => "Up to 1 / Floor" }
+            xray_lens: { title: "X-Ray Lens", desc: "Auto-flags up to 1 mine hit per floor when the assist limit has room.", meta: () => "Up to 1 / Floor" },
+            auto_flag_chip: { title: "Auto-Flag Chip", desc: "Automatically flags only mines proven by a completed row or column. Never opens safe cells.", meta: () => "0.5% · MYTHIC" }
           }
         },
         tr: {
@@ -5434,6 +5473,7 @@
           rarityCommon: "Normal",
           rarityRare: "Nadir",
           rarityLegendary: "Efsanevi",
+          rarityMythic: "MİTİK",
           inspectBoard: "Tahtayı İncele",
           mainMenu: "Ana Menü",
           pickCard: "Kart Seç",
@@ -5576,7 +5616,8 @@
             overdrive: { title: "Kombo Makinesi", desc: "Her 5'li kombo serisinde rastgele 1 güvenli kareyi vurgular.", meta: () => "5 Kombo İpucu" },
             golden_age: { title: "Altın Çağ", desc: "Her kat başında mevcut altının %10'u kadar ekstra altın verir (max +50).", meta: (r) => `Max +${((r.goldenAgeStacks || 0) + 1) * 50}G/Kat` },
             bastion: { title: "Kalkan Ustası", desc: "Sahip olduğun her Kalkan kombo altın kazancını ekstra +%15 artırır.", meta: (r) => `+%${((r.bastionStacks || 0) + 1) * 15} / Kalkan` },
-            xray_lens: { title: "X-Ray Gözlüğü", desc: "Katın ipucu sınırında yer varsa basılan en fazla 1 mayını otomatik bayraklar.", meta: () => "Kat başına en fazla 1" }
+            xray_lens: { title: "X-Ray Gözlüğü", desc: "Katın ipucu sınırında yer varsa basılan en fazla 1 mayını otomatik bayraklar.", meta: () => "Kat başına en fazla 1" },
+            auto_flag_chip: { title: "Oto-Bayrak Çipi", desc: "Yalnızca tamamlanan satır veya sütunun kesinleştirdiği mayınları otomatik bayraklar. Güvenli kare açmaz.", meta: () => "%0,5 · MİTİK" }
           }
         }
       };
@@ -5598,6 +5639,7 @@
       }
 
       function getRarityLabel(rarity) {
+        if (rarity === "mythic") return t("rarityMythic");
         if (rarity === "legendary") return t("rarityLegendary");
         if (rarity === "rare") return t("rarityRare");
         return t("rarityCommon");
@@ -5988,6 +6030,15 @@
           bg: "rgba(34, 211, 238, 0.24)",
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="13" r="4" fill="currentColor" fill-opacity="0.22"/><circle cx="17" cy="13" r="4" fill="currentColor" fill-opacity="0.22"/><path d="M11 13h2M3 13l-1-3M21 13l1-3"/></svg>`,
           apply: (r) => { r.xrayStacks = (r.xrayStacks || 0) + 1; }
+        },
+        {
+          id: "auto_flag_chip",
+          rarity: "mythic",
+          color: "#a5f3fc",
+          bg: "rgba(103, 232, 249, 0.2)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" fill="currentColor" fill-opacity="0.16"/><path d="M7 12h10M12 7v10"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>`,
+          meta: () => "0.5% DROP",
+          apply: (r) => { r.autoFlagChip = true; }
         }
       ];
 
@@ -7337,6 +7388,7 @@
           overdriveStacks: 0,
           goldenAgeStacks: 0,
           bastionStacks: 0,
+          autoFlagChip: false,
           xrayStacks: 0,
           floorXrayLeft: 0
         };
@@ -8285,6 +8337,7 @@
 
         if (r.phoenixCharges > 0) addItem("phoenix_feather", r.phoenixCharges);
         if (r.kevlarActive && !r.kevlarUsed) addItem("kevlar_vest", 1);
+        if (r.autoFlagChip) addItem("auto_flag_chip");
         if (r.xrayStacks > 0) addItem("xray_lens", r.xrayStacks);
         if (r.trapStacks > 0) addItem("trap_disarmer", r.trapStacks);
         if (r.overdriveStacks > 0) addItem("overdrive", r.overdriveStacks);
@@ -8487,7 +8540,7 @@
       }
 
       /* =========================================================
-         PLANET ENVIRONMENT 2D CANVAS (AQUA-01 Rain/Waterfall + Rising Bubbles)
+         PLANET ENVIRONMENT 2D CANVAS (Theme-specific, capped ambient effects)
          ========================================================= */
       const BgSwirl = (() => {
         const canvas = el.bgSwirlCanvas;
@@ -8502,10 +8555,11 @@
         let bgGradientKey = "";
 
         // Lightweight particle pools (reused every frame, zero per-frame allocations)
-        const streaks = [];   // primary layer: rain / snow / embers / sand streaks
-        const motes = [];     // secondary layer: bubbles / ice crystals / sparks / grains
+        const streaks = [];   // primary layer: rain / embers / sand / matrix glyphs
+        const motes = [];     // secondary layer: bubbles / spores / sparks / digital motes
         const STREAK_COUNT = 30;
         const MOTE_COUNT = 22;
+        const MATRIX_GLYPHS = "01ABCDEF";
 
         function rnd(a, b) { return a + Math.random() * (b - a); }
 
@@ -8518,10 +8572,10 @@
           streaks.length = 0;
           motes.length = 0;
           const particleScale = isMobileCanvas() ? 0.5 : 1;
-          const streakCount = Math.max(1, Math.floor(STREAK_COUNT * particleScale));
-          const moteCount = Math.max(1, Math.floor(MOTE_COUNT * particleScale));
+          const streakCount = Math.max(1, Math.floor((effect === "cyber_scan" ? 18 : STREAK_COUNT) * particleScale));
+          const moteCount = Math.max(1, Math.floor((effect === "cyber_scan" ? 10 : MOTE_COUNT) * particleScale));
           for (let i = 0; i < streakCount; i++) {
-            const p = { x: rnd(0, vw), y: rnd(0, vh), len: 0, s: 1, vx: 0, vy: 0, phase: rnd(0, 6.28) };
+            const p = { x: rnd(0, vw), y: rnd(0, vh), len: 0, s: 1, vx: 0, vy: 0, phase: rnd(0, 6.28), glyphs: "" };
             if (effect === "spores") {
               p.s = rnd(0.8, 1.8); p.vx = rnd(-0.16, 0.16); p.vy = -rnd(0.15, 0.55);
             } else if (effect === "embers") {
@@ -8529,14 +8583,15 @@
             } else if (effect === "sandstorm") {
               p.len = rnd(26, 90); p.vx = rnd(0.5, 1.5); p.vy = rnd(-0.03, 0.03);
             } else if (effect === "cyber_scan") {
-              p.len = rnd(14, 46); p.vx = rnd(0.2, 0.6); p.vy = 0;
+              p.len = Math.floor(rnd(4, 8)); p.vx = 0; p.vy = rnd(0.32, 0.72);
+              for (let j = 0; j < p.len; j++) p.glyphs += MATRIX_GLYPHS[Math.floor(Math.random() * MATRIX_GLYPHS.length)];
             } else {
               p.len = rnd(18, 52); p.vy = rnd(0.55, 1.5);
             }
             streaks.push(p);
           }
           for (let i = 0; i < moteCount; i++) {
-            const m = { x: rnd(0, vw), y: rnd(0, vh), r: 1, s: 1, vx: 0, vy: 0, phase: rnd(0, 6.28), sway: rnd(0.18, 0.5), rot: rnd(0, 3.14), vr: rnd(-0.004, 0.004) };
+            const m = { x: rnd(0, vw), y: rnd(0, vh), r: 1, s: 1, vx: 0, vy: 0, phase: rnd(0, 6.28), sway: rnd(0.18, 0.5), rot: rnd(0, 3.14), vr: rnd(-0.004, 0.004), glyph: "" };
             if (effect === "spores") {
               m.s = rnd(0.8, 1.6); m.vx = rnd(-0.12, 0.12); m.vy = -rnd(0.08, 0.28);
             } else if (effect === "embers") {
@@ -8544,7 +8599,8 @@
             } else if (effect === "sandstorm") {
               m.s = rnd(0.8, 1.8); m.vx = rnd(0.9, 2.0);
             } else if (effect === "cyber_scan") {
-              m.s = rnd(0.7, 1.4); m.vx = rnd(0.15, 0.55); m.vy = 0;
+              m.s = rnd(0.7, 1.4); m.vx = 0; m.vy = rnd(0.24, 0.6);
+              m.glyph = MATRIX_GLYPHS[Math.floor(Math.random() * MATRIX_GLYPHS.length)];
             } else {
               m.r = rnd(1.5, 4.7); m.vy = rnd(0.22, 0.67);
             }
@@ -8614,6 +8670,7 @@
               spore.y = vh + 4;
               spore.x = rnd(0, vw);
             }
+            ctx.globalAlpha = Math.min(0.42, Math.max(0, Math.min((spore.y + 12) / 72, (vh - spore.y) / 72)));
             ctx.fillRect(spore.x, spore.y, spore.s, spore.s);
           }
           ctx.fillStyle = pal.bubble;
@@ -8625,12 +8682,19 @@
               mote.y = vh + 4;
               mote.x = rnd(0, vw);
             }
+            ctx.globalAlpha = Math.min(0.36, Math.max(0, Math.min((mote.y + 12) / 72, (vh - mote.y) / 72)));
             if (Math.sin(frameTick * 1.6 + mote.phase) > -0.5) ctx.fillRect(mote.x, mote.y, mote.s, mote.s);
           }
+          ctx.globalAlpha = 1;
         }
 
         // VOLKAN-04: heat-haze lines with embers and sparks rising from below
         function drawEmbers(pal) {
+          ctx.globalAlpha = 0.11 + (Math.sin(frameTick * 0.34) + 1) * 0.055;
+          ctx.fillStyle = pal.accent;
+          ctx.fillRect(0, vh - 28, vw, 28);
+          ctx.globalAlpha = 1;
+
           ctx.strokeStyle = pal.bubble;
           ctx.lineWidth = 1;
           ctx.globalAlpha = 0.45;
@@ -8689,27 +8753,55 @@
 
         function drawCyberScan(pal) {
           const scanY = ((frameTick * 16) % (vh + 36)) - 18;
-          ctx.globalAlpha = 0.24;
+          ctx.globalAlpha = 0.16;
           ctx.fillStyle = pal.accent;
           ctx.fillRect(0, scanY, vw, 1);
-          ctx.globalAlpha = 0.1;
+          ctx.globalAlpha = 0.08;
           ctx.fillRect(0, scanY + 2, vw, 1);
-          ctx.globalAlpha = 1;
 
-          ctx.fillStyle = pal.rain;
+          ctx.globalAlpha = 0.12;
+          ctx.strokeStyle = pal.soft;
+          ctx.lineWidth = 0.5;
+          ctx.beginPath();
+          for (let x = 20; x < vw; x += 32) {
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, vh);
+          }
+          for (let y = 20; y < vh; y += 32) {
+            ctx.moveTo(0, y);
+            ctx.lineTo(vw, y);
+          }
+          ctx.stroke();
+
+          ctx.font = "10px monospace";
+          ctx.textBaseline = "top";
           for (let i = 0; i < streaks.length; i++) {
-            const line = streaks[i];
-            line.x += line.vx;
-            if (line.x > vw + line.len) { line.x = -line.len; line.y = rnd(0, vh); }
-            ctx.fillRect(line.x, line.y, line.len, 1);
+            const column = streaks[i];
+            column.y += column.vy;
+            if (column.y > vh + column.len * 12) {
+              column.y = -column.len * 12;
+              column.x = rnd(0, vw);
+            }
+            for (let j = 0; j < column.len; j++) {
+              const glyphY = column.y + j * 12;
+              if (glyphY < -10 || glyphY > vh) continue;
+              ctx.globalAlpha = j === 0 ? 0.4 : 0.24;
+              ctx.fillStyle = pal.accent;
+              ctx.fillText(column.glyphs[j], column.x, glyphY);
+            }
           }
-          ctx.fillStyle = pal.bubble;
           for (let i = 0; i < motes.length; i++) {
-            const pixel = motes[i];
-            pixel.x += pixel.vx;
-            if (pixel.x > vw + 2) { pixel.x = -2; pixel.y = rnd(0, vh); }
-            if (Math.sin(frameTick * 2 + pixel.phase) > -0.4) ctx.fillRect(pixel.x, pixel.y, pixel.s, pixel.s);
+            const digit = motes[i];
+            digit.y += digit.vy;
+            if (digit.y > vh + 4) {
+              digit.y = -4;
+              digit.x = rnd(0, vw);
+            }
+            ctx.globalAlpha = 0.25;
+            ctx.fillStyle = pal.accent;
+            ctx.fillText(digit.glyph, digit.x, digit.y);
           }
+          ctx.globalAlpha = 1;
         }
 
         function canAnimate() {
@@ -9416,7 +9508,7 @@
       }
 
       function autoFlagCertainMines() {
-        if (game.status !== "playing") return false;
+        if (game.status !== "playing" || !game.run || !game.run.autoFlagChip) return false;
         const rows = game.rows;
         const cols = game.cols;
         // Gather deductions from one board snapshot so automatic flags cannot chain in repeated passes.
@@ -9923,6 +10015,7 @@
         const isEligible = (card) => {
           if (card.id === "kevlar_vest" && (game.run.kevlarActive || game.run.kevlarUsed)) return false;
           if (card.id === "phoenix_feather" && (game.run.phoenixCharges > 0 || game.run.phoenixUsed)) return false;
+          if (card.id === "auto_flag_chip" && game.run.autoFlagChip) return false;
           return true;
         };
 
@@ -9931,9 +10024,10 @@
         if (pool.length < 3) pool = ROGUELIKE_CARDS.slice();
 
         const rarityWeights = [
-          { rarity: "common", weight: 72 },
+          { rarity: "common", weight: 72.5 },
           { rarity: "rare", weight: 23 },
-          { rarity: "legendary", weight: 5 }
+          { rarity: "legendary", weight: 4 },
+          { rarity: "mythic", weight: 0.5 }
         ];
         const picked = [];
         const pickedIds = new Set();
