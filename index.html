@@ -1403,6 +1403,7 @@
       gap: var(--grid-gap);
       align-items: stretch;
       justify-items: stretch;
+      touch-action: none;
     }
 
     .corner-cell {
@@ -1596,7 +1597,7 @@
       font-size: clamp(16px, calc(var(--cell-size) * 0.5), 24px);
       font-variant-numeric: tabular-nums;
       transition: transform 0.08s ease;
-      touch-action: manipulation;
+      touch-action: none;
     }
 
     .cell:active:not(.open):not(.exploded) {
@@ -6207,7 +6208,53 @@
         if (c >= 0 && c < game.size && colClueEls[c]) colClueEls[c].classList.toggle("is-highlight", on);
       }
 
+      const drag = {
+        active: false,
+        pointerId: null,
+        actionMode: "dig",
+        flagIntent: null,
+        lastCellKey: null,
+        highlightR: -1,
+        highlightC: -1
+      };
+
+      function clearDragHighlight() {
+        if (drag.highlightR !== -1 || drag.highlightC !== -1) {
+          highlightCrosshair(drag.highlightR, drag.highlightC, false);
+          drag.highlightR = -1;
+          drag.highlightC = -1;
+        }
+      }
+
+      function setDragHighlight(r, c) {
+        if (drag.highlightR === r && drag.highlightC === c) return;
+        clearDragHighlight();
+        drag.highlightR = r;
+        drag.highlightC = c;
+        highlightCrosshair(r, c, true);
+      }
+
+      function cancelDrag() {
+        drag.active = false;
+        drag.pointerId = null;
+        drag.flagIntent = null;
+        drag.lastCellKey = null;
+        clearDragHighlight();
+      }
+
+      function getCellCoordsFromPoint(clientX, clientY) {
+        const hit = document.elementFromPoint(clientX, clientY);
+        if (!hit) return null;
+        const cell = hit.closest ? hit.closest(".cell") : null;
+        if (!cell || !el.boardGrid.contains(cell)) return null;
+        const r = Number(cell.dataset.r);
+        const c = Number(cell.dataset.c);
+        if (Number.isNaN(r) || Number.isNaN(c)) return null;
+        return { r, c };
+      }
+
       function buildBoardDOM() {
+        cancelDrag();
         const N = game.size;
         el.boardGrid.innerHTML = "";
         cellEls = Array.from({ length: N }, () => Array(N));
@@ -6238,22 +6285,9 @@
             const cell = document.createElement("button");
             cell.type = "button";
             cell.className = "cell";
+            cell.dataset.r = String(r);
+            cell.dataset.c = String(c);
             cell.setAttribute("aria-label", `Satır ${r + 1}, Sütun ${c + 1}`);
-
-            cell.addEventListener("pointerdown", (e) => {
-              Sound.unlock();
-              if (e.button === 2) {
-                e.preventDefault();
-                handleCellAction(r, c, "flag");
-                return;
-              }
-              if (e.button !== 0 && e.pointerType === "mouse") return;
-              highlightCrosshair(r, c, true);
-              handleCellAction(r, c, game.mode);
-              setTimeout(() => highlightCrosshair(r, c, false), 180);
-            });
-
-            cell.addEventListener("contextmenu", (e) => e.preventDefault());
             cellEls[r][c] = cell;
             el.boardGrid.appendChild(cell);
           }
@@ -6263,25 +6297,28 @@
         updateClueStates();
       }
 
-      function handleCellAction(r, c, actionMode) {
+      function handleCellAction(r, c, actionMode, opts = null) {
         if (game.status !== "playing") return;
         startTimerIfNeeded();
 
         const st = game.cells[r][c];
         if (actionMode === "flag") {
           if (st === "open" || st === "exploded") return;
+          const intent = opts && opts.flagIntent ? opts.flagIntent : null;
           // Flagging is strictly a neutral player note — zero info leak, no gold, no combo
           let placedFlag = false;
-          if (st === "hidden") {
+          if (st === "hidden" && intent !== "remove") {
             game.cells[r][c] = "flagged";
             game.flaggedCount++;
             placedFlag = true;
             Sound.flagOn();
             vibrate(15);
-          } else if (st === "flagged") {
+          } else if (st === "flagged" && intent !== "add") {
             game.cells[r][c] = "hidden";
             game.flaggedCount--;
             Sound.flagOff();
+          } else {
+            return;
           }
           renderCell(r, c);
           if (placedFlag && cellEls[r] && cellEls[r][c]) {
@@ -6295,7 +6332,7 @@
 
         if (st === "flagged" || st === "exploded") return;
         if (st === "open") {
-          if (save.settings.chord) tryChordOpen(r, c);
+          if (!(opts && opts.isDrag) && save.settings.chord) tryChordOpen(r, c);
           return;
         }
         openHiddenCell(r, c);
@@ -6474,6 +6511,8 @@
       }
 
       function triggerMineHit(r, c) {
+        // Safety: immediately abort any active drag-to-fill so a single swipe never drains multiple shields/lives
+        cancelDrag();
         const pos = getCellCenterInApp(r, c);
 
         // X-Ray Lens (X-Ray Gözlüğü): first mine(s) stepped on each floor auto-flag instead of exploding
@@ -6805,6 +6844,7 @@
       }
 
       function finishGame(won) {
+        cancelDrag();
         game.status = won ? "won" : "lost";
         stopTimer();
         updateLowHpVignette();
@@ -7341,6 +7381,7 @@
           return;
         }
         game.status = "paused";
+        cancelDrag();
         stopTimer();
         updateLowHpVignette();
         el.boardFrame.classList.add("paused-blur");
@@ -7499,6 +7540,84 @@
         Sound.unlock();
         setMode("flag");
       });
+
+      // Unified Pointer Events for Board Tap & Paint / Drag-to-Fill
+      el.boardGrid.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      el.boardGrid.addEventListener("pointerdown", (e) => {
+        if (game.status !== "playing") return;
+        if (e.button === 2) e.preventDefault();
+        else if (e.button !== 0 && e.pointerType === "mouse") return;
+
+        const cell = e.target && e.target.closest ? e.target.closest(".cell") : null;
+        if (!cell || !el.boardGrid.contains(cell)) return;
+
+        Sound.unlock();
+        const r = Number(cell.dataset.r);
+        const c = Number(cell.dataset.c);
+        if (Number.isNaN(r) || Number.isNaN(c)) return;
+
+        const actionMode = e.button === 2 ? "flag" : game.mode;
+        const st = game.cells[r][c];
+
+        // Start drag-to-fill only when beginning on an actionable cell
+        if (actionMode === "flag") {
+          if (st !== "hidden" && st !== "flagged") return;
+          drag.active = true;
+          drag.pointerId = e.pointerId;
+          drag.actionMode = "flag";
+          drag.flagIntent = st === "hidden" ? "add" : "remove";
+          drag.lastCellKey = `${r},${c}`;
+          setDragHighlight(r, c);
+          handleCellAction(r, c, "flag", { flagIntent: drag.flagIntent });
+        } else {
+          if (st === "open") {
+            highlightCrosshair(r, c, true);
+            handleCellAction(r, c, "dig", { isDrag: false });
+            setTimeout(() => highlightCrosshair(r, c, false), 180);
+            return;
+          }
+          if (st !== "hidden") return;
+          drag.active = true;
+          drag.pointerId = e.pointerId;
+          drag.actionMode = "dig";
+          drag.flagIntent = null;
+          drag.lastCellKey = `${r},${c}`;
+          setDragHighlight(r, c);
+          handleCellAction(r, c, "dig", { isDrag: false });
+        }
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!drag.active || e.pointerId !== drag.pointerId) return;
+        if (game.status !== "playing") {
+          cancelDrag();
+          return;
+        }
+        const hit = getCellCoordsFromPoint(e.clientX, e.clientY);
+        if (!hit) return;
+        const key = `${hit.r},${hit.c}`;
+        if (key === drag.lastCellKey) return;
+
+        drag.lastCellKey = key;
+        setDragHighlight(hit.r, hit.c);
+
+        if (drag.actionMode === "flag") {
+          handleCellAction(hit.r, hit.c, "flag", { flagIntent: drag.flagIntent, isDrag: true });
+        } else {
+          if (game.cells[hit.r][hit.c] === "hidden") {
+            handleCellAction(hit.r, hit.c, "dig", { isDrag: true });
+          }
+        }
+      });
+
+      const handlePointerEnd = (e) => {
+        if (drag.active && (e.pointerId === undefined || e.pointerId === drag.pointerId)) {
+          cancelDrag();
+        }
+      };
+      window.addEventListener("pointerup", handlePointerEnd);
+      window.addEventListener("pointercancel", handlePointerEnd);
 
       // Pause Modal
       el.btnResume.addEventListener("click", () => { Sound.uiTap(); closePause(); });
