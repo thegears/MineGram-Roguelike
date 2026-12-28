@@ -2252,6 +2252,8 @@
     .cell {
       width: var(--cell-size);
       height: var(--cell-size);
+      max-width: 60px;
+      max-height: 60px;
       border-radius: 10px;
       border: 1.5px solid rgba(125, 165, 230, 0.42);
       border-top-color: rgba(226, 238, 255, 0.36);
@@ -4382,7 +4384,7 @@
           bestFloorPill: "Best Sec {n}",
           streak: "{n} Streak",
           enterDungeon: "DEPLOY: AQUA-01",
-          enterDungeonSub: "Sector 01/30 · 6×6 Defusal Terminal",
+          enterDungeonSub: "Sector 01/30 · {s}×{s} Defusal Terminal",
           continueRun: "RESUME MISSION",
           continueRunSub: "AQUA-01 · Sec {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g}G",
           newGameBtn: "New Mission (Sector 01)",
@@ -4623,7 +4625,7 @@
           bestFloorPill: "Rekor Sek {n}",
           streak: "{n} Seri",
           enterDungeon: "GÖREVE BAŞLA: AQUA-01",
-          enterDungeonSub: "Sektör 01/30 · 6×6 İmha Terminali",
+          enterDungeonSub: "Sektör 01/30 · {s}×{s} İmha Terminali",
           continueRun: "GÖREVE DEVAM ET",
           continueRunSub: "AQUA-01 · Sek {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g} Altın",
           newGameBtn: "Yeni Görev (Sektör 01)",
@@ -5266,6 +5268,8 @@
           nameKey: "planetAquaName",
           themeKey: "planetAquaTheme",
           totalSectors: 30,
+          baseGridSize: 4,
+          maxGridSize: 6,
           locked: false,
           difficulty: {
             tier: "easy",
@@ -5299,13 +5303,15 @@
           nameKey: "planetVolkanName",
           themeKey: "planetVolkanTheme",
           totalSectors: 30,
+          baseGridSize: 6,
+          maxGridSize: 8,
           locked: true,
           difficulty: {
             tier: "hard",
             labelKey: "diffHard",
             mineRatioMin: 0.32,
             mineRatioMax: 0.42,
-            gridSizeBonus: 1,
+            gridSizeBonus: 0,
             goldMultiplier: 1.5
           },
           bgEffect: "embers",
@@ -5322,6 +5328,8 @@
           nameKey: "planetBuzulName",
           themeKey: "planetBuzulTheme",
           totalSectors: 30,
+          baseGridSize: 5,
+          maxGridSize: 7,
           locked: true,
           difficulty: {
             tier: "medium",
@@ -5345,13 +5353,15 @@
           nameKey: "planetColName",
           themeKey: "planetColTheme",
           totalSectors: 30,
+          baseGridSize: 7,
+          maxGridSize: 9,
           locked: true,
           difficulty: {
             tier: "extreme",
             labelKey: "diffExtreme",
             mineRatioMin: 0.38,
             mineRatioMax: 0.48,
-            gridSizeBonus: 1,
+            gridSizeBonus: 0,
             goldMultiplier: 2.0
           },
           bgEffect: "sandstorm",
@@ -5396,12 +5406,17 @@
         const total = (planet && planet.totalSectors) || 30;
         const f = Math.max(1, floor || 1);
 
-        let baseSize = 6;
-        if (f >= 5) baseSize = 8;
-        else if (f >= 3) baseSize = 7;
-        const size = Math.min(8, Math.max(6, baseSize + (diff.gridSizeBonus || 0)));
-
+        const baseGrid = (planet && typeof planet.baseGridSize === "number")
+          ? planet.baseGridSize
+          : (planet && typeof planet.gridSize === "number" ? planet.gridSize : 4);
+        const maxGrid = (planet && typeof planet.maxGridSize === "number")
+          ? Math.max(baseGrid, planet.maxGridSize)
+          : (planet && typeof planet.gridSize === "number" ? planet.gridSize : Math.max(baseGrid, 6));
+        const span = Math.max(0, maxGrid - baseGrid);
         const progress = Math.min(1, (f - 1) / Math.max(1, total - 1));
+        const steppedSize = baseGrid + Math.floor(progress * (span + 0.999));
+        const size = Math.min(9, Math.max(4, Math.min(maxGrid, steppedSize + (diff.gridSizeBonus || 0))));
+
         const endlessBoost = f > total ? Math.min(0.05, (f - total) * 0.006) : 0;
         const targetRatio = diff.mineRatioMin + (diff.mineRatioMax - diff.mineRatioMin) * progress + endlessBoost;
         const mineRatioMin = Math.max(0.12, targetRatio - 0.02);
@@ -6080,6 +6095,25 @@
       }
 
       const FALLBACK_BOARDS = {
+        4: {
+          grid: [
+            [1,0,0,0],
+            [0,1,0,0],
+            [0,0,0,1],
+            [0,0,0,0]
+          ],
+          starter: [0, 1]
+        },
+        5: {
+          grid: [
+            [1,0,0,0,0],
+            [0,1,0,0,1],
+            [0,0,0,1,0],
+            [0,0,1,0,0],
+            [0,0,0,0,0]
+          ],
+          starter: [0, 1]
+        },
         6: {
           grid: [
             [0,0,0,0,0,0],
@@ -6115,6 +6149,20 @@
             [0,1,1,0,1,0,1,1]
           ],
           starter: [1, 7]
+        },
+        9: {
+          grid: [
+            [1,0,1,0,0,1,0,1,0],
+            [0,1,0,1,0,0,1,0,1],
+            [0,0,1,0,1,0,1,1,0],
+            [1,0,0,1,0,1,0,0,1],
+            [0,1,0,0,1,0,0,1,0],
+            [1,0,1,0,0,1,1,0,0],
+            [0,1,0,1,1,0,0,1,0],
+            [0,0,1,0,0,1,0,0,1],
+            [1,0,0,1,0,0,1,0,1]
+          ],
+          starter: [0, 1]
         }
       };
 
@@ -6146,7 +6194,8 @@
           baseMin = 0.30 + densityBias * 0.05;
           baseMax = 0.42 + densityBias * 0.06;
         }
-        const minMines = Math.max(4, Math.round(totalCells * baseMin));
+        const minFloor = N <= 4 ? 3 : 4;
+        const minMines = Math.max(minFloor, Math.round(totalCells * baseMin));
         const maxMines = Math.max(minMines, Math.round(totalCells * baseMax));
         const maxEmptyLines = minMines <= N ? N : (minMines < Math.ceil(N * 1.45) ? 4 : 1);
         const indices = Array.from({ length: totalCells }, (_, i) => i);
@@ -6969,8 +7018,9 @@
           el.homePlaySub.textContent = t("continueRunSub", { f: rf, s: savedRun.size, l: savedRun.lives, m: rm, sh: rs, g: save.gold || 0 });
           el.btnHomeNewRun.style.display = "";
         } else {
+          const activeP = PLANETS[0];
           el.homePlayTitle.textContent = t("enterDungeon");
-          el.homePlaySub.textContent = t("enterDungeonSub");
+          el.homePlaySub.textContent = t("enterDungeonSub", { s: activeP.baseGridSize || 4 });
           el.btnHomeNewRun.style.display = "none";
         }
 
@@ -7406,7 +7456,8 @@
 
         const cellFromW = (availW - gap * N) / (N + clueWRatio);
         const cellFromH = (availH - gap * N) / (N + clueHRatio);
-        let cellSize = Math.max(18, Math.min(54, Math.floor(Math.min(cellFromW, cellFromH))));
+        const maxCellPx = N <= 4 ? 60 : 54;
+        let cellSize = Math.max(18, Math.min(maxCellPx, Math.floor(Math.min(cellFromW, cellFromH))));
 
         let clueW = Math.max(28, Math.round(cellSize * clueWRatio));
         let clueH = Math.max(28, Math.round(cellSize * clueHRatio));
@@ -8698,7 +8749,7 @@
           if (game.lives === MAX_LIVES) save.stats.perfect++;
 
           const prevSizeBest = save.stats.bestTimes[N];
-          if (prevSizeBest === null || game.seconds < prevSizeBest) {
+          if (prevSizeBest === null || prevSizeBest === undefined || game.seconds < prevSizeBest) {
             save.stats.bestTimes[N] = game.seconds;
             if (game.kind === "endless") isNewRecord = true;
           }
