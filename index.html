@@ -165,6 +165,52 @@
       z-index: 0;
     }
 
+    /* 1. Hypnotic Zone-Aware Swirling Background (GPU transform only) */
+    .hypno-bg {
+      position: absolute;
+      inset: -40%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.22;
+      background:
+        conic-gradient(
+          from 0deg at 50% 50%,
+          transparent 0deg,
+          var(--zone-soft) 55deg,
+          transparent 130deg,
+          rgba(168, 85, 247, 0.15) 210deg,
+          transparent 290deg,
+          var(--zone-soft) 360deg
+        ),
+        radial-gradient(circle at 34% 28%, var(--zone-soft) 0%, transparent 48%),
+        radial-gradient(circle at 68% 72%, rgba(99, 102, 241, 0.16) 0%, transparent 50%);
+      will-change: transform;
+      animation: hypnoSwirl 38s linear infinite;
+    }
+
+    @keyframes hypnoSwirl {
+      0% { transform: translate3d(-2%, -1%, 0) rotate(0deg) scale3d(1, 1, 1); }
+      50% { transform: translate3d(2%, 2%, 0) rotate(180deg) scale3d(1.06, 1.06, 1); }
+      100% { transform: translate3d(-2%, -1%, 0) rotate(360deg) scale3d(1, 1, 1); }
+    }
+
+    /* Subtle CRT Scanline + Corner Vignette Overlay */
+    .crt-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 49;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.045) 0px,
+          rgba(255, 255, 255, 0.045) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(ellipse at center, transparent 58%, rgba(2, 4, 10, 0.42) 100%);
+    }
+
     .app.screen-shake {
       will-change: transform;
       animation: appScreenShake 0.12s cubic-bezier(0.36, 0.07, 0.19, 0.97);
@@ -198,27 +244,31 @@
       position: absolute;
       left: 0;
       top: 0;
-      transform: translate(-50%, -50%);
+      transform: translate3d(-50%, -50%, 0) rotate(-8deg);
       font-weight: 900;
-      font-size: 14px;
-      letter-spacing: 0.03em;
+      font-size: 15px;
+      letter-spacing: 0.04em;
       white-space: nowrap;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-      animation: floatUpFade 0.86s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      text-shadow: 0 3px 0 rgba(4, 8, 18, 0.92), 0 5px 12px rgba(0, 0, 0, 0.85);
+      animation: floatUpFade 0.88s cubic-bezier(0.18, 1, 0.32, 1) forwards;
       will-change: transform, opacity;
     }
 
-    .float-text.gold { color: #fde047; text-shadow: 0 0 12px rgba(250, 204, 21, 0.65), 0 2px 6px rgba(0,0,0,0.9); }
-    .float-text.combo { color: #22d3ee; font-size: 12.5px; text-shadow: 0 0 12px rgba(34, 211, 238, 0.75), 0 2px 6px rgba(0,0,0,0.9); }
-    .float-text.shield { color: #60a5fa; text-shadow: 0 0 14px rgba(56, 189, 248, 0.85), 0 2px 6px rgba(0,0,0,0.9); }
-    .float-text.dodge { color: #c084fc; text-shadow: 0 0 14px rgba(192, 132, 252, 0.85), 0 2px 6px rgba(0,0,0,0.9); }
-    .float-text.danger { color: #fb7185; text-shadow: 0 0 12px rgba(244, 63, 94, 0.8), 0 2px 6px rgba(0,0,0,0.9); }
+    .float-text.gold { color: #fde047; text-shadow: 0 3px 0 #78350f, 0 0 12px rgba(250, 204, 21, 0.55); }
+    .float-text.combo { color: #fde047; font-size: 14px; text-shadow: 0 3px 0 #713f12, 0 0 10px rgba(250, 204, 21, 0.55); }
+    .float-text.combo-t2 { color: #fb923c; font-size: 16.5px; text-shadow: 0 3px 0 #7c2d12, 0 0 14px rgba(251, 146, 60, 0.7); }
+    .float-text.combo-t3 { color: #f472b6; font-size: 19px; text-shadow: 0 3px 0 #701a75, 0 0 16px rgba(244, 63, 94, 0.85); }
+    .float-text.clear { color: var(--zone-color); font-size: 16px; letter-spacing: 0.08em; text-shadow: 0 3px 0 #082f49, 0 0 14px var(--zone-soft); }
+    .float-text.shield { color: #60a5fa; text-shadow: 0 3px 0 #1e3a8a, 0 0 12px rgba(56, 189, 248, 0.75); }
+    .float-text.dodge { color: #c084fc; text-shadow: 0 3px 0 #4c1d95, 0 0 12px rgba(192, 132, 252, 0.75); }
+    .float-text.danger { color: #fb7185; text-shadow: 0 3px 0 #881337, 0 0 12px rgba(244, 63, 94, 0.8); }
 
     @keyframes floatUpFade {
-      0% { opacity: 0; transform: translate3d(-50%, -25%, 0) scale(0.74); }
-      18% { opacity: 1; transform: translate3d(-50%, -65%, 0) scale(1.1); }
-      72% { opacity: 1; transform: translate3d(-50%, -135%, 0) scale(1); }
-      100% { opacity: 0; transform: translate3d(-50%, -185%, 0) scale(0.92); }
+      0% { opacity: 0; transform: translate3d(-50%, -22%, 0) rotate(-11deg) scale3d(0.6, 0.6, 1); }
+      20% { opacity: 1; transform: translate3d(-50%, -68%, 0) rotate(-7deg) scale3d(1.25, 1.25, 1); }
+      46% { opacity: 1; transform: translate3d(-50%, -108%, 0) rotate(-8deg) scale3d(1, 1, 1); }
+      78% { opacity: 0.95; transform: translate3d(-50%, -152%, 0) rotate(-6deg) scale3d(1, 1, 1); }
+      100% { opacity: 0; transform: translate3d(-50%, -196%, 0) rotate(-5deg) scale3d(0.92, 0.92, 1); }
     }
 
     /* 2. Coin Magnet Fly (GPU transform + opacity only) */
@@ -511,13 +561,26 @@
     }
 
     .hero-title {
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 900;
-      letter-spacing: 0.08em;
-      line-height: 1;
-      background: linear-gradient(180deg, #ffffff 10%, #cbd5e1 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.09em;
+      line-height: 1.04;
+      color: #f8fafc;
+      text-shadow:
+        0 3px 0 #0e7490,
+        0 6px 0 rgba(14, 116, 144, 0.42),
+        0 0 18px var(--accent-glow);
+      transform: rotate(-1.6deg);
+      will-change: transform;
+    }
+
+    .home-screen.active .hero-title {
+      animation: heroTitleFloat 5.4s ease-in-out infinite;
+    }
+
+    @keyframes heroTitleFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-1.8deg); }
+      50% { transform: translate3d(0, -3px, 0) rotate(1.1deg); }
     }
 
     .hero-tagline {
@@ -550,12 +613,27 @@
       justify-content: space-between;
       cursor: pointer;
       box-shadow: 0 12px 28px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      transition: transform 0.1s ease, filter 0.14s ease;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
-    .play-cta:active {
-      transform: scale(0.975);
-      filter: brightness(0.95);
+    .home-screen.active .play-cta {
+      animation: balatroBtnFloat 4.6s ease-in-out infinite;
+    }
+
+    .home-screen.active .play-cta:hover {
+      animation: none;
+      transform: perspective(600px) translate3d(0, -2px, 0) rotateX(4deg) scale3d(1.015, 1.015, 1);
+    }
+
+    .home-screen.active .play-cta:active {
+      animation: none;
+      transform: perspective(600px) translate3d(0, 2px, 0) rotateX(7deg) scale3d(0.97, 0.97, 1);
+    }
+
+    @keyframes balatroBtnFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-0.55deg); }
+      50% { transform: translate3d(0, -3px, 0) rotate(0.55deg); }
     }
 
     .play-cta-left {
@@ -1088,16 +1166,26 @@
       text-align: left;
       position: relative;
       overflow: hidden;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease, opacity 0.22s ease;
+      will-change: transform;
+      animation: balatroCardFloat 4.2s ease-in-out infinite;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, opacity 0.22s ease;
     }
 
-    /* Animated diagonal shimmer sheen (GPU transform only) */
+    .reward-card:nth-child(2) { animation-delay: -1.35s; }
+    .reward-card:nth-child(3) { animation-delay: -2.7s; }
+
+    @keyframes balatroCardFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-0.65deg); }
+      50% { transform: translate3d(0, -3px, 0) rotate(0.65deg); }
+    }
+
+    /* Animated diagonal holo/foil shimmer sheen (GPU transform only) */
     .reward-card::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.11) 48%, transparent 74%);
-      transform: translate3d(-125%, 0, 0);
+      background: linear-gradient(115deg, transparent 24%, rgba(255, 255, 255, 0.12) 48%, transparent 72%);
+      transform: translate3d(-130%, 0, 0);
       will-change: transform;
       transition: transform 0.48s ease;
       pointer-events: none;
@@ -1105,18 +1193,20 @@
 
     .reward-card:hover::before,
     .reward-card:active::before {
-      transform: translate3d(125%, 0, 0);
+      transform: translate3d(130%, 0, 0);
     }
 
     .reward-card:hover {
-      transform: translate3d(0, -2px, 0);
+      animation: none;
+      transform: perspective(600px) translate3d(0, -3px, 0) rotateX(4deg) scale3d(1.015, 1.015, 1);
     }
 
     .reward-card:active {
-      transform: scale3d(0.965, 0.965, 1);
+      animation: none;
+      transform: perspective(600px) translate3d(0, 1px, 0) rotateX(7deg) scale3d(0.97, 0.97, 1);
     }
 
-    /* Rarity Tiers: Common (Silver), Rare (Electric Blue), Legendary (Gold/Purple Neon) */
+    /* Rarity Tiers: Common (Silver), Rare (Electric Blue + Foil), Legendary (Gold/Purple Holo) */
     .reward-card.rarity-common {
       border-color: rgba(148, 163, 184, 0.42);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
@@ -1130,6 +1220,10 @@
       background: linear-gradient(145deg, rgba(16, 36, 62, 0.95) 0%, rgba(9, 17, 34, 0.97) 100%);
       box-shadow: 0 4px 16px rgba(14, 165, 233, 0.24);
     }
+    .reward-card.rarity-rare::before {
+      background: linear-gradient(115deg, transparent 22%, rgba(56, 189, 248, 0.22) 46%, rgba(255, 255, 255, 0.18) 54%, transparent 76%);
+      animation: cardAutoShimmer 3.6s ease-in-out infinite;
+    }
     .reward-card.rarity-rare:hover {
       border-color: #38bdf8;
     }
@@ -1140,13 +1234,13 @@
       box-shadow: 0 6px 20px rgba(192, 132, 252, 0.28), 0 0 12px rgba(250, 204, 21, 0.22);
     }
     .reward-card.rarity-legendary::before {
-      background: linear-gradient(115deg, transparent 18%, rgba(253, 224, 71, 0.2) 48%, rgba(192, 132, 252, 0.16) 58%, transparent 78%);
-      animation: cardAutoShimmer 3.2s ease-in-out infinite;
+      background: linear-gradient(115deg, transparent 18%, rgba(253, 224, 71, 0.24) 44%, rgba(232, 121, 249, 0.22) 56%, rgba(56, 189, 248, 0.16) 66%, transparent 80%);
+      animation: cardAutoShimmer 2.8s ease-in-out infinite;
     }
 
     @keyframes cardAutoShimmer {
-      0%, 60% { transform: translate3d(-130%, 0, 0); }
-      100% { transform: translate3d(130%, 0, 0); }
+      0%, 54% { transform: translate3d(-135%, 0, 0); }
+      100% { transform: translate3d(135%, 0, 0); }
     }
 
     .reward-card.is-picked {
@@ -1181,6 +1275,7 @@
     }
 
     .reward-card.is-dismissed {
+      animation: none;
       will-change: transform, opacity;
       opacity: 0;
       transform: translate3d(0, 20px, 0) scale3d(0.96, 0.96, 1);
@@ -1387,6 +1482,18 @@
     .board-frame.shake {
       will-change: transform;
       animation: boardShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    /* 4. Tactile Board Punch on Line Clear & 5x Combo Milestones (GPU transform only) */
+    .board-frame.board-punch {
+      will-change: transform;
+      animation: boardPunch 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes boardPunch {
+      0% { transform: scale3d(1, 1, 1); }
+      42% { transform: scale3d(1.025, 1.025, 1); }
+      100% { transform: scale3d(1, 1, 1); }
     }
 
     @keyframes boardShake {
@@ -2516,7 +2623,9 @@
 </head>
 <body>
   <main class="app" id="app" data-theme="midnight">
+    <div class="hypno-bg" aria-hidden="true"></div>
     <div class="ambient-glow"></div>
+    <div class="crt-overlay" aria-hidden="true"></div>
     <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
     <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
     <div class="damage-flash" id="damageFlash"></div>
@@ -3198,7 +3307,8 @@
           modeFlag: "FLAG",
           modeFlagSub: "Mark Mine",
           comboBadge: "×{n} COMBO",
-          comboFloat: "×{n} Combo!",
+          comboFloat: "×{n}!",
+          floatClear: "CLEAR!",
           floatShield: "-1 Shield",
           floatLife: "-1 Life",
           floatDodge: "Dodged!",
@@ -3409,7 +3519,8 @@
           modeFlag: "BAYRAK",
           modeFlagSub: "Mayın İşaretle",
           comboBadge: "×{n} KOMBO",
-          comboFloat: "×{n} Kombo!",
+          comboFloat: "×{n}!",
+          floatClear: "TEMİZ!",
           floatShield: "-1 Kalkan",
           floatLife: "-1 Can",
           floatDodge: "Kaçındı!",
@@ -6005,6 +6116,13 @@
         el.app.classList.add("screen-shake");
       }
 
+      function triggerBoardPunch() {
+        if (!el.boardFrame) return;
+        el.boardFrame.classList.remove("board-punch");
+        void el.boardFrame.offsetWidth;
+        el.boardFrame.classList.add("board-punch");
+      }
+
       function updateComboUI(bump = true) {
         const c = game.combo || 0;
         const badge = el.comboBadge;
@@ -6029,8 +6147,12 @@
       function bumpCombo(r, c) {
         game.combo = (game.combo || 0) + 1;
         updateComboUI(true);
-        if (game.combo >= 2 && (game.combo <= 5 || game.combo % 3 === 0)) {
-          spawnFloatOnCell(r, c, t("comboFloat", { n: game.combo }), "combo", -18, 90);
+        if (game.combo >= 2 && (game.combo <= 5 || game.combo % 3 === 0 || game.combo % 5 === 0)) {
+          const tier = game.combo >= 10 ? "combo-t3" : game.combo >= 5 ? "combo-t2" : "combo";
+          spawnFloatOnCell(r, c, t("comboFloat", { n: game.combo }), tier, -18, 70);
+        }
+        if (game.combo >= 5 && game.combo % 5 === 0) {
+          triggerBoardPunch();
         }
         // Overdrive (Kombo Makinesi): every 5-combo streak auto-opens 1 random safe cell per stack
         if (game.combo > 0 && game.combo % 5 === 0 && game.run.overdriveStacks > 0) {
@@ -6075,6 +6197,9 @@
           header.classList.add("clue-complete-flash");
         }
         Sound.lineComplete();
+        triggerBoardPunch();
+        const mid = Math.floor(N / 2);
+        spawnFloatOnCell(isRow ? index : mid, isRow ? mid : index, t("floatClear"), "clear", -6, 40);
         for (let i = 0; i < N; i++) {
           const r = isRow ? index : i;
           const c = isRow ? i : index;
