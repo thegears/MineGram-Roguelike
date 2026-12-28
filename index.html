@@ -140,7 +140,7 @@
       align-items: center;
     }
 
-    /* 1. Real-Time Low-Res Balatro Swirl / Plasma Canvas Background (60fps) */
+    /* 1. Real-Time Low-Res Balatro Swirl / Plasma Canvas Background (60fps, calm & soft) */
     .bg-swirl-canvas {
       position: fixed;
       inset: 0;
@@ -148,7 +148,9 @@
       height: 100%;
       z-index: -1;
       pointer-events: none;
+      opacity: 0.30;
       image-rendering: auto;
+      transition: opacity 0.25s ease;
     }
 
     /* 9:16 Production Mobile Shell */
@@ -487,8 +489,30 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
+    }
+
+    .theme-mode-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--bg-panel-border);
+      border-bottom: 3px solid #050914;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease;
+    }
+
+    .theme-mode-btn:active {
+      transform: translate3d(0, 2px, 0);
+      border-bottom-width: 1px;
     }
 
     .pill-stat {
@@ -2736,6 +2760,307 @@
       .chip-play { padding: 6px 8px; font-size: 11px; }
       .mode-btn { gap: 7px; }
     }
+
+    /* =========================================================
+       LIGHT MODE THEME (Warm Cream / Soft Stone Arcade Palette)
+       ========================================================= */
+    html[data-theme="light"] {
+      background: #EAE6DF;
+      --bg-outer: #E2DDD5;
+      --bg-app: #F2EFE9;
+      --bg-panel: #F7F4EE;
+      --bg-panel-2: #EAE5DC;
+      --bg-panel-border: rgba(51, 65, 85, 0.22);
+
+      --cell-hidden: #EAE5DC;
+      --cell-hidden-top: #FAF8F4;
+      --cell-hidden-border: rgba(71, 85, 105, 0.34);
+      --cell-hidden-active: #DED8CC;
+
+      --cell-open: #D6D0C5;
+      --cell-open-zero: #CBC5B9;
+      --cell-open-border: rgba(71, 85, 105, 0.22);
+
+      --cell-flag-bg: #FDE68A;
+      --cell-flag-border: #D97706;
+
+      --cell-mine-bg: #FECDD3;
+      --cell-mine-border: #E11D48;
+
+      --clue-bg: #EBE6DD;
+      --clue-text: #1E293B;
+      --clue-done-text: #94A3B8;
+      --clue-done-bg: #E0DBD1;
+      --clue-over-text: #DC2626;
+      --clue-over-bg: rgba(239, 68, 68, 0.16);
+
+      --accent: #0284C7;
+      --accent-strong: #0284C7;
+      --accent-deep: #1D4ED8;
+      --accent-glow: rgba(2, 132, 199, 0.24);
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --accent-flag: #D97706;
+      --accent-flag-glow: rgba(217, 119, 6, 0.24);
+
+      --gold: #B45309;
+      --text-main: #1E293B;
+      --text-muted: #475569;
+      --text-dim: #64748B;
+
+      --num-1: #0369A1;
+      --num-2: #047857;
+      --num-3: #B45309;
+      --num-4: #DC2626;
+      --num-5: #7C3AED;
+      --num-6: #BE123C;
+      --num-7: #6D28D9;
+      --num-8: #0F172A;
+    }
+
+    html[data-theme="light"] .bg-swirl-canvas { opacity: 0.34; }
+    html[data-theme="light"] .app { background: rgba(242, 239, 233, 0.72); }
+    html[data-theme="light"] .app::before {
+      background-image:
+        linear-gradient(rgba(30, 41, 59, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 41, 59, 0.055) 1px, transparent 1px);
+    }
+    html[data-theme="light"] .crt-overlay {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(30, 41, 59, 0.025) 0px,
+          rgba(30, 41, 59, 0.025) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(ellipse at center, transparent 62%, rgba(71, 63, 52, 0.16) 100%);
+    }
+    html[data-theme="light"] .ambient-glow { opacity: 0.22; }
+    html[data-theme="light"] .hero-title {
+      color: #0F172A;
+      text-shadow: 0 3px 0 #38BDF8, 0 5px 0 rgba(2, 132, 199, 0.28);
+    }
+    html[data-theme="light"] .hero-emblem {
+      background: linear-gradient(145deg, #FAF8F4 0%, #E7E2D8 100%);
+      border-color: rgba(51, 65, 85, 0.24);
+      box-shadow: 0 10px 22px rgba(30, 41, 59, 0.16);
+    }
+    html[data-theme="light"] .emblem-sq.num {
+      background: #E2DDD3;
+      color: #047857;
+      border-color: rgba(4, 120, 87, 0.35);
+    }
+    html[data-theme="light"] .theme-mode-btn,
+    html[data-theme="light"] .menu-card,
+    html[data-theme="light"] .endless-card,
+    html[data-theme="light"] .nav-pill-btn,
+    html[data-theme="light"] .chip-play,
+    html[data-theme="light"] .secondary-btn {
+      background: #F7F4EE;
+      border-color: rgba(71, 85, 105, 0.26);
+      border-bottom-color: #B8B0A2;
+      color: var(--text-main);
+      box-shadow: 0 6px 14px rgba(30, 41, 59, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    html[data-theme="light"] .menu-card.upgrades-card {
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.14) 0%, #F7F4EE 62%);
+      border-color: rgba(217, 119, 6, 0.45);
+      border-bottom-color: #B45309;
+    }
+    html[data-theme="light"] .install-app-btn {
+      background: #F7F4EE;
+      border-color: rgba(2, 132, 199, 0.35);
+      color: #334155;
+    }
+    html[data-theme="light"] .pill-stat,
+    html[data-theme="light"] .icon-btn,
+    html[data-theme="light"] .hud-card,
+    html[data-theme="light"] .rogue-pill,
+    html[data-theme="light"] .passive-chip,
+    html[data-theme="light"] .result-banner {
+      background: #F7F4EE;
+      border-color: rgba(71, 85, 105, 0.24);
+      color: var(--text-main);
+    }
+    html[data-theme="light"] .rogue-pill.cp-btn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(217, 119, 6, 0.5);
+      color: #92400E;
+    }
+    html[data-theme="light"] .rogue-pill.cp-btn.cp-saved {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(5, 150, 105, 0.55);
+      color: #065F46;
+    }
+    html[data-theme="light"] .console-hud { opacity: 0.36; }
+    html[data-theme="light"] .board-frame {
+      background: linear-gradient(180deg, #E5E0D6 0%, #D8D2C6 100%);
+      border-color: #BEB7A8;
+      border-top-color: #FAF8F4;
+      border-bottom: 8px solid #9A9283;
+      box-shadow:
+        0 18px 34px rgba(30, 41, 59, 0.22),
+        inset 0 2px 0 rgba(255, 255, 255, 0.72),
+        inset 0 -3px 6px rgba(30, 41, 59, 0.12);
+    }
+    html[data-theme="light"] .board-frame.mode-flag {
+      border-color: #D97706;
+      border-top-color: #FDE68A;
+      border-bottom-color: #92400E;
+    }
+    html[data-theme="light"] .corner-cell {
+      background: #E2DDD3;
+      border-color: rgba(71, 85, 105, 0.22);
+      color: #475569;
+    }
+    html[data-theme="light"] .clue-col,
+    html[data-theme="light"] .clue-row {
+      background: #EFECE5;
+      border-color: rgba(71, 85, 105, 0.22);
+      color: #1E293B;
+    }
+    html[data-theme="light"] .clue-col.is-done,
+    html[data-theme="light"] .clue-row.is-done {
+      background: #DFDAD0;
+      color: #94A3B8;
+      border-color: rgba(5, 150, 105, 0.26);
+    }
+    html[data-theme="light"] .cell {
+      border-color: rgba(100, 116, 139, 0.36);
+      border-top-color: #FFFFFF;
+      border-bottom: 4px solid #A8A092;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(30, 41, 59, 0.035) 0px,
+          rgba(30, 41, 59, 0.035) 2px,
+          transparent 2px,
+          transparent 5px
+        ),
+        linear-gradient(180deg, #FCFBF8 0%, #EFEBE2 58%, #E3DDD2 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 2px rgba(30, 41, 59, 0.08);
+    }
+    html[data-theme="light"] .cell:active:not(.open):not(.exploded) {
+      background: linear-gradient(180deg, #E2DDD2 0%, #D8D2C6 100%);
+    }
+    html[data-theme="light"] .cell.open {
+      background: radial-gradient(circle at 50% 60%, #D9D3C7 0%, #CEC8BC 100%);
+      border-color: rgba(71, 85, 105, 0.22);
+      border-top: 2px solid #9E9688;
+      border-left-color: #ABA496;
+      border-bottom-color: rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 3px 6px rgba(15, 23, 42, 0.18);
+    }
+    html[data-theme="light"] .cell.open.safe-zero {
+      background: radial-gradient(circle at 50% 55%, #CFC9BD 0%, #C5BEB2 100%);
+      border-top-color: #938B7D;
+      box-shadow: inset 0 3px 7px rgba(15, 23, 42, 0.22);
+    }
+    html[data-theme="light"] .cell.flagged {
+      background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
+      border-color: #D97706;
+      border-bottom: 4px solid #92400E;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+    html[data-theme="light"] .cell.exploded {
+      background: radial-gradient(circle at center, #FDA4AF 0%, #FECDD3 76%);
+      border-color: #E11D48;
+      box-shadow: 0 0 10px rgba(225, 29, 72, 0.28);
+    }
+    html[data-theme="light"] .cell.exploded .cell-svg { color: #9F1239; }
+    html[data-theme="light"] .cell.missed-mine { background: #FFE4E6; border-color: #FB7185; }
+    html[data-theme="light"] .cell.missed-mine .cell-svg { color: #BE123C; }
+    html[data-theme="light"] .cell.wrong-flag { background: #FFE4E6; border-color: #E11D48; }
+    html[data-theme="light"] .n1,
+    html[data-theme="light"] .n2,
+    html[data-theme="light"] .n3,
+    html[data-theme="light"] .n4,
+    html[data-theme="light"] .n5,
+    html[data-theme="light"] .n6,
+    html[data-theme="light"] .n7,
+    html[data-theme="light"] .n8 { text-shadow: none; }
+    html[data-theme="light"] .mode-switcher {
+      background: #DED9CE;
+      border-color: #BEB7A8;
+      border-bottom-color: #9A9283;
+      box-shadow: 0 10px 22px rgba(30, 41, 59, 0.16);
+    }
+    html[data-theme="light"] .mode-btn {
+      background: #F4F1EA;
+      border-color: rgba(71, 85, 105, 0.22);
+      border-bottom-color: #B4AC9E;
+      color: #475569;
+    }
+    html[data-theme="light"] .mode-btn.dig.active {
+      background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 100%);
+      border-color: #0284C7;
+      border-bottom-color: #0369A1;
+      color: #0C4A6E;
+    }
+    html[data-theme="light"] .mode-btn.flag.active {
+      background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
+      border-color: #D97706;
+      border-bottom-color: #92400E;
+      color: #78350F;
+    }
+    html[data-theme="light"] .overlay { background: rgba(15, 23, 42, 0.56); }
+    html[data-theme="light"] .modal,
+    html[data-theme="light"] .sheet {
+      background: linear-gradient(180deg, #F8F5F0 0%, #ECE7DE 100%);
+      border-color: rgba(71, 85, 105, 0.28);
+      color: var(--text-main);
+    }
+    html[data-theme="light"] .setting-group,
+    html[data-theme="light"] .kpi-card,
+    html[data-theme="light"] .best-times-list,
+    html[data-theme="light"] .upgrade-card,
+    html[data-theme="light"] .stat-box,
+    html[data-theme="light"] .rules-list li,
+    html[data-theme="light"] .install-ios-box {
+      background: #F2EEE6;
+      border-color: rgba(71, 85, 105, 0.2);
+      color: var(--text-main);
+    }
+    html[data-theme="light"] .rules-list { color: #334155; }
+    html[data-theme="light"] .lang-switch { background: #E3DDD2; }
+    html[data-theme="light"] .theme-swatch { background: #F7F4EE; }
+    html[data-theme="light"] .toggle { background: #CBD5E1; }
+    html[data-theme="light"] .range-slider { background: #CBD5E1; }
+    html[data-theme="light"] .reward-card {
+      background: linear-gradient(145deg, #FAF8F4 0%, #EFEBE2 100%);
+      color: #1E293B;
+      box-shadow: 0 5px 14px rgba(30, 41, 59, 0.14);
+    }
+    html[data-theme="light"] .reward-card.rarity-rare {
+      background: linear-gradient(145deg, #F0F9FF 0%, #E0F2FE 100%);
+      border-color: #0284C7;
+    }
+    html[data-theme="light"] .reward-card.rarity-legendary {
+      background: linear-gradient(145deg, #FEFCE8 0%, #F3E8FF 100%);
+      border-color: #D97706;
+    }
+    html[data-theme="light"] .rarity-common .reward-rarity-tag { color: #475569; }
+    html[data-theme="light"] .rarity-rare .reward-rarity-tag { color: #0369A1; }
+    html[data-theme="light"] .rarity-legendary .reward-rarity-tag { color: #92400E; }
+    html[data-theme="light"] .reward-lore {
+      background: #E8E3D9;
+      border-color: rgba(2, 132, 199, 0.3);
+      color: #334155;
+    }
+    html[data-theme="light"] .reroll-btn {
+      background: linear-gradient(135deg, #E0F2FE, #DBEAFE);
+      border-color: #0284C7;
+      color: #0C4A6E;
+    }
+    html[data-theme="light"] .combo-badge {
+      background: #F7F4EE;
+      border-color: #0284C7;
+      color: #0369A1;
+    }
+    html[data-theme="light"] .game-toast {
+      background: #1E293B;
+      color: #F8FAFC;
+    }
   </style>
 </head>
 <body>
@@ -2767,6 +3092,7 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="#f97316"><path d="M12 2c.5 4-2 6-2 9a4 4 0 0 0 8 0c0-2-1-4-2-5 0 2-1.2 3-2 3 1-3 0-5.5-2-7zM6 13a6 6 0 1 0 12 0c0-3-2-5.5-3-7 .5 2.5-.5 4-1.5 4.5C13 7 11 4.5 10.5 2 8 5.5 6 8.5 6 13z"/></svg>
           <span id="homeStreakVal">0 Streak</span>
         </div>
+        <button type="button" class="theme-mode-btn" id="btnThemeToggle" aria-label="Toggle Light/Dark Theme" title="Toggle Theme">🌙</button>
       </div>
 
       <div class="home-hero">
@@ -5192,6 +5518,7 @@
         homeBestFloor: document.getElementById("homeBestFloor"),
         homeGoldVal: document.getElementById("homeGoldVal"),
         homeStreakVal: document.getElementById("homeStreakVal"),
+        btnThemeToggle: document.getElementById("btnThemeToggle"),
         homePlayTitle: document.getElementById("homePlayTitle"),
         homePlaySub: document.getElementById("homePlaySub"),
         homeUpgradesSub: document.getElementById("homeUpgradesSub"),
@@ -6079,20 +6406,41 @@
         let rafId = null;
         let t = Math.random() * 10;
 
-        // 4 Zone Palettes: [baseRGB, primarySwirlRGB, secondarySwirlRGB]
-        const ZONES = {
+        // 4 Zone Palettes (Dark & Soft Light): [baseRGB, primarySwirlRGB, secondarySwirlRGB]
+        const ZONES_DARK = {
           surface: [[5, 10, 22], [14, 72, 118], [46, 36, 118]],
           core:    [[14, 7, 14], [126, 46, 22], [108, 22, 54]],
           deep:    [[10, 6, 22], [88, 30, 128], [134, 24, 88]],
           endless: [[5, 14, 18], [12, 96, 82],  [18, 66, 112]]
         };
 
-        let target = ZONES.surface;
+        const ZONES_LIGHT = {
+          surface: [[234, 230, 223], [147, 197, 253], [165, 180, 252]],
+          core:    [[237, 231, 222], [253, 186, 116], [253, 164, 175]],
+          deep:    [[234, 229, 236], [196, 181, 253], [240, 171, 252]],
+          endless: [[230, 236, 232], [110, 231, 183], [103, 232, 249]]
+        };
+
+        let activeZoneKey = "surface";
+        let lightMode = false;
+        let target = ZONES_DARK.surface;
         const cur = [
-          [...ZONES.surface[0]],
-          [...ZONES.surface[1]],
-          [...ZONES.surface[2]]
+          [...ZONES_DARK.surface[0]],
+          [...ZONES_DARK.surface[1]],
+          [...ZONES_DARK.surface[2]]
         ];
+
+        function syncTargetPalette(instant = false) {
+          const bank = lightMode ? ZONES_LIGHT : ZONES_DARK;
+          target = bank[activeZoneKey] || bank.surface;
+          if (instant) {
+            for (let k = 0; k < 3; k++) {
+              cur[k][0] = target[k][0];
+              cur[k][1] = target[k][1];
+              cur[k][2] = target[k][2];
+            }
+          }
+        }
 
         function resize() {
           if (!canvas || !ctx) return;
@@ -6108,10 +6456,16 @@
         }
 
         function setFloor(floor) {
-          if (floor <= 10) target = ZONES.surface;
-          else if (floor <= 20) target = ZONES.core;
-          else if (floor <= 30) target = ZONES.deep;
-          else target = ZONES.endless;
+          if (floor <= 10) activeZoneKey = "surface";
+          else if (floor <= 20) activeZoneKey = "core";
+          else if (floor <= 30) activeZoneKey = "deep";
+          else activeZoneKey = "endless";
+          syncTargetPalette(false);
+        }
+
+        function setLightMode(isLight, instant = false) {
+          lightMode = Boolean(isLight);
+          syncTargetPalette(instant);
         }
 
         function drawFrame() {
@@ -6119,13 +6473,14 @@
             rafId = null;
             return;
           }
-          t += 0.014;
+          // ~70% slower calm, meditative swirl speed
+          t += 0.0042;
 
-          // Smoothly blend palette toward active depth zone
+          // Smoothly blend palette toward active depth zone & light/dark mode
           for (let k = 0; k < 3; k++) {
-            cur[k][0] += (target[k][0] - cur[k][0]) * 0.04;
-            cur[k][1] += (target[k][1] - cur[k][1]) * 0.04;
-            cur[k][2] += (target[k][2] - cur[k][2]) * 0.04;
+            cur[k][0] += (target[k][0] - cur[k][0]) * 0.045;
+            cur[k][1] += (target[k][1] - cur[k][1]) * 0.045;
+            cur[k][2] += (target[k][2] - cur[k][2]) * 0.045;
           }
 
           const c0r = cur[0][0], c0g = cur[0][1], c0b = cur[0][2];
@@ -6144,27 +6499,26 @@
             for (let x = 0; x < cw; x++) {
               const nx = (x * invW - 1) * aspect;
               const dist = Math.sqrt(nx * nx + ny * ny);
-              // Polar Balatro vortex twist
-              const swirl = dist * 2.4 - t * 0.48;
+              // Gentle polar Balatro vortex twist
+              const swirl = dist * 2.1 - t * 0.42;
               const cs = Math.cos(swirl);
               const sn = Math.sin(swirl);
               const sx = nx * cs - ny * sn;
               const sy = nx * sn + ny * cs;
 
               // Layered domain-warped trigonometric plasma waves
-              const w1 = Math.sin(sx * 2.9 + Math.cos(sy * 2.6 + t * 0.85) + sinT);
-              const w2 = Math.cos(sy * 3.1 - Math.sin(sx * 2.5 - t * 0.7) + cosT);
-              const band = Math.sin((w1 + w2) * 1.45 + dist * 2.2);
+              const w1 = Math.sin(sx * 2.6 + Math.cos(sy * 2.3 + t * 0.8) + sinT);
+              const w2 = Math.cos(sy * 2.8 - Math.sin(sx * 2.2 - t * 0.65) + cosT);
+              const band = Math.sin((w1 + w2) * 1.3 + dist * 1.9);
 
-              // Map wave bands into smooth 3-color blend
+              // Softened low-contrast blend for effortless readability
               const m1 = Math.max(0, Math.min(1, 0.5 + 0.5 * band));
-              const m2 = Math.max(0, Math.min(1, 0.5 + 0.5 * Math.sin(w1 * 1.9 - w2 * 1.3 + t * 0.4)));
-              // Gentle edge darkening for readability
-              const vig = Math.max(0.42, 1.05 - dist * 0.36);
+              const m2 = Math.max(0, Math.min(1, 0.5 + 0.5 * Math.sin(w1 * 1.7 - w2 * 1.2 + t * 0.35)));
+              const vig = lightMode ? Math.max(0.88, 1.02 - dist * 0.08) : Math.max(0.46, 1.02 - dist * 0.32);
 
-              const r = (c0r + (c1r - c0r) * m1 * 0.78 + (c2r - c0r) * m2 * 0.48) * vig;
-              const g = (c0g + (c1g - c0g) * m1 * 0.78 + (c2g - c0g) * m2 * 0.48) * vig;
-              const b = (c0b + (c1b - c0b) * m1 * 0.78 + (c2b - c0b) * m2 * 0.48) * vig;
+              const r = (c0r + (c1r - c0r) * m1 * 0.62 + (c2r - c0r) * m2 * 0.38) * vig;
+              const g = (c0g + (c1g - c0g) * m1 * 0.62 + (c2g - c0g) * m2 * 0.38) * vig;
+              const b = (c0b + (c1b - c0b) * m1 * 0.62 + (c2b - c0b) * m2 * 0.38) * vig;
 
               buf[idx++] = r > 255 ? 255 : r;
               buf[idx++] = g > 255 ? 255 : g;
@@ -6183,7 +6537,7 @@
           if (rafId === null) rafId = requestAnimationFrame(drawFrame);
         }
 
-        return { resize, setFloor, start };
+        return { resize, setFloor, setLightMode, start };
       })();
 
       /* =========================================================
@@ -8341,7 +8695,44 @@
         }
       });
 
-      // Boot App: start swirl canvas & FX canvas, apply settings & language, auto-resume saved run if present
+      // Light / Dark Mode Switcher (persisted in localStorage 'mg_theme')
+      const COLOR_MODE_KEY = "mg_theme";
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+      function getSavedColorMode() {
+        try {
+          return localStorage.getItem(COLOR_MODE_KEY) === "light" ? "light" : "dark";
+        } catch {
+          return "dark";
+        }
+      }
+
+      function applyColorMode(mode, instantCanvas = false) {
+        const isLight = mode === "light";
+        document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
+        try {
+          localStorage.setItem(COLOR_MODE_KEY, isLight ? "light" : "dark");
+        } catch {}
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute("content", isLight ? "#EAE6DF" : "#070b14");
+        }
+        if (el.btnThemeToggle) {
+          el.btnThemeToggle.textContent = isLight ? "☀️" : "🌙";
+        }
+        BgSwirl.setLightMode(isLight, instantCanvas);
+      }
+
+      if (el.btnThemeToggle) {
+        el.btnThemeToggle.addEventListener("click", () => {
+          Sound.unlock();
+          Sound.uiTap();
+          const curMode = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+          applyColorMode(curMode === "light" ? "dark" : "light", false);
+        });
+      }
+
+      // Boot App: apply saved light/dark mode, start swirl & FX canvas, apply settings & language, auto-resume saved run
+      applyColorMode(getSavedColorMode(), true);
       BgSwirl.resize();
       BgSwirl.start();
       FX.resize();
