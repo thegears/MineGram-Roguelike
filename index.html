@@ -9525,13 +9525,43 @@
         if (pool.length < 3) pool = ROGUELIKE_CARDS.filter(card => isEligible(card));
         if (pool.length < 3) pool = ROGUELIKE_CARDS.slice();
 
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = pool[i];
-          pool[i] = pool[j];
-          pool[j] = tmp;
+        const rarityWeights = [
+          { rarity: "common", weight: 72 },
+          { rarity: "rare", weight: 23 },
+          { rarity: "legendary", weight: 5 }
+        ];
+        const picked = [];
+        const pickedIds = new Set();
+        let legendaryPicked = false;
+
+        while (picked.length < 3) {
+          const buckets = rarityWeights.map(({ rarity, weight }) => ({
+            rarity,
+            weight: rarity === "legendary" && legendaryPicked ? 0 : weight,
+            cards: pool.filter(card =>
+              !pickedIds.has(card.id) && (card.rarity || "common") === rarity
+            )
+          })).filter(bucket => bucket.weight > 0 && bucket.cards.length > 0);
+
+          const totalWeight = buckets.reduce((sum, bucket) => sum + bucket.weight, 0);
+          if (totalWeight === 0) break;
+
+          let roll = Math.random() * totalWeight;
+          let chosenBucket = buckets[buckets.length - 1];
+          for (const bucket of buckets) {
+            roll -= bucket.weight;
+            if (roll < 0) {
+              chosenBucket = bucket;
+              break;
+            }
+          }
+
+          const card = chosenBucket.cards[Math.floor(Math.random() * chosenBucket.cards.length)];
+          picked.push(card);
+          pickedIds.add(card.id);
+          if (chosenBucket.rarity === "legendary") legendaryPicked = true;
         }
-        const picked = pool.slice(0, 3);
+
         game.run.lastDraftIds = picked.map(c => c.id);
         return picked;
       }
