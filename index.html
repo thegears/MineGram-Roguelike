@@ -1333,7 +1333,7 @@
       border-color: rgba(16, 185, 129, 0.6);
       background: rgba(16, 185, 129, 0.14);
       color: #34d399;
-      cursor: default;
+      cursor: pointer;
     }
 
     .rogue-pill.cp-btn.cp-used {
@@ -1342,6 +1342,12 @@
       background: var(--bg-panel);
       color: var(--text-dim);
       cursor: default;
+    }
+
+    .rogue-pill.cp-btn:disabled,
+    #btnPauseCheckpoint:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     /* Active Passives Badge Strip */
@@ -5185,8 +5191,10 @@
           cpUsedShort: "CP Used",
           cpBtnBuy: "Buy Checkpoint · Floor {f} ({cost}G)",
           cpBtnSaved: "Checkpoint Active · Floor {f}",
+          cpBtnReplace: "Replace Checkpoint · Floor {f} ({cost}G)",
           cpBtnUsed: "Checkpoint Used This Run",
           toastCpSaved: "Checkpoint saved at Floor {f}! (-{cost}G)",
+          toastCpReplaced: "Checkpoint moved to Floor {f}. (-{cost}G)",
           toastCpAlready: "Checkpoint already set at Floor {f}",
           toastCpUsed: "Checkpoint already used in this run",
           cpRespawnTitle: "Checkpoint Saved You!",
@@ -5393,7 +5401,7 @@
             bomb_defusal: { title: "Bomb Defusal", desc: "Auto-flags up to 2 random mines next floor, within the floor assist limit.", meta: () => "+2 Flags" },
             observer: { title: "Observer", desc: "Flags mines in a random row next floor, within the floor assist limit.", meta: () => "1 Row · Capped" },
             greedy: { title: "Greedy", desc: "Each copy boosts earned Gold by +50% (maximum 2 copies).", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
-            fast_dig: { title: "Fast Dig", desc: "Safe cells grant +10 Gold each on the next floor.", meta: () => "+10G / Cell" },
+            fast_dig: { title: "Fast Dig", desc: "Safe cells grant +6 Gold each on the next floor.", meta: () => "+6G / Cell" },
             lucky_dice: { title: "Lucky Dice", desc: "Instantly grants +100 Gold.", meta: () => "+100 Gold" },
             trap_disarmer: { title: "Trap Disarmer", desc: "30% chance to avoid all damage when hitting a mine.", meta: (r) => `Dodge: ${Math.round(r.dodgeChance * 100)}% → ${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}%` },
             copper_charm: { title: "Copper Charm", desc: "First safe cell opened next floor grants extra +20 Gold.", meta: () => "+20G First Safe" },
@@ -5499,8 +5507,10 @@
           cpUsedShort: "CP Bitti",
           cpBtnBuy: "Checkpoint Al · Kat {f} ({cost}G)",
           cpBtnSaved: "Checkpoint Aktif · Kat {f}",
+          cpBtnReplace: "Checkpoint'i Değiştir · Kat {f} ({cost}G)",
           cpBtnUsed: "Bu Koşuda Checkpoint Kullanıldı",
           toastCpSaved: "Kat {f} Checkpoint kaydedildi! (-{cost}G)",
+          toastCpReplaced: "Checkpoint Kat {f}'e taşındı. (-{cost}G)",
           toastCpAlready: "Checkpoint zaten Kat {f}'de aktif",
           toastCpUsed: "Bu koşudaki checkpoint hakkın kullanıldı",
           cpRespawnTitle: "Checkpoint Seni Kurtardı!",
@@ -5707,7 +5717,7 @@
             bomb_defusal: { title: "Bomba İmha", desc: "Sonraki katta ipucu sınırı içinde en fazla 2 rastgele mayını bayraklar.", meta: () => "+2 Bayrak" },
             observer: { title: "Gözlemci", desc: "Sonraki katta rastgele bir satırdaki mayınları katın ipucu sınırı içinde bayraklar.", meta: () => "1 Satır · Sınırlı" },
             greedy: { title: "Açgözlü", desc: "Her kopya kazanılan altını %50 artırır (en fazla 2 kopya).", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
-            fast_dig: { title: "Hızlı Kazma", desc: "Sonraki katta güvenli kareler +10 Altın verir.", meta: () => "+10G / Kare" },
+            fast_dig: { title: "Hızlı Kazma", desc: "Sonraki katta güvenli kareler +6 Altın verir.", meta: () => "+6G / Kare" },
             lucky_dice: { title: "Şanslı Zar", desc: "Anında +100 Altın kazandırır.", meta: () => "+100 Altın" },
             trap_disarmer: { title: "Tuzak Çözücü", desc: "Mayına basıldığında %30 ihtimalle hasar almaz.", meta: (r) => `Kaçınma: %${Math.round(r.dodgeChance * 100)} → %${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}` },
             copper_charm: { title: "Bakır Bilezik", desc: "Sonraki katta ilk açılan güvenli kare ekstra +20 Altın verir.", meta: () => "+20G İlk Güvenli" },
@@ -5836,12 +5846,12 @@
       ];
 
       function getCheckpointCost() {
-        const base = getActivePlanet().checkpointBaseCost || 120;
+        const base = getActivePlanet().checkpointBaseCost || 1000;
         const purchases = Number.isInteger(game.run && game.run.checkpointPurchases)
           ? Math.max(0, game.run.checkpointPurchases)
           : 0;
         const thrift = (typeof game !== "undefined" && game.run && game.run.thriftStacks) ? game.run.thriftStacks : 0;
-        return Math.max(10, Math.round(base * Math.pow(1.5, purchases) * Math.pow(0.7, thrift)));
+        return Math.max(10, Math.round(base * Math.pow(2, purchases) * Math.pow(0.7, thrift)));
       }
 
       const ROGUELIKE_CARDS = [
@@ -5976,7 +5986,7 @@
           rarity: "common",
           rarityLabel: "Normal",
           title: "Hızlı Kazma",
-          desc: "Sonraki katta güvenli kareler +10 Altın verir.",
+          desc: "Sonraki katta güvenli kareler +6 Altın verir.",
           color: "#38bdf8",
           bg: "rgba(14, 165, 233, 0.18)",
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L18.5 9.5"/><path d="M3 21l9-9"/><path d="M12 6c2.5-2.5 6.5-2.5 9 0-2.5 2.5-2.5 6.5 0 9"/></svg>`,
@@ -6204,7 +6214,7 @@
           nameKey: "planetAquaName",
           themeKey: "planetAquaTheme",
           totalSectors: 30,
-          checkpointBaseCost: 120,
+          checkpointBaseCost: 1000,
           baseRows: 5,
           maxRows: 6,
           baseCols: 5,
@@ -6244,7 +6254,7 @@
           nameKey: "planetDesertName",
           themeKey: "planetDesertTheme",
           totalSectors: 30,
-          checkpointBaseCost: 200,
+          checkpointBaseCost: 1800,
           baseRows: 6,
           maxRows: 8,
           baseCols: 6,
@@ -6285,7 +6295,7 @@
           nameKey: "planetBioName",
           themeKey: "planetBioTheme",
           totalSectors: 30,
-          checkpointBaseCost: 320,
+          checkpointBaseCost: 3000,
           baseRows: 8,
           maxRows: 10,
           baseCols: 7,
@@ -6325,7 +6335,7 @@
           nameKey: "planetVolkanName",
           themeKey: "planetVolkanTheme",
           totalSectors: 30,
-          checkpointBaseCost: 480,
+          checkpointBaseCost: 4500,
           baseRows: 10,
           maxRows: 12,
           baseCols: 8,
@@ -6356,7 +6366,7 @@
           nameKey: "planetCyberName",
           themeKey: "planetCyberTheme",
           totalSectors: 30,
-          checkpointBaseCost: 700,
+          checkpointBaseCost: 6500,
           baseRows: 13,
           maxRows: 15,
           baseCols: 9,
@@ -7567,7 +7577,7 @@
           greedyStacks: 0,
           dodgeChance: 0,
           trapStacks: 0,
-          floorSafeGold: 5,
+          floorSafeGold: 3,
           pendingFastDig: false,
           pendingRadar: 0,
           pendingDetector: 0,
@@ -8619,37 +8629,29 @@
         const cost = getCheckpointCost();
         const btn = el.btnCheckpoint;
         const pauseBtn = el.btnPauseCheckpoint;
-
-        btn.classList.remove("cp-saved", "cp-used");
-        if (game.run.checkpointUsed) {
-          btn.classList.add("cp-used");
-          el.checkpointLabel.textContent = t("cpUsedShort");
-          pauseBtn.textContent = t("cpBtnUsed");
-          pauseBtn.style.opacity = "0.5";
-        } else if (game.run.checkpointFloor !== null) {
-          btn.classList.add("cp-saved");
-          el.checkpointLabel.textContent = t("cpSavedShort", { f: game.run.checkpointFloor });
-          pauseBtn.textContent = t("cpBtnSaved", { f: game.run.checkpointFloor });
-          pauseBtn.style.opacity = "1";
-        } else {
-          el.checkpointLabel.textContent = t("cpShort", { cost });
-          pauseBtn.textContent = t("cpBtnBuy", { f: game.run.floor, cost });
-          pauseBtn.style.opacity = "1";
-        }
+        const hasActiveCheckpoint = game.run.checkpointFloor !== null;
+        const canAfford = (save.gold || 0) >= cost;
+        btn.classList.toggle("cp-saved", hasActiveCheckpoint);
+        btn.classList.remove("cp-used");
+        btn.classList.toggle("cant-afford", !canAfford);
+        btn.disabled = !canAfford;
+        pauseBtn.disabled = !canAfford;
+        pauseBtn.classList.toggle("cant-afford", !canAfford);
+        pauseBtn.style.opacity = canAfford ? "1" : "0.45";
+        el.checkpointLabel.textContent = t("cpShort", { cost });
+        pauseBtn.textContent = t(
+          hasActiveCheckpoint ? "cpBtnReplace" : "cpBtnBuy",
+          { f: hasActiveCheckpoint ? game.run.checkpointFloor : game.run.floor, cost }
+        );
+        pauseBtn.title = hasActiveCheckpoint
+          ? t("cpBtnSaved", { f: game.run.checkpointFloor })
+          : t("cpBtnBuy", { f: game.run.floor, cost });
+        btn.title = pauseBtn.title;
       }
 
       function buyCheckpoint(triggerEl = el.btnCheckpoint) {
         if (!game.puzzle || (game.status !== "playing" && game.status !== "paused")) return;
         Sound.unlock();
-        if (game.run.checkpointUsed) {
-          showToast(t("toastCpUsed"));
-          vibrate(20);
-          return;
-        }
-        if (game.run.checkpointFloor !== null) {
-          showToast(t("toastCpAlready", { f: game.run.checkpointFloor }));
-          return;
-        }
         const cost = getCheckpointCost();
         if ((save.gold || 0) < cost) {
           if (triggerEl) {
@@ -8665,8 +8667,10 @@
         const previousPurchases = Number.isInteger(game.run.checkpointPurchases)
           ? Math.max(0, game.run.checkpointPurchases)
           : 0;
+        const replacedCheckpoint = game.run.checkpointFloor !== null;
         game.run.checkpointPurchases = previousPurchases + 1;
         game.run.checkpointFloor = game.run.floor;
+        game.run.checkpointUsed = false;
         updatePlanetRecord(getActivePlanet().id, {
           checkpointFloor: game.run.floor,
           checkpointUsed: false
@@ -8675,7 +8679,7 @@
         vibrate(20);
         updateHUD();
         saveActiveRun();
-        showToast(t("toastCpSaved", { f: game.run.floor, cost }));
+        showToast(t(replacedCheckpoint ? "toastCpReplaced" : "toastCpSaved", { f: game.run.floor, cost }));
       }
 
       function updateHUD() {
@@ -10122,7 +10126,7 @@
           let goldGained = 0;
           if (res.newlyRewarded > 0) {
             const comboFactor = 1 + Math.min(game.combo - 1, 10) * 0.25;
-            goldGained += addGold(res.newlyRewarded * (game.run.floorSafeGold || 5) * comboFactor);
+            goldGained += addGold(res.newlyRewarded * (game.run.floorSafeGold || 3) * comboFactor);
           }
           if (game.run.floorFirstSafeBonus > 0) {
             const bonus = game.run.floorFirstSafeBonus;
@@ -10225,7 +10229,7 @@
           if (pos) FX.burst(pos.x, pos.y, "dig");
           if (totalNewlyRewarded > 0) {
             const comboFactor = 1 + Math.min(game.combo - 1, 10) * 0.25;
-            let totalGold = addGold(totalNewlyRewarded * (game.run.floorSafeGold || 5) * comboFactor);
+            let totalGold = addGold(totalNewlyRewarded * (game.run.floorSafeGold || 3) * comboFactor);
             if (game.run.floorFirstSafeBonus > 0) {
               const bonus = game.run.floorFirstSafeBonus;
               game.run.floorFirstSafeBonus = 0;
@@ -10935,11 +10939,11 @@
 
         // Fast Dig (Hızlı Kazma) for this floor
         if (game.run.pendingFastDig) {
-          game.run.floorSafeGold = 10;
+          game.run.floorSafeGold = 6;
           game.run.pendingFastDig = false;
           notes.push(t("toastFastDig"));
         } else {
-          game.run.floorSafeGold = 5;
+          game.run.floorSafeGold = 3;
         }
 
         // Map Scrap (Harita Parçası): highlight safe corners within the shared assist cap
