@@ -5202,7 +5202,6 @@
           let markedCount = 0;
           let allResolved = true;
           let allSafeOpened = true;
-          let allMinesCorrect = true;
           for (let c = 0; c < N; c++) {
             const st = game.cells[r][c];
             const isMine = game.puzzle.grid[r][c];
@@ -5211,8 +5210,6 @@
             if (isMineMark) markedCount++;
             if (st === "hidden") allResolved = false;
             if (!isMine && st !== "open") allSafeOpened = false;
-            if (isMine && !isMineMark) allMinesCorrect = false;
-            if (!isMine && isMineMark) allMinesCorrect = false;
           }
           const isOver = markedCount > clueSum;
           let isDone = false;
@@ -5222,18 +5219,18 @@
             isDone = runs.length === clue.length && runs.every((v, i) => v === clue[i]);
           }
 
-          const trulyComplete = (allSafeOpened && !isOver) || (allMinesCorrect && clueSum > 0);
-          if (trulyComplete && !game.completedRows[r]) {
+          // Line completion reward triggers ONLY when all safe cells in the row are opened
+          if (allSafeOpened && !game.completedRows[r]) {
             game.completedRows[r] = true;
             if (triggerJuice) celebrateLineCompletion(true, r);
-          } else if (!trulyComplete) {
+          } else if (!allSafeOpened) {
             game.completedRows[r] = false;
           }
 
           if (!auto) {
             rowClueEls[r].classList.remove("is-done", "is-over");
           } else {
-            rowClueEls[r].classList.toggle("is-done", (isDone || trulyComplete) && !isOver);
+            rowClueEls[r].classList.toggle("is-done", (isDone || allSafeOpened) && !isOver);
             rowClueEls[r].classList.toggle("is-over", isOver);
           }
         }
@@ -5245,7 +5242,6 @@
           let markedCount = 0;
           let allResolved = true;
           let allSafeOpened = true;
-          let allMinesCorrect = true;
           for (let r = 0; r < N; r++) {
             const st = game.cells[r][c];
             const isMine = game.puzzle.grid[r][c];
@@ -5254,8 +5250,6 @@
             if (isMineMark) markedCount++;
             if (st === "hidden") allResolved = false;
             if (!isMine && st !== "open") allSafeOpened = false;
-            if (isMine && !isMineMark) allMinesCorrect = false;
-            if (!isMine && isMineMark) allMinesCorrect = false;
           }
           const isOver = markedCount > clueSum;
           let isDone = false;
@@ -5265,18 +5259,18 @@
             isDone = runs.length === clue.length && runs.every((v, i) => v === clue[i]);
           }
 
-          const trulyComplete = (allSafeOpened && !isOver) || (allMinesCorrect && clueSum > 0);
-          if (trulyComplete && !game.completedCols[c]) {
+          // Line completion reward triggers ONLY when all safe cells in the column are opened
+          if (allSafeOpened && !game.completedCols[c]) {
             game.completedCols[c] = true;
             if (triggerJuice) celebrateLineCompletion(false, c);
-          } else if (!trulyComplete) {
+          } else if (!allSafeOpened) {
             game.completedCols[c] = false;
           }
 
           if (!auto) {
             colClueEls[c].classList.remove("is-done", "is-over");
           } else {
-            colClueEls[c].classList.toggle("is-done", (isDone || trulyComplete) && !isOver);
+            colClueEls[c].classList.toggle("is-done", (isDone || allSafeOpened) && !isOver);
             colClueEls[c].classList.toggle("is-over", isOver);
           }
         }
@@ -5374,19 +5368,10 @@
         const st = game.cells[r][c];
         if (actionMode === "flag") {
           if (st === "open" || st === "exploded") return;
+          // Flagging is strictly a neutral player note — zero info leak, no gold, no combo
           if (st === "hidden") {
             game.cells[r][c] = "flagged";
             game.flaggedCount++;
-            if (game.puzzle.grid[r][c]) {
-              if (!game.rewardedFlag[r][c]) {
-                game.rewardedFlag[r][c] = true;
-                const g = addGold(10);
-                spawnFloatOnCell(r, c, `+${g}`, "gold");
-                bumpCombo(r, c);
-              }
-              const pos = getCellCenterInApp(r, c);
-              if (pos) FX.burst(pos.x, pos.y, "flag");
-            }
             Sound.flagOn();
             vibrate(15);
           } else if (st === "flagged") {
@@ -5396,9 +5381,8 @@
           }
           renderCell(r, c);
           updateHUD();
-          updateClueStates(true);
+          updateClueStates(false);
           saveActiveRun();
-          checkWin();
           return;
         }
 
@@ -5528,7 +5512,7 @@
         // Trap Disarmer passive: %30 chance per stack to avoid damage completely
         if (game.run.dodgeChance > 0 && Math.random() < game.run.dodgeChance) {
           updateHUD();
-          updateClueStates(true);
+          updateClueStates(false);
 
           Sound.hint();
           vibrate(25);
@@ -5541,7 +5525,6 @@
 
           showToast(t("toastDodged"));
           saveActiveRun();
-          checkWin();
           return;
         }
 
@@ -5552,7 +5535,7 @@
         if (game.run.shields > 0) {
           game.run.shields--;
           updateHUD();
-          updateClueStates(true);
+          updateClueStates(false);
 
           Sound.shieldBreak();
           vibrate([40, 30, 40]);
@@ -5569,14 +5552,13 @@
 
           showToast(t("toastShieldBreak"));
           saveActiveRun();
-          checkWin();
           return;
         }
 
         game.lives = Math.max(0, game.lives - 1);
         renderHearts(game.lives);
         updateHUD();
-        updateClueStates(true);
+        updateClueStates(false);
 
         Sound.explode();
         vibrate([40, 30, 40]);
@@ -5588,10 +5570,7 @@
         setTimeout(() => el.damageFlash.classList.remove("active"), 260);
 
         if (game.lives <= 0) finishGame(false);
-        else {
-          saveActiveRun();
-          checkWin();
-        }
+        else saveActiveRun();
       }
 
       function useLogicalHint() {
@@ -5609,6 +5588,7 @@
         Sound.hint();
         vibrate(18);
 
+        let openedSafe = false;
         if (hint.type === "wrong_flag") {
           game.cells[hint.r][hint.c] = "hidden";
           game.flaggedCount--;
@@ -5618,57 +5598,28 @@
         } else if (hint.type === "mine") {
           game.cells[hint.r][hint.c] = "flagged";
           game.flaggedCount++;
-          if (game.puzzle.grid[hint.r][hint.c] && !game.rewardedFlag[hint.r][hint.c]) {
-            game.rewardedFlag[hint.r][hint.c] = true;
-            const g = addGold(10);
-            spawnFloatOnCell(hint.r, hint.c, `+${g}`, "gold");
-          }
           renderCell(hint.r, hint.c);
           cellEls[hint.r][hint.c].classList.add("hint-pulse");
           showToast(t("toastHintMine", { reason: t(hint.reasonKey || "reasonSafe") }));
         } else {
           const res = revealSafeFlood(hint.r, hint.c, true);
+          openedSafe = res.opened > 0;
           cellEls[hint.r][hint.c].classList.add("hint-pulse");
           if (res.goldGained > 0) spawnFloatOnCell(hint.r, hint.c, `+${res.goldGained}`, "gold");
           showToast(t("toastHintSafe", { reason: t(hint.reasonKey || "reasonSafe") }));
         }
 
         updateHUD();
-        updateClueStates(true);
+        updateClueStates(openedSafe);
         saveActiveRun();
-        checkWin();
+        if (openedSafe) checkWin();
       }
 
       function checkWin() {
         if (game.status !== "playing") return;
         const N = game.size;
         const totalSafe = N * N - game.puzzle.totalMines;
-        const allSafeOpened = game.revealedSafe >= totalSafe;
-
-        let correctFlags = 0;
-        let wrongFlags = 0;
-        for (let r = 0; r < N; r++) {
-          for (let c = 0; c < N; c++) {
-            if (game.cells[r][c] === "flagged") {
-              if (game.puzzle.grid[r][c]) correctFlags++;
-              else wrongFlags++;
-            }
-          }
-        }
-        const allMinesMarked = (correctFlags + game.explodedCount === game.puzzle.totalMines) && wrongFlags === 0;
-
-        if (allSafeOpened || allMinesMarked) {
-          if (allMinesMarked && !allSafeOpened) {
-            for (let r = 0; r < N; r++) {
-              for (let c = 0; c < N; c++) {
-                if (!game.puzzle.grid[r][c] && game.cells[r][c] === "hidden") {
-                  game.cells[r][c] = "open";
-                  game.revealedSafe++;
-                  renderCell(r, c);
-                }
-              }
-            }
-          }
+        if (game.revealedSafe >= totalSafe) {
           finishGame(true);
         }
       }
