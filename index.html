@@ -2255,9 +2255,9 @@
       max-width: 60px;
       max-height: 60px;
       border-radius: 10px;
-      border: 1.5px solid rgba(125, 165, 230, 0.42);
-      border-top-color: rgba(226, 238, 255, 0.36);
-      border-bottom: 4px solid #080e1c;
+      border: 1.5px solid var(--cell-edge, rgba(125, 165, 230, 0.42));
+      border-top-color: var(--cell-hi, rgba(226, 238, 255, 0.36));
+      border-bottom: 4px solid var(--cell-under, #080e1c);
       background:
         repeating-linear-gradient(
           -45deg,
@@ -2266,7 +2266,7 @@
           transparent 2px,
           transparent 5px
         ),
-        linear-gradient(180deg, #334a73 0%, #223352 54%, #17243c 100%);
+        linear-gradient(180deg, var(--cell-top, #334a73) 0%, var(--cell-mid, #223352) 54%, var(--cell-bot, #17243c) 100%);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 2px rgba(0, 0, 0, 0.42);
       display: grid;
       place-items: center;
@@ -2274,7 +2274,7 @@
       position: relative;
       overflow: hidden;
       font-weight: 900;
-      font-size: clamp(16px, calc(var(--cell-size) * 0.5), 24px);
+      font-size: clamp(13px, calc(var(--cell-size) * 0.5), 24px);
       font-variant-numeric: tabular-nums;
       transition: transform 0.06s ease, border-bottom-width 0.06s ease;
       touch-action: none;
@@ -3121,6 +3121,54 @@
       flex-direction: column;
       gap: 9px;
       margin-top: 8px;
+    }
+
+    /* Expedition Roadmap (Planets sheet) */
+    .planet-card.is-active {
+      border-color: var(--planet-accent, var(--accent));
+      border-bottom-color: var(--planet-accent, var(--accent));
+      background: rgba(12, 22, 38, 0.96);
+      box-shadow: inset 0 0 0 1px var(--planet-accent, var(--accent));
+    }
+
+    .planet-card.is-done {
+      border-color: rgba(52, 211, 153, 0.5);
+      border-bottom-color: #065f46;
+    }
+
+    .planet-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .planet-status.st-active {
+      color: var(--planet-accent, var(--accent));
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--planet-accent, var(--accent));
+    }
+    .planet-status.st-done {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .planet-grid-range {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 2px 5px;
+      border-radius: 6px;
     }
 
     /* =========================================================
@@ -3996,6 +4044,118 @@
       border-color: rgba(71, 85, 105, 0.28);
       color: #475569;
     }
+
+    /* Per-planet console frame & key tints (GPU-free static paint) */
+    .board-frame[data-planet="buzul_03"] {
+      background:
+        radial-gradient(circle at 8px 8px, rgba(203, 213, 225, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(203, 213, 225, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(203, 213, 225, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(203, 213, 225, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #14202e 0%, #0a121c 55%, #05090f 100%);
+      border-color: rgba(186, 230, 253, 0.46);
+      border-top-color: rgba(241, 245, 249, 0.5);
+      border-bottom: 8px solid #0b1d2e;
+      --cell-top: #3d5f7d; --cell-mid: #2a455f; --cell-bot: #1a2e42;
+      --cell-edge: rgba(186, 230, 253, 0.42); --cell-hi: rgba(226, 240, 255, 0.4); --cell-under: #08131f;
+    }
+    .board-frame[data-planet="volkan_02"] {
+      background:
+        radial-gradient(circle at 8px 8px, rgba(251, 146, 60, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(251, 146, 60, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(251, 146, 60, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(251, 146, 60, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #231210 0%, #140a08 55%, #090403 100%);
+      border-color: rgba(251, 146, 60, 0.52);
+      border-top-color: rgba(254, 215, 170, 0.42);
+      border-bottom: 8px solid #2a0e05;
+      --cell-top: #6b3a28; --cell-mid: #4a2619; --cell-bot: #301710;
+      --cell-edge: rgba(251, 146, 60, 0.45); --cell-hi: rgba(254, 215, 170, 0.36); --cell-under: #140704;
+    }
+    .board-frame[data-planet="col_04"] {
+      background:
+        radial-gradient(circle at 8px 8px, rgba(251, 191, 36, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(251, 191, 36, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(251, 191, 36, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(251, 191, 36, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #231a0b 0%, #140e06 55%, #0a0703 100%);
+      border-color: rgba(251, 191, 36, 0.48);
+      border-top-color: rgba(254, 243, 199, 0.42);
+      border-bottom: 8px solid #3a1d07;
+      --cell-top: #7a5a28; --cell-mid: #583f1c; --cell-bot: #3a2a12;
+      --cell-edge: rgba(251, 191, 36, 0.42); --cell-hi: rgba(254, 243, 199, 0.34); --cell-under: #1a1005;
+    }
+    .board-frame[data-planet].mode-flag {
+      border-color: rgba(245, 158, 11, 0.68);
+      border-top-color: rgba(253, 224, 71, 0.55);
+      border-bottom-color: #3b1404;
+    }
+    html[data-theme="light"] .board-frame[data-planet="buzul_03"] {
+      background:
+        radial-gradient(circle at 8px 8px, rgba(71, 85, 105, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(71, 85, 105, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(71, 85, 105, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(71, 85, 105, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #E4EBF0 0%, #D1DCE5 100%);
+      border-color: #94A3B8;
+      border-top-color: #FFFFFF;
+      border-bottom: 8px solid #64748B;
+    }
+    html[data-theme="light"] .board-frame[data-planet="volkan_02"] {
+      background:
+        radial-gradient(circle at 8px 8px, rgba(124, 45, 18, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(124, 45, 18, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(124, 45, 18, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(124, 45, 18, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #EBDDD3 0%, #DDC9BA 100%);
+      border-color: #C2410C;
+      border-top-color: #FFEDD5;
+      border-bottom: 8px solid #9A3412;
+    }
+    html[data-theme="light"] .board-frame[data-planet="col_04"] {
+      background:
+        radial-gradient(circle at 8px 8px, rgba(120, 53, 15, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(120, 53, 15, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(120, 53, 15, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(120, 53, 15, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #EEE3C9 0%, #E0D1AA 100%);
+      border-color: #B45309;
+      border-top-color: #FEF3C7;
+      border-bottom: 8px solid #92400E;
+    }
+    html[data-theme="light"] .board-frame[data-planet].mode-flag {
+      border-color: #D97706;
+      border-top-color: #FDE68A;
+      border-bottom-color: #92400E;
+    }
+    html[data-theme="light"] .planet-card.is-active {
+      background: #FBF9F5;
+      box-shadow: inset 0 0 0 1px var(--planet-accent, #0369A1);
+    }
+    html[data-theme="light"] .planet-card.is-done {
+      background: #F1F5EE;
+      border-color: rgba(5, 150, 105, 0.5);
+      border-bottom-color: #047857;
+    }
+    html[data-theme="light"] .planet-status.st-done {
+      color: #047857;
+      background: rgba(5, 150, 105, 0.12);
+      border-color: rgba(5, 150, 105, 0.5);
+    }
+    html[data-theme="light"] .planet-status.st-active {
+      color: #0F172A;
+      background: rgba(2, 132, 199, 0.1);
+    }
+    html[data-theme="light"] .planet-grid-range {
+      color: #334155;
+      background: rgba(71, 85, 105, 0.1);
+      border-color: rgba(71, 85, 105, 0.3);
+    }
+    html[data-theme="light"] .planet-lock-pill {
+      color: #475569;
+      background: rgba(71, 85, 105, 0.1);
+      border-color: rgba(71, 85, 105, 0.3);
+    }
   </style>
 </head>
 <body>
@@ -4748,14 +4908,24 @@
           enterDungeon: "DEPLOY: AQUA-01",
           enterDungeonSub: "Sector 01/30 · {s}×{s} Defusal Terminal",
           continueRun: "RESUME MISSION",
-          continueRunSub: "AQUA-01 · Sec {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g}G",
+          continueRunSub: "{p} · Sec {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g}G",
           newGameBtn: "New Mission (Sector 01)",
           navPlanets: "Planets",
-          planetsTitle: "Planetary Missions",
+          planetsTitle: "Expedition Route",
           planetComingSoon: "COMING SOON",
           planetDeploy: "DEPLOY / PLAY",
           planetResume: "RESUME MISSION",
           planetRescued: "RESCUED",
+          planetNextBtn: "NEXT PLANET",
+          planetSavedDescNext: "FINAL MINE DISARMED — {code} is safe! Next target: {next}. Your gold, hints, cards and upgrades carry over.",
+          expeditionCompleteTitle: "ALL PLANETS RESCUED",
+          expeditionCompleteDesc: "Every final mine is disarmed — AQUA-01, BUZUL-03, VOLKAN-02 and ÇÖL-04 are safe. {g} Gold collected.",
+          newExpedition: "New Expedition (AQUA-01)",
+          planetActive: "ACTIVE",
+          planetNext: "NEXT",
+          planetLocked: "LOCKED",
+          planetContinue: "CONTINUE",
+          planetToastEntered: "Entering {code} · {name}",
           diffEasy: "CHILL",
           diffMedium: "MEDIUM",
           diffHard: "HARD",
@@ -4822,7 +4992,7 @@
           planetSavedTitle: "PLANET SAVED!",
           planetSavedDesc: "FINAL MINE DISARMED — {code} ({t}/{t}) is safe! Total {g} Gold collected.",
           planetSavedContinue: "Continue Endless (Sector 31+)",
-          tagDungeon: "AQUA-01 · DEFUSAL TERMINAL",
+          tagDungeon: "{p} · DEFUSAL TERMINAL",
           tagDaily: "DAILY PUZZLE",
           tagEndless: "FREE PLAY",
           modeDig: "DIG",
@@ -4929,7 +5099,7 @@
           helpCtlTapKey: "TAP / LEFT-CLICK",
           helpBriefTitle: "MISSION BRIEFING // HOW TO PLAY",
           helpGoalTitle: "Mission Objective",
-          helpGoalBody: "Clear <kbd>SECTOR 30/30</kbd> on the planet and disarm the final core mine to <strong>rescue it</strong>. After that, dive into Endless depth.",
+          helpGoalBody: "Clear <kbd>SECTOR 30/30</kbd> on a planet and disarm its final core mine to <strong>rescue it</strong>. Then travel to the next planet — rescue all four.",
           helpControlsTitle: "Gameplay & Controls",
           helpControlsBody: "Pick <kbd class='k-accent'>DIG</kbd> or <kbd>FLAG / DEFUSE</kbd> mode (drag to paint). Row/column <strong>Nonogram</strong> clues give mine-block lengths; opened tiles show <strong>neighbor mine counts</strong>. Solved lines dim &amp; seal.",
           helpHintTitle: "Hint Economy",
@@ -4937,9 +5107,9 @@
           helpCardsTitle: "Cards, Rarity & Upgrades",
           helpCardsBody: "Each cleared sector offers 1 of 3 cards. Safe-dig <strong>combos</strong> earn permanent gold to spend on menu <strong>Upgrades</strong>.",
           helpPlanetsTitle: "Planets & Difficulty",
-          helpPlanetsBody: "Every planet sets its own grid, mine density and gold multiplier. <kbd class='k-accent'>AQUA-01</kbd> is chill: starts <kbd>4×4</kbd>, grows to <kbd>6×6</kbd>. Harder planets are locked for now.",
+          helpPlanetsBody: "Each run is a 4-planet expedition: <kbd class='k-accent'>AQUA-01</kbd> → <kbd>BUZUL-03</kbd> → <kbd>VOLKAN-02</kbd> → <kbd>ÇÖL-04</kbd>. Every planet has 30 sectors with its own grid, mine density and gold multiplier. Gold, hints and cards carry over.",
           helpCheckpointTitle: "Checkpoint & Progress",
-          helpCheckpointBody: "Buy one <kbd class='k-gold'>Checkpoint</kbd> per run with gold. If you fall, you respawn on that sector instead of <kbd>SECTOR 01</kbd>. Gold and per-planet records are kept.",
+          helpCheckpointBody: "Buy one <kbd class='k-gold'>Checkpoint</kbd> per run with gold. If you fall, you respawn on that sector instead of <kbd>SECTOR 01</kbd>. Moving to a new planet retires an unused one.",
           btnGotIt: "Got It",
           months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
           lore: {
@@ -4963,6 +5133,23 @@
               "Silence hums beyond the core.",
               "No chart reaches this deep."
             ]
+          },
+          loreBy: {
+            buzul_03: {
+              surface: ["Frost creeps across the grid.", "Breath fogs in the cold."],
+              mid: ["Ice groans beneath your feet.", "Cryo lines flicker, barely holding."],
+              core: ["The frozen core is waking.", "Silent ice hides armed mines."]
+            },
+            volkan_02: {
+              surface: ["Ash drifts over warm metal.", "The ground hums with heat."],
+              mid: ["Magma glows beyond the walls.", "Every vent could erupt."],
+              core: ["The caldera heart is near.", "Molten mines wait below."]
+            },
+            col_04: {
+              surface: ["Sand scours the old terminal.", "Dunes hide buried mines."],
+              mid: ["Heat shimmers over the grid.", "Wind erases every footprint."],
+              core: ["The last mine sleeps here.", "Final dunes, final defusal."]
+            }
           },
           cards: {
             iron_shield: { title: "Iron Shield", desc: "Grants +1 Shield (blocks a mine hit).", meta: (r) => `Shield: ${r.shields} → ${r.shields + 1}` },
@@ -5004,14 +5191,24 @@
           enterDungeon: "GÖREVE BAŞLA: AQUA-01",
           enterDungeonSub: "Sektör 01/30 · {s}×{s} İmha Terminali",
           continueRun: "GÖREVE DEVAM ET",
-          continueRunSub: "AQUA-01 · Sek {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g} Altın",
+          continueRunSub: "{p} · Sek {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g} Altın",
           newGameBtn: "Yeni Görev (Sektör 01)",
           navPlanets: "Gezegenler",
-          planetsTitle: "Gezegen Görevleri",
+          planetsTitle: "Sefer Rotası",
           planetComingSoon: "YAKINDA",
           planetDeploy: "GİRİŞ / OYNA",
           planetResume: "GÖREVE DEVAM ET",
           planetRescued: "KURTARILDI",
+          planetNextBtn: "SONRAKİ GEZEGENE GEÇ",
+          planetSavedDescNext: "SON MAYIN İMHA EDİLDİ — {code} güvende! Sıradaki hedef: {next}. Altın, ipucu, kart ve yükseltmelerin yeni gezegene taşınır.",
+          expeditionCompleteTitle: "TÜM GEZEGENLER KURTARILDI",
+          expeditionCompleteDesc: "Dört gezegenin de son mayını imha edildi — AQUA-01, BUZUL-03, VOLKAN-02 ve ÇÖL-04 güvende. {g} Altın topladın.",
+          newExpedition: "Yeni Sefer (AQUA-01)",
+          planetActive: "AKTİF",
+          planetNext: "SIRADAKİ",
+          planetLocked: "KİLİTLİ",
+          planetContinue: "DEVAM ET",
+          planetToastEntered: "{code} · {name} bölgesine girildi",
           diffEasy: "KOLAY",
           diffMedium: "ORTA",
           diffHard: "ZOR",
@@ -5078,7 +5275,7 @@
           planetSavedTitle: "GEZEGEN KURTARILDI!",
           planetSavedDesc: "SON MAYIN İMHA EDİLDİ — {code} ({t}/{t}) tamamen güvenli! {g} Altın toplandı.",
           planetSavedContinue: "Sonsuz Modda Devam Et (Sektör 31+)",
-          tagDungeon: "AQUA-01 · İMHA TERMİNALİ",
+          tagDungeon: "{p} · İMHA TERMİNALİ",
           tagDaily: "GÜNLÜK BULMACA",
           tagEndless: "SERBEST OYUN",
           modeDig: "AÇ",
@@ -5185,7 +5382,7 @@
           helpCtlTapKey: "DOKUN / SOL TIK",
           helpBriefTitle: "GÖREV BRİFİNGİ // NASIL OYNANIR",
           helpGoalTitle: "Amaç",
-          helpGoalBody: "Gezegendeki <kbd>SEKTÖR 30/30</kbd>'u temizle ve son çekirdek mayını imha edip <strong>gezegeni kurtar</strong>. Sonrasında Sonsuz derinliğe dal.",
+          helpGoalBody: "Bir gezegende <kbd>SEKTÖR 30/30</kbd>'u temizle ve son çekirdek mayını imha ederek <strong>gezegeni kurtar</strong>. Sonra sıradaki gezegene geç; dördünü de kurtar.",
           helpControlsTitle: "Oynanış & Kontroller",
           helpControlsBody: "<kbd class='k-accent'>AÇ</kbd> veya <kbd>BAYRAK / DEFUSE</kbd> modunu seç (sürükleyerek boya). Satır/sütun <strong>Nonogram</strong> ipuçları mayın blok uzunluğunu verir; açılan kareler <strong>komşu mayın sayısını</strong> gösterir. Çözülen çizgiler solar ve mühürlenir.",
           helpHintTitle: "İpucu Ekonomisi",
@@ -5193,9 +5390,9 @@
           helpCardsTitle: "Kartlar, Nadirlik & Yükseltmeler",
           helpCardsBody: "Her temizlenen sektörde 3 karttan 1'ini seçersin. Güvenli kare <strong>kombolarıyla</strong> kalıcı altın kazan, menüdeki <strong>Yükseltmeler</strong>'de harca.",
           helpPlanetsTitle: "Gezegenler & Zorluk",
-          helpPlanetsBody: "Her gezegenin kendi tahta boyutu, mayın yoğunluğu ve altın çarpanı vardır. <kbd class='k-accent'>AQUA-01</kbd> rahattır: <kbd>4×4</kbd> başlar, <kbd>6×6</kbd>'ya büyür. Zor gezegenler şimdilik kilitli.",
+          helpPlanetsBody: "Her run 4 gezegenlik bir seferdir: <kbd class='k-accent'>AQUA-01</kbd> → <kbd>BUZUL-03</kbd> → <kbd>VOLKAN-02</kbd> → <kbd>ÇÖL-04</kbd>. Her gezegen 30 sektördür; kendi tahta boyutu, mayın yoğunluğu ve altın çarpanı vardır. Altın, ipucu ve kartlar taşınır.",
           helpCheckpointTitle: "Checkpoint & İlerleme",
-          helpCheckpointBody: "Koşu başına altınla bir <kbd class='k-gold'>Checkpoint</kbd> alabilirsin. Düşersen <kbd>SEKTÖR 01</kbd> yerine o sektörde yeniden doğarsın. Altınların ve gezegen rekorların korunur.",
+          helpCheckpointBody: "Koşu başına altınla bir <kbd class='k-gold'>Checkpoint</kbd> alabilirsin. Düşersen <kbd>SEKTÖR 01</kbd> yerine o sektörde yeniden doğarsın. Yeni gezegene geçince kullanılmamış checkpoint kapanır.",
           btnGotIt: "Anladım",
           months: ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
           lore: {
@@ -5219,6 +5416,23 @@
               "Çekirdeğin ötesinde sessizlik uğulduyor.",
               "Hiçbir harita bu kadar derine inmez."
             ]
+          },
+          loreBy: {
+            buzul_03: {
+              surface: ["Izgaranın üstüne kırağı çöküyor.", "Soğukta nefesin buğulanıyor."],
+              mid: ["Buz ayaklarının altında inliyor.", "Kriyo hatları titreyerek dayanıyor."],
+              core: ["Donmuş çekirdek uyanıyor.", "Sessiz buz, kurulu mayınları saklıyor."]
+            },
+            volkan_02: {
+              surface: ["Küller sıcak metalin üstünde süzülüyor.", "Zemin ısıdan uğulduyor."],
+              mid: ["Duvarların ardında magma parlıyor.", "Her havalandırma patlayabilir."],
+              core: ["Kalderanın kalbi yakın.", "Erimiş mayınlar aşağıda bekliyor."]
+            },
+            col_04: {
+              surface: ["Kum eski terminali aşındırıyor.", "Kumullar gömülü mayınları saklıyor."],
+              mid: ["Izgaranın üstünde sıcak titreşiyor.", "Rüzgar her ayak izini siliyor."],
+              core: ["Son mayın burada uyuyor.", "Son kumullar, son imha."]
+            }
           },
           cards: {
             iron_shield: { title: "Demir Kalkan", desc: "+1 Kalkan verir (mayından korur).", meta: (r) => `Kalkan: ${r.shields} → ${r.shields + 1}` },
@@ -5672,6 +5886,7 @@
             goldMultiplier: 1.0
           },
           bgEffect: "ocean_rain_bubbles",
+          telemetry: { ok: "SONAR_SYNC: OK", mid: "PRESSURE: RISING", core: "CORE_ARMED: HIGH" },
           accent: "#22d3ee",
           accentSoft: "rgba(34, 211, 238, 0.34)",
           iconBg: "rgba(34, 211, 238, 0.16)",
@@ -5690,31 +5905,6 @@
           }
         },
         {
-          id: "volkan_02",
-          code: "VOLKAN-02",
-          nameKey: "planetVolkanName",
-          themeKey: "planetVolkanTheme",
-          totalSectors: 30,
-          baseGridSize: 6,
-          maxGridSize: 8,
-          locked: true,
-          difficulty: {
-            tier: "hard",
-            labelKey: "diffHard",
-            mineRatioMin: 0.32,
-            mineRatioMax: 0.42,
-            gridSizeBonus: 0,
-            goldMultiplier: 1.5
-          },
-          bgEffect: "embers",
-          accent: "#fb923c",
-          accentSoft: "rgba(251, 146, 60, 0.32)",
-          iconBg: "rgba(251, 146, 60, 0.16)",
-          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.6 4-2 6-2 9a4 4 0 0 0 8 0c0-2-1-4-2-5 0 2-1.2 3-2 3 1-3 0-5.5-2-7zM6 13a6 6 0 1 0 12 0c0-3-2-5.5-3-7 .5 2.5-.5 4-1.5 4.5C13 7 11 4.5 10.5 2 8 5.5 6 8.5 6 13z"/></svg>`,
-          paletteDark: null,
-          paletteLight: null
-        },
-        {
           id: "buzul_03",
           code: "BUZUL-03",
           nameKey: "planetBuzulName",
@@ -5722,22 +5912,71 @@
           totalSectors: 30,
           baseGridSize: 5,
           maxGridSize: 7,
-          locked: true,
+          locked: false,
           difficulty: {
             tier: "medium",
             labelKey: "diffMedium",
-            mineRatioMin: 0.24,
-            mineRatioMax: 0.34,
+            mineRatioMin: 0.18,
+            mineRatioMax: 0.26,
             gridSizeBonus: 0,
             goldMultiplier: 1.25
           },
           bgEffect: "frost",
+          telemetry: { ok: "CRYO_LINK: OK", mid: "FROST: SPREADING", core: "CORE_FROZEN: HIGH" },
+          sparkColors: ["#7dd3fc", "#bae6fd", "#e0f2fe", "#a5b4fc"],
           accent: "#7dd3fc",
           accentSoft: "rgba(125, 211, 252, 0.32)",
           iconBg: "rgba(125, 211, 252, 0.16)",
           icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>`,
-          paletteDark: null,
-          paletteLight: null
+          paletteDark: {
+            surface: { bgTop: "#0c1b2c", bgBot: "#060f1b", accent: "#7dd3fc", soft: "rgba(125, 211, 252, 0.32)", rain: "rgba(226, 240, 255, 0.34)", bubble: "rgba(186, 230, 253, 0.34)" },
+            mid    : { bgTop: "#0a1626", bgBot: "#050c17", accent: "#93c5fd", soft: "rgba(147, 197, 253, 0.34)", rain: "rgba(219, 234, 254, 0.30)", bubble: "rgba(165, 200, 250, 0.32)" },
+            core   : { bgTop: "#08111f", bgBot: "#03070f", accent: "#a5b4fc", soft: "rgba(165, 180, 252, 0.36)", rain: "rgba(224, 231, 255, 0.28)", bubble: "rgba(165, 180, 252, 0.34)" },
+            endless: { bgTop: "#0b1220", bgBot: "#04070e", accent: "#cbd5e1", soft: "rgba(203, 213, 225, 0.34)", rain: "rgba(241, 245, 249, 0.28)", bubble: "rgba(203, 213, 225, 0.32)" }
+          },
+          paletteLight: {
+            surface: { bgTop: "#E7EEF2", bgBot: "#D5E2EA", accent: "#0369A1", soft: "rgba(3, 105, 161, 0.24)", rain: "rgba(71, 107, 140, 0.28)", bubble: "rgba(71, 107, 140, 0.32)" },
+            mid    : { bgTop: "#E0E8EE", bgBot: "#CBDAE4", accent: "#1D4ED8", soft: "rgba(29, 78, 216, 0.22)", rain: "rgba(51, 85, 130, 0.28)", bubble: "rgba(51, 85, 130, 0.32)" },
+            core   : { bgTop: "#D9E2EC", bgBot: "#C2D0DE", accent: "#4338CA", soft: "rgba(67, 56, 202, 0.22)", rain: "rgba(55, 65, 140, 0.26)", bubble: "rgba(67, 56, 202, 0.30)" },
+            endless: { bgTop: "#E2E8F0", bgBot: "#CBD5E1", accent: "#475569", soft: "rgba(71, 85, 105, 0.22)", rain: "rgba(71, 85, 105, 0.26)", bubble: "rgba(71, 85, 105, 0.30)" }
+          }
+        },
+        {
+          id: "volkan_02",
+          code: "VOLKAN-02",
+          nameKey: "planetVolkanName",
+          themeKey: "planetVolkanTheme",
+          totalSectors: 30,
+          baseGridSize: 6,
+          maxGridSize: 8,
+          locked: false,
+          difficulty: {
+            tier: "hard",
+            labelKey: "diffHard",
+            mineRatioMin: 0.21,
+            mineRatioMax: 0.3,
+            gridSizeBonus: 0,
+            goldMultiplier: 1.5
+          },
+          bgEffect: "embers",
+          telemetry: { ok: "MAGMA_SYNC: OK", mid: "HEAT: RISING", core: "CORE_MOLTEN: HIGH" },
+          sparkColors: ["#fb923c", "#f97316", "#fbbf24", "#ef4444"],
+          accent: "#fb923c",
+          accentSoft: "rgba(251, 146, 60, 0.32)",
+          iconBg: "rgba(251, 146, 60, 0.16)",
+          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.6 4-2 6-2 9a4 4 0 0 0 8 0c0-2-1-4-2-5 0 2-1.2 3-2 3 1-3 0-5.5-2-7zM6 13a6 6 0 1 0 12 0c0-3-2-5.5-3-7 .5 2.5-.5 4-1.5 4.5C13 7 11 4.5 10.5 2 8 5.5 6 8.5 6 13z"/></svg>`,
+          paletteDark: {
+            surface: { bgTop: "#1a0d0a", bgBot: "#0a0504", accent: "#fb923c", soft: "rgba(251, 146, 60, 0.34)", rain: "rgba(251, 146, 60, 0.55)", bubble: "rgba(248, 113, 113, 0.40)" },
+            mid    : { bgTop: "#1d0b08", bgBot: "#090303", accent: "#f97316", soft: "rgba(249, 115, 22, 0.36)", rain: "rgba(249, 115, 22, 0.55)", bubble: "rgba(239, 68, 68, 0.40)" },
+            core   : { bgTop: "#200806", bgBot: "#080202", accent: "#ef4444", soft: "rgba(239, 68, 68, 0.38)", rain: "rgba(248, 113, 113, 0.52)", bubble: "rgba(251, 146, 60, 0.42)" },
+            endless: { bgTop: "#1a0710", bgBot: "#070205", accent: "#f43f5e", soft: "rgba(244, 63, 94, 0.38)", rain: "rgba(251, 113, 133, 0.50)", bubble: "rgba(251, 146, 60, 0.40)" }
+          },
+          paletteLight: {
+            surface: { bgTop: "#F0E5DB", bgBot: "#E6D2C3", accent: "#C2410C", soft: "rgba(194, 65, 12, 0.24)", rain: "rgba(194, 65, 12, 0.34)", bubble: "rgba(185, 28, 28, 0.28)" },
+            mid    : { bgTop: "#ECDDD1", bgBot: "#E0C8B6", accent: "#9A3412", soft: "rgba(154, 52, 18, 0.24)", rain: "rgba(154, 52, 18, 0.34)", bubble: "rgba(185, 28, 28, 0.28)" },
+            core   : { bgTop: "#E8D5C8", bgBot: "#DABBA8", accent: "#B91C1C", soft: "rgba(185, 28, 28, 0.24)", rain: "rgba(185, 28, 28, 0.32)", bubble: "rgba(194, 65, 12, 0.30)" },
+            endless: { bgTop: "#EBD6D8", bgBot: "#DDBFC4", accent: "#BE123C", soft: "rgba(190, 18, 60, 0.22)", rain: "rgba(190, 18, 60, 0.30)", bubble: "rgba(194, 65, 12, 0.28)" }
+          }
         },
         {
           id: "col_04",
@@ -5747,28 +5986,51 @@
           totalSectors: 30,
           baseGridSize: 7,
           maxGridSize: 9,
-          locked: true,
+          locked: false,
           difficulty: {
             tier: "extreme",
             labelKey: "diffExtreme",
-            mineRatioMin: 0.38,
-            mineRatioMax: 0.48,
+            mineRatioMin: 0.24,
+            mineRatioMax: 0.33,
             gridSizeBonus: 0,
             goldMultiplier: 2.0
           },
           bgEffect: "sandstorm",
+          telemetry: { ok: "DUNE_SYNC: OK", mid: "SANDSTORM: RISING", core: "CORE_SCORCH: HIGH" },
+          sparkColors: ["#fbbf24", "#f59e0b", "#fde68a", "#ea580c"],
           accent: "#fbbf24",
           accentSoft: "rgba(251, 191, 36, 0.32)",
           iconBg: "rgba(251, 191, 36, 0.16)",
           icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>`,
-          paletteDark: null,
-          paletteLight: null
+          paletteDark: {
+            surface: { bgTop: "#1c1507", bgBot: "#0c0803", accent: "#fbbf24", soft: "rgba(251, 191, 36, 0.34)", rain: "rgba(251, 191, 36, 0.26)", bubble: "rgba(253, 230, 138, 0.30)" },
+            mid    : { bgTop: "#1b1006", bgBot: "#0b0702", accent: "#f59e0b", soft: "rgba(245, 158, 11, 0.36)", rain: "rgba(245, 158, 11, 0.26)", bubble: "rgba(252, 211, 77, 0.30)" },
+            core   : { bgTop: "#180c05", bgBot: "#080402", accent: "#ea580c", soft: "rgba(234, 88, 12, 0.38)", rain: "rgba(251, 146, 60, 0.26)", bubble: "rgba(253, 186, 116, 0.30)" },
+            endless: { bgTop: "#1a1008", bgBot: "#0a0604", accent: "#fdba74", soft: "rgba(253, 186, 116, 0.36)", rain: "rgba(253, 186, 116, 0.24)", bubble: "rgba(254, 215, 170, 0.28)" }
+          },
+          paletteLight: {
+            surface: { bgTop: "#F1E8D4", bgBot: "#E7D8B5", accent: "#B45309", soft: "rgba(180, 83, 9, 0.24)", rain: "rgba(146, 64, 14, 0.30)", bubble: "rgba(180, 83, 9, 0.32)" },
+            mid    : { bgTop: "#EEDFC4", bgBot: "#E2CDA2", accent: "#92400E", soft: "rgba(146, 64, 14, 0.24)", rain: "rgba(146, 64, 14, 0.30)", bubble: "rgba(146, 64, 14, 0.32)" },
+            core   : { bgTop: "#EAD6B8", bgBot: "#DBBF96", accent: "#9A3412", soft: "rgba(154, 52, 18, 0.24)", rain: "rgba(154, 52, 18, 0.30)", bubble: "rgba(154, 52, 18, 0.32)" },
+            endless: { bgTop: "#EDDCC6", bgBot: "#DFC6A4", accent: "#7C2D12", soft: "rgba(124, 45, 18, 0.22)", rain: "rgba(124, 45, 18, 0.28)", bubble: "rgba(124, 45, 18, 0.30)" }
+          }
         }
       ];
 
       function getActivePlanet() {
         const pid = (typeof game !== "undefined" && game.run && game.run.planetId) ? game.run.planetId : "aqua_01";
         return PLANETS.find(p => p.id === pid && !p.locked) || PLANETS[0];
+      }
+
+      // Expedition chain helpers: PLANETS array order IS the run order (AQUA-01 -> BUZUL-03 -> VOLKAN-02 -> COL-04)
+      function getPlanetIndex(planetId) {
+        const i = PLANETS.findIndex(p => p.id === planetId);
+        return i < 0 ? 0 : i;
+      }
+
+      function getNextPlanet(planetId) {
+        const next = PLANETS[getPlanetIndex(planetId) + 1];
+        return next && !next.locked ? next : null;
       }
 
       // Progressive depth tier inside the active planet (Sectors 1-10 Surface, 11-20 Mid-Depth, 21-30 Core, 31+ Endless)
@@ -6807,6 +7069,8 @@
           floor: 1,
           shields: 0,
           pendingPlanetVictory: false,
+          pendingPlanetAdvance: false,
+          expeditionComplete: false,
           gold: 0,
           goldMultiplier: 1.0,
           greedyStacks: 0,
@@ -7058,16 +7322,17 @@
         toastTimer = setTimeout(() => el.gameToast.classList.remove("visible"), durationMs);
       }
 
-      function getFloorLore(targetFloor) {
+      function getFloorLore(targetFloor, planet = getActivePlanet()) {
         // Show on ocean depth tier transitions (1, 11, 21, 31) or every 3rd sector
         const isDepthEntry = targetFloor === 1 || targetFloor === 11 || targetFloor === 21 || targetFloor === 31;
         if (!isDepthEntry && targetFloor % 3 !== 0) return null;
 
         const dict = I18N[getLang()] || I18N.en;
-        const loreBank = dict.lore || I18N.en.lore;
+        const planetLore = (dict.loreBy && dict.loreBy[planet.id]) || (I18N.en.loreBy && I18N.en.loreBy[planet.id]) || null;
+        const loreBank = planetLore || dict.lore || I18N.en.lore;
         const zone = getRegionForFloor(targetFloor);
 
-        const list = loreBank[zone] || loreBank.surface;
+        const list = loreBank[zone] || loreBank.core || loreBank.surface;
         if (!list || !list.length) return null;
         if (isDepthEntry) return list[0];
         const idx = Math.floor(targetFloor / 3) % list.length;
@@ -7111,6 +7376,7 @@
           (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null)
         ));
         if (!game.puzzle) return;
+        if (game.run && game.run.expeditionComplete) return;
         if (!hasPendingRevive && (game.status === "lost" || game.lives <= 0)) return;
         try {
           const payload = {
@@ -7259,19 +7525,7 @@
         }
         if (game.status === "won") {
           if (game.run.pendingPlanetVictory) {
-            const activePlanet = getActivePlanet();
-            el.endStarsRow.style.display = "none";
-            el.endRecordPill.style.display = "none";
-            el.endBadge.className = "modal-badge win";
-            el.endBadge.innerHTML = ICONS.trophy;
-            el.endTitle.textContent = t("planetSavedTitle");
-            el.endDesc.textContent = t("planetSavedDesc", { code: activePlanet.code, t: activePlanet.totalSectors, g: game.run.gold });
-            el.statTime.textContent = formatTime(game.seconds);
-            el.statLives.textContent = `${activePlanet.totalSectors}/${activePlanet.totalSectors}`;
-            el.statMines.textContent = `${save.gold || 0}G`;
-            el.btnEndPrimary.textContent = t("planetSavedContinue");
-            el.resultBannerText.textContent = `${activePlanet.code} · ${t("planetSavedTitle")}`;
-            el.btnBannerAction.textContent = t("planetSavedContinue");
+            applyPlanetVictoryTexts();
             el.endOverlay.classList.add("visible");
           } else {
             el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold });
@@ -7290,10 +7544,11 @@
         const fl = (game.run && game.run.floor) ? game.run.floor : 1;
         const depthTier = getRegionForFloor(fl);
         const depthM = fl * 80 + 40;
-        let syncStatus = "SONAR_SYNC: OK";
-        if (depthTier === "endless") syncStatus = "ABYSS_LINK: DEEP";
-        else if (depthTier === "core") syncStatus = "CORE_ARMED: HIGH";
-        else if (depthTier === "mid") syncStatus = "PRESSURE: RISING";
+        const tel = planet.telemetry || {};
+        let syncStatus = tel.ok || "SONAR_SYNC: OK";
+        if (depthTier === "endless") syncStatus = tel.core || "ABYSS_LINK: DEEP";
+        else if (depthTier === "core") syncStatus = tel.core || "CORE_ARMED: HIGH";
+        else if (depthTier === "mid") syncStatus = tel.mid || "PRESSURE: RISING";
         if (game.lives === 1 && game.status === "playing") {
           syncStatus = "HULL_CRIT: 01HP";
         }
@@ -7329,7 +7584,10 @@
           root.setProperty("--zone-color", pal.accent);
           root.setProperty("--zone-soft", pal.soft);
         }
-        if (el.boardFrame) el.boardFrame.setAttribute("data-region", depthTier);
+        if (el.boardFrame) {
+          el.boardFrame.setAttribute("data-region", depthTier);
+          el.boardFrame.setAttribute("data-planet", planet.id);
+        }
         if (el.regionTag) el.regionTag.textContent = getRegionLabel(depthTier);
         if (typeof BgSwirl !== "undefined") BgSwirl.setFloor(floor);
         updatePlanetProgressBar();
@@ -7348,7 +7606,7 @@
           el.gameModeTag.textContent = t("tagEndless");
           el.gameLevelName.textContent = `${sectorTitle} · ${game.size}×${game.size}`;
         } else {
-          el.gameModeTag.textContent = t("tagDungeon");
+          el.gameModeTag.textContent = t("tagDungeon", { p: planet.code });
           el.gameLevelName.textContent = `${sectorTitle} · ${game.size}×${game.size}`;
         }
       }
@@ -7407,12 +7665,7 @@
           }
           if (game.status === "won") {
             if (game.run.pendingPlanetVictory) {
-              const activePlanet = getActivePlanet();
-              el.endTitle.textContent = t("planetSavedTitle");
-              el.endDesc.textContent = t("planetSavedDesc", { code: activePlanet.code, t: activePlanet.totalSectors, g: game.run.gold });
-              el.btnEndPrimary.textContent = t("planetSavedContinue");
-              el.resultBannerText.textContent = `${activePlanet.code} · ${t("planetSavedTitle")}`;
-              el.btnBannerAction.textContent = t("planetSavedContinue");
+              applyPlanetVictoryTexts();
             } else {
               el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold });
               el.btnBannerAction.textContent = t("pickCard");
@@ -7453,10 +7706,11 @@
         const savedRun = loadActiveRun();
         if (savedRun) {
           const rf = (savedRun.run && savedRun.run.floor) || 1;
+          const rp = PLANETS[getPlanetIndex(savedRun.run && savedRun.run.planetId)];
           const rs = (savedRun.run && savedRun.run.shields) || 0;
           const rm = savedRun.maxLives || MAX_LIVES;
           el.homePlayTitle.textContent = t("continueRun");
-          el.homePlaySub.textContent = t("continueRunSub", { f: rf, s: savedRun.size, l: savedRun.lives, m: rm, sh: rs, g: save.gold || 0 });
+          el.homePlaySub.textContent = t("continueRunSub", { p: rp.code, f: rf, s: savedRun.size, l: savedRun.lives, m: rm, sh: rs, g: save.gold || 0 });
           el.btnHomeNewRun.style.display = "";
         } else {
           const activeP = PLANETS[0];
@@ -7470,10 +7724,8 @@
         el.homeUpgradesSub.textContent = t("upgradesCardSub", { cur: upgCur, max: upgMax });
 
         if (el.homePlanetsSub) {
-          const activeP = PLANETS[0];
-          const pRec = getPlanetRecord(activeP.id);
-          const bestCleared = Math.min(activeP.totalSectors, pRec.clearedSectors || 0);
-          el.homePlanetsSub.textContent = `${activeP.code} · ${String(bestCleared).padStart(2, "0")}/${activeP.totalSectors}`;
+          const road = getExpeditionRoadmap();
+          el.homePlanetsSub.textContent = `${road.planet.code} · ${String(road.cleared).padStart(2, "0")}/${road.planet.totalSectors}`;
         }
 
         const todayKey = getTodayKey();
@@ -7520,23 +7772,46 @@
         }
       }
 
+      // Active expedition state used by Home + Planets sheet
+      function getExpeditionRoadmap() {
+        const savedRun = loadActiveRun();
+        const isRogue = Boolean(savedRun && savedRun.kind === "roguelike" && savedRun.run);
+        const idx = isRogue ? getPlanetIndex(savedRun.run.planetId) : 0;
+        const floor = isRogue ? (savedRun.run.floor || 1) : 1;
+        const cleared = isRogue ? Math.max(0, Math.min(PLANETS[idx].totalSectors, savedRun.status === "won" ? floor : floor - 1)) : 0;
+        return { savedRun, isRogue, idx, planet: PLANETS[idx], cleared };
+      }
+
       function renderPlanetsSheet() {
         if (!el.planetsList) return;
         el.planetsList.innerHTML = "";
-        const savedRun = loadActiveRun();
+        const road = getExpeditionRoadmap();
+        const lockSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
 
-        PLANETS.forEach(planet => {
+        PLANETS.forEach((planet, idx) => {
+          let state = "locked";
+          if (planet.locked) state = "soon";
+          else if (idx < road.idx) state = "done";
+          else if (idx === road.idx) state = "active";
+          else if (idx === road.idx + 1) state = "next";
+
           const card = document.createElement("div");
-          card.className = `planet-card${planet.locked ? " is-locked" : ""}`;
-          const pRec = getPlanetRecord(planet.id);
-          const cleared = planet.locked ? 0 : Math.min(planet.totalSectors, pRec.clearedSectors || 0);
-          const pct = Math.round((cleared / planet.totalSectors) * 100);
-          const savedPlanetId = savedRun && savedRun.run && savedRun.run.planetId ? savedRun.run.planetId : "aqua_01";
-          const hasActiveRun = !planet.locked && Boolean(savedRun) && savedPlanetId === planet.id;
+          card.className = `planet-card is-${state}${(state === "next" || state === "locked" || state === "soon") ? " is-locked" : ""}`;
+          card.style.setProperty("--planet-accent", planet.accent);
 
-          const lockSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
           const diff = planet.difficulty || { tier: "easy", labelKey: "diffEasy", goldMultiplier: 1.0 };
           const multStr = Number(diff.goldMultiplier || 1).toFixed(diff.goldMultiplier % 1 === 0 ? 1 : (diff.goldMultiplier * 10 % 1 === 0 ? 1 : 2));
+          const gridRange = `${planet.baseGridSize}×${planet.baseGridSize}→${planet.maxGridSize}×${planet.maxGridSize}`;
+          const showProgress = state === "done" || state === "active";
+          const cleared = state === "done" ? planet.totalSectors : (state === "active" ? road.cleared : 0);
+          const pct = Math.round((cleared / planet.totalSectors) * 100);
+
+          let pill = "";
+          if (state === "done") pill = `<span class="planet-status st-done">✓ ${t("planetRescued")}</span>`;
+          else if (state === "active") pill = `<span class="planet-status st-active">${t("planetActive")}</span>`;
+          else if (state === "next") pill = `<span class="planet-lock-pill">${lockSvg} ${t("planetNext")}</span>`;
+          else if (state === "soon") pill = `<span class="planet-lock-pill">${lockSvg} ${t("planetComingSoon")}</span>`;
+          else pill = `<span class="planet-lock-pill">${lockSvg} ${t("planetLocked")}</span>`;
 
           card.innerHTML = `
             <div class="planet-card-top">
@@ -7546,14 +7821,14 @@
                   <span class="planet-code" style="color:${planet.accent};">${planet.code}</span>
                   <span class="planet-diff-badge diff-${diff.tier}">${t(diff.labelKey)}</span>
                   <span class="planet-gold-mult">×${multStr}G</span>
-                  ${pRec.rescued ? `<span class="card-badge" style="position:static;">✓ ${t("planetRescued")}</span>` : ""}
+                  <span class="planet-grid-range">${gridRange}</span>
                 </div>
                 <span class="planet-name">${t(planet.nameKey)}</span>
                 <span class="planet-theme-lbl">${t(planet.themeKey)}</span>
               </div>
-              ${planet.locked ? `<span class="planet-lock-pill">${lockSvg} ${t("planetComingSoon")}</span>` : ""}
+              ${pill}
             </div>
-            ${planet.locked ? "" : `
+            ${showProgress ? `
               <div>
                 <div class="planet-progress-row">
                   <span>${t("sectorOfTotal", { n: String(cleared).padStart(2, "0"), t: planet.totalSectors })}</span>
@@ -7563,20 +7838,18 @@
                   <div class="planet-track-fill" style="width:${pct}%;"></div>
                 </div>
               </div>
-              <button type="button" class="planet-deploy-btn">${hasActiveRun ? t("planetResume") : t("planetDeploy")}</button>
-            `}
+            ` : ""}
+            ${state === "active" ? `<button type="button" class="planet-deploy-btn">${road.isRogue ? t("planetContinue") : t("planetDeploy")}</button>` : ""}
           `;
 
-          if (!planet.locked) {
-            const btn = card.querySelector(".planet-deploy-btn");
-            btn.addEventListener("click", () => {
+          if (state === "active") {
+            card.querySelector(".planet-deploy-btn").addEventListener("click", () => {
               Sound.unlock();
               Sound.uiTap();
               el.planetsOverlay.classList.remove("visible");
               const activeSaved = loadActiveRun();
-              const activePid = activeSaved && activeSaved.run && activeSaved.run.planetId ? activeSaved.run.planetId : "aqua_01";
-              if (activeSaved && activePid === planet.id) resumeSavedRun(activeSaved);
-              else startRoguelikeRun(planet.id);
+              if (activeSaved && activeSaved.kind === "roguelike") resumeSavedRun(activeSaved);
+              else startRoguelikeRun();
             });
           }
 
@@ -7936,34 +8209,45 @@
         let activeDepth = "surface";
         let lightMode = false;
         let frameTick = 0;
+        let seededEffect = "";
 
-        // Lightweight particle pools (zero per-frame allocations)
-        const drops = [];
-        const bubbles = [];
-        const DROP_COUNT = 28;
-        const BUBBLE_COUNT = 22;
+        // Lightweight particle pools (reused every frame, zero per-frame allocations)
+        const streaks = [];   // primary layer: rain / snow / embers / sand streaks
+        const motes = [];     // secondary layer: bubbles / ice crystals / sparks / grains
+        const STREAK_COUNT = 30;
+        const MOTE_COUNT = 22;
 
-        function seedParticles() {
-          drops.length = 0;
-          bubbles.length = 0;
-          for (let i = 0; i < DROP_COUNT; i++) {
-            drops.push({
-              x: Math.random() * vw,
-              y: Math.random() * vh,
-              len: 18 + Math.random() * 34,
-              vy: 0.55 + Math.random() * 0.95,
-              alpha: 0.35 + Math.random() * 0.65
-            });
+        function rnd(a, b) { return a + Math.random() * (b - a); }
+
+        function seedParticles(effect) {
+          seededEffect = effect;
+          streaks.length = 0;
+          motes.length = 0;
+          for (let i = 0; i < STREAK_COUNT; i++) {
+            const p = { x: rnd(0, vw), y: rnd(0, vh), len: 0, s: 1, vx: 0, vy: 0, phase: rnd(0, 6.28) };
+            if (effect === "frost") {
+              p.s = rnd(1, 2.6); p.vx = rnd(0.12, 0.38); p.vy = rnd(0.22, 0.62);
+            } else if (effect === "embers") {
+              p.s = rnd(0.9, 2.3); p.vx = rnd(-0.12, 0.12); p.vy = -rnd(0.3, 0.95);
+            } else if (effect === "sandstorm") {
+              p.len = rnd(26, 90); p.vx = rnd(0.5, 1.5); p.vy = rnd(-0.03, 0.03);
+            } else {
+              p.len = rnd(18, 52); p.vy = rnd(0.55, 1.5);
+            }
+            streaks.push(p);
           }
-          for (let i = 0; i < BUBBLE_COUNT; i++) {
-            bubbles.push({
-              x: Math.random() * vw,
-              y: Math.random() * vh,
-              r: 1.5 + Math.random() * 3.2,
-              vy: 0.22 + Math.random() * 0.45,
-              phase: Math.random() * Math.PI * 2,
-              sway: 0.18 + Math.random() * 0.35
-            });
+          for (let i = 0; i < MOTE_COUNT; i++) {
+            const m = { x: rnd(0, vw), y: rnd(0, vh), r: 1, s: 1, vx: 0, vy: 0, phase: rnd(0, 6.28), sway: rnd(0.18, 0.5), rot: rnd(0, 3.14), vr: rnd(-0.004, 0.004) };
+            if (effect === "frost") {
+              m.r = rnd(2.5, 5.5); m.vx = rnd(0.08, 0.25); m.vy = rnd(0.12, 0.35);
+            } else if (effect === "embers") {
+              m.s = rnd(0.8, 1.6); m.vx = rnd(-0.2, 0.2); m.vy = -rnd(0.5, 1.3);
+            } else if (effect === "sandstorm") {
+              m.s = rnd(0.8, 1.8); m.vx = rnd(0.9, 2.0);
+            } else {
+              m.r = rnd(1.5, 4.7); m.vy = rnd(0.22, 0.67);
+            }
+            motes.push(m);
           }
         }
 
@@ -7973,7 +8257,7 @@
           vh = Math.max(400, window.innerHeight || 844);
           canvas.width = vw;
           canvas.height = vh;
-          if (!drops.length) seedParticles();
+          seedParticles(getActivePlanet().bgEffect);
         }
 
         function setFloor(floor) {
@@ -7984,6 +8268,125 @@
           lightMode = Boolean(isLight);
         }
 
+        // AQUA-01: thin slow waterfall / rain streaks + rising air bubbles
+        function drawOcean(pal) {
+          ctx.strokeStyle = pal.rain;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          for (let i = 0; i < streaks.length; i++) {
+            const d = streaks[i];
+            d.y += d.vy;
+            if (d.y - d.len > vh) { d.y = -d.len - Math.random() * 40; d.x = Math.random() * vw; }
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x, d.y + d.len);
+          }
+          ctx.stroke();
+
+          ctx.strokeStyle = pal.bubble;
+          ctx.lineWidth = 1;
+          for (let i = 0; i < motes.length; i++) {
+            const b = motes[i];
+            b.y -= b.vy;
+            const bx = b.x + Math.sin(frameTick * 1.1 + b.phase) * 8 * b.sway;
+            if (b.y + b.r < -10) { b.y = vh + b.r + Math.random() * 30; b.x = Math.random() * vw; }
+            ctx.beginPath();
+            ctx.arc(bx, b.y, b.r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // BUZUL-03: diagonal drifting snow + thin six-point ice crystals
+        function drawFrost(pal) {
+          ctx.fillStyle = pal.rain;
+          for (let i = 0; i < streaks.length; i++) {
+            const f = streaks[i];
+            f.x += f.vx + Math.sin(frameTick * 0.6 + f.phase) * 0.12;
+            f.y += f.vy;
+            if (f.y > vh + 4 || f.x > vw + 4) {
+              if (Math.random() < 0.5) { f.y = -4; f.x = rnd(0, vw); } else { f.x = -4; f.y = rnd(0, vh); }
+            }
+            ctx.fillRect(f.x, f.y, f.s, f.s);
+          }
+          ctx.strokeStyle = pal.bubble;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let i = 0; i < motes.length; i++) {
+            const c = motes[i];
+            c.x += c.vx;
+            c.y += c.vy;
+            c.rot += c.vr;
+            if (c.y > vh + 8 || c.x > vw + 8) {
+              if (Math.random() < 0.5) { c.y = -8; c.x = rnd(0, vw); } else { c.x = -8; c.y = rnd(0, vh); }
+            }
+            for (let k = 0; k < 3; k++) {
+              const ang = c.rot + k * Math.PI / 3;
+              const dx = Math.cos(ang) * c.r;
+              const dy = Math.sin(ang) * c.r;
+              ctx.moveTo(c.x - dx, c.y - dy);
+              ctx.lineTo(c.x + dx, c.y + dy);
+            }
+          }
+          ctx.stroke();
+        }
+
+        // VOLKAN-02: calm heat-haze lines + embers and sparks rising from below
+        function drawEmbers(pal) {
+          ctx.strokeStyle = pal.bubble;
+          ctx.lineWidth = 1;
+          ctx.globalAlpha = 0.45;
+          ctx.beginPath();
+          for (let h = 0; h < 5; h++) {
+            const y0 = vh - ((frameTick * 7 + h * (vh / 5)) % vh);
+            ctx.moveTo(0, y0);
+            for (let x = 0; x <= vw + 16; x += 16) {
+              ctx.lineTo(x, y0 + Math.sin(x * 0.018 + frameTick * 0.9 + h) * 5);
+            }
+          }
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = pal.rain;
+          for (let i = 0; i < streaks.length; i++) {
+            const e = streaks[i];
+            e.x += e.vx + Math.sin(frameTick * 1.2 + e.phase) * 0.25;
+            e.y += e.vy;
+            if (e.y < -6) { e.y = vh + 6; e.x = rnd(0, vw); }
+            ctx.fillRect(e.x, e.y, e.s, e.s);
+          }
+          ctx.fillStyle = pal.bubble;
+          for (let i = 0; i < motes.length; i++) {
+            const sp = motes[i];
+            sp.x += sp.vx;
+            sp.y += sp.vy;
+            if (sp.y < -6) { sp.y = vh + 6; sp.x = rnd(0, vw); }
+            if (Math.sin(frameTick * 3 + sp.phase) > -0.3) ctx.fillRect(sp.x, sp.y, sp.s, sp.s);
+          }
+        }
+
+        // COL-04: calm horizontal wind streaks + drifting sand grains
+        function drawSand(pal) {
+          ctx.strokeStyle = pal.rain;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let i = 0; i < streaks.length; i++) {
+            const w = streaks[i];
+            w.x += w.vx;
+            w.y += w.vy + Math.sin(frameTick * 0.8 + w.phase) * 0.05;
+            if (w.x - w.len > vw) { w.x = -w.len - rnd(0, 60); w.y = rnd(0, vh); }
+            ctx.moveTo(w.x, w.y);
+            ctx.lineTo(w.x + w.len, w.y);
+          }
+          ctx.stroke();
+          ctx.fillStyle = pal.bubble;
+          for (let i = 0; i < motes.length; i++) {
+            const g = motes[i];
+            g.x += g.vx;
+            g.y += Math.sin(frameTick * 1.4 + g.phase) * 0.2;
+            if (g.x > vw + 4) { g.x = -4; g.y = rnd(0, vh); }
+            ctx.fillRect(g.x, g.y, g.s, g.s);
+          }
+        }
+
         function drawFrame() {
           if (document.hidden) {
             rafId = null;
@@ -7991,54 +8394,29 @@
           }
           frameTick += 0.016;
           const planet = getActivePlanet();
+          const effect = planet.bgEffect;
+          if (effect !== seededEffect) seedParticles(effect);
           const bank = lightMode ? planet.paletteLight : planet.paletteDark;
           const pal = (bank && bank[activeDepth]) || planet.paletteDark.surface;
 
-          // Smooth vertical oceanic depth gradient
+          // Smooth vertical depth gradient in the active planet's palette
           const grad = ctx.createLinearGradient(0, 0, 0, vh);
           grad.addColorStop(0, pal.bgTop);
           grad.addColorStop(1, pal.bgBot);
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, vw, vh);
 
-          // Thin slow-falling waterfall / rain streaks
-          ctx.strokeStyle = pal.rain;
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          for (let i = 0; i < drops.length; i++) {
-            const d = drops[i];
-            d.y += d.vy;
-            if (d.y - d.len > vh) {
-              d.y = -d.len - Math.random() * 40;
-              d.x = Math.random() * vw;
-            }
-            ctx.moveTo(d.x, d.y);
-            ctx.lineTo(d.x, d.y + d.len);
-          }
-          ctx.stroke();
-
-          // Slowly rising tiny ocean air bubbles
-          ctx.strokeStyle = pal.bubble;
-          ctx.lineWidth = 1;
-          for (let i = 0; i < bubbles.length; i++) {
-            const b = bubbles[i];
-            b.y -= b.vy;
-            const bx = b.x + Math.sin(frameTick * 1.1 + b.phase) * 8 * b.sway;
-            if (b.y + b.r < -10) {
-              b.y = vh + b.r + Math.random() * 30;
-              b.x = Math.random() * vw;
-            }
-            ctx.beginPath();
-            ctx.arc(bx, b.y, b.r, 0, Math.PI * 2);
-            ctx.stroke();
-          }
+          if (effect === "frost") drawFrost(pal);
+          else if (effect === "embers") drawEmbers(pal);
+          else if (effect === "sandstorm") drawSand(pal);
+          else drawOcean(pal);
 
           rafId = requestAnimationFrame(drawFrame);
         }
 
         function start() {
           if (!canvas || !ctx) return;
-          if (!drops.length) resize();
+          if (!streaks.length) resize();
           if (rafId === null) rafId = requestAnimationFrame(drawFrame);
         }
 
@@ -8057,6 +8435,8 @@
         const MAX_LIVE = 54;
 
         function getZoneSparkColors() {
+          const sparkPlanet = getActivePlanet();
+          if (sparkPlanet.sparkColors) return sparkPlanet.sparkColors;
           const depthTier = getRegionForFloor((game.run && game.run.floor) ? game.run.floor : 1);
           if (depthTier === "surface") return ["#22d3ee", "#67e8f9", "#38bdf8", "#e0f2fe"];
           if (depthTier === "mid") return ["#0ea5e9", "#38bdf8", "#7dd3fc", "#bae6fd"];
@@ -9072,12 +9452,13 @@
       }
 
       function showRewardDraftModal(savedCardIds = null, isReroll = false) {
-        const nextFloor = game.run.floor + 1;
+        const advancingTo = game.run.pendingPlanetAdvance ? getNextPlanet(game.run.planetId) : null;
+        const nextFloor = advancingTo ? 1 : game.run.floor + 1;
         el.rewardTitle.textContent = t("rewardTitle", { f: game.run.floor });
         el.rewardDesc.textContent = t("rewardDesc", { g: save.gold || 0, next: nextFloor });
 
         if (el.rewardLore) {
-          const loreMsg = getFloorLore(nextFloor);
+          const loreMsg = getFloorLore(nextFloor, advancingTo || getActivePlanet());
           if (loreMsg) {
             el.rewardLore.textContent = `“${loreMsg}”`;
             el.rewardLore.classList.add("visible");
@@ -9166,6 +9547,34 @@
         });
 
         el.rewardOverlay.classList.add("visible");
+      }
+
+      // Shared Planet-Rescued / Expedition-Complete modal texts (finish, resume, language switch)
+      function applyPlanetVictoryTexts() {
+        const planet = getActivePlanet();
+        const next = getNextPlanet(planet.id);
+        el.endStarsRow.style.display = "none";
+        el.endRecordPill.style.display = "none";
+        el.endBadge.className = "modal-badge win";
+        el.endBadge.innerHTML = ICONS.trophy;
+        let title, desc, btn;
+        if (next) {
+          title = t("planetSavedTitle");
+          desc = t("planetSavedDescNext", { code: planet.code, next: next.code });
+          btn = t("planetNextBtn");
+        } else {
+          title = t("expeditionCompleteTitle");
+          desc = t("expeditionCompleteDesc", { g: game.run.gold });
+          btn = t("newExpedition");
+        }
+        el.endTitle.textContent = title;
+        el.endDesc.textContent = desc;
+        el.statTime.textContent = formatTime(game.seconds);
+        el.statLives.textContent = `${planet.totalSectors}/${planet.totalSectors}`;
+        el.statMines.textContent = `${save.gold || 0}G`;
+        el.btnEndPrimary.textContent = btn;
+        el.btnBannerAction.textContent = btn;
+        el.resultBannerText.textContent = `${planet.code} · ${title}`;
       }
 
       function showDisarmedStamp() {
@@ -9262,20 +9671,14 @@
           if (game.kind === "roguelike" && game.run.floor === activePlanet.totalSectors) {
             // Sector 30 Finale: Planet Rescued Victory Screen!
             game.run.pendingPlanetVictory = true;
-            saveActiveRun();
-
-            el.endStarsRow.style.display = "none";
-            el.endRecordPill.style.display = "none";
-            el.endBadge.className = "modal-badge win";
-            el.endBadge.innerHTML = ICONS.trophy;
-            el.endTitle.textContent = t("planetSavedTitle");
-            el.endDesc.textContent = t("planetSavedDesc", { code: activePlanet.code, t: activePlanet.totalSectors, g: game.run.gold });
-            el.statTime.textContent = formatTime(game.seconds);
-            el.statLives.textContent = `${activePlanet.totalSectors}/${activePlanet.totalSectors}`;
-            el.statMines.textContent = `${save.gold || 0}G`;
-            el.btnEndPrimary.textContent = t("planetSavedContinue");
-            el.resultBannerText.textContent = `${activePlanet.code} · ${t("planetSavedTitle")}`;
-            el.btnBannerAction.textContent = t("planetSavedContinue");
+            if (!getNextPlanet(activePlanet.id)) {
+              // Final planet cleared: the whole expedition is complete
+              game.run.expeditionComplete = true;
+              clearActiveRun();
+            } else {
+              saveActiveRun();
+            }
+            applyPlanetVictoryTexts();
 
             const sweepTotalMs = Math.max(700, (N * 2 - 2) * 25 + 320);
             setTimeout(() => el.endOverlay.classList.add("visible"), sweepTotalMs);
@@ -9372,7 +9775,7 @@
         const pid = (game.run && game.run.planetId) || "aqua_01";
         const spawnFloor = game.run.checkpointFloor;
         if (spawnFloor === null) {
-          startRoguelikeRun(pid);
+          startRoguelikeRun();
           return;
         }
         game.run.floor = spawnFloor;
@@ -9708,27 +10111,44 @@
         if (game.status === "playing") saveActiveRun();
       }
 
-      function startRoguelikeRun(planetId = "aqua_01") {
-        // Locked planets remain locked until activated via PLANETS config
-        const targetPlanet = PLANETS.find(p => p.id === planetId && !p.locked) || PLANETS[0];
+      function startRoguelikeRun() {
+        const targetPlanet = PLANETS[0];
         clearActiveRun();
         game.kind = "roguelike";
         resetRoguelikeRun();
         game.run.planetId = targetPlanet.id;
-        updatePlanetRecord(targetPlanet.id, {
-          checkpointFloor: null,
-          checkpointUsed: false
-        });
+        PLANETS.forEach(p => updatePlanetRecord(p.id, { checkpointFloor: null, checkpointUsed: false }));
         const cfg = getFloorConfig(1, targetPlanet);
         const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg);
         initGameSession(puzzle, "", "", true);
       }
 
       function advanceToNextFloor() {
-        game.run.floor++;
-        const cfg = getFloorConfig(game.run.floor);
+        let enteredPlanet = null;
+        const nextPlanet = game.run.pendingPlanetAdvance ? getNextPlanet(game.run.planetId) : null;
+        game.run.pendingPlanetAdvance = false;
+        if (nextPlanet) {
+          // Expedition step: keep the run (gold, hints, cards, upgrades) and move to the next planet's Sector 01
+          const prevPlanetId = game.run.planetId;
+          game.run.planetId = nextPlanet.id;
+          game.run.floor = 1;
+          // An unused checkpoint belongs to the cleared planet and is retired (the 1-per-run right stays untouched)
+          game.run.checkpointFloor = null;
+          updatePlanetRecord(prevPlanetId, { checkpointFloor: null });
+          enteredPlanet = nextPlanet;
+        } else {
+          game.run.floor++;
+        }
+        const cfg = getFloorConfig(game.run.floor, getActivePlanet());
         const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg, (game.run.safeZoneFloors || 0) > 0);
         initGameSession(puzzle, "", "", true);
+        if (enteredPlanet) {
+          setTimeout(() => {
+            if (game.run && game.run.planetId === enteredPlanet.id && appState.activeScreen === "game") {
+              showToast(t("planetToastEntered", { code: enteredPlanet.code, name: t(enteredPlanet.nameKey) }), 2600);
+            }
+          }, 1900);
+        }
       }
 
       function launchDailyChallenge() {
@@ -9750,7 +10170,7 @@
 
       function restartCurrentGame() {
         clearActiveRun();
-        startRoguelikeRun(game.run ? game.run.planetId : "aqua_01");
+        startRoguelikeRun();
       }
 
       function handleEndPrimaryAction() {
@@ -9758,6 +10178,13 @@
         if (game.status === "won") {
           if (game.run.pendingPlanetVictory) {
             game.run.pendingPlanetVictory = false;
+            if (game.run.expeditionComplete) {
+              // Whole expedition finished: begin a fresh run from AQUA-01
+              startRoguelikeRun();
+              return;
+            }
+            game.run.pendingPlanetAdvance = true;
+            saveActiveRun();
             showRewardDraftModal();
             return;
           }
