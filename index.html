@@ -3003,6 +3003,55 @@
       background: var(--accent-soft);
     }
 
+    .dev-planet-preview {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 12px;
+      border: 1px dashed rgba(148, 163, 184, 0.34);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.46);
+    }
+
+    .dev-planet-preview[hidden] { display: none !important; }
+
+    .dev-planet-preview-title {
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .dev-planet-preview-buttons {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .dev-planet-preview-btn {
+      min-width: 0;
+      min-height: 30px;
+      padding: 4px 2px;
+      overflow: hidden;
+      border: 1px solid var(--bg-panel-border);
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 8.5px;
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .dev-planet-preview-btn.active {
+      border-color: var(--zone-color);
+      color: var(--zone-color);
+      background: var(--zone-soft);
+    }
+
     .swatch-dot {
       width: 22px;
       height: 22px;
@@ -4739,6 +4788,7 @@
             </div>
           </div>
 
+          <div class="dev-planet-preview" hidden></div>
           <button class="danger-btn" id="btnResetProgress">Reset All Progress</button>
         </div>
       </div>
@@ -4849,6 +4899,7 @@
         </div>
         <h2 class="modal-title" data-i18n="pauseTitle">Game Paused</h2>
         <p class="modal-desc" id="pauseSubDesc">Timer paused. Ready when you are.</p>
+        <div class="dev-planet-preview" hidden></div>
         <div class="stack-btns">
           <button class="primary-btn" id="btnResume" data-i18n="btnResume">Resume</button>
           <button class="secondary-btn" id="btnPauseCheckpoint" style="border-color: rgba(251, 191, 36, 0.45); color: #fde047;">Checkpoint (45G)</button>
@@ -5229,6 +5280,7 @@
           settingTimerDesc: "Show stopwatch in top HUD",
           settingTheme: "Theme Accent",
           settingThemeDesc: "Dark neon palette",
+          devPlanetPreview: "DEV: Planet Preview",
           themeMidnight: "Midnight",
           themeEmerald: "Emerald",
           themeAmethyst: "Amethyst",
@@ -5538,6 +5590,7 @@
           settingTimerDesc: "Oyun üst çubuğunda kronometreyi göster",
           settingTheme: "Tema Rengi",
           settingThemeDesc: "Koyu neon arayüz paleti",
+          devPlanetPreview: "DEV: Gezegen Önizleme",
           themeMidnight: "Gece Mavisi",
           themeEmerald: "Zümrüt",
           themeAmethyst: "Ametist",
@@ -6333,6 +6386,54 @@
 
       function getPlanetCode(planet) {
         return getLang() === "tr" && planet.codeTr ? planet.codeTr : planet.code;
+      }
+
+      const devPlanetPreviewEnabled = location.hostname.startsWith("10.");
+      let devPlanetPreviewId = null;
+
+      function getVisualPlanet() {
+        if (devPlanetPreviewEnabled && devPlanetPreviewId) {
+          const previewPlanet = PLANETS.find(planet => planet.id === devPlanetPreviewId);
+          if (previewPlanet) return previewPlanet;
+        }
+        return getActivePlanet();
+      }
+
+      function renderDevPlanetPreviewBars() {
+        const selectedPlanetId = devPlanetPreviewId || game.run.planetId;
+        document.querySelectorAll(".dev-planet-preview").forEach(bar => {
+          bar.hidden = !devPlanetPreviewEnabled;
+          bar.replaceChildren();
+          if (!devPlanetPreviewEnabled) return;
+
+          const title = document.createElement("span");
+          title.className = "dev-planet-preview-title";
+          title.textContent = t("devPlanetPreview");
+          const buttons = document.createElement("div");
+          buttons.className = "dev-planet-preview-buttons";
+          PLANETS.forEach(planet => {
+            const code = getPlanetCode(planet);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "dev-planet-preview-btn";
+            button.textContent = code;
+            button.title = code;
+            button.setAttribute("aria-label", `${t("devPlanetPreview")}: ${code}`);
+            button.setAttribute("aria-pressed", String(selectedPlanetId === planet.id));
+            button.classList.toggle("active", selectedPlanetId === planet.id);
+            button.addEventListener("click", () => setDevPlanetPreview(planet.id));
+            buttons.appendChild(button);
+          });
+          bar.append(title, buttons);
+        });
+      }
+
+      function setDevPlanetPreview(planetId) {
+        if (!devPlanetPreviewEnabled || !PLANETS.some(planet => planet.id === planetId)) return;
+        devPlanetPreviewId = planetId === game.run.planetId ? null : planetId;
+        renderDevPlanetPreviewBars();
+        updateZoneAccent(game.run.floor || 1);
+        BgSwirl.sync();
       }
 
       // PLANETS array order is the expedition route.
@@ -7920,7 +8021,7 @@
 
       function updateConsoleTelemetry() {
         if (!el.consoleHudTop) return;
-        const planet = getActivePlanet();
+        const planet = getVisualPlanet();
         const fl = (game.run && game.run.floor) ? game.run.floor : 1;
         const depthTier = getRegionForFloor(fl);
         const depthM = fl * 80 + 40;
@@ -7955,7 +8056,7 @@
 
       function updateZoneAccent(floor) {
         const root = document.documentElement.style;
-        const planet = getActivePlanet();
+        const planet = getVisualPlanet();
         const depthTier = getRegionForFloor(floor);
         const isLight = document.documentElement.getAttribute("data-theme") === "light";
         const palBank = isLight ? planet.paletteLight : planet.paletteDark;
@@ -8016,6 +8117,7 @@
         renderUpgradesSheet();
         resetResetBtn();
         updateInstallButton();
+        renderDevPlanetPreviewBars();
 
         if (game.puzzle) {
           if (game.run.floor > (save.stats.bestFloor || 0)) {
@@ -8688,7 +8790,7 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           bgGradient = null;
           bgGradientKey = "";
-          seedParticles(getActivePlanet().bgEffect);
+          seedParticles(getVisualPlanet().bgEffect);
           drawStaticFrame();
         }
 
@@ -8894,7 +8996,7 @@
 
         function drawStaticFrame() {
           if (!canvas || !ctx) return;
-          const planet = getActivePlanet();
+          const planet = getVisualPlanet();
           const bank = lightMode ? planet.paletteLight : planet.paletteDark;
           const pal = (bank && bank[activeDepth]) || planet.paletteDark.surface;
           drawBackdrop(pal);
@@ -8906,7 +9008,7 @@
             return;
           }
           frameTick += 0.016;
-          const planet = getActivePlanet();
+          const planet = getVisualPlanet();
           const effect = planet.bgEffect;
           if (effect !== seededEffect) seedParticles(effect);
           const bank = lightMode ? planet.paletteLight : planet.paletteDark;
@@ -8960,7 +9062,7 @@
         const MAX_LIVE = 54;
 
         function getZoneSparkColors() {
-          const sparkPlanet = getActivePlanet();
+          const sparkPlanet = getVisualPlanet();
           if (sparkPlanet.sparkColors) return sparkPlanet.sparkColors;
           const depthTier = getRegionForFloor((game.run && game.run.floor) ? game.run.floor : 1);
           if (depthTier === "surface") return ["#22d3ee", "#67e8f9", "#38bdf8", "#e0f2fe"];
