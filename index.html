@@ -9141,6 +9141,72 @@
         updateClueStates();
       }
 
+      function autoResolveCompletedLines() {
+        if (game.status !== "playing") return false;
+        const N = game.size;
+        let anyChanged = false;
+        let passChanged;
+
+        do {
+          passChanged = false;
+          const resolveLine = (isRow, index) => {
+            const clues = isRow ? game.puzzle.rowClues[index] : game.puzzle.colClues[index];
+            const clueSum = clues[0] === 0 ? 0 : clues.reduce((sum, value) => sum + value, 0);
+            const marked = [];
+            let markedCount = 0;
+            let allSafeOpened = true;
+            let allMarksAreMines = true;
+
+            for (let i = 0; i < N; i++) {
+              const r = isRow ? index : i;
+              const c = isRow ? i : index;
+              const state = game.cells[r][c];
+              const isMineMark = state === "flagged" || state === "exploded";
+              marked.push(isMineMark);
+              if (isMineMark) {
+                markedCount++;
+                if (!game.puzzle.grid[r][c]) allMarksAreMines = false;
+              }
+              if (!game.puzzle.grid[r][c] && state !== "open") allSafeOpened = false;
+            }
+
+            const isOver = markedCount > clueSum;
+            const isDone = clueSum > 0 &&
+              (() => {
+                const runs = computeRuns(marked);
+                return runs.length === clues.length && runs.every((value, i) => value === clues[i]);
+              })();
+            const canResolve = clueSum === 0 ||
+              (allSafeOpened && !isOver) ||
+              (isDone && !isOver && allMarksAreMines);
+            if (!canResolve) return;
+
+            for (let i = 0; i < N; i++) {
+              const r = isRow ? index : i;
+              const c = isRow ? i : index;
+              if (game.cells[r][c] !== "hidden") continue;
+
+              if (game.puzzle.grid[r][c]) {
+                game.cells[r][c] = "flagged";
+                game.rewardedFlag[r][c] = true;
+                game.flaggedCount++;
+                renderCell(r, c);
+                cellEls[r][c].classList.add("flag-stamp");
+              } else {
+                revealSafeFlood(r, c, false);
+              }
+              passChanged = true;
+              anyChanged = true;
+            }
+          };
+
+          for (let r = 0; r < N; r++) resolveLine(true, r);
+          for (let c = 0; c < N; c++) resolveLine(false, c);
+        } while (passChanged && game.status === "playing");
+
+        return anyChanged;
+      }
+
       function handleCellAction(r, c, actionMode, opts = null) {
         if (game.status !== "playing") return;
         startTimerIfNeeded();
@@ -9168,9 +9234,11 @@
           if (placedFlag && cellEls[r] && cellEls[r][c]) {
             cellEls[r][c].classList.add("flag-stamp");
           }
+          autoResolveCompletedLines();
           updateHUD();
           updateClueStates(false);
           saveActiveRun();
+          checkWin();
           return;
         }
 
@@ -9246,6 +9314,7 @@
             spawnCoinFly(r, c, goldGained);
           }
         }
+        autoResolveCompletedLines();
         updateHUD();
         updateClueStates(true);
         saveActiveRun();
@@ -9346,6 +9415,7 @@
             }
           }
         }
+        autoResolveCompletedLines();
         updateHUD();
         updateClueStates(true);
         if (game.status === "playing") {
@@ -9366,6 +9436,7 @@
           game.flaggedCount++;
           renderCell(r, c);
           cellEls[r][c].classList.add("hint-pulse");
+          autoResolveCompletedLines();
           updateHUD();
           updateClueStates(false);
 
@@ -9375,6 +9446,7 @@
           spawnFloatOnCell(r, c, t("floatXray"), "shield");
           showToast(t("toastXray"));
           saveActiveRun();
+          checkWin();
           return;
         }
 
@@ -9384,6 +9456,7 @@
 
         // Trap Disarmer passive: %30 chance per stack to avoid damage completely
         if (game.run.dodgeChance > 0 && Math.random() < game.run.dodgeChance) {
+          autoResolveCompletedLines();
           updateHUD();
           updateClueStates(false);
 
@@ -9398,6 +9471,7 @@
 
           showToast(t("toastDodged"));
           saveActiveRun();
+          checkWin();
           return;
         }
 
@@ -9422,6 +9496,7 @@
         if (game.run.shields > 0) {
           game.run.shields--;
           grantScavenger();
+          autoResolveCompletedLines();
           updateHUD();
           updateClueStates(false);
 
@@ -9442,6 +9517,7 @@
 
           showToast(t("toastShieldBreak"));
           saveActiveRun();
+          checkWin();
           return;
         }
 
@@ -9458,6 +9534,7 @@
         }
 
         renderHearts(game.lives);
+        autoResolveCompletedLines();
         updateHUD();
         updateClueStates(false);
 
@@ -9481,7 +9558,10 @@
         setTimeout(() => el.damageFlash.classList.remove("active"), 260);
 
         if (game.lives <= 0) finishGame(false);
-        else saveActiveRun();
+        else {
+          saveActiveRun();
+          checkWin();
+        }
       }
 
       function useLogicalHint() {
@@ -9554,10 +9634,11 @@
         }
 
         showToast(boughtWithGold ? t("toastHintBought", { cost: HINT_GOLD_COST, msg: detailMsg }) : detailMsg);
+        autoResolveCompletedLines();
         updateHUD();
         updateClueStates(openedSafe);
         saveActiveRun();
-        if (openedSafe) checkWin();
+        checkWin();
       }
 
       function checkWin() {
@@ -10188,6 +10269,7 @@
           if (flaggedByDet > 0) notes.push(t("toastMinesFlagged", { n: flaggedByDet }));
         }
 
+        autoResolveCompletedLines();
         updateHUD();
         updateClueStates();
         if (notes.length > 0) {
