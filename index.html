@@ -8,8 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MineGram" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>MineGram — Nonogram × Minesweeper</title>
   <style>
     :root {
@@ -7617,7 +7618,7 @@
       });
 
       // PWA Install App Button (Android/Desktop native prompt + iOS Safari modal)
-      let deferredInstallPrompt = null;
+      let deferredPrompt = null;
       let pwaInstalled = false;
 
       function isRunningStandalone() {
@@ -7635,12 +7636,12 @@
 
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
-        deferredInstallPrompt = e;
+        deferredPrompt = e;
         updateInstallButton();
       });
 
       window.addEventListener("appinstalled", () => {
-        deferredInstallPrompt = null;
+        deferredPrompt = null;
         pwaInstalled = true;
         el.installOverlay.classList.remove("visible");
         updateInstallButton();
@@ -7649,17 +7650,17 @@
       el.btnInstallApp.addEventListener("click", async () => {
         Sound.unlock();
         Sound.uiTap();
-        if (deferredInstallPrompt) {
+        if (deferredPrompt) {
           try {
-            deferredInstallPrompt.prompt();
-            const choice = await deferredInstallPrompt.userChoice;
-            deferredInstallPrompt = null;
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            deferredPrompt = null;
             if (choice && choice.outcome === "accepted") {
               pwaInstalled = true;
               updateInstallButton();
             }
           } catch {
-            deferredInstallPrompt = null;
+            deferredPrompt = null;
           }
           return;
         }
