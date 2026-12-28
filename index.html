@@ -371,7 +371,7 @@
       position: absolute;
       inset: 0;
       z-index: 2;
-      display: flex;
+      display: none;
       flex-direction: column;
       min-height: 0;
       min-width: 0;
@@ -382,14 +382,18 @@
       padding-right: max(14px, env(safe-area-inset-right));
       opacity: 0;
       pointer-events: none;
-      transform: translateY(14px) scale(0.985);
-      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .screen.active {
+      display: flex;
       opacity: 1;
       pointer-events: auto;
-      transform: translateY(0) scale(1);
+      animation: screenFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes screenFadeIn {
+      0% { opacity: 0; transform: translate3d(0, 10px, 0) scale3d(0.985, 0.985, 1); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
     }
 
     /* Common Header & Icon Buttons */
@@ -8963,17 +8967,14 @@
         });
       }
 
-      // Boot App: apply saved light/dark mode, start swirl & FX canvas, apply settings & language, auto-resume saved run
+      // Boot App: always start on Main Menu (never auto-launch into gameplay)
       applyColorMode(getSavedColorMode(), true);
       BgSwirl.resize();
       BgSwirl.start();
       FX.resize();
       applySettingsToDOM();
       applyLanguage();
-      const initialSavedRun = loadActiveRun();
-      if (initialSavedRun) {
-        resumeSavedRun(initialSavedRun);
-      }
+      navigateTo("home");
 
       // PWA Service Worker registration (relative path for GitHub Pages compatibility)
       if ("serviceWorker" in navigator) {
