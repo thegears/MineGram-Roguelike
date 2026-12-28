@@ -2968,10 +2968,20 @@
 
     .sheet-body {
       overflow-y: auto;
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 10px;
       padding-bottom: 4px;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sheet-body > * {
+      flex-shrink: 0;
+      height: auto;
+      overflow: visible;
     }
 
     /* Settings Controls */
@@ -2979,7 +2989,9 @@
       background: rgba(10, 15, 26, 0.55);
       border: 1px solid var(--bg-panel-border);
       border-radius: 16px;
-      overflow: hidden;
+      overflow: visible;
+      flex-shrink: 0;
+      height: auto;
     }
 
     .setting-row {
@@ -2988,10 +3000,15 @@
       justify-content: space-between;
       gap: 12px;
       padding: 13px 14px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.32);
+      flex-shrink: 0;
+      height: auto;
+      overflow: visible;
     }
 
-    .setting-row:last-child { border-bottom: none; }
+    .setting-group > .setting-row + .setting-row { margin-top: 7px; }
 
     .setting-info {
       position: relative;
@@ -3000,9 +3017,11 @@
       text-align: left;
       gap: 2px;
       padding-left: 21px;
+      min-width: 0;
     }
 
     .setting-info::before {
+      content: attr(data-setting-icon);
       position: absolute;
       left: 0;
       top: 1px;
@@ -3012,17 +3031,6 @@
       font-weight: 800;
       line-height: 1;
       text-align: center;
-    }
-
-    .setting-group:nth-of-type(1) .setting-info::before { content: "◎"; }
-    .setting-group:nth-of-type(2) .setting-row:nth-of-type(1) .setting-info::before { content: "♫"; }
-    .setting-group:nth-of-type(2) .setting-row:nth-of-type(2) .setting-info::before { content: "◖"; }
-    .setting-group:nth-of-type(2) .setting-row:nth-of-type(3) .setting-info::before { content: "◉"; }
-    .setting-group:nth-of-type(3) .setting-row:nth-of-type(1) .setting-info::before { content: "▤"; }
-    .setting-group:nth-of-type(3) .setting-row:nth-of-type(2) .setting-info::before { content: "⌘"; }
-    .setting-group:nth-of-type(3) .setting-row:nth-of-type(3) .setting-info::before { content: "◷"; }
-    .setting-group:nth-of-type(3) .setting-row:nth-of-type(4) .setting-info::before { content: "✧"; }
-    .setting-group:nth-of-type(4) .setting-info::before { content: "◈"; }
     }
 
     .setting-name {
@@ -3141,6 +3149,9 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       padding: 12px 14px;
+      flex-shrink: 0;
+      height: auto;
+      overflow: visible;
     }
 
     .theme-swatch {
@@ -3156,6 +3167,9 @@
       gap: 6px;
       font-size: 11px;
       font-weight: 700;
+      flex-shrink: 0;
+      height: auto;
+      overflow: visible;
     }
 
     .theme-swatch.active {
@@ -3239,6 +3253,54 @@
     }
 
     .danger-btn:active { transform: scale(0.98); }
+
+    .modal.help-modal.settings-modal {
+      max-height: 86vh;
+      max-height: 86dvh;
+    }
+
+    .settings-section {
+      flex-shrink: 0;
+      height: auto;
+      overflow: visible;
+    }
+
+    .settings-section .setting-group {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .settings-section .setting-group > .setting-row + .setting-row {
+      margin-top: 0;
+    }
+
+    .settings-section .theme-swatches {
+      margin-top: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.32);
+    }
+
+    .settings-dev-preview {
+      margin-top: 7px;
+      flex-shrink: 0;
+      height: auto;
+      overflow: visible;
+    }
+
+    .sheet-footer {
+      flex-shrink: 0;
+      padding-top: 10px;
+      border-top: 1px solid rgba(125, 165, 230, 0.24);
+    }
+
+    .sheet-footer .danger-btn {
+      min-height: 46px;
+    }
 
     /* Stats Sheet Grid */
     .stats-kpi-grid {
@@ -4245,6 +4307,11 @@
     }
     html[data-theme="light"] .lang-switch { background: #E3DDD2; }
     html[data-theme="light"] .theme-swatch { background: #F7F4EE; }
+    html[data-theme="light"] .settings-section .setting-row,
+    html[data-theme="light"] .settings-section .theme-swatches {
+      background: #F2EEE6;
+      border-color: rgba(71, 85, 105, 0.22);
+    }
     html[data-theme="light"] .toggle { background: #CBD5E1; }
     html[data-theme="light"] .range-slider { background: #CBD5E1; }
     html[data-theme="light"] .reward-card {
@@ -4842,114 +4909,146 @@
     </section>
 
     <!-- =========================================================
-         OVERLAY 1: SETTINGS SHEET
+         OVERLAY 1: SETTINGS MODAL
          ========================================================= -->
-    <div class="overlay sheet-mode" id="settingsOverlay" aria-modal="true" role="dialog">
-      <div class="sheet">
-        <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <h2 class="sheet-title" data-i18n="settingsTitle">Settings</h2>
-          <button class="icon-btn" id="btnCloseSettings" aria-label="Close">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
+    <div class="overlay" id="settingsOverlay" aria-modal="true" role="dialog" aria-labelledby="settingsTitleText">
+      <div class="modal help-modal settings-modal">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+
+        <div class="help-head">
+          <div class="help-head-text">
+            <h2 class="help-title" id="settingsTitleText" data-i18n="settingsTitle">Settings</h2>
+            <p class="help-sub" data-i18n="settingsPanelSub">SYSTEM PANEL · PREFERENCES</p>
+          </div>
+          <button type="button" class="help-close-btn" id="btnCloseSettings" aria-label="Close settings">&times;</button>
         </div>
-        <div class="sheet-body">
-          <div class="setting-group">
-            <div class="setting-row">
-              <div class="setting-info">
-                <span class="setting-name" data-i18n="settingLang">Language / Dil</span>
-                <span class="setting-desc" data-i18n="settingLangDesc">Interface language</span>
-              </div>
-              <div class="lang-switch" role="group" aria-label="Language">
-                <button type="button" class="lang-btn active" data-lang-pick="en">EN</button>
-                <button type="button" class="lang-btn" data-lang-pick="tr">TR</button>
-              </div>
-            </div>
-          </div>
 
-          <div class="setting-group">
-            <div class="setting-row">
-              <div class="setting-info">
-                <span class="setting-name" data-i18n="settingSound">Sound Effects</span>
-                <span class="setting-desc" data-i18n="settingSoundDesc">Tap, flag, combo &amp; explosion SFX</span>
-              </div>
-              <button class="toggle on" id="toggleSound" role="switch" aria-checked="true"></button>
+        <div class="help-scroll settings-scroll">
+          <section class="help-card settings-section">
+            <div class="help-card-head">
+              <span class="help-tag">01</span>
+              <h3 class="help-card-title" data-i18n="settingsGroupLanguage">Language</h3>
             </div>
-            <div class="setting-row">
-              <div class="setting-info">
-                <span class="setting-name" data-i18n="settingVol">Volume</span>
-                <span class="setting-desc" data-i18n="settingVolDesc">Sound effects level</span>
-              </div>
-              <div class="volume-wrap">
-                <input type="range" class="range-slider" id="sliderVolume" min="10" max="100" step="5" value="80" />
-                <span class="volume-pct" id="volumePct">80%</span>
+            <div class="setting-group">
+              <div class="setting-row">
+                <div class="setting-info" data-setting-icon="◎">
+                  <span class="setting-name" data-i18n="settingLang">Language / Dil</span>
+                  <span class="setting-desc" data-i18n="settingLangDesc">Interface language</span>
+                </div>
+                <div class="lang-switch" role="group" aria-label="Language">
+                  <button type="button" class="lang-btn active" data-lang-pick="en">EN</button>
+                  <button type="button" class="lang-btn" data-lang-pick="tr">TR</button>
+                </div>
               </div>
             </div>
-            <div class="setting-row">
-              <div class="setting-info">
-                <span class="setting-name" data-i18n="settingHaptics">Haptic Feedback</span>
-                <span class="setting-desc" data-i18n="settingHapticsDesc">Vibration on dig, flag &amp; mine hit</span>
-              </div>
-              <button class="toggle on" id="toggleHaptics" role="switch" aria-checked="true"></button>
-            </div>
-          </div>
+          </section>
 
-          <div class="setting-group">
-            <div class="setting-row">
-              <div class="setting-info">
-                <span class="setting-name" data-i18n="settingAutoClue">Auto Clue Dimming</span>
-                <span class="setting-desc" data-i18n="settingAutoClueDesc">Dim completed Nonogram numbers</span>
-              </div>
-              <button class="toggle on" id="toggleAutoClue" role="switch" aria-checked="true"></button>
+          <section class="help-card settings-section">
+            <div class="help-card-head">
+              <span class="help-tag">02</span>
+              <h3 class="help-card-title" data-i18n="settingsGroupAudio">Sound &amp; Haptics</h3>
             </div>
-            <div class="setting-row">
-              <div class="setting-info">
-                <span class="setting-name" data-i18n="settingChord">Quick Chord Open</span>
-                <span class="setting-desc" data-i18n="settingChordDesc">Tap an open number to reveal neighbors</span>
+            <div class="setting-group">
+              <div class="setting-row">
+                <div class="setting-info" data-setting-icon="♫">
+                  <span class="setting-name" data-i18n="settingSound">Sound Effects</span>
+                  <span class="setting-desc" data-i18n="settingSoundDesc">Tap, flag, combo &amp; explosion SFX</span>
+                </div>
+                <button class="toggle on" id="toggleSound" role="switch" aria-checked="true"></button>
               </div>
-              <button class="toggle on" id="toggleChord" role="switch" aria-checked="true"></button>
-            </div>
-            <div class="setting-row">
-              <div class="setting-info">
-                <span class="setting-name" data-i18n="settingTimer">Timer Display</span>
-                <span class="setting-desc" data-i18n="settingTimerDesc">Show stopwatch in top HUD</span>
+              <div class="setting-row">
+                <div class="setting-info" data-setting-icon="◖">
+                  <span class="setting-name" data-i18n="settingVol">Volume</span>
+                  <span class="setting-desc" data-i18n="settingVolDesc">Sound effects level</span>
+                </div>
+                <div class="volume-wrap">
+                  <input type="range" class="range-slider" id="sliderVolume" min="10" max="100" step="5" value="80" />
+                  <span class="volume-pct" id="volumePct">80%</span>
+                </div>
               </div>
-              <button class="toggle on" id="toggleTimer" role="switch" aria-checked="true"></button>
-            </div>
-            <div class="setting-row">
-              <div class="setting-info">
-                <span class="setting-name" data-i18n="settingBgEffects">Background Effects</span>
-                <span class="setting-desc" data-i18n="settingBgEffectsDesc">Planet ambience animation</span>
+              <div class="setting-row">
+                <div class="setting-info" data-setting-icon="◉">
+                  <span class="setting-name" data-i18n="settingHaptics">Haptic Feedback</span>
+                  <span class="setting-desc" data-i18n="settingHapticsDesc">Vibration on dig, flag &amp; mine hit</span>
+                </div>
+                <button class="toggle on" id="toggleHaptics" role="switch" aria-checked="true"></button>
               </div>
-              <button class="toggle on" id="toggleBgEffects" role="switch" aria-checked="true"></button>
             </div>
-          </div>
+          </section>
 
-          <div class="setting-group">
-            <div class="setting-row" style="padding-bottom: 4px; border-bottom: none;">
-              <div class="setting-info">
-                <span class="setting-name" data-i18n="settingTheme">Theme Accent</span>
-                <span class="setting-desc" data-i18n="settingThemeDesc">Dark neon palette</span>
+          <section class="help-card settings-section">
+            <div class="help-card-head">
+              <span class="help-tag">03</span>
+              <h3 class="help-card-title" data-i18n="settingsGroupGameplay">Gameplay</h3>
+            </div>
+            <div class="setting-group">
+              <div class="setting-row">
+                <div class="setting-info" data-setting-icon="▤">
+                  <span class="setting-name" data-i18n="settingAutoClue">Auto Clue Dimming</span>
+                  <span class="setting-desc" data-i18n="settingAutoClueDesc">Dim completed Nonogram numbers</span>
+                </div>
+                <button class="toggle on" id="toggleAutoClue" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info" data-setting-icon="⌘">
+                  <span class="setting-name" data-i18n="settingChord">Quick Chord Open</span>
+                  <span class="setting-desc" data-i18n="settingChordDesc">Tap an open number to reveal neighbors</span>
+                </div>
+                <button class="toggle on" id="toggleChord" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info" data-setting-icon="◷">
+                  <span class="setting-name" data-i18n="settingTimer">Timer Display</span>
+                  <span class="setting-desc" data-i18n="settingTimerDesc">Show stopwatch in top HUD</span>
+                </div>
+                <button class="toggle on" id="toggleTimer" role="switch" aria-checked="true"></button>
               </div>
             </div>
-            <div class="theme-swatches">
-              <button class="theme-swatch active" data-theme-pick="midnight">
-                <span class="swatch-dot" style="background: linear-gradient(135deg, #38bdf8, #2563eb);"></span>
-                <span data-i18n="themeMidnight">Midnight</span>
-              </button>
-              <button class="theme-swatch" data-theme-pick="emerald">
-                <span class="swatch-dot" style="background: linear-gradient(135deg, #34d399, #059669);"></span>
-                <span data-i18n="themeEmerald">Emerald</span>
-              </button>
-              <button class="theme-swatch" data-theme-pick="amethyst">
-                <span class="swatch-dot" style="background: linear-gradient(135deg, #c084fc, #7c3aed);"></span>
-                <span data-i18n="themeAmethyst">Amethyst</span>
-              </button>
-            </div>
-          </div>
+          </section>
 
-          <div class="dev-planet-preview" hidden></div>
-          <button class="danger-btn" id="btnResetProgress">Reset All Progress</button>
+          <section class="help-card settings-section">
+            <div class="help-card-head">
+              <span class="help-tag">04</span>
+              <h3 class="help-card-title" data-i18n="settingsGroupAppearance">Appearance</h3>
+            </div>
+            <div class="setting-group">
+              <div class="setting-row">
+                <div class="setting-info" data-setting-icon="✧">
+                  <span class="setting-name" data-i18n="settingBgEffects">Background Effects</span>
+                  <span class="setting-desc" data-i18n="settingBgEffectsDesc">Planet ambience animation</span>
+                </div>
+                <button class="toggle on" id="toggleBgEffects" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info" data-setting-icon="◈">
+                  <span class="setting-name" data-i18n="settingTheme">Theme Accent</span>
+                  <span class="setting-desc" data-i18n="settingThemeDesc">Dark neon palette</span>
+                </div>
+              </div>
+              <div class="theme-swatches">
+                <button class="theme-swatch active" data-theme-pick="midnight">
+                  <span class="swatch-dot" style="background: linear-gradient(135deg, #38bdf8, #2563eb);"></span>
+                  <span data-i18n="themeMidnight">Midnight</span>
+                </button>
+                <button class="theme-swatch" data-theme-pick="emerald">
+                  <span class="swatch-dot" style="background: linear-gradient(135deg, #34d399, #059669);"></span>
+                  <span data-i18n="themeEmerald">Emerald</span>
+                </button>
+                <button class="theme-swatch" data-theme-pick="amethyst">
+                  <span class="swatch-dot" style="background: linear-gradient(135deg, #c084fc, #7c3aed);"></span>
+                  <span data-i18n="themeAmethyst">Amethyst</span>
+                </button>
+              </div>
+            </div>
+            <div class="dev-planet-preview settings-dev-preview" hidden></div>
+          </section>
+        </div>
+
+        <div class="help-foot sheet-footer">
+          <button class="danger-btn" id="btnResetProgress" data-i18n="resetBtn">Reset All Progress</button>
         </div>
       </div>
     </div>
@@ -5459,6 +5558,11 @@
           btnResume: "Resume",
           btnPauseRestart: "New Game (Floor 1)",
           settingsTitle: "Settings",
+          settingsPanelSub: "SYSTEM PANEL · PREFERENCES",
+          settingsGroupLanguage: "Language",
+          settingsGroupAudio: "Sound & Haptics",
+          settingsGroupGameplay: "Gameplay",
+          settingsGroupAppearance: "Appearance",
           settingLang: "Language / Dil",
           settingLangDesc: "Interface language",
           settingSound: "Sound Effects",
@@ -5793,6 +5897,11 @@
           btnResume: "Devam Et",
           btnPauseRestart: "Yeni Oyun (Kat 1)",
           settingsTitle: "Ayarlar",
+          settingsPanelSub: "SİSTEM PANELİ · KULLANICI TERCİHLERİ",
+          settingsGroupLanguage: "Dil",
+          settingsGroupAudio: "Ses & Titreşim",
+          settingsGroupGameplay: "Oynanış",
+          settingsGroupAppearance: "Görünüm",
           settingLang: "Dil / Language",
           settingLangDesc: "Arayüz dili",
           settingSound: "Ses Efektleri",
