@@ -1373,7 +1373,11 @@
       white-space: nowrap;
       cursor: pointer;
       font-family: inherit;
+      transition: transform 0.14s ease, opacity 0.14s ease;
     }
+
+    .passive-chip:hover { transform: translateY(-1px); }
+    .passive-chip:active { transform: scale(0.97); opacity: 0.82; }
 
     .passive-chip svg {
       width: 12px;
@@ -2228,6 +2232,27 @@
       background: var(--accent-soft);
     }
 
+    .clue-col.line-scout, .clue-row.line-scout {
+      outline: 1px solid var(--zone-color);
+      outline-offset: -2px;
+      animation: clueScoutPulse 1.1s ease-in-out 2;
+    }
+
+    @keyframes clueScoutPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.58; transform: scale(1.025); }
+    }
+
+    .clue-col.prism-ready, .clue-row.prism-ready {
+      border-color: rgba(103, 232, 249, 0.72);
+      cursor: pointer;
+    }
+
+    .clue-col.prism-ready:focus-visible, .clue-row.prism-ready:focus-visible {
+      outline: 2px solid #a5f3fc;
+      outline-offset: 1px;
+    }
+
     /* Combo Badge inside Board Stage */
     .combo-badge {
       position: absolute;
@@ -2472,6 +2497,17 @@
     .cell.hint-pulse {
       animation: hintRing 0.75s ease 2;
       border-color: var(--gold) !important;
+    }
+
+    .cell.prism-highlight {
+      outline: 2px solid #a5f3fc;
+      outline-offset: -3px;
+      animation: prismHintPulse 0.58s ease-in-out 3;
+    }
+
+    @keyframes prismHintPulse {
+      0%, 100% { opacity: 0.62; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.07); }
     }
 
     @keyframes hintRing {
@@ -5161,6 +5197,11 @@
           toastOverdrive: "Overdrive! {n} safe cell highlighted",
           toastGoldenAge: "Golden Age: +{g}G",
           toastXray: "X-Ray Lens! Mine auto-flagged!",
+          toastPrismScan: "Prism Lens: {n} confirmed mine(s) highlighted",
+          toastPrismNoCertain: "Prism Lens: this clue does not confirm hidden mines",
+          toastPrismNoRoom: "Prism Lens: no assist capacity remains on this floor",
+          prismRowAria: "Scan row {n} with Prism Lens",
+          prismColAria: "Scan column {n} with Prism Lens",
           floatXray: "X-Ray!",
           floatKevlar: "+1 Shield!",
           phoenixTitle: "Phoenix Feather!",
@@ -5296,7 +5337,7 @@
             detector: { title: "Detector", desc: "Auto-flags up to 1 random mine next floor, within the floor assist limit.", meta: () => "+1 Flag" },
             bomb_defusal: { title: "Bomb Defusal", desc: "Auto-flags up to 2 random mines next floor, within the floor assist limit.", meta: () => "+2 Flags" },
             observer: { title: "Observer", desc: "Flags mines in a random row next floor, within the floor assist limit.", meta: () => "1 Row · Capped" },
-            greedy: { title: "Greedy", desc: "Permanently boosts earned Gold by +50%.", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
+            greedy: { title: "Greedy", desc: "Each copy boosts earned Gold by +50% (maximum 2 copies).", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
             fast_dig: { title: "Fast Dig", desc: "Safe cells grant +10 Gold each on the next floor.", meta: () => "+10G / Cell" },
             lucky_dice: { title: "Lucky Dice", desc: "Instantly grants +100 Gold.", meta: () => "+100 Gold" },
             trap_disarmer: { title: "Trap Disarmer", desc: "30% chance to avoid all damage when hitting a mine.", meta: (r) => `Dodge: ${Math.round(r.dodgeChance * 100)}% → ${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}%` },
@@ -5314,9 +5355,12 @@
             phoenix_feather: { title: "Phoenix Feather", desc: "On death, revive on current floor with 1 Life + 1 Shield (keeps Checkpoint).", meta: () => "1× Revive" },
             overdrive: { title: "Overdrive", desc: "Every 5-combo streak highlights 1 random safe cell.", meta: () => "5-Combo Hint" },
             golden_age: { title: "Golden Age", desc: "Gain +10% of current Gold at each floor start (max +50/floor).", meta: (r) => `Max +${((r.goldenAgeStacks || 0) + 1) * 50}G/Floor` },
-            bastion: { title: "Bastion", desc: "Each active Shield boosts combo Gold by an extra +15%.", meta: (r) => `+${((r.bastionStacks || 0) + 1) * 15}% / Shield` },
+            bastion: { title: "Bastion", desc: "Each active Shield adds +10% combo Gold, capped at +75%. Maximum 2 copies.", meta: () => "+10% / Shield · Cap 75%" },
             xray_lens: { title: "X-Ray Lens", desc: "Auto-flags up to 1 mine hit per floor when the assist limit has room.", meta: () => "Up to 1 / Floor" },
-            auto_flag_chip: { title: "Auto-Flag Chip", desc: "Automatically flags only mines proven by a completed row or column. Never opens safe cells.", meta: () => "0.5% · MYTHIC" }
+            auto_flag_chip: { title: "Auto-Flag Chip", desc: "Automatically flags only mines proven by a completed row or column. Never opens safe cells.", meta: () => "0.5% · MYTHIC" },
+            line_scout: { title: "Line Scout", desc: "At each new sector, pulses the clue line with the fewest hidden cells. Visual guidance only; never opens or flags.", meta: () => "1 Scan / Sector" },
+            prism_lens: { title: "Prism Lens", desc: "Tap a clue once per sector to highlight up to 2 mathematically confirmed hidden mines. Never opens or flags.", meta: () => "1 Scan · Up to 2" },
+            gold_vein: { title: "Gold Vein", desc: "Clear a sector without taking damage to earn +12G, multiplied by your Gold bonuses.", meta: () => "+12G / Flawless Sector" }
           }
         },
         tr: {
@@ -5462,6 +5506,11 @@
           toastOverdrive: "Kombo Makinesi! {n} güvenli kare vurgulandı",
           toastGoldenAge: "Altın Çağ: +{g} Altın",
           toastXray: "X-Ray Gözlüğü! Mayın otomatik bayraklandı!",
+          toastPrismScan: "Prizma Merceği: {n} kesin mayın vurgulandı",
+          toastPrismNoCertain: "Prizma Merceği: Bu ipucunda kesinleşmiş mayın yok",
+          toastPrismNoRoom: "Prizma Merceği: Bu katta ipucu kapasitesi dolu",
+          prismRowAria: "Prizma Merceği ile {n}. satırı tara",
+          prismColAria: "Prizma Merceği ile {n}. sütunu tara",
           floatXray: "X-Ray!",
           floatKevlar: "+1 Kalkan!",
           phoenixTitle: "Anka Kuşu Tüyü!",
@@ -5597,7 +5646,7 @@
             detector: { title: "Dedektör", desc: "Sonraki katta ipucu sınırı içinde en fazla 1 rastgele mayını bayraklar.", meta: () => "+1 Bayrak" },
             bomb_defusal: { title: "Bomba İmha", desc: "Sonraki katta ipucu sınırı içinde en fazla 2 rastgele mayını bayraklar.", meta: () => "+2 Bayrak" },
             observer: { title: "Gözlemci", desc: "Sonraki katta rastgele bir satırdaki mayınları katın ipucu sınırı içinde bayraklar.", meta: () => "1 Satır · Sınırlı" },
-            greedy: { title: "Açgözlü", desc: "Kazanılan altınları kalıcı olarak %50 artırır.", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
+            greedy: { title: "Açgözlü", desc: "Her kopya kazanılan altını %50 artırır (en fazla 2 kopya).", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
             fast_dig: { title: "Hızlı Kazma", desc: "Sonraki katta güvenli kareler +10 Altın verir.", meta: () => "+10G / Kare" },
             lucky_dice: { title: "Şanslı Zar", desc: "Anında +100 Altın kazandırır.", meta: () => "+100 Altın" },
             trap_disarmer: { title: "Tuzak Çözücü", desc: "Mayına basıldığında %30 ihtimalle hasar almaz.", meta: (r) => `Kaçınma: %${Math.round(r.dodgeChance * 100)} → %${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}` },
@@ -5615,9 +5664,12 @@
             phoenix_feather: { title: "Anka Kuşu Tüyü", desc: "Öldüğünde checkpoint harcamadan o katta 1 Can + 1 Kalkanla dirilirsin.", meta: () => "1× Dirilme" },
             overdrive: { title: "Kombo Makinesi", desc: "Her 5'li kombo serisinde rastgele 1 güvenli kareyi vurgular.", meta: () => "5 Kombo İpucu" },
             golden_age: { title: "Altın Çağ", desc: "Her kat başında mevcut altının %10'u kadar ekstra altın verir (max +50).", meta: (r) => `Max +${((r.goldenAgeStacks || 0) + 1) * 50}G/Kat` },
-            bastion: { title: "Kalkan Ustası", desc: "Sahip olduğun her Kalkan kombo altın kazancını ekstra +%15 artırır.", meta: (r) => `+%${((r.bastionStacks || 0) + 1) * 15} / Kalkan` },
+            bastion: { title: "Kalkan Ustası", desc: "Her aktif Kalkan kombo altını %10 artırır; artış en fazla %75. En fazla 2 kopya.", meta: () => "+%10 / Kalkan · Üst sınır %75" },
             xray_lens: { title: "X-Ray Gözlüğü", desc: "Katın ipucu sınırında yer varsa basılan en fazla 1 mayını otomatik bayraklar.", meta: () => "Kat başına en fazla 1" },
-            auto_flag_chip: { title: "Oto-Bayrak Çipi", desc: "Yalnızca tamamlanan satır veya sütunun kesinleştirdiği mayınları otomatik bayraklar. Güvenli kare açmaz.", meta: () => "%0,5 · MİTİK" }
+            auto_flag_chip: { title: "Oto-Bayrak Çipi", desc: "Yalnızca tamamlanan satır veya sütunun kesinleştirdiği mayınları otomatik bayraklar. Güvenli kare açmaz.", meta: () => "%0,5 · MİTİK" },
+            line_scout: { title: "İz Sürücü", desc: "Her yeni sektörde en az kapalı kare kalan ipucu çizgisini vurgular. Görsel yönlendirme yapar; kare açmaz veya bayraklamaz.", meta: () => "Sektör başına 1 tarama" },
+            prism_lens: { title: "Prizma Merceği", desc: "Bir ipucuna dokunarak matematiksel olarak kesinleşmiş en fazla 2 kapalı mayını vurgula. Sektör başına 1 kez; kare açmaz veya bayraklamaz.", meta: () => "1 Tarama · En fazla 2" },
+            gold_vein: { title: "Altın Damarı", desc: "Hasar almadan tamamlanan sektörde altın bonuslarıyla çarpılan +12 Altın kazan.", meta: () => "+12 Altın / Kusursuz Sektör" }
           }
         }
       };
@@ -5899,7 +5951,7 @@
             r.trapStacks = (r.trapStacks || 0) + 1;
           }
         },
-        // 16 NEW ROGUELIKE CARDS (Common: 5, Rare: 6, Legendary: 5)
+        // Additional roguelike cards (Common: 5, Rare: 8, Legendary: 6)
         {
           id: "copper_charm",
           rarity: "common",
@@ -6039,6 +6091,33 @@
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" fill="currentColor" fill-opacity="0.16"/><path d="M7 12h10M12 7v10"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>`,
           meta: () => "0.5% DROP",
           apply: (r) => { r.autoFlagChip = true; }
+        },
+        {
+          id: "line_scout",
+          rarity: "rare",
+          rarityLabel: "Nadir",
+          color: "#34d399",
+          bg: "rgba(52, 211, 153, 0.18)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z" fill="currentColor" fill-opacity="0.2"/><circle cx="12" cy="12" r="2"/></svg>`,
+          apply: (r) => { r.lineScout = true; }
+        },
+        {
+          id: "prism_lens",
+          rarity: "legendary",
+          rarityLabel: "Efsanevi",
+          color: "#a5f3fc",
+          bg: "rgba(103, 232, 249, 0.2)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 7-8 13L4 9l8-7z" fill="currentColor" fill-opacity="0.2"/><path d="M4 9h16M8 9l4 13 4-13M8 5l4 4 4-4"/></svg>`,
+          apply: (r) => { r.prismLens = true; }
+        },
+        {
+          id: "gold_vein",
+          rarity: "rare",
+          rarityLabel: "Nadir",
+          color: "#fbbf24",
+          bg: "rgba(251, 191, 36, 0.19)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.17"/><path d="M14.8 8.5c-.6-.7-1.5-1-2.7-1-1.6 0-2.7.8-2.7 2s1 1.8 2.7 2.2 2.7 1 2.7 2.3-1.1 2.2-2.9 2.2c-1.2 0-2.3-.4-3-1.2M12 6v12"/></svg>`,
+          apply: (r) => { r.goldVein = true; }
         }
       ];
 
@@ -7390,7 +7469,13 @@
           bastionStacks: 0,
           autoFlagChip: false,
           xrayStacks: 0,
-          floorXrayLeft: 0
+          floorXrayLeft: 0,
+          lineScout: false,
+          lineScoutLastSector: null,
+          prismLens: false,
+          prismUsedSectorKey: null,
+          prismUsedThisFloor: false,
+          goldVein: false
         };
       }
 
@@ -8318,7 +8403,7 @@
         const metaMult = 1 + ((save.upgrades && save.upgrades.goldBonus) || 0) * 0.20;
         const runExtra = Math.max(0, (game.run ? game.run.goldMultiplier : 1) - 1);
         const bastionExtra = (game.run && game.run.bastionStacks > 0)
-          ? (game.run.shields || 0) * 0.15 * game.run.bastionStacks
+          ? Math.min(0.75, (game.run.shields || 0) * 0.10 * Math.min(2, game.run.bastionStacks))
           : 0;
         return Number(((metaMult + runExtra + bastionExtra) * planetMult).toFixed(2));
       }
@@ -8338,6 +8423,9 @@
         if (r.phoenixCharges > 0) addItem("phoenix_feather", r.phoenixCharges);
         if (r.kevlarActive && !r.kevlarUsed) addItem("kevlar_vest", 1);
         if (r.autoFlagChip) addItem("auto_flag_chip");
+        if (r.lineScout) addItem("line_scout");
+        if (r.prismLens) addItem("prism_lens", 1, r.prismUsedThisFloor ? "0/1" : "1/1");
+        if (r.goldVein) addItem("gold_vein");
         if (r.xrayStacks > 0) addItem("xray_lens", r.xrayStacks);
         if (r.trapStacks > 0) addItem("trap_disarmer", r.trapStacks);
         if (r.overdriveStacks > 0) addItem("overdrive", r.overdriveStacks);
@@ -9422,6 +9510,122 @@
         return { r, c };
       }
 
+      function getRunSectorKey() {
+        return `${game.run.planetId || game.kind}:${game.run.floor}`;
+      }
+
+      function attachPrismLensAction(header, isRow, index) {
+        if (game.kind !== "roguelike" || !game.run.prismLens || game.run.prismUsedThisFloor) return;
+        header.classList.add("prism-ready");
+        header.setAttribute("role", "button");
+        header.setAttribute("tabindex", "0");
+        header.setAttribute("aria-label", t(isRow ? "prismRowAria" : "prismColAria", { n: index + 1 }));
+
+        header.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          usePrismLensOnLine(isRow, index);
+        });
+        header.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          event.stopPropagation();
+          usePrismLensOnLine(isRow, index);
+        });
+      }
+
+      function disablePrismLensActions() {
+        for (const header of [...rowClueEls, ...colClueEls]) {
+          if (!header) continue;
+          header.classList.remove("prism-ready");
+          header.setAttribute("aria-disabled", "true");
+          header.tabIndex = -1;
+        }
+      }
+
+      function usePrismLensOnLine(isRow, index) {
+        if (game.status !== "playing" || !game.run.prismLens || game.run.prismUsedThisFloor) return;
+        const lineLength = isRow ? game.cols : game.rows;
+        const clues = isRow ? game.puzzle.rowClues[index] : game.puzzle.colClues[index];
+        if (!Array.isArray(clues) || index < 0 || index >= (isRow ? game.rows : game.cols)) return;
+
+        const hidden = [];
+        let flaggedCount = 0;
+        for (let i = 0; i < lineLength; i++) {
+          const r = isRow ? index : i;
+          const c = isRow ? i : index;
+          if (game.cells[r][c] === "hidden") hidden.push([r, c]);
+          else if (game.cells[r][c] === "flagged") flaggedCount++;
+        }
+
+        const remainingMines = clues.reduce((sum, clue) => sum + clue, 0) - flaggedCount;
+        const isCertain = hidden.length > 0 &&
+          hidden.length === remainingMines &&
+          hidden.every(([r, c]) => game.puzzle.grid[r][c]);
+        if (!isCertain) {
+          showToast(t("toastPrismNoCertain"));
+          return;
+        }
+
+        const assisted = new Set(game.run.floorAssistCells || []);
+        const candidates = hidden.filter(([r, c]) => !assisted.has(r * game.cols + c));
+        if (candidates.length === 0) {
+          showToast(t("toastPrismNoRoom"));
+          return;
+        }
+
+        let highlighted = 0;
+        for (const [r, c] of candidates.slice(0, 2)) {
+          if (!registerFloorAssistCell(r, c)) break;
+          const cell = cellEls[r][c];
+          cell.classList.remove("prism-highlight");
+          void cell.offsetWidth;
+          cell.classList.add("prism-highlight");
+          cell.addEventListener("animationend", () => cell.classList.remove("prism-highlight"), { once: true });
+          highlighted++;
+        }
+        if (highlighted === 0) {
+          showToast(t("toastPrismNoRoom"));
+          return;
+        }
+
+        game.run.prismUsedThisFloor = true;
+        disablePrismLensActions();
+        showToast(t("toastPrismScan", { n: highlighted }));
+        updateHUD();
+        saveActiveRun();
+      }
+
+      function highlightBestClueLine() {
+        if (game.kind !== "roguelike" || !game.run.lineScout) return;
+        const sectorKey = getRunSectorKey();
+        if (game.run.lineScoutLastSector === sectorKey) return;
+
+        let best = null;
+        const considerLine = (isRow, index, lineLength) => {
+          let hiddenCount = 0;
+          for (let i = 0; i < lineLength; i++) {
+            const r = isRow ? index : i;
+            const c = isRow ? i : index;
+            if (game.cells[r][c] === "hidden") hiddenCount++;
+          }
+          if (hiddenCount === 0) return;
+          const score = hiddenCount;
+          if (!best || score < best.score) best = { isRow, index, score };
+        };
+
+        for (let r = 0; r < game.rows; r++) considerLine(true, r, game.cols);
+        for (let c = 0; c < game.cols; c++) considerLine(false, c, game.rows);
+        if (!best) return;
+
+        const header = best.isRow ? rowClueEls[best.index] : colClueEls[best.index];
+        if (header) {
+          header.classList.add("line-scout");
+          game.run.lineScoutLastSector = sectorKey;
+          saveActiveRun();
+        }
+      }
+
       function buildBoardDOM() {
         cancelDrag();
         const rows = game.rows;
@@ -9441,6 +9645,7 @@
           colHeader.className = "clue-col";
           colHeader.classList.toggle("is-zero-clue", game.puzzle.colClues[c][0] === 0);
           colHeader.innerHTML = game.puzzle.colClues[c].map(n => `<span class="clue-num">${n}</span>`).join("");
+          attachPrismLensAction(colHeader, false, c);
           colClueEls[c] = colHeader;
           el.boardGrid.appendChild(colHeader);
         }
@@ -9450,6 +9655,7 @@
           rowHeader.className = "clue-row";
           rowHeader.classList.toggle("is-zero-clue", game.puzzle.rowClues[r][0] === 0);
           rowHeader.innerHTML = game.puzzle.rowClues[r].map(n => `<span class="clue-num">${n}</span>`).join("");
+          attachPrismLensAction(rowHeader, true, r);
           rowClueEls[r] = rowHeader;
           el.boardGrid.appendChild(rowHeader);
 
@@ -9467,6 +9673,7 @@
 
         updateBoardSizing();
         updateClueStates();
+        highlightBestClueLine();
         el.boardGrid.classList.remove("terminal-refresh");
         void el.boardGrid.offsetWidth;
         el.boardGrid.classList.add("terminal-refresh");
@@ -10016,6 +10223,15 @@
           if (card.id === "kevlar_vest" && (game.run.kevlarActive || game.run.kevlarUsed)) return false;
           if (card.id === "phoenix_feather" && (game.run.phoenixCharges > 0 || game.run.phoenixUsed)) return false;
           if (card.id === "auto_flag_chip" && game.run.autoFlagChip) return false;
+          if (card.id === "line_scout" && game.run.lineScout) return false;
+          if (card.id === "prism_lens" && game.run.prismLens) return false;
+          if (card.id === "gold_vein" && game.run.goldVein) return false;
+          if (card.id === "greedy" && (game.run.greedyStacks || 0) >= 2) return false;
+          if (card.id === "bastion" && (game.run.bastionStacks || 0) >= 2) return false;
+          if (card.id === "eagle_eye" && (game.run.eagleEyeStacks || 0) > 0) return false;
+          if (card.id === "magnifier" && (game.run.magnifierStacks || 0) > 0) return false;
+          if (card.id === "overdrive" && (game.run.overdriveStacks || 0) > 0) return false;
+          if (card.id === "xray_lens" && (game.run.xrayStacks || 0) > 0) return false;
           return true;
         };
 
@@ -10208,7 +10424,7 @@
         const rows = game.rows;
         const cols = game.cols;
         const maxDimension = Math.max(rows, cols);
-        const floorGoldEarned = Math.max(0, game.run.gold - (game.run.floorGoldStart || 0));
+        let floorGoldEarned = Math.max(0, game.run.gold - (game.run.floorGoldStart || 0));
         let isNewRecord = false;
         const starsEarned = won ? Math.max(1, game.lives) : 0;
 
@@ -10260,6 +10476,11 @@
         persistSave();
 
         if (won) {
+          if (game.kind === "roguelike" && game.run.goldVein && !game.run.tookDamageThisFloor) {
+            const bonus = addGold(12);
+            floorGoldEarned += bonus;
+          }
+
           // Shieldsmith (Kalkan Dökümcüsü): 2 consecutive no-damage floors grant +1 Shield per stack
           if (!game.run.tookDamageThisFloor) {
             game.run.noDamageStreak = (game.run.noDamageStreak || 0) + 1;
@@ -10660,6 +10881,11 @@
         game.run.floorAssistCap = Math.floor((puzzle.rows * puzzle.cols - puzzle.totalMines) * assistRatio);
         game.run.floorAssistCells = [];
         game.run.floorXrayLeft = Math.min(1, game.run.xrayStacks || 0);
+        const sectorKey = getRunSectorKey();
+        if (game.run.prismUsedSectorKey !== sectorKey) {
+          game.run.prismUsedSectorKey = sectorKey;
+          game.run.prismUsedThisFloor = false;
+        }
         game.run.tookDamageThisFloor = false;
         game.run.floorFirstSafeBonus = game.run.pendingCopperCharm || 0;
         game.run.pendingCopperCharm = 0;
