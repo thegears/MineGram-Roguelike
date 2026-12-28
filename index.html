@@ -2150,18 +2150,18 @@
     }
 
     .clue-num {
-      font-family: var(--font-mono);
-      font-size: clamp(11px, calc(var(--cell-size) * 0.31), 15px);
-      font-weight: 900;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: clamp(12px, calc(var(--cell-size) * 0.37), 17px);
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.01em;
+      letter-spacing: 0;
     }
 
     .clue-col.is-done, .clue-row.is-done {
       background: var(--clue-done-bg);
       color: var(--clue-done-text);
       border-color: rgba(16, 185, 129, 0.18);
-      opacity: 0.35;
+      opacity: 0.66;
     }
 
     .clue-col.is-done .clue-num, .clue-row.is-done .clue-num {
@@ -2173,7 +2173,7 @@
       background: var(--clue-done-bg);
       color: var(--clue-done-text);
       border-color: rgba(16, 185, 129, 0.24);
-      opacity: 0.48;
+      opacity: 0.72;
     }
 
     .clue-col.is-zero-clue .clue-num, .clue-row.is-zero-clue .clue-num {
@@ -4120,87 +4120,83 @@
     }
 
     /* Per-planet console frame & key tints (GPU-free static paint) */
-    .board-frame[data-planet="buzul_03"] {
+    .board-frame[data-planet="desert_02"] {
       background:
-        radial-gradient(circle at 8px 8px, rgba(203, 213, 225, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
-        radial-gradient(circle at calc(100% - 8px) 8px, rgba(203, 213, 225, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
-        radial-gradient(circle at 8px calc(100% - 8px), rgba(203, 213, 225, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
-        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(203, 213, 225, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
-        linear-gradient(180deg, #14202e 0%, #0a121c 55%, #05090f 100%);
-      border-color: rgba(186, 230, 253, 0.46);
-      border-top-color: rgba(241, 245, 249, 0.5);
-      border-bottom: 8px solid #0b1d2e;
-      --cell-top: #3d5f7d; --cell-mid: #2a455f; --cell-bot: #1a2e42;
-      --cell-edge: rgba(186, 230, 253, 0.42); --cell-hi: rgba(226, 240, 255, 0.4); --cell-under: #08131f;
+        radial-gradient(circle at 8px 8px, rgba(232, 199, 125, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(232, 199, 125, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(232, 199, 125, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(232, 199, 125, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #2a2416 0%, #151007 55%, #090704 100%);
+      border-color: rgba(232, 199, 125, 0.48);
+      border-top-color: rgba(254, 243, 199, 0.46);
+      border-bottom: 8px solid #30230d;
+      --cell-top: #756341; --cell-mid: #55452d; --cell-bot: #362b1b;
+      --cell-edge: rgba(232, 199, 125, 0.42); --cell-hi: rgba(254, 243, 199, 0.34); --cell-under: #171107;
     }
-    .board-frame[data-planet="volkan_02"] {
+    .board-frame[data-planet="bio_03"] {
       background:
-        radial-gradient(circle at 8px 8px, rgba(251, 146, 60, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
-        radial-gradient(circle at calc(100% - 8px) 8px, rgba(251, 146, 60, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
-        radial-gradient(circle at 8px calc(100% - 8px), rgba(251, 146, 60, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
-        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(251, 146, 60, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px 8px, rgba(52, 211, 153, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(52, 211, 153, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(52, 211, 153, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(52, 211, 153, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #11251c 0%, #09140e 55%, #040906 100%);
+      border-color: rgba(52, 211, 153, 0.5);
+      border-top-color: rgba(167, 243, 208, 0.44);
+      border-bottom: 8px solid #08251a;
+      --cell-top: #35644d; --cell-mid: #244a37; --cell-bot: #173325;
+      --cell-edge: rgba(52, 211, 153, 0.42); --cell-hi: rgba(167, 243, 208, 0.34); --cell-under: #07140d;
+    }
+    .board-frame[data-planet="volkan_04"] {
+      background:
+        radial-gradient(circle at 8px 8px, rgba(251, 101, 66, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(251, 101, 66, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(251, 101, 66, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(251, 101, 66, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
         linear-gradient(180deg, #231210 0%, #140a08 55%, #090403 100%);
-      border-color: rgba(251, 146, 60, 0.52);
+      border-color: rgba(251, 101, 66, 0.52);
       border-top-color: rgba(254, 215, 170, 0.42);
       border-bottom: 8px solid #2a0e05;
       --cell-top: #6b3a28; --cell-mid: #4a2619; --cell-bot: #301710;
-      --cell-edge: rgba(251, 146, 60, 0.45); --cell-hi: rgba(254, 215, 170, 0.36); --cell-under: #140704;
+      --cell-edge: rgba(251, 101, 66, 0.45); --cell-hi: rgba(254, 215, 170, 0.36); --cell-under: #140704;
     }
-    .board-frame[data-planet="col_04"] {
+    .board-frame[data-planet="cyber_05"] {
       background:
-        radial-gradient(circle at 8px 8px, rgba(251, 191, 36, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
-        radial-gradient(circle at calc(100% - 8px) 8px, rgba(251, 191, 36, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
-        radial-gradient(circle at 8px calc(100% - 8px), rgba(251, 191, 36, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
-        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(251, 191, 36, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
-        linear-gradient(180deg, #231a0b 0%, #140e06 55%, #0a0703 100%);
-      border-color: rgba(251, 191, 36, 0.48);
-      border-top-color: rgba(254, 243, 199, 0.42);
-      border-bottom: 8px solid #3a1d07;
-      --cell-top: #7a5a28; --cell-mid: #583f1c; --cell-bot: #3a2a12;
-      --cell-edge: rgba(251, 191, 36, 0.42); --cell-hi: rgba(254, 243, 199, 0.34); --cell-under: #1a1005;
+        radial-gradient(circle at 8px 8px, rgba(192, 132, 252, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(192, 132, 252, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(192, 132, 252, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(192, 132, 252, 0.55) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #24152f 0%, #130b1b 55%, #08050d 100%);
+      border-color: rgba(192, 132, 252, 0.5);
+      border-top-color: rgba(232, 121, 249, 0.44);
+      border-bottom: 8px solid #29143c;
+      --cell-top: #5a3b75; --cell-mid: #402858; --cell-bot: #2b1b3d;
+      --cell-edge: rgba(192, 132, 252, 0.42); --cell-hi: rgba(232, 121, 249, 0.34); --cell-under: #130b1b;
     }
     .board-frame[data-planet].mode-flag {
-      border-color: rgba(245, 158, 11, 0.68);
-      border-top-color: rgba(253, 224, 71, 0.55);
-      border-bottom-color: #3b1404;
+      border-color: var(--zone-color);
+      border-top-color: var(--zone-color);
+      border-bottom-color: var(--zone-color);
     }
-    html[data-theme="light"] .board-frame[data-planet="buzul_03"] {
-      background:
-        radial-gradient(circle at 8px 8px, rgba(71, 85, 105, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
-        radial-gradient(circle at calc(100% - 8px) 8px, rgba(71, 85, 105, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
-        radial-gradient(circle at 8px calc(100% - 8px), rgba(71, 85, 105, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
-        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(71, 85, 105, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
-        linear-gradient(180deg, #E4EBF0 0%, #D1DCE5 100%);
-      border-color: #94A3B8;
-      border-top-color: #FFFFFF;
-      border-bottom: 8px solid #64748B;
+    html[data-theme="light"] .board-frame[data-planet="desert_02"] {
+      background: radial-gradient(circle at 8px 8px, #a16207 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) 8px, #a16207 0 2px, transparent 3px), radial-gradient(circle at 8px calc(100% - 8px), #a16207 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #a16207 0 2px, transparent 3px), linear-gradient(180deg, #f5edda, #e8d9b8);
+      border-color: #b68b3c; border-top-color: #fff8e6; border-bottom-color: #8a6422;
     }
-    html[data-theme="light"] .board-frame[data-planet="volkan_02"] {
-      background:
-        radial-gradient(circle at 8px 8px, rgba(124, 45, 18, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
-        radial-gradient(circle at calc(100% - 8px) 8px, rgba(124, 45, 18, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
-        radial-gradient(circle at 8px calc(100% - 8px), rgba(124, 45, 18, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
-        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(124, 45, 18, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
-        linear-gradient(180deg, #EBDDD3 0%, #DDC9BA 100%);
-      border-color: #C2410C;
-      border-top-color: #FFEDD5;
-      border-bottom: 8px solid #9A3412;
+    html[data-theme="light"] .board-frame[data-planet="bio_03"] {
+      background: radial-gradient(circle at 8px 8px, #047857 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) 8px, #047857 0 2px, transparent 3px), radial-gradient(circle at 8px calc(100% - 8px), #047857 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #047857 0 2px, transparent 3px), linear-gradient(180deg, #e2f2e7, #cde5d3);
+      border-color: #047857; border-top-color: #f0fff4; border-bottom-color: #065f46;
     }
-    html[data-theme="light"] .board-frame[data-planet="col_04"] {
-      background:
-        radial-gradient(circle at 8px 8px, rgba(120, 53, 15, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
-        radial-gradient(circle at calc(100% - 8px) 8px, rgba(120, 53, 15, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
-        radial-gradient(circle at 8px calc(100% - 8px), rgba(120, 53, 15, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
-        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(120, 53, 15, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
-        linear-gradient(180deg, #EEE3C9 0%, #E0D1AA 100%);
-      border-color: #B45309;
-      border-top-color: #FEF3C7;
-      border-bottom: 8px solid #92400E;
+    html[data-theme="light"] .board-frame[data-planet="volkan_04"] {
+      background: radial-gradient(circle at 8px 8px, #c2410c 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) 8px, #c2410c 0 2px, transparent 3px), radial-gradient(circle at 8px calc(100% - 8px), #c2410c 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #c2410c 0 2px, transparent 3px), linear-gradient(180deg, #f0e2d9, #e4c9bd);
+      border-color: #c2410c; border-top-color: #fff1e8; border-bottom-color: #9a3412;
+    }
+    html[data-theme="light"] .board-frame[data-planet="cyber_05"] {
+      background: radial-gradient(circle at 8px 8px, #7e22ce 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) 8px, #7e22ce 0 2px, transparent 3px), radial-gradient(circle at 8px calc(100% - 8px), #7e22ce 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #7e22ce 0 2px, transparent 3px), linear-gradient(180deg, #f0e5f7, #dfcdea);
+      border-color: #7e22ce; border-top-color: #fff5ff; border-bottom-color: #581c87;
     }
     html[data-theme="light"] .board-frame[data-planet].mode-flag {
-      border-color: #D97706;
-      border-top-color: #FDE68A;
-      border-bottom-color: #92400E;
+      border-color: var(--zone-color);
+      border-top-color: var(--zone-color);
+      border-bottom-color: var(--zone-color);
     }
     html[data-theme="light"] .planet-card.is-active {
       background: #FBF9F5;
@@ -4991,7 +4987,7 @@
           bestFloorPill: "Best Sec {n}",
           streak: "{n} Streak",
           enterDungeon: "DEPLOY: AQUA-01",
-          enterDungeonSub: "Sector 01/30 · {s}×{s} Defusal Terminal",
+          enterDungeonSub: "Sector 01/30 · {s} Defusal Terminal",
           continueRun: "RESUME MISSION",
           continueRunSub: "{p} · Sec {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g}G",
           newGameBtn: "New Mission (Sector 01)",
@@ -5005,7 +5001,7 @@
           planetNextBtn: "NEXT PLANET",
           planetSavedDescNext: "FINAL MINE DISARMED — {code} is safe! Next target: {next}. Your gold, hints, cards and upgrades carry over.",
           expeditionCompleteTitle: "ALL PLANETS RESCUED",
-          expeditionCompleteDesc: "Every final mine is disarmed — AQUA-01, BUZUL-03, VOLKAN-02 and ÇÖL-04 are safe. {g} Gold collected.",
+          expeditionCompleteDesc: "Every final mine is disarmed — AQUA-01, DESERT-02, BIO-03, VOLKAN-04 and CYBER-05 are safe. {g} Gold collected.",
           newExpedition: "New Expedition (AQUA-01)",
           planetActive: "ACTIVE",
           planetNext: "NEXT",
@@ -5018,12 +5014,14 @@
           diffExtreme: "EXTREME",
           planetAquaName: "Ocean Planet",
           planetAquaTheme: "Oceanic Trench · 30 Sectors",
+          planetDesertName: "Desert Planet",
+          planetDesertTheme: "Dune Terminal · 30 Sectors",
+          planetBioName: "Toxic Biosphere",
+          planetBioTheme: "Emerald Spores · 30 Sectors",
           planetVolkanName: "Volcano Planet",
           planetVolkanTheme: "Magma Caldera · 30 Sectors",
-          planetBuzulName: "Glacier Planet",
-          planetBuzulTheme: "Cryo Core · 30 Sectors",
-          planetColName: "Desert Planet",
-          planetColTheme: "Dune Grid · 30 Sectors",
+          planetCyberName: "Cyber Planet",
+          planetCyberTheme: "Neon Grid · 30 Sectors",
           upgradesCardSub: "Lv {cur}/{max} · Bonuses",
           dailyPuzzle: "Daily Puzzle",
           badgeNew: "NEW",
@@ -5048,7 +5046,7 @@
           upgGoldTitle: "Gold Multiplier",
           upgGoldDesc: "+20% permanent Gold bonus from combos.",
           upgSkipAquaTitle: "AQUA-01 Skip / Quick Start",
-          upgSkipAquaDesc: "Start new expeditions on BUZUL-03. Get 3 hints each skipped run and +250G once.",
+          upgSkipAquaDesc: "Start new expeditions on DESERT-02. Get 3 hints each skipped run and +250G once.",
           upgSkipAquaLocked: "Complete AQUA-01 once to unlock this upgrade.",
           upgSkipAquaEnabled: "ON",
           upgSkipAquaDisabled: "OFF",
@@ -5201,7 +5199,7 @@
           helpCardsTitle: "Cards, Rarity & Upgrades",
           helpCardsBody: "Each cleared sector offers 1 of 3 cards. Safe-dig <strong>combos</strong> earn permanent gold to spend on menu <strong>Upgrades</strong>.",
           helpPlanetsTitle: "Planets & Difficulty",
-          helpPlanetsBody: "Each run is a 4-planet expedition: <kbd class='k-accent'>AQUA-01</kbd> → <kbd>BUZUL-03</kbd> → <kbd>VOLKAN-02</kbd> → <kbd>ÇÖL-04</kbd>. Every planet has 30 sectors with its own grid, mine density and gold multiplier. Gold, hints and cards carry over.",
+          helpPlanetsBody: "Each run is a 5-planet expedition: <kbd class='k-accent'>AQUA-01</kbd> → <kbd>DESERT-02</kbd> → <kbd>BIO-03</kbd> → <kbd>VOLKAN-04</kbd> → <kbd>CYBER-05</kbd>. Every planet has 30 sectors with its own grid, mine density and gold multiplier. Gold, hints and cards carry over.",
           helpCheckpointTitle: "Checkpoint & Progress",
           helpCheckpointBody: "Buy one <kbd class='k-gold'>Checkpoint</kbd> per run with gold. If you fall, you respawn on that sector instead of <kbd>SECTOR 01</kbd>. Moving to a new planet retires an unused one.",
           btnGotIt: "Got It",
@@ -5229,20 +5227,25 @@
             ]
           },
           loreBy: {
-            buzul_03: {
-              surface: ["Frost creeps across the grid.", "Breath fogs in the cold."],
-              mid: ["Ice groans beneath your feet.", "Cryo lines flicker, barely holding."],
-              core: ["The frozen core is waking.", "Silent ice hides armed mines."]
+            desert_02: {
+              surface: ["Sand grains sweep across the terminal.", "Dunes bury the old markers."],
+              mid: ["The desert wind tears at the grid.", "Heat ripples hide the far dunes."],
+              core: ["The last dune hides its mines.", "No signal escapes the sandstorm."]
             },
-            volkan_02: {
+            bio_03: {
+              surface: ["Toxic spores drift above the grid.", "Emerald growth coils around the terminal."],
+              mid: ["The biosphere pulses with poison.", "Green tendrils cross the signal lines."],
+              core: ["The venomous core is awake.", "Every spore carries a warning."]
+            },
+            volkan_04: {
               surface: ["Ash drifts over warm metal.", "The ground hums with heat."],
               mid: ["Magma glows beyond the walls.", "Every vent could erupt."],
               core: ["The caldera heart is near.", "Molten mines wait below."]
             },
-            col_04: {
-              surface: ["Sand scours the old terminal.", "Dunes hide buried mines."],
-              mid: ["Heat shimmers over the grid.", "Wind erases every footprint."],
-              core: ["The last mine sleeps here.", "Final dunes, final defusal."]
+            cyber_05: {
+              surface: ["A violet scan sweeps the cyber grid.", "Neon glyphs blink across the terminal."],
+              mid: ["The network pulses beneath the tiles.", "Ghost signals multiply in the dark."],
+              core: ["The final firewall is breached.", "One last mine guards the core."]
             }
           },
           cards: {
@@ -5283,7 +5286,7 @@
           bestFloorPill: "Rekor Sek {n}",
           streak: "{n} Seri",
           enterDungeon: "GÖREVE BAŞLA: AQUA-01",
-          enterDungeonSub: "Sektör 01/30 · {s}×{s} İmha Terminali",
+          enterDungeonSub: "Sektör 01/30 · {s} İmha Terminali",
           continueRun: "GÖREVE DEVAM ET",
           continueRunSub: "{p} · Sek {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g} Altın",
           newGameBtn: "Yeni Görev (Sektör 01)",
@@ -5297,7 +5300,7 @@
           planetNextBtn: "SONRAKİ GEZEGENE GEÇ",
           planetSavedDescNext: "SON MAYIN İMHA EDİLDİ — {code} güvende! Sıradaki hedef: {next}. Altın, ipucu, kart ve yükseltmelerin yeni gezegene taşınır.",
           expeditionCompleteTitle: "TÜM GEZEGENLER KURTARILDI",
-          expeditionCompleteDesc: "Dört gezegenin de son mayını imha edildi — AQUA-01, BUZUL-03, VOLKAN-02 ve ÇÖL-04 güvende. {g} Altın topladın.",
+          expeditionCompleteDesc: "Beş gezegenin de son mayını imha edildi — AQUA-01, ÇÖL-02, BİYO-03, VOLKAN-04 ve SİBER-05 güvende. {g} Altın topladın.",
           newExpedition: "Yeni Sefer (AQUA-01)",
           planetActive: "AKTİF",
           planetNext: "SIRADAKİ",
@@ -5310,12 +5313,14 @@
           diffExtreme: "EKSTREM",
           planetAquaName: "Okyanus Gezegeni",
           planetAquaTheme: "Okyanus Çukuru · 30 Sektör",
+          planetDesertName: "Çöl Gezegeni",
+          planetDesertTheme: "Kum Terminali · 30 Sektör",
+          planetBioName: "Zehirli Biyosfer",
+          planetBioTheme: "Zümrüt Sporlar · 30 Sektör",
           planetVolkanName: "Volkan Gezegeni",
           planetVolkanTheme: "Magma Kalderası · 30 Sektör",
-          planetBuzulName: "Buzul Gezegeni",
-          planetBuzulTheme: "Kriyo Çekirdek · 30 Sektör",
-          planetColName: "Çöl Gezegeni",
-          planetColTheme: "Kumul Izgarası · 30 Sektör",
+          planetCyberName: "Siber Gezegen",
+          planetCyberTheme: "Neon Izgara · 30 Sektör",
           upgradesCardSub: "Sv {cur}/{max} · Bonuslar",
           dailyPuzzle: "Günlük Bulmaca",
           badgeNew: "YENİ",
@@ -5340,7 +5345,7 @@
           upgGoldTitle: "Altın Çarpanı",
           upgGoldDesc: "Kombolardan kazanılan altını kalıcı +%20 artırır.",
           upgSkipAquaTitle: "AQUA-01 Atlama / Hızlı Başlangıç",
-          upgSkipAquaDesc: "Yeni seferlere BUZUL-03'ten başla. Atlanan her seferde 3 ipucu ve bir kez +250 altın kazan.",
+          upgSkipAquaDesc: "Yeni seferlere ÇÖL-02'den başla. Atlanan her seferde 3 ipucu ve bir kez +250 altın kazan.",
           upgSkipAquaLocked: "Bu yükseltmeyi açmak için AQUA-01'i bir kez tamamla.",
           upgSkipAquaEnabled: "AÇIK",
           upgSkipAquaDisabled: "KAPALI",
@@ -5493,7 +5498,7 @@
           helpCardsTitle: "Kartlar, Nadirlik & Yükseltmeler",
           helpCardsBody: "Her temizlenen sektörde 3 karttan 1'ini seçersin. Güvenli kare <strong>kombolarıyla</strong> kalıcı altın kazan, menüdeki <strong>Yükseltmeler</strong>'de harca.",
           helpPlanetsTitle: "Gezegenler & Zorluk",
-          helpPlanetsBody: "Her run 4 gezegenlik bir seferdir: <kbd class='k-accent'>AQUA-01</kbd> → <kbd>BUZUL-03</kbd> → <kbd>VOLKAN-02</kbd> → <kbd>ÇÖL-04</kbd>. Her gezegen 30 sektördür; kendi tahta boyutu, mayın yoğunluğu ve altın çarpanı vardır. Altın, ipucu ve kartlar taşınır.",
+          helpPlanetsBody: "Her run 5 gezegenlik bir seferdir: <kbd class='k-accent'>AQUA-01</kbd> → <kbd>ÇÖL-02</kbd> → <kbd>BİYO-03</kbd> → <kbd>VOLKAN-04</kbd> → <kbd>SİBER-05</kbd>. Her gezegen 30 sektördür; kendi tahta boyutu, mayın yoğunluğu ve altın çarpanı vardır. Altın, ipucu ve kartlar taşınır.",
           helpCheckpointTitle: "Checkpoint & İlerleme",
           helpCheckpointBody: "Koşu başına altınla bir <kbd class='k-gold'>Checkpoint</kbd> alabilirsin. Düşersen <kbd>SEKTÖR 01</kbd> yerine o sektörde yeniden doğarsın. Yeni gezegene geçince kullanılmamış checkpoint kapanır.",
           btnGotIt: "Anladım",
@@ -5521,20 +5526,25 @@
             ]
           },
           loreBy: {
-            buzul_03: {
-              surface: ["Izgaranın üstüne kırağı çöküyor.", "Soğukta nefesin buğulanıyor."],
-              mid: ["Buz ayaklarının altında inliyor.", "Kriyo hatları titreyerek dayanıyor."],
-              core: ["Donmuş çekirdek uyanıyor.", "Sessiz buz, kurulu mayınları saklıyor."]
+            desert_02: {
+              surface: ["Kum taneleri terminalin üzerinden geçiyor.", "Kumullar eski işaretleri gömüyor."],
+              mid: ["Çöl rüzgarı ızgarayı aşındırıyor.", "Sıcak hava uzak kumulları dalgalandırıyor."],
+              core: ["Son kumul mayınları saklıyor.", "Kum fırtınasından sinyal çıkmıyor."]
             },
-            volkan_02: {
+            bio_03: {
+              surface: ["Zehirli sporlar ızgaranın üzerinde süzülüyor.", "Zümrüt sarmaşıklar terminali sarıyor."],
+              mid: ["Biyosfer zehirle nabız atıyor.", "Yeşil filizler sinyal hatlarına uzanıyor."],
+              core: ["Zehirli çekirdek uyandı.", "Her spor bir uyarı taşıyor."]
+            },
+            volkan_04: {
               surface: ["Küller sıcak metalin üstünde süzülüyor.", "Zemin ısıdan uğulduyor."],
               mid: ["Duvarların ardında magma parlıyor.", "Her havalandırma patlayabilir."],
               core: ["Kalderanın kalbi yakın.", "Erimiş mayınlar aşağıda bekliyor."]
             },
-            col_04: {
-              surface: ["Kum eski terminali aşındırıyor.", "Kumullar gömülü mayınları saklıyor."],
-              mid: ["Izgaranın üstünde sıcak titreşiyor.", "Rüzgar her ayak izini siliyor."],
-              core: ["Son mayın burada uyuyor.", "Son kumullar, son imha."]
+            cyber_05: {
+              surface: ["Mor bir tarama siber ızgaradan geçiyor.", "Neon glifler terminalde yanıp sönüyor."],
+              mid: ["Ağ karoların altında nabız atıyor.", "Hayalet sinyaller karanlıkta çoğalıyor."],
+              core: ["Son güvenlik duvarı aşıldı.", "Son mayın çekirdeği koruyor."]
             }
           },
           cards: {
@@ -5984,6 +5994,16 @@
       /* =========================================================
          EXTENSIBLE PLANETS ARCHITECTURE (Add new planets here)
          ========================================================= */
+      function makePlanetPalette(bgTop, bgBot, accent, soft, rain, bubble) {
+        const base = { bgTop, bgBot, accent, soft, rain, bubble };
+        return {
+          surface: base,
+          mid: { ...base },
+          core: { ...base },
+          endless: { ...base }
+        };
+      }
+
       const PLANETS = [
         {
           id: "aqua_01",
@@ -6005,7 +6025,7 @@
             goldMultiplier: 1.0
           },
           bgEffect: "ocean_rain_bubbles",
-          telemetry: { ok: "SONAR_SYNC: OK", mid: "PRESSURE: RISING", core: "CORE_ARMED: HIGH" },
+          telemetry: { term: "SONAR", ok: "SONAR_SYNC: OK", mid: "PRESSURE: RISING", core: "CORE_ARMED: HIGH" },
           accent: "#22d3ee",
           accentSoft: "rgba(34, 211, 238, 0.34)",
           iconBg: "rgba(34, 211, 238, 0.16)",
@@ -6024,31 +6044,32 @@
           }
         },
         {
-          id: "buzul_03",
-          code: "BUZUL-03",
-          nameKey: "planetBuzulName",
-          themeKey: "planetBuzulTheme",
+          id: "desert_02",
+          code: "DESERT-02",
+          codeTr: "ÇÖL-02",
+          nameKey: "planetDesertName",
+          themeKey: "planetDesertTheme",
           totalSectors: 30,
-          baseRows: 7,
-          maxRows: 9,
+          baseRows: 6,
+          maxRows: 8,
           baseCols: 6,
           maxCols: 7,
           locked: false,
           difficulty: {
             tier: "medium",
             labelKey: "diffMedium",
-            mineRatioMin: 0.21,
-            mineRatioMax: 0.26,
+            mineRatioMin: 0.22,
+            mineRatioMax: 0.27,
             gridSizeBonus: 0,
-            goldMultiplier: 1.25
+            goldMultiplier: 1.2
           },
-          bgEffect: "frost",
-          telemetry: { ok: "CRYO_LINK: OK", mid: "FROST: SPREADING", core: "CORE_FROZEN: HIGH" },
-          sparkColors: ["#7dd3fc", "#bae6fd", "#e0f2fe", "#a5b4fc"],
-          accent: "#7dd3fc",
-          accentSoft: "rgba(125, 211, 252, 0.32)",
-          iconBg: "rgba(125, 211, 252, 0.16)",
-          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>`,
+          bgEffect: "sandstorm",
+          telemetry: { term: "DUNE", ok: "DUNE_SYNC: OK", mid: "SANDSTORM: RISING", core: "CORE_BURIED: HIGH" },
+          sparkColors: ["#fde68a", "#fcd34d", "#fef3c7", "#d6a652"],
+          accent: "#e8c77d",
+          accentSoft: "rgba(232, 199, 125, 0.32)",
+          iconBg: "rgba(232, 199, 125, 0.16)",
+          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>`,
           paletteDark: {
             surface: { bgTop: "#0c1b2c", bgBot: "#060f1b", accent: "#7dd3fc", soft: "rgba(125, 211, 252, 0.32)", rain: "rgba(226, 240, 255, 0.34)", bubble: "rgba(186, 230, 253, 0.34)" },
             mid    : { bgTop: "#0a1626", bgBot: "#050c17", accent: "#93c5fd", soft: "rgba(147, 197, 253, 0.34)", rain: "rgba(219, 234, 254, 0.30)", bubble: "rgba(165, 200, 250, 0.32)" },
@@ -6063,31 +6084,32 @@
           }
         },
         {
-          id: "volkan_02",
-          code: "VOLKAN-02",
-          nameKey: "planetVolkanName",
-          themeKey: "planetVolkanTheme",
+          id: "bio_03",
+          code: "BIO-03",
+          codeTr: "BİYO-03",
+          nameKey: "planetBioName",
+          themeKey: "planetBioTheme",
           totalSectors: 30,
-          baseRows: 10,
-          maxRows: 12,
+          baseRows: 8,
+          maxRows: 10,
           baseCols: 7,
           maxCols: 8,
           locked: false,
           difficulty: {
             tier: "hard",
             labelKey: "diffHard",
-            mineRatioMin: 0.31,
-            mineRatioMax: 0.35,
+            mineRatioMin: 0.32,
+            mineRatioMax: 0.37,
             gridSizeBonus: 0,
-            goldMultiplier: 1.5
+            goldMultiplier: 1.4
           },
-          bgEffect: "embers",
-          telemetry: { ok: "MAGMA_SYNC: OK", mid: "HEAT: RISING", core: "CORE_MOLTEN: HIGH" },
-          sparkColors: ["#fb923c", "#f97316", "#fbbf24", "#ef4444"],
-          accent: "#fb923c",
-          accentSoft: "rgba(251, 146, 60, 0.32)",
-          iconBg: "rgba(251, 146, 60, 0.16)",
-          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.6 4-2 6-2 9a4 4 0 0 0 8 0c0-2-1-4-2-5 0 2-1.2 3-2 3 1-3 0-5.5-2-7zM6 13a6 6 0 1 0 12 0c0-3-2-5.5-3-7 .5 2.5-.5 4-1.5 4.5C13 7 11 4.5 10.5 2 8 5.5 6 8.5 6 13z"/></svg>`,
+          bgEffect: "spores",
+          telemetry: { term: "BIO", ok: "BIO_LINK: STABLE", mid: "TOXIN: SPREADING", core: "SPORE_CORE: HIGH" },
+          sparkColors: ["#34d399", "#10b981", "#a3e635", "#6ee7b7"],
+          accent: "#34d399",
+          accentSoft: "rgba(52, 211, 153, 0.32)",
+          iconBg: "rgba(52, 211, 153, 0.16)",
+          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-8 0-14 3-14 10a6 6 0 0 0 6 6c7 0 10-6 8-16z"/><path d="M4 21c3-5 7-8 13-12"/></svg>`,
           paletteDark: {
             surface: { bgTop: "#1a0d0a", bgBot: "#0a0504", accent: "#fb923c", soft: "rgba(251, 146, 60, 0.34)", rain: "rgba(251, 146, 60, 0.55)", bubble: "rgba(248, 113, 113, 0.40)" },
             mid    : { bgTop: "#1d0b08", bgBot: "#090303", accent: "#f97316", soft: "rgba(249, 115, 22, 0.36)", rain: "rgba(249, 115, 22, 0.55)", bubble: "rgba(239, 68, 68, 0.40)" },
@@ -6102,31 +6124,61 @@
           }
         },
         {
-          id: "col_04",
-          code: "ÇÖL-04",
-          nameKey: "planetColName",
-          themeKey: "planetColTheme",
+          id: "volkan_04",
+          code: "VOLKAN-04",
+          nameKey: "planetVolkanName",
+          themeKey: "planetVolkanTheme",
+          totalSectors: 30,
+          baseRows: 10,
+          maxRows: 12,
+          baseCols: 8,
+          maxCols: 8,
+          locked: false,
+          difficulty: {
+            tier: "extreme",
+            labelKey: "diffExtreme",
+            mineRatioMin: 0.42,
+            mineRatioMax: 0.47,
+            gridSizeBonus: 0,
+            goldMultiplier: 1.6
+          },
+          bgEffect: "embers",
+          telemetry: { term: "MAGMA", ok: "MAGMA_SYNC: OK", mid: "HEAT: RISING", core: "CORE_MOLTEN: HIGH" },
+          sparkColors: ["#fb923c", "#f97316", "#fbbf24", "#ef4444"],
+          accent: "#fb6542",
+          accentSoft: "rgba(251, 101, 66, 0.34)",
+          iconBg: "rgba(251, 101, 66, 0.18)",
+          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.6 4-2 6-2 9a4 4 0 0 0 8 0c0-2-1-4-2-5 0 2-1.2 3-2 3 1-3 0-5.5-2-7zM6 13a6 6 0 1 0 12 0c0-3-2-5.5-3-7 .5 2.5-.5 4-1.5 4.5C13 7 11 4.5 10.5 2 8 5.5 6 8.5 6 13z"/></svg>`,
+          paletteDark: makePlanetPalette("#1a0d0a", "#080202", "#fb6542", "rgba(251, 101, 66, 0.36)", "rgba(251, 146, 60, 0.42)", "rgba(248, 113, 113, 0.34)"),
+          paletteLight: makePlanetPalette("#f0e2d9", "#e4c9bd", "#c2410c", "rgba(194, 65, 12, 0.24)", "rgba(194, 65, 12, 0.30)", "rgba(185, 28, 28, 0.26)")
+        },
+        {
+          id: "cyber_05",
+          code: "CYBER-05",
+          codeTr: "SİBER-05",
+          nameKey: "planetCyberName",
+          themeKey: "planetCyberTheme",
           totalSectors: 30,
           baseRows: 13,
           maxRows: 15,
-          baseCols: 8,
+          baseCols: 9,
           maxCols: 9,
           locked: false,
           difficulty: {
             tier: "extreme",
             labelKey: "diffExtreme",
-            mineRatioMin: 0.40,
-            mineRatioMax: 0.44,
+            mineRatioMin: 0.515,
+            mineRatioMax: 0.52,
             gridSizeBonus: 0,
             goldMultiplier: 2.0
           },
-          bgEffect: "sandstorm",
-          telemetry: { ok: "DUNE_SYNC: OK", mid: "SANDSTORM: RISING", core: "CORE_SCORCH: HIGH" },
-          sparkColors: ["#fbbf24", "#f59e0b", "#fde68a", "#ea580c"],
-          accent: "#fbbf24",
-          accentSoft: "rgba(251, 191, 36, 0.32)",
-          iconBg: "rgba(251, 191, 36, 0.16)",
-          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>`,
+          bgEffect: "cyber_scan",
+          telemetry: { term: "CYBER", ok: "GRID_LINK: ONLINE", mid: "FIREWALL: BREACHED", core: "CORE_SIGNAL: MAX" },
+          sparkColors: ["#c084fc", "#a855f7", "#e879f9", "#818cf8"],
+          accent: "#c084fc",
+          accentSoft: "rgba(192, 132, 252, 0.34)",
+          iconBg: "rgba(192, 132, 252, 0.18)",
+          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h3v3H8zm5 5h3v3h-3zM11 9h2m1 2v2m-5-2v2m5 3h2"/></svg>`,
           paletteDark: {
             surface: { bgTop: "#1c1507", bgBot: "#0c0803", accent: "#fbbf24", soft: "rgba(251, 191, 36, 0.34)", rain: "rgba(251, 191, 36, 0.26)", bubble: "rgba(253, 230, 138, 0.30)" },
             mid    : { bgTop: "#1b1006", bgBot: "#0b0702", accent: "#f59e0b", soft: "rgba(245, 158, 11, 0.36)", rain: "rgba(245, 158, 11, 0.26)", bubble: "rgba(252, 211, 77, 0.30)" },
@@ -6142,12 +6194,36 @@
         }
       ];
 
+      const planetsById = Object.fromEntries(PLANETS.map(planet => [planet.id, planet]));
+      const planetPalettes = {
+        desert_02: {
+          dark: makePlanetPalette("#211a0d", "#0c0904", "#e8c77d", "rgba(232, 199, 125, 0.32)", "rgba(253, 230, 138, 0.24)", "rgba(254, 243, 199, 0.26)"),
+          light: makePlanetPalette("#f5edda", "#e8d9b8", "#a16207", "rgba(161, 98, 7, 0.24)", "rgba(180, 130, 48, 0.24)", "rgba(202, 138, 4, 0.24)")
+        },
+        bio_03: {
+          dark: makePlanetPalette("#071b15", "#030b08", "#34d399", "rgba(52, 211, 153, 0.32)", "rgba(110, 231, 183, 0.22)", "rgba(163, 230, 53, 0.24)"),
+          light: makePlanetPalette("#e2f2e7", "#cde5d3", "#047857", "rgba(4, 120, 87, 0.24)", "rgba(5, 150, 105, 0.22)", "rgba(77, 124, 15, 0.24)")
+        },
+        cyber_05: {
+          dark: makePlanetPalette("#180b25", "#08040e", "#c084fc", "rgba(192, 132, 252, 0.34)", "rgba(216, 180, 254, 0.24)", "rgba(232, 121, 249, 0.26)"),
+          light: makePlanetPalette("#f0e5f7", "#dfcdea", "#7e22ce", "rgba(126, 34, 206, 0.24)", "rgba(147, 51, 234, 0.22)", "rgba(192, 38, 211, 0.24)")
+        }
+      };
+      Object.entries(planetPalettes).forEach(([id, palettes]) => {
+        planetsById[id].paletteDark = palettes.dark;
+        planetsById[id].paletteLight = palettes.light;
+      });
+
       function getActivePlanet() {
         const pid = (typeof game !== "undefined" && game.run && game.run.planetId) ? game.run.planetId : "aqua_01";
         return PLANETS.find(p => p.id === pid && !p.locked) || PLANETS[0];
       }
 
-      // Expedition chain helpers: PLANETS array order IS the run order (AQUA-01 -> BUZUL-03 -> VOLKAN-02 -> COL-04)
+      function getPlanetCode(planet) {
+        return getLang() === "tr" && planet.codeTr ? planet.codeTr : planet.code;
+      }
+
+      // PLANETS array order is the expedition route.
       function getPlanetIndex(planetId) {
         const i = PLANETS.findIndex(p => p.id === planetId);
         return i < 0 ? 0 : i;
@@ -7737,9 +7813,9 @@
         if (game.lives === 1 && game.status === "playing") {
           syncStatus = "HULL_CRIT: 01HP";
         }
-        el.consoleHudTop.textContent = `${planet.code} // -${depthM}m`;
+        el.consoleHudTop.textContent = `${getPlanetCode(planet)} // -${depthM}m`;
         el.consoleHudBotL.textContent = syncStatus;
-        el.consoleHudBotR.textContent = `TERM::0${game.cols}×0${game.rows}`;
+        el.consoleHudBotR.textContent = `${tel.term || "TERM"}::0${game.cols}×0${game.rows}`;
       }
 
       function updatePlanetProgressBar() {
@@ -7750,7 +7826,7 @@
         const pct = Math.min(100, Math.round((cleared / total) * 100));
         const secStr = String(fl).padStart(2, "0");
         if (el.planetBarLabel) {
-          el.planetBarLabel.textContent = `${planet.code} · ${t("sectorOfTotal", { n: secStr, t: total })}`;
+          el.planetBarLabel.textContent = `${getPlanetCode(planet)} · ${t("sectorOfTotal", { n: secStr, t: total })}`;
         }
         if (el.planetBarPct) el.planetBarPct.textContent = `${pct}%`;
         if (el.planetBarFill) {
@@ -7791,7 +7867,7 @@
           el.gameModeTag.textContent = t("tagEndless");
           el.gameLevelName.textContent = `${sectorTitle} · ${game.cols}×${game.rows}`;
         } else {
-          el.gameModeTag.textContent = t("tagDungeon", { p: planet.code });
+          el.gameModeTag.textContent = t("tagDungeon", { p: getPlanetCode(planet) });
           el.gameLevelName.textContent = `${sectorTitle} · ${game.cols}×${game.rows}`;
         }
       }
@@ -7897,7 +7973,7 @@
           el.homePlayTitle.textContent = t("continueRun");
           const savedRows = savedRun.puzzle.rows || savedRun.puzzle.N || savedRun.rows || savedRun.size;
           const savedCols = savedRun.puzzle.cols || savedRun.puzzle.N || savedRun.cols || savedRun.size;
-          el.homePlaySub.textContent = t("continueRunSub", { p: rp.code, f: rf, s: `${savedCols}×${savedRows}`, l: savedRun.lives, m: rm, sh: rs, g: save.gold || 0 });
+          el.homePlaySub.textContent = t("continueRunSub", { p: getPlanetCode(rp), f: rf, s: `${savedCols}×${savedRows}`, l: savedRun.lives, m: rm, sh: rs, g: save.gold || 0 });
           el.btnHomeNewRun.style.display = "";
         } else {
           const activeP = PLANETS[0];
@@ -7912,7 +7988,7 @@
 
         if (el.homePlanetsSub) {
           const road = getExpeditionRoadmap();
-          el.homePlanetsSub.textContent = `${road.planet.code} · ${String(road.cleared).padStart(2, "0")}/${road.planet.totalSectors}`;
+          el.homePlanetsSub.textContent = `${getPlanetCode(road.planet)} · ${String(road.cleared).padStart(2, "0")}/${road.planet.totalSectors}`;
         }
 
         const todayKey = getTodayKey();
@@ -8009,7 +8085,7 @@
               <div class="planet-icon-box" style="background:${planet.iconBg}; color:${planet.accent};">${planet.icon}</div>
               <div class="planet-meta">
                 <div class="planet-code-row">
-                  <span class="planet-code" style="color:${planet.accent};">${planet.code}</span>
+                  <span class="planet-code" style="color:${planet.accent};">${getPlanetCode(planet)}</span>
                   <span class="planet-diff-badge diff-${diff.tier}">${t(diff.labelKey)}</span>
                   <span class="planet-gold-mult">×${multStr}G</span>
                   <span class="planet-grid-range">${gridRange}</span>
@@ -8386,10 +8462,10 @@
         let cellSize = Math.max(10, Math.min(maxCellPx, Math.floor(Math.min(cellFromW, cellFromH))));
 
         const getClueDimensions = (size) => {
-          const fontSize = Math.max(11, Math.min(15, size * 0.31));
+          const fontSize = Math.max(12, Math.min(17, size * 0.37));
           return {
-            width: Math.max(22, Math.ceil(size * clueWRatio), Math.ceil(maxRowClueLen * fontSize * 0.62 + (maxRowClueLen - 1) * 5 + 11)),
-            height: Math.max(22, Math.ceil(size * clueHRatio), Math.ceil(maxColClueLen * fontSize * 1.1 + (maxColClueLen - 1) + 9))
+            width: Math.max(22, Math.ceil(size * clueWRatio), Math.ceil(maxRowClueLen * fontSize * 0.68 + (maxRowClueLen - 1) * 5 + 11)),
+            height: Math.max(22, Math.ceil(size * clueHRatio), Math.ceil(maxColClueLen * fontSize * 1.2 + (maxColClueLen - 1) + 9))
           };
         };
         let { width: clueW, height: clueH } = getClueDimensions(cellSize);
@@ -8446,12 +8522,14 @@
           const moteCount = Math.max(1, Math.floor(MOTE_COUNT * particleScale));
           for (let i = 0; i < streakCount; i++) {
             const p = { x: rnd(0, vw), y: rnd(0, vh), len: 0, s: 1, vx: 0, vy: 0, phase: rnd(0, 6.28) };
-            if (effect === "frost") {
-              p.s = rnd(1, 2.6); p.vx = rnd(0.12, 0.38); p.vy = rnd(0.22, 0.62);
+            if (effect === "spores") {
+              p.s = rnd(0.8, 1.8); p.vx = rnd(-0.16, 0.16); p.vy = -rnd(0.15, 0.55);
             } else if (effect === "embers") {
               p.s = rnd(0.9, 2.3); p.vx = rnd(-0.12, 0.12); p.vy = -rnd(0.3, 0.95);
             } else if (effect === "sandstorm") {
               p.len = rnd(26, 90); p.vx = rnd(0.5, 1.5); p.vy = rnd(-0.03, 0.03);
+            } else if (effect === "cyber_scan") {
+              p.len = rnd(14, 46); p.vx = rnd(0.2, 0.6); p.vy = 0;
             } else {
               p.len = rnd(18, 52); p.vy = rnd(0.55, 1.5);
             }
@@ -8459,12 +8537,14 @@
           }
           for (let i = 0; i < moteCount; i++) {
             const m = { x: rnd(0, vw), y: rnd(0, vh), r: 1, s: 1, vx: 0, vy: 0, phase: rnd(0, 6.28), sway: rnd(0.18, 0.5), rot: rnd(0, 3.14), vr: rnd(-0.004, 0.004) };
-            if (effect === "frost") {
-              m.r = rnd(2.5, 5.5); m.vx = rnd(0.08, 0.25); m.vy = rnd(0.12, 0.35);
+            if (effect === "spores") {
+              m.s = rnd(0.8, 1.6); m.vx = rnd(-0.12, 0.12); m.vy = -rnd(0.08, 0.28);
             } else if (effect === "embers") {
               m.s = rnd(0.8, 1.6); m.vx = rnd(-0.2, 0.2); m.vy = -rnd(0.5, 1.3);
             } else if (effect === "sandstorm") {
               m.s = rnd(0.8, 1.8); m.vx = rnd(0.9, 2.0);
+            } else if (effect === "cyber_scan") {
+              m.s = rnd(0.7, 1.4); m.vx = rnd(0.15, 0.55); m.vy = 0;
             } else {
               m.r = rnd(1.5, 4.7); m.vy = rnd(0.22, 0.67);
             }
@@ -8523,41 +8603,33 @@
           }
         }
 
-        // BUZUL-03: diagonal drifting snow + thin six-point ice crystals
-        function drawFrost(pal) {
+        // BIO-03: slow-rising spores and sparse drifting motes
+        function drawSpores(pal) {
           ctx.fillStyle = pal.rain;
           for (let i = 0; i < streaks.length; i++) {
-            const f = streaks[i];
-            f.x += f.vx + Math.sin(frameTick * 0.6 + f.phase) * 0.12;
-            f.y += f.vy;
-            if (f.y > vh + 4 || f.x > vw + 4) {
-              if (Math.random() < 0.5) { f.y = -4; f.x = rnd(0, vw); } else { f.x = -4; f.y = rnd(0, vh); }
+            const spore = streaks[i];
+            spore.x += spore.vx + Math.sin(frameTick * 0.6 + spore.phase) * 0.12;
+            spore.y += spore.vy;
+            if (spore.y < -4 || spore.x < -4 || spore.x > vw + 4) {
+              spore.y = vh + 4;
+              spore.x = rnd(0, vw);
             }
-            ctx.fillRect(f.x, f.y, f.s, f.s);
+            ctx.fillRect(spore.x, spore.y, spore.s, spore.s);
           }
-          ctx.strokeStyle = pal.bubble;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
+          ctx.fillStyle = pal.bubble;
           for (let i = 0; i < motes.length; i++) {
-            const c = motes[i];
-            c.x += c.vx;
-            c.y += c.vy;
-            c.rot += c.vr;
-            if (c.y > vh + 8 || c.x > vw + 8) {
-              if (Math.random() < 0.5) { c.y = -8; c.x = rnd(0, vw); } else { c.x = -8; c.y = rnd(0, vh); }
+            const mote = motes[i];
+            mote.x += mote.vx;
+            mote.y += mote.vy;
+            if (mote.y < -4 || mote.x < -4 || mote.x > vw + 4) {
+              mote.y = vh + 4;
+              mote.x = rnd(0, vw);
             }
-            for (let k = 0; k < 3; k++) {
-              const ang = c.rot + k * Math.PI / 3;
-              const dx = Math.cos(ang) * c.r;
-              const dy = Math.sin(ang) * c.r;
-              ctx.moveTo(c.x - dx, c.y - dy);
-              ctx.lineTo(c.x + dx, c.y + dy);
-            }
+            if (Math.sin(frameTick * 1.6 + mote.phase) > -0.5) ctx.fillRect(mote.x, mote.y, mote.s, mote.s);
           }
-          ctx.stroke();
         }
 
-        // VOLKAN-02: calm heat-haze lines + embers and sparks rising from below
+        // VOLKAN-04: heat-haze lines with embers and sparks rising from below
         function drawEmbers(pal) {
           ctx.strokeStyle = pal.bubble;
           ctx.lineWidth = 1;
@@ -8591,7 +8663,7 @@
           }
         }
 
-        // COL-04: calm horizontal wind streaks + drifting sand grains
+        // DESERT-02: calm horizontal wind streaks + drifting sand grains
         function drawSand(pal) {
           ctx.strokeStyle = pal.rain;
           ctx.lineWidth = 1;
@@ -8612,6 +8684,31 @@
             g.y += Math.sin(frameTick * 1.4 + g.phase) * 0.2;
             if (g.x > vw + 4) { g.x = -4; g.y = rnd(0, vh); }
             ctx.fillRect(g.x, g.y, g.s, g.s);
+          }
+        }
+
+        function drawCyberScan(pal) {
+          const scanY = ((frameTick * 16) % (vh + 36)) - 18;
+          ctx.globalAlpha = 0.24;
+          ctx.fillStyle = pal.accent;
+          ctx.fillRect(0, scanY, vw, 1);
+          ctx.globalAlpha = 0.1;
+          ctx.fillRect(0, scanY + 2, vw, 1);
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = pal.rain;
+          for (let i = 0; i < streaks.length; i++) {
+            const line = streaks[i];
+            line.x += line.vx;
+            if (line.x > vw + line.len) { line.x = -line.len; line.y = rnd(0, vh); }
+            ctx.fillRect(line.x, line.y, line.len, 1);
+          }
+          ctx.fillStyle = pal.bubble;
+          for (let i = 0; i < motes.length; i++) {
+            const pixel = motes[i];
+            pixel.x += pixel.vx;
+            if (pixel.x > vw + 2) { pixel.x = -2; pixel.y = rnd(0, vh); }
+            if (Math.sin(frameTick * 2 + pixel.phase) > -0.4) ctx.fillRect(pixel.x, pixel.y, pixel.s, pixel.s);
           }
         }
 
@@ -8654,9 +8751,10 @@
           const pal = (bank && bank[activeDepth]) || planet.paletteDark.surface;
           drawBackdrop(pal);
 
-          if (effect === "frost") drawFrost(pal);
+          if (effect === "spores") drawSpores(pal);
           else if (effect === "embers") drawEmbers(pal);
           else if (effect === "sandstorm") drawSand(pal);
+          else if (effect === "cyber_scan") drawCyberScan(pal);
           else drawOcean(pal);
 
           rafId = requestAnimationFrame(drawFrame);
@@ -9982,7 +10080,7 @@
         let title, desc, btn;
         if (next) {
           title = t("planetSavedTitle");
-          desc = t("planetSavedDescNext", { code: planet.code, next: next.code });
+          desc = t("planetSavedDescNext", { code: getPlanetCode(planet), next: getPlanetCode(next) });
           btn = t("planetNextBtn");
         } else {
           title = t("expeditionCompleteTitle");
@@ -9996,7 +10094,7 @@
         el.statMines.textContent = `${save.gold || 0}G`;
         el.btnEndPrimary.textContent = btn;
         el.btnBannerAction.textContent = btn;
-        el.resultBannerText.textContent = `${planet.code} · ${title}`;
+        el.resultBannerText.textContent = `${getPlanetCode(planet)} · ${title}`;
       }
 
       function showDisarmedStamp() {
@@ -10578,7 +10676,7 @@
         if (enteredPlanet) {
           setTimeout(() => {
             if (game.run && game.run.planetId === enteredPlanet.id && appState.activeScreen === "game") {
-              showToast(t("planetToastEntered", { code: enteredPlanet.code, name: t(enteredPlanet.nameKey) }), 2600);
+              showToast(t("planetToastEntered", { code: getPlanetCode(enteredPlanet), name: t(enteredPlanet.nameKey) }), 2600);
             }
           }, 1900);
         }
