@@ -5111,19 +5111,19 @@
           toastDodged: "Trap Disarmer! Avoided damage!",
           toastShieldBreak: "Shield shattered! Life protected.",
           toastFastDig: "Fast Dig: +10 Gold/cell",
-          toastScannerOpen: "Scanner: {n} safe corners opened",
-          toastScannerMines: "Scanner: All 4 corners are mines!",
-          toastObserver: "Observer: Row {rows} mines revealed",
-          toastRadar: "Radar: {n} safe cells opened",
+          toastScannerOpen: "Scanner: {n} safe corners highlighted",
+          toastScannerMines: "Scanner: No safe corners highlighted",
+          toastObserver: "Observer: Row {rows} mines flagged",
+          toastRadar: "Radar: {n} safe cells highlighted",
           toastMinesFlagged: "Mines Flagged: +{n}",
           rerollFree: "Reroll ({n} Free)",
           toastKevlar: "Kevlar Vest! +1 Shield!",
           toastScavenger: "Scavenger: +{g}G",
-          toastEagleEye: "Eagle Eye: +{n} safe",
-          toastMapScrap: "Map Scrap: corner opened",
+          toastEagleEye: "Eagle Eye: {n} safe cell highlighted",
+          toastMapScrap: "Map Scrap: {n} safe corner(s) highlighted",
           toastSafeZone: "Safe Zone! Clean 0-area revealed!",
           toastShieldsmith: "Shieldsmith! +{n} Shield!",
-          toastOverdrive: "Overdrive! +{n} safe cell!",
+          toastOverdrive: "Overdrive! {n} safe cell highlighted",
           toastGoldenAge: "Golden Age: +{g}G",
           toastXray: "X-Ray Lens! Mine auto-flagged!",
           floatXray: "X-Ray!",
@@ -5250,31 +5250,31 @@
             steel_armor: { title: "Steel Armor", desc: "Grants +2 Shields (blocks mine hits).", meta: (r) => `Shield: ${r.shields} → ${r.shields + 2}` },
             first_aid: { title: "First Aid", desc: "Restores +1 Life.", meta: () => game.lives < game.maxLives ? `Life: ${game.lives} → ${game.lives + 1}` : `Life: ${game.lives}/${game.maxLives}` },
             monster_elixir: { title: "Monster Elixir", desc: "Increases Max Life +1 and restores 1 Life.", meta: () => `Max Life: ${game.maxLives} → ${game.maxLives + 1}` },
-            radar: { title: "Radar", desc: "Opens 2 random safe cells at the start of the next floor.", meta: () => "+2 Safe" },
-            scanner: { title: "Scanner", desc: "Opens all safe cells among the 4 corners next floor.", meta: () => "Scan 4 Corners" },
-            detector: { title: "Detector", desc: "Auto-flags 1 random mine at the start of the next floor.", meta: () => "+1 Flag" },
-            bomb_defusal: { title: "Bomb Defusal", desc: "Auto-flags 2 random mines at the start of the next floor.", meta: () => "+2 Flags" },
-            observer: { title: "Observer", desc: "Reveals all mines in 1 random row next floor.", meta: () => "1 Full Row" },
+            radar: { title: "Radar", desc: "Highlights up to 2 random safe cells at the start of the next floor.", meta: () => "+2 Hints" },
+            scanner: { title: "Scanner", desc: "Highlights safe corners next floor, within the floor assist limit.", meta: () => "Scan 4 Corners" },
+            detector: { title: "Detector", desc: "Auto-flags up to 1 random mine next floor, within the floor assist limit.", meta: () => "+1 Flag" },
+            bomb_defusal: { title: "Bomb Defusal", desc: "Auto-flags up to 2 random mines next floor, within the floor assist limit.", meta: () => "+2 Flags" },
+            observer: { title: "Observer", desc: "Flags mines in a random row next floor, within the floor assist limit.", meta: () => "1 Row · Capped" },
             greedy: { title: "Greedy", desc: "Permanently boosts earned Gold by +50%.", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
             fast_dig: { title: "Fast Dig", desc: "Safe cells grant +10 Gold each on the next floor.", meta: () => "+10G / Cell" },
             lucky_dice: { title: "Lucky Dice", desc: "Instantly grants +100 Gold.", meta: () => "+100 Gold" },
             trap_disarmer: { title: "Trap Disarmer", desc: "30% chance to avoid all damage when hitting a mine.", meta: (r) => `Dodge: ${Math.round(r.dodgeChance * 100)}% → ${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}%` },
             copper_charm: { title: "Copper Charm", desc: "First safe cell opened next floor grants extra +20 Gold.", meta: () => "+20G First Safe" },
             kevlar_vest: { title: "Kevlar Vest", desc: "Auto-grants +1 Shield when Life drops to 1 (once per run).", meta: () => "1 HP → +1 Shield" },
-            map_scrap: { title: "Map Scrap", desc: "Next floor starts with 1 random safe corner opened.", meta: () => "+1 Safe Corner" },
+            map_scrap: { title: "Map Scrap", desc: "Highlights a random safe corner next floor, within the floor assist limit.", meta: () => "+1 Safe Hint" },
             strong_coffee: { title: "Strong Coffee", desc: "Grants +1 Hint and carries combo to the next floor.", meta: () => "+1 Hint & Combo" },
             scavenger: { title: "Scavenger", desc: "Gain +25 Gold compensation whenever a mine costs Shield or Life.", meta: (r) => `+${(r.scavengerStacks || 0) * 25} → +${((r.scavengerStacks || 0) + 1) * 25}G` },
-            eagle_eye: { title: "Eagle Eye", desc: "Each floor auto-opens 1 safe cell in the largest clue line.", meta: (r) => `Passive ×${(r.eagleEyeStacks || 0) + 1}` },
-            magnifier: { title: "Magnifier", desc: "Hints open +1 extra random safe cell (stackable).", meta: (r) => `Hint: +${(r.magnifierStacks || 0) + 1} Extra` },
+            eagle_eye: { title: "Eagle Eye", desc: "Highlights 1 safe cell in a large clue line each floor.", meta: () => "1 Hint / Floor" },
+            magnifier: { title: "Magnifier", desc: "Hints highlight up to 1 extra safe cell, within the floor assist limit.", meta: () => "1 Extra Hint" },
             loaded_die: { title: "Loaded Die", desc: "Unlocks 1 free card Reroll per floor on the reward screen.", meta: (r) => `Rerolls: ${(r.rerollStacks || 0) + 1}/Floor` },
             safe_zone: { title: "Safe Zone", desc: "For 3 floors, your first dig is always a clean 0 safe cell.", meta: (r) => `${(r.safeZoneFloors || 0) + 3} Floors` },
             shieldsmith: { title: "Shieldsmith", desc: "Clear 2 floors in a row without damage to gain +1 Shield.", meta: (r) => `Passive ×${(r.shieldsmithStacks || 0) + 1}` },
             thrift: { title: "Thrift", desc: "Permanently reduces Checkpoint gold cost by 30%.", meta: (r) => `-${Math.round((1 - Math.pow(0.7, (r.thriftStacks || 0) + 1)) * 100)}% CP Cost` },
             phoenix_feather: { title: "Phoenix Feather", desc: "On death, revive on current floor with 1 Life + 1 Shield (keeps Checkpoint).", meta: () => "1× Revive" },
-            overdrive: { title: "Overdrive", desc: "Every 5-combo streak auto-opens 1 random safe cell.", meta: (r) => `5-Combo: +${(r.overdriveStacks || 0) + 1} Safe` },
+            overdrive: { title: "Overdrive", desc: "Every 5-combo streak highlights 1 random safe cell.", meta: () => "5-Combo Hint" },
             golden_age: { title: "Golden Age", desc: "Gain +10% of current Gold at each floor start (max +50/floor).", meta: (r) => `Max +${((r.goldenAgeStacks || 0) + 1) * 50}G/Floor` },
             bastion: { title: "Bastion", desc: "Each active Shield boosts combo Gold by an extra +15%.", meta: (r) => `+${((r.bastionStacks || 0) + 1) * 15}% / Shield` },
-            xray_lens: { title: "X-Ray Lens", desc: "First mine hit each floor is auto-flagged instead of exploding.", meta: (r) => `${(r.xrayStacks || 0) + 1}× / Floor` }
+            xray_lens: { title: "X-Ray Lens", desc: "Auto-flags up to 1 mine hit per floor when the assist limit has room.", meta: () => "Up to 1 / Floor" }
           }
         },
         tr: {
@@ -5403,19 +5403,19 @@
           toastDodged: "Tuzak Çözücü! Hasar almadan kurtuldun!",
           toastShieldBreak: "Kalkan kırıldı! Canın korundu.",
           toastFastDig: "Hızlı Kazma: +10 Altın/kare",
-          toastScannerOpen: "Tarayıcı: {n} güvenli köşe açıldı",
-          toastScannerMines: "Tarayıcı: 4 köşe de mayın!",
-          toastObserver: "Gözlemci: Satır {rows} mayınları açığa çıktı",
-          toastRadar: "Radar: {n} güvenli kare açıldı",
+          toastScannerOpen: "Tarayıcı: {n} güvenli köşe vurgulandı",
+          toastScannerMines: "Tarayıcı: Vurgulanacak güvenli köşe yok",
+          toastObserver: "Gözlemci: Mayınlar bayraklandı (satır {rows})",
+          toastRadar: "Radar: {n} güvenli kare vurgulandı",
           toastMinesFlagged: "Mayın İşaretlendi: +{n}",
           rerollFree: "Yenile ({n} Ücretsiz)",
           toastKevlar: "Çelik Yelek! +1 Kalkan!",
           toastScavenger: "Hurdacı: +{g} Altın",
-          toastEagleEye: "Keskin Göz: +{n} güvenli",
-          toastMapScrap: "Harita Parçası: köşe açıldı",
+          toastEagleEye: "Keskin Göz: {n} güvenli kare vurgulandı",
+          toastMapScrap: "Harita Parçası: {n} güvenli köşe vurgulandı",
           toastSafeZone: "Güvenli Bölge! Temiz 0 alanı açıldı!",
           toastShieldsmith: "Kalkan Dökümcüsü! +{n} Kalkan!",
-          toastOverdrive: "Kombo Makinesi! +{n} güvenli kare!",
+          toastOverdrive: "Kombo Makinesi! {n} güvenli kare vurgulandı",
           toastGoldenAge: "Altın Çağ: +{g} Altın",
           toastXray: "X-Ray Gözlüğü! Mayın otomatik bayraklandı!",
           floatXray: "X-Ray!",
@@ -5542,31 +5542,31 @@
             steel_armor: { title: "Çelik Zırh", desc: "+2 Kalkan verir (mayından korur).", meta: (r) => `Kalkan: ${r.shields} → ${r.shields + 2}` },
             first_aid: { title: "İlk Yardım", desc: "+1 Can yeniler.", meta: () => game.lives < game.maxLives ? `Can: ${game.lives} → ${game.lives + 1}` : `Can: ${game.lives}/${game.maxLives}` },
             monster_elixir: { title: "Canavar İksiri", desc: "Max Can +1 artar ve 1 Can doldurur.", meta: () => `Max Can: ${game.maxLives} → ${game.maxLives + 1}` },
-            radar: { title: "Radar", desc: "Sonraki katta rastgele 2 güvenli kareyi baştan açar.", meta: () => "+2 Güvenli" },
-            scanner: { title: "Tarayıcı", desc: "Sonraki katta köşelerdeki 4 kareden güvenli olanları açar.", meta: () => "4 Köşe Tara" },
-            detector: { title: "Dedektör", desc: "Sonraki katta rastgele 1 mayını baştan bayraklar.", meta: () => "+1 Bayrak" },
-            bomb_defusal: { title: "Bomba İmha", desc: "Sonraki katta rastgele 2 mayını baştan bayraklar.", meta: () => "+2 Bayrak" },
-            observer: { title: "Gözlemci", desc: "Sonraki katta rastgele 1 satırın tüm mayınlarını gösterir.", meta: () => "1 Tam Satır" },
+            radar: { title: "Radar", desc: "Sonraki katta en fazla 2 rastgele güvenli kareyi vurgular.", meta: () => "+2 İpucu" },
+            scanner: { title: "Tarayıcı", desc: "Sonraki katta güvenli köşeleri, katın ipucu sınırı içinde vurgular.", meta: () => "4 Köşe Tara" },
+            detector: { title: "Dedektör", desc: "Sonraki katta ipucu sınırı içinde en fazla 1 rastgele mayını bayraklar.", meta: () => "+1 Bayrak" },
+            bomb_defusal: { title: "Bomba İmha", desc: "Sonraki katta ipucu sınırı içinde en fazla 2 rastgele mayını bayraklar.", meta: () => "+2 Bayrak" },
+            observer: { title: "Gözlemci", desc: "Sonraki katta rastgele bir satırdaki mayınları katın ipucu sınırı içinde bayraklar.", meta: () => "1 Satır · Sınırlı" },
             greedy: { title: "Açgözlü", desc: "Kazanılan altınları kalıcı olarak %50 artırır.", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
             fast_dig: { title: "Hızlı Kazma", desc: "Sonraki katta güvenli kareler +10 Altın verir.", meta: () => "+10G / Kare" },
             lucky_dice: { title: "Şanslı Zar", desc: "Anında +100 Altın kazandırır.", meta: () => "+100 Altın" },
             trap_disarmer: { title: "Tuzak Çözücü", desc: "Mayına basıldığında %30 ihtimalle hasar almaz.", meta: (r) => `Kaçınma: %${Math.round(r.dodgeChance * 100)} → %${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}` },
             copper_charm: { title: "Bakır Bilezik", desc: "Sonraki katta ilk açılan güvenli kare ekstra +20 Altın verir.", meta: () => "+20G İlk Güvenli" },
             kevlar_vest: { title: "Çelik Yelek", desc: "Canın 1'e düştüğünde otomatik +1 Kalkan kazanırsın (koşuda 1 kez).", meta: () => "1 Can → +1 Kalkan" },
-            map_scrap: { title: "Harita Parçası", desc: "Sonraki katta rastgele 1 güvenli köşe karesi açık başlar.", meta: () => "+1 Güvenli Köşe" },
+            map_scrap: { title: "Harita Parçası", desc: "Sonraki katta rastgele bir güvenli köşeyi katın ipucu sınırı içinde vurgular.", meta: () => "+1 Güvenli İpucu" },
             strong_coffee: { title: "Taze Kahve", desc: "Anında +1 İpucu verir ve komboyu sonraki kata taşır.", meta: () => "+1 İpucu & Kombo" },
             scavenger: { title: "Hurdacı", desc: "Mayın kalkan/can kaybettirdiğinde +25 Altın tazminat verir.", meta: (r) => `+${(r.scavengerStacks || 0) * 25} → +${((r.scavengerStacks || 0) + 1) * 25}G` },
-            eagle_eye: { title: "Keskin Göz", desc: "Her kat başında en büyük ipuçlu satır/sütunda 1 güvenli kare açılır.", meta: (r) => `Pasif ×${(r.eagleEyeStacks || 0) + 1}` },
-            magnifier: { title: "Büyüteç", desc: "İpucu kullanınca +1 ekstra rastgele güvenli kare açılır (stacklenir).", meta: (r) => `İpucu: +${(r.magnifierStacks || 0) + 1} Ekstra` },
+            eagle_eye: { title: "Keskin Göz", desc: "Her katta büyük ipuçlu bir satırda 1 güvenli kareyi vurgular.", meta: () => "Kat başına 1 ipucu" },
+            magnifier: { title: "Büyüteç", desc: "İpucu kullanınca katın sınırı içinde en fazla 1 ek güvenli kareyi vurgular.", meta: () => "1 Ek İpucu" },
             loaded_die: { title: "Şanslı Zar", desc: "Ödül ekranında kat başına 1 ücretsiz kart Yenileme (Reroll) açar.", meta: (r) => `Yenile: ${(r.rerollStacks || 0) + 1}/Kat` },
             safe_zone: { title: "Güvenli Bölge", desc: "Sonraki 3 katta ilk açtığın kare her zaman temiz '0' güvenli karesi olur.", meta: (r) => `${(r.safeZoneFloors || 0) + 3} Kat` },
             shieldsmith: { title: "Kalkan Dökümcüsü", desc: "Hasar almadan 2 kat arka arkaya geçersen +1 Kalkan kazanırsın.", meta: (r) => `Pasif ×${(r.shieldsmithStacks || 0) + 1}` },
             thrift: { title: "Tasarrufçu", desc: "Checkpoint satın alma maliyetini kalıcı %30 düşürür.", meta: (r) => `-%${Math.round((1 - Math.pow(0.7, (r.thriftStacks || 0) + 1)) * 100)} CP Fiyatı` },
             phoenix_feather: { title: "Anka Kuşu Tüyü", desc: "Öldüğünde checkpoint harcamadan o katta 1 Can + 1 Kalkanla dirilirsin.", meta: () => "1× Dirilme" },
-            overdrive: { title: "Kombo Makinesi", desc: "Her 5'li kombo serisinde rastgele 1 güvenli kare otomatik açılır.", meta: (r) => `5 Kombo: +${(r.overdriveStacks || 0) + 1} Kare` },
+            overdrive: { title: "Kombo Makinesi", desc: "Her 5'li kombo serisinde rastgele 1 güvenli kareyi vurgular.", meta: () => "5 Kombo İpucu" },
             golden_age: { title: "Altın Çağ", desc: "Her kat başında mevcut altının %10'u kadar ekstra altın verir (max +50).", meta: (r) => `Max +${((r.goldenAgeStacks || 0) + 1) * 50}G/Kat` },
             bastion: { title: "Kalkan Ustası", desc: "Sahip olduğun her Kalkan kombo altın kazancını ekstra +%15 artırır.", meta: (r) => `+%${((r.bastionStacks || 0) + 1) * 15} / Kalkan` },
-            xray_lens: { title: "X-Ray Gözlüğü", desc: "Her katta ilk bastığın mayın patlamak yerine otomatik bayraklanır.", meta: (r) => `${(r.xrayStacks || 0) + 1}× / Kat` }
+            xray_lens: { title: "X-Ray Gözlüğü", desc: "Katın ipucu sınırında yer varsa basılan en fazla 1 mayını otomatik bayraklar.", meta: () => "Kat başına en fazla 1" }
           }
         }
       };
@@ -7199,6 +7199,8 @@
           expeditionComplete: false,
           gold: 0,
           floorGoldStart: 0,
+          floorAssistCap: 0,
+          floorAssistCells: [],
           goldMultiplier: 1.0,
           greedyStacks: 0,
           dodgeChance: 0,
@@ -7608,6 +7610,15 @@
         if (!saved.run || typeof saved.run.floorGoldStart !== "number") {
           game.run.floorGoldStart = game.run.gold || 0;
         }
+        const floorAssistCap = Math.floor((N * N - puzzle.totalMines) * 0.30);
+        const savedAssistCells = Array.isArray(game.run.floorAssistCells)
+          ? game.run.floorAssistCells.filter(id => Number.isInteger(id) && id >= 0 && id < N * N)
+          : [];
+        game.run.floorAssistCap = Number.isInteger(saved.run && saved.run.floorAssistCap)
+          ? Math.min(floorAssistCap, Math.max(0, saved.run.floorAssistCap))
+          : floorAssistCap;
+        game.run.floorAssistCells = [...new Set(savedAssistCells)].slice(0, game.run.floorAssistCap);
+        game.run.floorXrayLeft = Math.min(1, Math.max(0, game.run.floorXrayLeft || 0));
 
         if (game.run.floor > (save.stats.bestFloor || 0)) {
           save.stats.bestFloor = game.run.floor;
@@ -7656,6 +7667,11 @@
         if (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null) {
           respawnAtCheckpoint();
           return true;
+        }
+        if (autoFlagCertainMines()) {
+          updateHUD();
+          updateClueStates(false);
+          saveActiveRun();
         }
         if (game.status === "won") {
           if (game.run.pendingPlanetVictory) {
@@ -8949,31 +8965,26 @@
         if (game.combo >= 5 && game.combo % 5 === 0) {
           triggerBoardPunch();
         }
-        // Overdrive (Kombo Makinesi): every 5-combo streak auto-opens 1 random safe cell per stack
+        // Overdrive (Kombo Makinesi): every 5-combo streak highlights at most 1 safe cell
         if (game.combo > 0 && game.combo % 5 === 0 && game.run.overdriveStacks > 0) {
           const N = game.size;
-          let autoOpened = 0;
-          for (let k = 0; k < game.run.overdriveStacks; k++) {
-            const safeHidden = [];
-            for (let rr = 0; rr < N; rr++) {
-              for (let cc = 0; cc < N; cc++) {
-                if (!game.puzzle.grid[rr][cc] && game.cells[rr][cc] === "hidden") {
-                  safeHidden.push([rr, cc]);
-                }
+          const safeHidden = [];
+          for (let rr = 0; rr < N; rr++) {
+            for (let cc = 0; cc < N; cc++) {
+              const id = rr * N + cc;
+              if (!game.puzzle.grid[rr][cc] && game.cells[rr][cc] === "hidden" &&
+                  !game.run.floorAssistCells.includes(id)) {
+                safeHidden.push([rr, cc]);
               }
             }
-            if (!safeHidden.length) break;
-            const [or, oc] = safeHidden[Math.floor(Math.random() * safeHidden.length)];
-            const oRes = revealSafeFlood(or, oc, false);
-            if (oRes.opened > 0) {
-              autoOpened++;
-              cellEls[or][oc].classList.add("hint-pulse");
-              const oPos = getCellCenterInApp(or, oc);
-              if (oPos) FX.burst(oPos.x, oPos.y, "dig");
-            }
           }
-          if (autoOpened > 0) {
-            showToast(t("toastOverdrive", { n: autoOpened }));
+          let hinted = 0;
+          if (safeHidden.length > 0) {
+            const [or, oc] = safeHidden[Math.floor(Math.random() * safeHidden.length)];
+            if (highlightHiddenSafeCell(or, oc)) hinted = 1;
+          }
+          if (hinted > 0) {
+            showToast(t("toastOverdrive", { n: hinted }));
           }
         }
       }
@@ -9222,70 +9233,97 @@
         el.boardGrid.classList.add("terminal-refresh");
       }
 
-      function autoResolveCompletedLines() {
+      function registerFloorAssistCell(r, c) {
+        const N = game.size;
+        if (!Array.isArray(game.run.floorAssistCells)) game.run.floorAssistCells = [];
+        if (!Number.isInteger(game.run.floorAssistCap)) {
+          game.run.floorAssistCap = Math.floor((N * N - game.puzzle.totalMines) * 0.30);
+        }
+        const id = r * N + c;
+        if (game.run.floorAssistCells.includes(id)) return true;
+        if (game.run.floorAssistCells.length >= game.run.floorAssistCap) return false;
+        game.run.floorAssistCells.push(id);
+        return true;
+      }
+
+      function highlightHiddenSafeCell(r, c) {
+        if (game.cells[r][c] !== "hidden" || game.puzzle.grid[r][c]) return false;
+        if (!registerFloorAssistCell(r, c)) return false;
+        cellEls[r][c].classList.add("hint-pulse");
+        return true;
+      }
+
+      function flagHiddenMine(r, c, useAssistBudget = true) {
+        if (game.cells[r][c] !== "hidden" || !game.puzzle.grid[r][c]) return false;
+        if (useAssistBudget && !registerFloorAssistCell(r, c)) return false;
+        game.cells[r][c] = "flagged";
+        game.rewardedFlag[r][c] = true;
+        game.flaggedCount++;
+        renderCell(r, c);
+        cellEls[r][c].classList.add("flag-stamp", "hint-pulse");
+        return true;
+      }
+
+      function autoFlagCertainMines() {
         if (game.status !== "playing") return false;
         const N = game.size;
-        let anyChanged = false;
-        let passChanged;
+        // Gather deductions from one board snapshot so automatic flags cannot chain in repeated passes.
+        const candidates = new Set();
+        const inspectLine = (isRow, index) => {
+          const clues = isRow ? game.puzzle.rowClues[index] : game.puzzle.colClues[index];
+          const mineCount = clues[0] === 0 ? 0 : clues.reduce((sum, value) => sum + value, 0);
+          const hidden = [];
+          let markedMines = 0;
+          let marksAreCorrect = true;
 
-        do {
-          passChanged = false;
-          const resolveLine = (isRow, index) => {
-            const clues = isRow ? game.puzzle.rowClues[index] : game.puzzle.colClues[index];
-            const clueSum = clues[0] === 0 ? 0 : clues.reduce((sum, value) => sum + value, 0);
-            const marked = [];
-            let markedCount = 0;
-            let allSafeOpened = true;
-            let allMarksAreMines = true;
-
-            for (let i = 0; i < N; i++) {
-              const r = isRow ? index : i;
-              const c = isRow ? i : index;
-              const state = game.cells[r][c];
-              const isMineMark = state === "flagged" || state === "exploded";
-              marked.push(isMineMark);
-              if (isMineMark) {
-                markedCount++;
-                if (!game.puzzle.grid[r][c]) allMarksAreMines = false;
-              }
-              if (!game.puzzle.grid[r][c] && state !== "open") allSafeOpened = false;
+          for (let i = 0; i < N; i++) {
+            const r = isRow ? index : i;
+            const c = isRow ? i : index;
+            const state = game.cells[r][c];
+            if (state === "hidden") hidden.push(r * N + c);
+            else if (state === "flagged" || state === "exploded") {
+              markedMines++;
+              if (!game.puzzle.grid[r][c]) marksAreCorrect = false;
             }
+          }
 
-            const isOver = markedCount > clueSum;
-            const isDone = clueSum > 0 &&
-              (() => {
-                const runs = computeRuns(marked);
-                return runs.length === clues.length && runs.every((value, i) => value === clues[i]);
-              })();
-            const canResolve = clueSum === 0 ||
-              (allSafeOpened && !isOver) ||
-              (isDone && !isOver && allMarksAreMines);
-            if (!canResolve) return;
+          const remainingMines = mineCount - markedMines;
+          if (!marksAreCorrect || remainingMines <= 0 || hidden.length !== remainingMines) return;
+          for (const id of hidden) {
+            const r = Math.floor(id / N);
+            const c = id % N;
+            if (!game.puzzle.grid[r][c]) return;
+          }
+          hidden.forEach(id => candidates.add(id));
+        };
 
-            for (let i = 0; i < N; i++) {
-              const r = isRow ? index : i;
-              const c = isRow ? i : index;
-              if (game.cells[r][c] !== "hidden") continue;
+        for (let r = 0; r < N; r++) inspectLine(true, r);
+        for (let c = 0; c < N; c++) inspectLine(false, c);
 
-              if (game.puzzle.grid[r][c]) {
-                game.cells[r][c] = "flagged";
-                game.rewardedFlag[r][c] = true;
-                game.flaggedCount++;
-                renderCell(r, c);
-                cellEls[r][c].classList.add("flag-stamp");
-              } else {
-                revealSafeFlood(r, c, false);
-              }
-              passChanged = true;
-              anyChanged = true;
+        const hidden = [];
+        let markedMines = 0;
+        let marksAreCorrect = true;
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const state = game.cells[r][c];
+            if (state === "hidden") hidden.push(r * N + c);
+            else if (state === "flagged" || state === "exploded") {
+              markedMines++;
+              if (!game.puzzle.grid[r][c]) marksAreCorrect = false;
             }
-          };
+          }
+        }
+        const remainingBoardMines = game.puzzle.totalMines - markedMines;
+        if (marksAreCorrect && remainingBoardMines > 0 && hidden.length === remainingBoardMines &&
+            hidden.every(id => game.puzzle.grid[Math.floor(id / N)][id % N])) {
+          hidden.forEach(id => candidates.add(id));
+        }
 
-          for (let r = 0; r < N; r++) resolveLine(true, r);
-          for (let c = 0; c < N; c++) resolveLine(false, c);
-        } while (passChanged && game.status === "playing");
-
-        return anyChanged;
+        let changed = false;
+        for (const id of candidates) {
+          if (flagHiddenMine(Math.floor(id / N), id % N, false)) changed = true;
+        }
+        return changed;
       }
 
       function handleCellAction(r, c, actionMode, opts = null) {
@@ -9315,7 +9353,7 @@
           if (placedFlag && cellEls[r] && cellEls[r][c]) {
             cellEls[r][c].classList.add("flag-stamp");
           }
-          autoResolveCompletedLines();
+          autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
           saveActiveRun();
@@ -9395,7 +9433,7 @@
             spawnCoinFly(r, c, goldGained);
           }
         }
-        autoResolveCompletedLines();
+        autoFlagCertainMines();
         updateHUD();
         updateClueStates(true);
         saveActiveRun();
@@ -9465,7 +9503,7 @@
           if (game.status !== "playing") break;
           if (game.cells[nr][nc] !== "hidden") continue;
           if (game.puzzle.grid[nr][nc]) {
-            triggerMineHit(nr, nc);
+            triggerMineHit(nr, nc, true);
             hitMine = true;
           } else {
             const res = revealSafeFlood(nr, nc, true);
@@ -9496,7 +9534,7 @@
             }
           }
         }
-        autoResolveCompletedLines();
+        autoFlagCertainMines();
         updateHUD();
         updateClueStates(true);
         if (game.status === "playing") {
@@ -9505,19 +9543,15 @@
         }
       }
 
-      function triggerMineHit(r, c) {
+      function triggerMineHit(r, c, deferAutoFlag = false) {
         // Safety: immediately abort any active drag-to-fill so a single swipe never drains multiple shields/lives
         cancelDrag();
         const pos = getCellCenterInApp(r, c);
 
         // X-Ray Lens (X-Ray Gözlüğü): first mine(s) stepped on each floor auto-flag instead of exploding
-        if (game.run.floorXrayLeft > 0) {
+        if (game.run.floorXrayLeft > 0 && flagHiddenMine(r, c)) {
           game.run.floorXrayLeft--;
-          game.cells[r][c] = "flagged";
-          game.flaggedCount++;
-          renderCell(r, c);
-          cellEls[r][c].classList.add("hint-pulse");
-          autoResolveCompletedLines();
+          if (!deferAutoFlag) autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
 
@@ -9537,7 +9571,7 @@
 
         // Trap Disarmer passive: %30 chance per stack to avoid damage completely
         if (game.run.dodgeChance > 0 && Math.random() < game.run.dodgeChance) {
-          autoResolveCompletedLines();
+          if (!deferAutoFlag) autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
 
@@ -9577,7 +9611,7 @@
         if (game.run.shields > 0) {
           game.run.shields--;
           grantScavenger();
-          autoResolveCompletedLines();
+          if (!deferAutoFlag) autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
 
@@ -9615,7 +9649,7 @@
         }
 
         renderHearts(game.lives);
-        autoResolveCompletedLines();
+        if (!deferAutoFlag) autoFlagCertainMines();
         updateHUD();
         updateClueStates(false);
 
@@ -9692,30 +9726,27 @@
           detailMsg = t("toastHintSafe", { reason: t(hint.reasonKey || "reasonSafe") });
         }
 
-        // Magnifier (Büyüteç): opens +1 extra random safe cell per stack on every Hint use
+        // Magnifier (Büyüteç): at most 1 extra visual hint per use, within the floor assist limit
         if (game.run.magnifierStacks > 0) {
           const N = game.size;
-          for (let m = 0; m < game.run.magnifierStacks; m++) {
-            const safeHidden = [];
-            for (let rr = 0; rr < N; rr++) {
-              for (let cc = 0; cc < N; cc++) {
-                if (!game.puzzle.grid[rr][cc] && game.cells[rr][cc] === "hidden") {
-                  safeHidden.push([rr, cc]);
-                }
+          const safeHidden = [];
+          for (let rr = 0; rr < N; rr++) {
+            for (let cc = 0; cc < N; cc++) {
+              const id = rr * N + cc;
+              if (!game.puzzle.grid[rr][cc] && game.cells[rr][cc] === "hidden" &&
+                  !game.run.floorAssistCells.includes(id)) {
+                safeHidden.push([rr, cc]);
               }
             }
-            if (!safeHidden.length) break;
+          }
+          if (safeHidden.length > 0) {
             const [er, ec] = safeHidden[Math.floor(Math.random() * safeHidden.length)];
-            const eRes = revealSafeFlood(er, ec, false);
-            if (eRes.opened > 0) {
-              openedSafe = true;
-              cellEls[er][ec].classList.add("hint-pulse");
-            }
+            highlightHiddenSafeCell(er, ec);
           }
         }
 
         showToast(boughtWithGold ? t("toastHintBought", { cost: HINT_GOLD_COST, msg: detailMsg }) : detailMsg);
-        autoResolveCompletedLines();
+        autoFlagCertainMines();
         updateHUD();
         updateClueStates(openedSafe);
         saveActiveRun();
@@ -10148,13 +10179,10 @@
         const N = game.size;
         const notes = [];
 
-        // 0. Guaranteed Dual-Mechanic starter safe cell so player can start logically without deadlock
+        // 0. Highlight the guaranteed starter cell without opening it
         if (game.puzzle.starterCell) {
           const [sr, sc] = game.puzzle.starterCell;
-          if (!game.puzzle.grid[sr][sc] && game.cells[sr][sc] === "hidden") {
-            revealSafeFlood(sr, sc, false);
-            cellEls[sr][sc].classList.add("hint-pulse");
-          }
+          highlightHiddenSafeCell(sr, sc);
         }
 
         // Golden Age (Altın Çağ): +10% current gold at floor start (max +50 per stack)
@@ -10188,26 +10216,22 @@
           game.run.floorSafeGold = 5;
         }
 
-        // Map Scrap (Harita Parçası): open 1 random safe corner per stack
+        // Map Scrap (Harita Parçası): highlight safe corners within the shared assist cap
         if (game.run.pendingMapScrap > 0) {
           const scraps = game.run.pendingMapScrap;
           game.run.pendingMapScrap = 0;
           const safeCorners = [[0, 0], [0, N - 1], [N - 1, 0], [N - 1, N - 1]]
             .filter(([cr, cc]) => !game.puzzle.grid[cr][cc] && game.cells[cr][cc] === "hidden");
-          let openedCorner = 0;
+          let highlightedCorners = 0;
           for (let k = 0; k < scraps && safeCorners.length > 0; k++) {
             const idx = Math.floor(Math.random() * safeCorners.length);
             const [cr, cc] = safeCorners.splice(idx, 1)[0];
-            if (game.cells[cr][cc] === "hidden") {
-              revealSafeFlood(cr, cc, false);
-              cellEls[cr][cc].classList.add("hint-pulse");
-              openedCorner++;
-            }
+            if (highlightHiddenSafeCell(cr, cc)) highlightedCorners++;
           }
-          if (openedCorner > 0) notes.push(t("toastMapScrap"));
+          if (highlightedCorners > 0) notes.push(t("toastMapScrap", { n: highlightedCorners }));
         }
 
-        // Eagle Eye (Keskin Göz): auto-open 1 safe cell per stack in the row/col with the largest Nonogram clue
+        // Eagle Eye (Keskin Göz): highlight at most 1 safe cell in a large clue line
         if (game.run.eagleEyeStacks > 0) {
           const lines = [];
           for (let r = 0; r < N; r++) {
@@ -10224,48 +10248,39 @@
           }
           lines.sort((a, b) => (b.maxC - a.maxC) || (b.sumC - a.sumC));
 
-          let eagleOpened = 0;
-          for (let k = 0; k < game.run.eagleEyeStacks; k++) {
-            let picked = null;
-            for (const ln of lines) {
-              const cands = [];
-              for (let i = 0; i < N; i++) {
-                const rr = ln.isRow ? ln.idx : i;
-                const cc = ln.isRow ? i : ln.idx;
-                if (!game.puzzle.grid[rr][cc] && game.cells[rr][cc] === "hidden") cands.push([rr, cc]);
-              }
-              if (cands.length > 0) {
-                picked = cands[Math.floor(Math.random() * cands.length)];
-                break;
+          let eagleHighlighted = false;
+          for (const ln of lines) {
+            const cands = [];
+            for (let i = 0; i < N; i++) {
+              const rr = ln.isRow ? ln.idx : i;
+              const cc = ln.isRow ? i : ln.idx;
+              const id = rr * N + cc;
+              if (!game.puzzle.grid[rr][cc] && game.cells[rr][cc] === "hidden" &&
+                  !game.run.floorAssistCells.includes(id)) {
+                cands.push([rr, cc]);
               }
             }
-            if (!picked) break;
-            const [er, ec] = picked;
-            revealSafeFlood(er, ec, false);
-            cellEls[er][ec].classList.add("hint-pulse");
-            eagleOpened++;
+            if (cands.length > 0) {
+              const [er, ec] = cands[Math.floor(Math.random() * cands.length)];
+              eagleHighlighted = highlightHiddenSafeCell(er, ec);
+              if (eagleHighlighted) break;
+            }
           }
-          if (eagleOpened > 0) notes.push(t("toastEagleEye", { n: eagleOpened }));
+          if (eagleHighlighted) notes.push(t("toastEagleEye", { n: 1 }));
         }
 
-        // Scanner (Tarayıcı): open all safe corner cells
+        // Scanner (Tarayıcı): highlight safe corners within the shared assist cap
         if (game.run.pendingScanner) {
           game.run.pendingScanner = false;
           const corners = [[0, 0], [0, N - 1], [N - 1, 0], [N - 1, N - 1]];
           let safeCorners = 0;
           for (const [cr, cc] of corners) {
-            if (!game.puzzle.grid[cr][cc]) {
-              if (game.cells[cr][cc] === "hidden") {
-                revealSafeFlood(cr, cc, false);
-              }
-              cellEls[cr][cc].classList.add("hint-pulse");
-              safeCorners++;
-            }
+            if (highlightHiddenSafeCell(cr, cc)) safeCorners++;
           }
           notes.push(safeCorners > 0 ? t("toastScannerOpen", { n: safeCorners }) : t("toastScannerMines"));
         }
 
-        // Observer (Gözlemci): reveal/flag all mines in 1 random row
+        // Observer (Gözlemci): flag mines in random rows within the shared assist cap
         if (game.run.pendingObserver > 0) {
           const obsCount = game.run.pendingObserver;
           game.run.pendingObserver = 0;
@@ -10284,46 +10299,43 @@
             const j = Math.floor(Math.random() * (i + 1));
             const tmp = rowsWithMines[i]; rowsWithMines[i] = rowsWithMines[j]; rowsWithMines[j] = tmp;
           }
-          const revealedRows = [];
+          const flaggedRows = [];
           for (let k = 0; k < Math.min(obsCount, rowsWithMines.length); k++) {
             const rr = rowsWithMines[k];
+            let flaggedInRow = 0;
             for (let c = 0; c < N; c++) {
-              if (game.puzzle.grid[rr][c] && game.cells[rr][c] === "hidden") {
-                game.cells[rr][c] = "flagged";
-                game.rewardedFlag[rr][c] = true;
-                game.flaggedCount++;
-                renderCell(rr, c);
-                cellEls[rr][c].classList.add("hint-pulse");
-              }
+              if (flagHiddenMine(rr, c)) flaggedInRow++;
             }
-            revealedRows.push(rr + 1);
+            if (flaggedInRow > 0) flaggedRows.push(rr + 1);
+            if (game.run.floorAssistCells.length >= game.run.floorAssistCap) break;
           }
-          if (revealedRows.length > 0) {
-            notes.push(t("toastObserver", { rows: revealedRows.join(", ") }));
+          if (flaggedRows.length > 0) {
+            notes.push(t("toastObserver", { rows: flaggedRows.join(", ") }));
           }
         }
 
-        // Radar: open random safe cells
+        // Radar: highlight random safe cells within the shared assist cap
         if (game.run.pendingRadar > 0) {
           const count = game.run.pendingRadar;
           game.run.pendingRadar = 0;
-          let openedByRadar = 0;
+          let hintedByRadar = 0;
           for (let k = 0; k < count; k++) {
             const safeHidden = [];
             for (let r = 0; r < N; r++) {
               for (let c = 0; c < N; c++) {
-                if (!game.puzzle.grid[r][c] && game.cells[r][c] === "hidden") {
+                const id = r * N + c;
+                if (!game.puzzle.grid[r][c] && game.cells[r][c] === "hidden" &&
+                    !game.run.floorAssistCells.includes(id)) {
                   safeHidden.push([r, c]);
                 }
               }
             }
             if (!safeHidden.length) break;
             const [rr, rc] = safeHidden[Math.floor(Math.random() * safeHidden.length)];
-            revealSafeFlood(rr, rc, false);
-            cellEls[rr][rc].classList.add("hint-pulse");
-            openedByRadar++;
+            if (!highlightHiddenSafeCell(rr, rc)) break;
+            hintedByRadar++;
           }
-          if (openedByRadar > 0) notes.push(t("toastRadar", { n: openedByRadar }));
+          if (hintedByRadar > 0) notes.push(t("toastRadar", { n: hintedByRadar }));
         }
 
         // Detector / Bomb Defusal: flag random mines
@@ -10347,17 +10359,13 @@
           let flaggedByDet = 0;
           for (let k = 0; k < Math.min(count, hiddenMines.length); k++) {
             const [mr, mc] = hiddenMines[k];
-            game.cells[mr][mc] = "flagged";
-            game.rewardedFlag[mr][mc] = true;
-            game.flaggedCount++;
-            renderCell(mr, mc);
-            cellEls[mr][mc].classList.add("hint-pulse");
-            flaggedByDet++;
+            if (flagHiddenMine(mr, mc)) flaggedByDet++;
+            else break;
           }
           if (flaggedByDet > 0) notes.push(t("toastMinesFlagged", { n: flaggedByDet }));
         }
 
-        autoResolveCompletedLines();
+        autoFlagCertainMines();
         updateHUD();
         updateClueStates();
         if (notes.length > 0) {
@@ -10389,7 +10397,9 @@
           game.hintsLeft += game.run.pendingCoffeeHint;
           game.run.pendingCoffeeHint = 0;
         }
-        game.run.floorXrayLeft = game.run.xrayStacks || 0;
+        game.run.floorAssistCap = Math.floor((puzzle.N * puzzle.N - puzzle.totalMines) * 0.30);
+        game.run.floorAssistCells = [];
+        game.run.floorXrayLeft = Math.min(1, game.run.xrayStacks || 0);
         game.run.tookDamageThisFloor = false;
         game.run.floorFirstSafeBonus = game.run.pendingCopperCharm || 0;
         game.run.pendingCopperCharm = 0;
