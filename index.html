@@ -1953,7 +1953,7 @@
       border-bottom: 1px solid var(--zone-color);
     }
 
-    /* 1. Riveted 3D Bomb-Defusal Terminal Frame */
+    /* Flat terminal frame around the board grid */
     .board-frame {
       position: relative;
       z-index: 2;
@@ -1968,16 +1968,10 @@
         linear-gradient(180deg, #101b2e 0%, #09111f 28%, #050912 100%);
       border: 2px solid rgba(56, 189, 248, 0.34);
       border-top-color: rgba(186, 230, 253, 0.34);
-      border-bottom: 8px solid #02050c;
+      border-bottom: 2px solid #02050c;
       border-radius: 14px;
       padding: 11px;
-      box-shadow:
-        0 22px 44px rgba(0, 0, 0, 0.78),
-        0 3px 0 var(--zone-soft),
-        inset 0 2px 0 rgba(255, 255, 255, 0.12),
-        inset 0 -3px 8px rgba(0, 0, 0, 0.65);
-      transform: perspective(1000px) rotateX(6deg);
-      transform-origin: 50% 62%;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       transition: opacity 0.2s ease;
     }
 
@@ -2005,39 +1999,33 @@
     .board-frame[data-region="surface"] {
       border-radius: 14px;
       border-color: rgba(34, 211, 238, 0.42);
-      border-bottom: 8px solid #051525;
+      border-bottom: 2px solid #051525;
     }
 
     .board-frame[data-region="mid"] {
       border-radius: 12px;
       border-color: rgba(14, 165, 233, 0.56);
-      border-bottom: 8px solid #041022;
+      border-bottom: 2px solid #041022;
       background:
         radial-gradient(circle at 8px 8px, rgba(125, 211, 252, 0.5) 0 2px, rgba(2, 6, 14, 0.85) 2.5px, transparent 3.2px),
         radial-gradient(circle at calc(100% - 8px) 8px, rgba(125, 211, 252, 0.5) 0 2px, rgba(2, 6, 14, 0.85) 2.5px, transparent 3.2px),
         radial-gradient(circle at 8px calc(100% - 8px), rgba(125, 211, 252, 0.5) 0 2px, rgba(2, 6, 14, 0.85) 2.5px, transparent 3.2px),
         radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(125, 211, 252, 0.5) 0 2px, rgba(2, 6, 14, 0.85) 2.5px, transparent 3.2px),
         linear-gradient(180deg, #0c172b 0%, #070e1c 35%, #040710 100%);
-      transform: perspective(1000px) rotateX(6.6deg);
     }
 
     .board-frame[data-region="core"] {
       border-radius: 8px;
       border-color: rgba(56, 189, 248, 0.72);
       border-top-color: rgba(186, 230, 253, 0.65);
-      border-bottom: 8px solid #020817;
-      box-shadow:
-        0 24px 48px rgba(0, 0, 0, 0.85),
-        0 3px 0 rgba(56, 189, 248, 0.34),
-        inset 0 0 0 2px rgba(56, 189, 248, 0.2),
-        inset 0 -3px 8px rgba(0, 0, 0, 0.75);
-      transform: perspective(1000px) rotateX(7deg);
+      border-bottom: 2px solid #020817;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.34), inset 0 0 0 1px rgba(56, 189, 248, 0.14);
     }
 
     .board-frame[data-region="endless"] {
       border-radius: 10px;
       border-color: rgba(52, 211, 153, 0.68);
-      border-bottom: 8px solid #042f2e;
+      border-bottom: 2px solid #042f2e;
     }
 
     .board-frame.mode-flag {
@@ -2095,25 +2083,25 @@
       animation: boardShake 0.15s cubic-bezier(0.36, 0.07, 0.19, 0.97);
     }
 
-    /* 4. Tactile Board Punch on Line Clear & 5x Combo Milestones (keeps 3D tilt, GPU transform only) */
+    /* Board punch on line clear & 5x combo milestones */
     .board-frame.board-punch {
       will-change: transform;
       animation: boardPunch 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes boardPunch {
-      0% { transform: perspective(1000px) rotateX(6deg) scale3d(1, 1, 1); }
-      42% { transform: perspective(1000px) rotateX(6deg) scale3d(1.025, 1.025, 1); }
-      100% { transform: perspective(1000px) rotateX(6deg) scale3d(1, 1, 1); }
+      0% { transform: scale3d(1, 1, 1); }
+      42% { transform: scale3d(1.025, 1.025, 1); }
+      100% { transform: scale3d(1, 1, 1); }
     }
 
     @keyframes boardShake {
-      0%, 100% { transform: perspective(1000px) rotateX(6deg) translate3d(0, 0, 0); }
-      15% { transform: perspective(1000px) rotateX(6deg) translate3d(-7px, 2px, 0); }
-      30% { transform: perspective(1000px) rotateX(6deg) translate3d(6px, -2px, 0); }
-      45% { transform: perspective(1000px) rotateX(6deg) translate3d(-5px, 1px, 0); }
-      65% { transform: perspective(1000px) rotateX(6deg) translate3d(4px, 0, 0); }
-      85% { transform: perspective(1000px) rotateX(6deg) translate3d(-2px, 0, 0); }
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-7px, 2px, 0); }
+      30% { transform: translate3d(6px, -2px, 0); }
+      45% { transform: translate3d(-5px, 1px, 0); }
+      65% { transform: translate3d(4px, 0, 0); }
+      85% { transform: translate3d(-2px, 0, 0); }
     }
 
     .board-grid {
@@ -2121,6 +2109,7 @@
       gap: var(--grid-gap);
       align-items: stretch;
       justify-items: stretch;
+      box-sizing: border-box;
       touch-action: none;
     }
 
@@ -2134,7 +2123,9 @@
     }
 
     .corner-cell {
-      border-radius: 10px;
+      box-sizing: border-box;
+      overflow: hidden;
+      border-radius: 5px;
       background: rgba(15, 23, 42, 0.55);
       border: 1px dashed rgba(148, 163, 184, 0.14);
       display: flex;
@@ -2149,9 +2140,10 @@
     }
 
     .clue-col, .clue-row {
+      box-sizing: border-box;
       background: var(--clue-bg);
       border: 1px solid rgba(148, 163, 184, 0.1);
-      border-radius: 9px;
+      border-radius: 5px;
       position: relative;
       overflow: hidden;
       display: flex;
@@ -2351,26 +2343,18 @@
       100% { opacity: 0; transform: scale3d(1, 1, 1); }
     }
 
-    /* 2. Tactile Raised Keycap Cells with Micro-Diagonal Ridges vs Recessed Sockets */
+    /* Flat, separated board cells */
     .cell {
+      box-sizing: border-box;
       width: var(--cell-size);
       height: var(--cell-size);
+      aspect-ratio: 1 / 1;
       max-width: 60px;
       max-height: 60px;
-      border-radius: clamp(4px, calc(var(--cell-size) * 0.2), 10px);
-      border: 1.5px solid var(--cell-edge, rgba(125, 165, 230, 0.42));
-      border-top-color: var(--cell-hi, rgba(226, 238, 255, 0.36));
-      border-bottom: 4px solid var(--cell-under, #080e1c);
-      background:
-        repeating-linear-gradient(
-          -45deg,
-          rgba(255, 255, 255, 0.048) 0px,
-          rgba(255, 255, 255, 0.048) 2px,
-          transparent 2px,
-          transparent 5px
-        ),
-        linear-gradient(180deg, var(--cell-top, #334a73) 0%, var(--cell-mid, #223352) 54%, var(--cell-bot, #17243c) 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 2px rgba(0, 0, 0, 0.42);
+      border-radius: clamp(4px, calc(var(--cell-size) * 0.12), 6px);
+      border: 1px solid var(--cell-edge, rgba(125, 165, 230, 0.42));
+      background: linear-gradient(180deg, var(--cell-top, #334a73) 0%, var(--cell-mid, #223352) 100%);
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.16);
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -2379,40 +2363,27 @@
       font-weight: 900;
       font-size: clamp(10px, calc(var(--cell-size) * 0.5), 24px);
       font-variant-numeric: tabular-nums;
-      transition: transform 0.06s ease;
       touch-action: none;
     }
 
     .cell:active:not(.open):not(.exploded) {
-      transform: translate3d(0, 3px, 0);
-      border-bottom-width: 1px;
+      transform: none;
       background:
-        repeating-linear-gradient(
-          -45deg,
-          rgba(255, 255, 255, 0.03) 0px,
-          rgba(255, 255, 255, 0.03) 2px,
-          transparent 2px,
-          transparent 5px
-        ),
-        linear-gradient(180deg, #1b2942 0%, #141e32 100%);
+        linear-gradient(180deg, var(--cell-mid, #223352) 0%, var(--cell-bot, #17243c) 100%);
     }
 
     .cell.open {
-      background: radial-gradient(circle at 50% 62%, #0b1120 0%, #050912 100%);
+      background: #080e1a;
       border: 1px solid rgba(56, 189, 248, 0.11);
-      border-top: 2px solid #020409;
-      border-left-color: #03060d;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.84), inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
       cursor: default;
       animation: cellPop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .cell.open.safe-zero {
-      background: radial-gradient(circle at 50% 55%, #070b15 0%, #03060c 100%);
+      background: #060b14;
       border-color: rgba(56, 189, 248, 0.06);
-      border-top-color: #010307;
-      box-shadow: inset 0 4px 9px rgba(0, 0, 0, 0.9);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
     }
 
     .cell.open.chordable {
@@ -2507,8 +2478,7 @@
     .cell.flagged {
       background: linear-gradient(180deg, #432b23 0%, var(--cell-flag-bg) 100%);
       border-color: var(--cell-flag-border);
-      border-bottom: 4px solid #451a03;
-      box-shadow: inset 0 1px 0 rgba(253, 224, 71, 0.25);
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
     }
 
     .cell.flagged .cell-svg {
@@ -2539,9 +2509,9 @@
     }
 
     @keyframes flagLockStamp {
-      0% { transform: translate3d(0, -6px, 0) scale3d(1.35, 1.35, 1); opacity: 0.6; }
-      68% { transform: translate3d(0, 0, 0) scale3d(0.95, 0.95, 1); opacity: 1; }
-      100% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); opacity: 1; }
+      0% { transform: scale3d(1.35, 1.35, 1); opacity: 0.6; }
+      68% { transform: scale3d(0.95, 0.95, 1); opacity: 1; }
+      100% { transform: scale3d(1, 1, 1); opacity: 1; }
     }
 
     @keyframes flagBasePulse {
@@ -3870,7 +3840,7 @@
         linear-gradient(180deg, #E5E3DC 0%, #D7D5CE 100%);
       border-color: #9FB7C2;
       border-top-color: #FAF8F4;
-      border-bottom: 8px solid #7C929C;
+      border-bottom: 2px solid #7C929C;
     }
     html[data-theme="light"] .board-frame[data-region="mid"] {
       background:
@@ -3881,7 +3851,7 @@
         linear-gradient(180deg, #DCE4E8 0%, #CBD6DC 100%);
       border-color: #0284C7;
       border-top-color: #F0F9FF;
-      border-bottom: 8px solid #0369A1;
+      border-bottom: 2px solid #0369A1;
     }
     html[data-theme="light"] .board-frame[data-region="core"] {
       background:
@@ -3892,13 +3862,13 @@
         linear-gradient(180deg, #D3DFE6 0%, #BFCDD6 100%);
       border-color: #0369A1;
       border-top-color: #E0F2FE;
-      border-bottom: 8px solid #0C4A6E;
+      border-bottom: 2px solid #0C4A6E;
     }
     html[data-theme="light"] .board-frame[data-region="endless"] {
       background: linear-gradient(180deg, #DFEEE8 0%, #CCE2DA 100%);
       border-color: #059669;
       border-top-color: #D1FAE5;
-      border-bottom: 8px solid #065F46;
+      border-bottom: 2px solid #065F46;
     }
     html[data-theme="light"] .rogue-pill.cp-btn {
       background: rgba(245, 158, 11, 0.16);
@@ -3915,11 +3885,10 @@
       background: linear-gradient(180deg, #E5E0D6 0%, #D8D2C6 100%);
       border-color: #BEB7A8;
       border-top-color: #FAF8F4;
-      border-bottom: 8px solid #9A9283;
+      border-bottom: 2px solid #9A9283;
       box-shadow:
-        0 18px 34px rgba(30, 41, 59, 0.22),
-        inset 0 2px 0 rgba(255, 255, 255, 0.72),
-        inset 0 -3px 6px rgba(30, 41, 59, 0.12);
+        0 5px 10px rgba(30, 41, 59, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.58);
     }
     html[data-theme="light"] .board-frame.mode-flag {
       border-color: #D97706;
@@ -3945,40 +3914,25 @@
     }
     html[data-theme="light"] .cell {
       border-color: rgba(100, 116, 139, 0.36);
-      border-top-color: #FFFFFF;
-      border-bottom: 4px solid #A8A092;
-      background:
-        repeating-linear-gradient(
-          -45deg,
-          rgba(30, 41, 59, 0.035) 0px,
-          rgba(30, 41, 59, 0.035) 2px,
-          transparent 2px,
-          transparent 5px
-        ),
-        linear-gradient(180deg, #FCFBF8 0%, #EFEBE2 58%, #E3DDD2 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 2px rgba(30, 41, 59, 0.08);
+      background: linear-gradient(180deg, #FCFBF8 0%, #EFEBE2 100%);
+      box-shadow: 0 1px 1px rgba(30, 41, 59, 0.12);
     }
     html[data-theme="light"] .cell:active:not(.open):not(.exploded) {
       background: linear-gradient(180deg, #E2DDD2 0%, #D8D2C6 100%);
     }
     html[data-theme="light"] .cell.open {
-      background: radial-gradient(circle at 50% 60%, #D9D3C7 0%, #CEC8BC 100%);
-      border-color: rgba(71, 85, 105, 0.22);
-      border-top: 2px solid #9E9688;
-      border-left-color: #ABA496;
-      border-bottom-color: rgba(255, 255, 255, 0.55);
-      box-shadow: inset 0 3px 6px rgba(15, 23, 42, 0.18);
+      background: #D4CEC2;
+      border: 1px solid rgba(71, 85, 105, 0.22);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
     }
     html[data-theme="light"] .cell.open.safe-zero {
-      background: radial-gradient(circle at 50% 55%, #CFC9BD 0%, #C5BEB2 100%);
-      border-top-color: #938B7D;
-      box-shadow: inset 0 3px 7px rgba(15, 23, 42, 0.22);
+      background: #CBC5B9;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.1);
     }
     html[data-theme="light"] .cell.flagged {
       background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
       border-color: #D97706;
-      border-bottom: 4px solid #92400E;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      box-shadow: 0 1px 1px rgba(30, 41, 59, 0.1);
     }
     html[data-theme="light"] .cell.exploded {
       background: radial-gradient(circle at center, #FDA4AF 0%, #FECDD3 76%);
@@ -4239,7 +4193,7 @@
         linear-gradient(180deg, #2a2416 0%, #151007 55%, #090704 100%);
       border-color: rgba(232, 199, 125, 0.48);
       border-top-color: rgba(254, 243, 199, 0.46);
-      border-bottom: 8px solid #30230d;
+      border-bottom: 2px solid #30230d;
       --cell-top: #756341; --cell-mid: #55452d; --cell-bot: #362b1b;
       --cell-edge: rgba(232, 199, 125, 0.42); --cell-hi: rgba(254, 243, 199, 0.34); --cell-under: #171107;
     }
@@ -4252,7 +4206,7 @@
         linear-gradient(180deg, #11251c 0%, #09140e 55%, #040906 100%);
       border-color: rgba(52, 211, 153, 0.5);
       border-top-color: rgba(167, 243, 208, 0.44);
-      border-bottom: 8px solid #08251a;
+      border-bottom: 2px solid #08251a;
       --cell-top: #35644d; --cell-mid: #244a37; --cell-bot: #173325;
       --cell-edge: rgba(52, 211, 153, 0.42); --cell-hi: rgba(167, 243, 208, 0.34); --cell-under: #07140d;
     }
@@ -4265,7 +4219,7 @@
         linear-gradient(180deg, #231210 0%, #140a08 55%, #090403 100%);
       border-color: rgba(251, 101, 66, 0.52);
       border-top-color: rgba(254, 215, 170, 0.42);
-      border-bottom: 8px solid #2a0e05;
+      border-bottom: 2px solid #2a0e05;
       --cell-top: #6b3a28; --cell-mid: #4a2619; --cell-bot: #301710;
       --cell-edge: rgba(251, 101, 66, 0.45); --cell-hi: rgba(254, 215, 170, 0.36); --cell-under: #140704;
     }
@@ -4278,7 +4232,7 @@
         linear-gradient(180deg, #24152f 0%, #130b1b 55%, #08050d 100%);
       border-color: rgba(192, 132, 252, 0.5);
       border-top-color: rgba(232, 121, 249, 0.44);
-      border-bottom: 8px solid #29143c;
+      border-bottom: 2px solid #29143c;
       --cell-top: #5a3b75; --cell-mid: #402858; --cell-bot: #2b1b3d;
       --cell-edge: rgba(192, 132, 252, 0.42); --cell-hi: rgba(232, 121, 249, 0.34); --cell-under: #130b1b;
     }
@@ -4289,19 +4243,19 @@
     }
     html[data-theme="light"] .board-frame[data-planet="desert_02"] {
       background: radial-gradient(circle at 8px 8px, #a16207 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) 8px, #a16207 0 2px, transparent 3px), radial-gradient(circle at 8px calc(100% - 8px), #a16207 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #a16207 0 2px, transparent 3px), linear-gradient(180deg, #f5edda, #e8d9b8);
-      border-color: #b68b3c; border-top-color: #fff8e6; border-bottom-color: #8a6422;
+      border-color: #b68b3c; border-top-color: #fff8e6; border-bottom: 2px solid #8a6422;
     }
     html[data-theme="light"] .board-frame[data-planet="bio_03"] {
       background: radial-gradient(circle at 8px 8px, #047857 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) 8px, #047857 0 2px, transparent 3px), radial-gradient(circle at 8px calc(100% - 8px), #047857 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #047857 0 2px, transparent 3px), linear-gradient(180deg, #e2f2e7, #cde5d3);
-      border-color: #047857; border-top-color: #f0fff4; border-bottom-color: #065f46;
+      border-color: #047857; border-top-color: #f0fff4; border-bottom: 2px solid #065f46;
     }
     html[data-theme="light"] .board-frame[data-planet="volkan_04"] {
       background: radial-gradient(circle at 8px 8px, #c2410c 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) 8px, #c2410c 0 2px, transparent 3px), radial-gradient(circle at 8px calc(100% - 8px), #c2410c 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #c2410c 0 2px, transparent 3px), linear-gradient(180deg, #f0e2d9, #e4c9bd);
-      border-color: #c2410c; border-top-color: #fff1e8; border-bottom-color: #9a3412;
+      border-color: #c2410c; border-top-color: #fff1e8; border-bottom: 2px solid #9a3412;
     }
     html[data-theme="light"] .board-frame[data-planet="cyber_05"] {
       background: radial-gradient(circle at 8px 8px, #7e22ce 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) 8px, #7e22ce 0 2px, transparent 3px), radial-gradient(circle at 8px calc(100% - 8px), #7e22ce 0 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #7e22ce 0 2px, transparent 3px), linear-gradient(180deg, #f0e5f7, #dfcdea);
-      border-color: #7e22ce; border-top-color: #fff5ff; border-bottom-color: #581c87;
+      border-color: #7e22ce; border-top-color: #fff5ff; border-bottom: 2px solid #581c87;
     }
     html[data-theme="light"] .board-frame[data-planet].mode-flag {
       border-color: var(--zone-color);
