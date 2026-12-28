@@ -731,6 +731,48 @@
       color: var(--text-main);
     }
 
+    /* Subtle Browser-Only PWA Install Button */
+    .install-app-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      align-self: center;
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(15, 22, 38, 0.82);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.08s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .install-app-btn.visible {
+      display: inline-flex;
+    }
+
+    .install-app-btn:active {
+      transform: scale3d(0.95, 0.95, 1);
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .install-ios-box {
+      background: rgba(10, 15, 26, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
     /* =========================================================
        GAME SCREEN
        ========================================================= */
@@ -2602,6 +2644,11 @@
           <span data-i18n="navSettings">Settings</span>
         </button>
       </nav>
+
+      <button type="button" class="install-app-btn" id="btnInstallApp">
+        <span aria-hidden="true">📲</span>
+        <span data-i18n="installAppBtn">Install App</span>
+      </button>
     </section>
 
     <!-- =========================================================
@@ -3058,6 +3105,24 @@
         <button class="primary-btn" id="btnCloseHelp" data-i18n="btnGotIt">Got It</button>
       </div>
     </div>
+
+    <!-- =========================================================
+         OVERLAY 6: PWA INSTALL GUIDE MODAL (iOS / FALLBACK)
+         ========================================================= -->
+    <div class="overlay" id="installOverlay" aria-modal="true" role="dialog">
+      <div class="modal">
+        <div class="modal-badge win" style="background: var(--accent-soft); border-color: var(--accent); color: var(--accent); margin-bottom: 12px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <h2 class="modal-title" data-i18n="installModalTitle">Install MineGram</h2>
+        <div class="install-ios-box" data-i18n="installIosDesc">Tap the Share icon (↑) in Safari and select 'Add to Home Screen'.</div>
+        <button class="primary-btn" id="btnCloseInstall" data-i18n="btnGotIt">Got It</button>
+      </div>
+    </div>
   </main>
   <div class="low-hp-vignette" id="lowHpVignette" aria-hidden="true"></div>
 
@@ -3088,6 +3153,9 @@
           navStats: "Stats",
           navHelp: "How to Play",
           navSettings: "Settings",
+          installAppBtn: "Install App",
+          installModalTitle: "Install MineGram",
+          installIosDesc: "Tap the Share icon (↑) in Safari and select 'Add to Home Screen'.",
           upgradesTitle: "Permanent Upgrades",
           upgMaxHpTitle: "Max Life",
           upgMaxHpDesc: "+1 Max HP at the start of every run.",
@@ -3294,6 +3362,9 @@
           navStats: "İstatistik",
           navHelp: "Nasıl Oynanır",
           navSettings: "Ayarlar",
+          installAppBtn: "Uygulamayı Yükle",
+          installModalTitle: "MineGram'ı Yükle",
+          installIosDesc: "Safari'de alttaki Paylaş (↑) simgesine dokun ve 'Ana Ekrana Ekle'yi seç.",
           upgradesTitle: "Kalıcı Yükseltmeler",
           upgMaxHpTitle: "Max Can",
           upgMaxHpDesc: "Her koşuya +1 Max Can ile başlarsın.",
@@ -4888,6 +4959,7 @@
         btnHomeStats: document.getElementById("btnHomeStats"),
         btnHomeHelp: document.getElementById("btnHomeHelp"),
         btnHomeSettings: document.getElementById("btnHomeSettings"),
+        btnInstallApp: document.getElementById("btnInstallApp"),
         endlessChips: Array.from(document.querySelectorAll("[data-endless]")),
         // Game
         btnGamePause: document.getElementById("btnGamePause"),
@@ -4985,7 +5057,10 @@
         btnRewardHome: document.getElementById("btnRewardHome"),
         // Help
         helpOverlay: document.getElementById("helpOverlay"),
-        btnCloseHelp: document.getElementById("btnCloseHelp")
+        btnCloseHelp: document.getElementById("btnCloseHelp"),
+        // Install Guide
+        installOverlay: document.getElementById("installOverlay"),
+        btnCloseInstall: document.getElementById("btnCloseInstall")
       };
 
       let cellEls = [];
@@ -7540,6 +7615,65 @@
       el.helpOverlay.addEventListener("click", (e) => {
         if (e.target === el.helpOverlay) el.helpOverlay.classList.remove("visible");
       });
+
+      // PWA Install App Button (Android/Desktop native prompt + iOS Safari modal)
+      let deferredInstallPrompt = null;
+      let pwaInstalled = false;
+
+      function isRunningStandalone() {
+        return Boolean(
+          (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+          window.navigator.standalone === true
+        );
+      }
+
+      function updateInstallButton() {
+        if (!el.btnInstallApp) return;
+        const shouldHide = isRunningStandalone() || pwaInstalled;
+        el.btnInstallApp.classList.toggle("visible", !shouldHide);
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updateInstallButton();
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        pwaInstalled = true;
+        el.installOverlay.classList.remove("visible");
+        updateInstallButton();
+      });
+
+      el.btnInstallApp.addEventListener("click", async () => {
+        Sound.unlock();
+        Sound.uiTap();
+        if (deferredInstallPrompt) {
+          try {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            if (choice && choice.outcome === "accepted") {
+              pwaInstalled = true;
+              updateInstallButton();
+            }
+          } catch {
+            deferredInstallPrompt = null;
+          }
+          return;
+        }
+        el.installOverlay.classList.add("visible");
+      });
+
+      el.btnCloseInstall.addEventListener("click", () => {
+        Sound.uiTap();
+        el.installOverlay.classList.remove("visible");
+      });
+      el.installOverlay.addEventListener("click", (e) => {
+        if (e.target === el.installOverlay) el.installOverlay.classList.remove("visible");
+      });
+      updateInstallButton();
 
       // Desktop Keyboard Shortcuts
       window.addEventListener("keydown", (e) => {
