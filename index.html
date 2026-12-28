@@ -4545,7 +4545,7 @@
             </svg>
           </span>
           <span id="goldDisplay">0</span>
-          <span class="gold-mult-tag" id="goldMultTag" style="display:none;">×1.5</span>
+          <span class="gold-mult-tag" id="goldMultTag" style="display:none;">×0.3</span>
         </div>
         <div class="hud-capsule" id="hudComboPill" title="Combo">
           <span class="hud-icon" style="color: #f97316;">
@@ -4843,6 +4843,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
+        <p id="upgradesRunGoldNote" style="display:none; margin:0 20px 10px; color:var(--text-muted); font-size:11px; line-height:1.4;"></p>
         <div class="sheet-body" id="upgradesList"></div>
       </div>
     </div>
@@ -5082,9 +5083,9 @@
           planetRescued: "RESCUED",
           planetSkippedRescued: "SKIPPED · RESCUED",
           planetNextBtn: "NEXT PLANET",
-          planetSavedDescNext: "FINAL MINE DISARMED — {code} is safe! Next target: {next}. Your gold, hints, cards and upgrades carry over.",
+          planetSavedDescNext: "FINAL MINE DISARMED — {code} is safe! Next target: {next}. Your Run Gold, hints and cards carry over.",
           expeditionCompleteTitle: "ALL PLANETS RESCUED",
-          expeditionCompleteDesc: "Every final mine is disarmed — AQUA-01, DESERT-02, BIO-03, VOLKAN-04 and CYBER-05 are safe. {g} Gold collected.",
+          expeditionCompleteDesc: "Every final mine is disarmed — AQUA-01, DESERT-02, BIO-03, VOLKAN-04 and CYBER-05 are safe. {g}G transferred to your vault.",
           newExpedition: "New Expedition (AQUA-01)",
           planetActive: "ACTIVE",
           planetNext: "NEXT",
@@ -5120,6 +5121,9 @@
           installModalTitle: "Install MineGram",
           installIosDesc: "Tap the Share icon (↑) in Safari and select 'Add to Home Screen'.",
           upgradesTitle: "Permanent Upgrades",
+          runGoldLabel: "Run Gold",
+          bankGoldLabel: "Vault Gold",
+          runGoldTransferNote: "Run Gold is separate from your vault and transfers when this run ends: {g}G.",
           upgMaxHpTitle: "Max Life",
           upgMaxHpDesc: "+1 Max HP at the start of every run.",
           upgShieldTitle: "Starting Shield",
@@ -5127,9 +5131,9 @@
           upgHintTitle: "Starting Hint",
           upgHintDesc: "+1 Starting Hint at the start of every run (carries across floors).",
           upgGoldTitle: "Gold Multiplier",
-          upgGoldDesc: "+20% permanent Gold bonus from combos.",
+          upgGoldDesc: "+20% Gold earned during runs.",
           upgSkipAquaTitle: "AQUA-01 Skip / Quick Start",
-          upgSkipAquaDesc: "Start new expeditions on DESERT-02. Get 3 hints each skipped run and +250G once.",
+          upgSkipAquaDesc: "Start new expeditions on DESERT-02. Get 3 hints and +250 base Run Gold once.",
           upgSkipAquaLocked: "Complete AQUA-01 once to unlock this upgrade.",
           upgSkipAquaEnabled: "ON",
           upgSkipAquaDisabled: "OFF",
@@ -5155,9 +5159,9 @@
           cpRespawnDesc: "You fell on Floor {died}, but your Checkpoint returns you to Floor {cp} (1-time use).",
           cpRespawnBtn: "Respawn at Floor {cp}",
           cpRespawnBanner: "Checkpoint · Respawn Floor {cp}",
-          toastHintBought: "Hint bought (-{cost}G) · {msg}",
-          toastHintNoGold: "Not enough Gold for Hint! ({cost}G needed)",
-          hintBuyTitle: "Buy Hint ({cost}G)",
+          toastHintBought: "Hint bought (-{cost}G from Run Gold) · {msg}",
+          toastHintNoGold: "Not enough Run Gold for Hint! ({cost}G needed)",
+          hintBuyTitle: "Buy Hint with Run Gold ({cost}G)",
           hintUseTitle: "Use Hint ({n} left)",
           floorLabel: "Sec {n}",
           sectorOfTotal: "SECTOR {n}/{t}",
@@ -5167,7 +5171,7 @@
           regionEndless: "ABYSS ∞",
           disarmedStamp: "DISARMED",
           planetSavedTitle: "PLANET SAVED!",
-          planetSavedDesc: "FINAL MINE DISARMED — {code} ({t}/{t}) is safe! Total {g} Gold collected.",
+          planetSavedDesc: "FINAL MINE DISARMED — {code} ({t}/{t}) is safe! {g}G transferred to your vault.",
           planetSavedContinue: "Continue Endless (Sector 31+)",
           tagDungeon: "{p} · DEFUSAL TERMINAL",
           tagDaily: "DAILY PUZZLE",
@@ -5182,7 +5186,7 @@
           floatShield: "-1 Shield",
           floatLife: "-1 Life",
           floatDodge: "Dodged!",
-          floatGold100: "+100 Gold!",
+          floatGold100: "+Run Gold!",
           toastNoHints: "No hints left on this floor",
           toastWrongFlag: "Hint: Removed wrong flag!",
           toastHintMine: "Hint ({reason}): Flagged mine!",
@@ -5193,7 +5197,7 @@
           reasonSafe: "Safe cell",
           toastDodged: "Trap Disarmer! Avoided damage!",
           toastShieldBreak: "Shield shattered! Life protected.",
-          toastFastDig: "Fast Dig: +10 Gold/cell",
+          toastFastDig: "Fast Dig: +6 base Gold/cell",
           toastScannerOpen: "Scanner: {n} safe corners highlighted",
           toastScannerMines: "Scanner: No safe corners highlighted",
           toastObserver: "Observer: Row {rows} mines flagged",
@@ -5221,7 +5225,7 @@
           phoenixBtn: "Revive on Floor {f}",
           phoenixBanner: "Phoenix · Revive Floor {f}",
           rewardTitle: "Floor {f} Cleared!",
-          rewardDesc: "Total {g} Gold · Pick 1 card for Floor {next}.",
+          rewardDesc: "Run balance: {g}G · Pick 1 card for Floor {next}.",
           rarityCommon: "Common",
           rarityRare: "Rare",
           rarityLegendary: "Legendary",
@@ -5231,10 +5235,10 @@
           pickCard: "Pick Card",
           newRun: "New Run",
           newRunFloor1: "New Run (Floor 1)",
-          bannerCleared: "Floor {f} cleared · {g} Gold",
+          bannerCleared: "Floor {f} cleared · Run Gold {g}G",
           bannerGameOver: "Floor {f} · Game Over",
           gameOverTitle: "Fell on Floor {f}!",
-          gameOverDesc: "Dungeon run ended. You collected {g} Gold.",
+          gameOverDesc: "Run ended. {g}G transferred to your vault.",
           statTime: "Time",
           statFloor: "Floor",
           statGold: "Gold",
@@ -5291,13 +5295,13 @@
           helpControlsTitle: "Gameplay & Controls",
           helpControlsBody: "Pick <kbd class='k-accent'>DIG</kbd> or <kbd>FLAG / DEFUSE</kbd> mode (drag to paint). Row/column <strong>Nonogram</strong> clues give mine-block lengths; opened tiles show <strong>neighbor mine counts</strong>. Solved lines dim &amp; seal.",
           helpHintTitle: "Hint Economy",
-          helpHintBody: "Hints never auto-refill. Spare hints carry over; with 0 left, tapping Hint buys one <kbd class='k-gold'>with gold</kbd> for <kbd class='k-gold'>75G</kbd>.",
+          helpHintBody: "Hints never auto-refill. Spare hints carry over; with 0 left, tapping Hint buys one with <kbd class='k-gold'>Run Gold</kbd> for <kbd class='k-gold'>75G</kbd>.",
           helpCardsTitle: "Cards, Rarity & Upgrades",
-          helpCardsBody: "Each cleared sector offers 1 of 3 cards. Safe-dig <strong>combos</strong> earn permanent gold to spend on menu <strong>Upgrades</strong>.",
+          helpCardsBody: "Each cleared sector offers 1 of 3 cards. Safe digs earn Run Gold for checkpoints and hints; leftover Run Gold transfers to your vault when the run ends.",
           helpPlanetsTitle: "Planets & Difficulty",
-          helpPlanetsBody: "Each run is a 5-planet expedition: <kbd class='k-accent'>AQUA-01</kbd> → <kbd>DESERT-02</kbd> → <kbd>BIO-03</kbd> → <kbd>VOLKAN-04</kbd> → <kbd>CYBER-05</kbd>. Every planet has 30 sectors with its own grid, mine density and gold multiplier. Gold, hints and cards carry over.",
+          helpPlanetsBody: "Each run is a 5-planet expedition: <kbd class='k-accent'>AQUA-01</kbd> → <kbd>DESERT-02</kbd> → <kbd>BIO-03</kbd> → <kbd>VOLKAN-04</kbd> → <kbd>CYBER-05</kbd>. Every planet has 30 sectors with its own grid, mine density and gold multiplier. Run Gold, hints and cards carry across planets; unspent Run Gold transfers to your vault when the run ends.",
           helpCheckpointTitle: "Checkpoint & Progress",
-          helpCheckpointBody: "Buy one <kbd class='k-gold'>Checkpoint</kbd> per run with gold. If you fall, you respawn on that sector instead of <kbd>SECTOR 01</kbd>. Moving to a new planet retires an unused one.",
+          helpCheckpointBody: "Buy one <kbd class='k-gold'>Checkpoint</kbd> per run with Run Gold. If you fall, you respawn on that sector instead of <kbd>SECTOR 01</kbd>. Moving to a new planet retires an unused one.",
           btnGotIt: "Got It",
           months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
           lore: {
@@ -5354,15 +5358,15 @@
             detector: { title: "Detector", desc: "Auto-flags up to 1 random mine next floor, within the floor assist limit.", meta: () => "+1 Flag" },
             bomb_defusal: { title: "Bomb Defusal", desc: "Auto-flags up to 2 random mines next floor, within the floor assist limit.", meta: () => "+2 Flags" },
             observer: { title: "Observer", desc: "Flags mines in a random row next floor, within the floor assist limit.", meta: () => "1 Row · Capped" },
-            greedy: { title: "Greedy", desc: "Each copy boosts earned Gold by +50% (maximum 2 copies).", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
-            fast_dig: { title: "Fast Dig", desc: "Safe cells grant +6 Gold each on the next floor.", meta: () => "+6G / Cell" },
-            lucky_dice: { title: "Lucky Dice", desc: "Instantly grants +100 Gold.", meta: () => "+100 Gold" },
+            greedy: { title: "Greedy", desc: "Each copy boosts earned Run Gold by +50% (maximum 2 copies).", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
+            fast_dig: { title: "Fast Dig", desc: "Safe cells grant +6 base Gold each on the next floor.", meta: () => "+6 base G / Cell" },
+            lucky_dice: { title: "Lucky Dice", desc: "Adds 100 base Gold to your Run balance.", meta: () => "+100 base G" },
             trap_disarmer: { title: "Trap Disarmer", desc: "30% chance to avoid all damage when hitting a mine.", meta: (r) => `Dodge: ${Math.round(r.dodgeChance * 100)}% → ${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}%` },
-            copper_charm: { title: "Copper Charm", desc: "First safe cell opened next floor grants extra +20 Gold.", meta: () => "+20G First Safe" },
+            copper_charm: { title: "Copper Charm", desc: "First safe cell opened next floor grants +20 base Gold.", meta: () => "+20 base G First Safe" },
             kevlar_vest: { title: "Kevlar Vest", desc: "Auto-grants +1 Shield when Life drops to 1 (once per run).", meta: () => "1 HP → +1 Shield" },
             map_scrap: { title: "Map Scrap", desc: "Highlights a random safe corner next floor, within the floor assist limit.", meta: () => "+1 Safe Hint" },
             strong_coffee: { title: "Strong Coffee", desc: "Grants +1 Hint and carries combo to the next floor.", meta: () => "+1 Hint & Combo" },
-            scavenger: { title: "Scavenger", desc: "Gain +25 Gold compensation whenever a mine costs Shield or Life.", meta: (r) => `+${(r.scavengerStacks || 0) * 25} → +${((r.scavengerStacks || 0) + 1) * 25}G` },
+            scavenger: { title: "Scavenger", desc: "Gain +25 base Gold whenever a mine costs Shield or Life.", meta: (r) => `+${(r.scavengerStacks || 0) * 25} → +${((r.scavengerStacks || 0) + 1) * 25} base G` },
             eagle_eye: { title: "Eagle Eye", desc: "Highlights 1 safe cell in a large clue line each floor.", meta: () => "1 Hint / Floor" },
             magnifier: { title: "Magnifier", desc: "Hints highlight up to 1 extra safe cell, within the floor assist limit.", meta: () => "1 Extra Hint" },
             loaded_die: { title: "Loaded Die", desc: "Unlocks 1 free card Reroll per floor on the reward screen.", meta: (r) => `Rerolls: ${(r.rerollStacks || 0) + 1}/Floor` },
@@ -5371,13 +5375,13 @@
             thrift: { title: "Thrift", desc: "Permanently reduces Checkpoint gold cost by 30%.", meta: (r) => `-${Math.round((1 - Math.pow(0.7, (r.thriftStacks || 0) + 1)) * 100)}% CP Cost` },
             phoenix_feather: { title: "Phoenix Feather", desc: "On death, revive on current floor with 1 Life + 1 Shield (keeps Checkpoint).", meta: () => "1× Revive" },
             overdrive: { title: "Overdrive", desc: "Every 5-combo streak highlights 1 random safe cell.", meta: () => "5-Combo Hint" },
-            golden_age: { title: "Golden Age", desc: "Gain +10% of current Gold at each floor start (max +50/floor).", meta: (r) => `Max +${((r.goldenAgeStacks || 0) + 1) * 50}G/Floor` },
-            bastion: { title: "Bastion", desc: "Each active Shield adds +10% combo Gold, capped at +75%. Maximum 2 copies.", meta: () => "+10% / Shield · Cap 75%" },
+            golden_age: { title: "Golden Age", desc: "At each floor start, adds 10% of current Run Gold before the economy reduction (max 50 base G per stack).", meta: (r) => `Max +${((r.goldenAgeStacks || 0) + 1) * 50} base G/Floor` },
+            bastion: { title: "Bastion", desc: "Each active Shield adds +10% Gold earned, capped at +75%. Maximum 2 copies.", meta: () => "+10% / Shield · Cap 75%" },
             xray_lens: { title: "X-Ray Lens", desc: "Auto-flags up to 1 mine hit per floor when the assist limit has room.", meta: () => "Up to 1 / Floor" },
             auto_flag_chip: { title: "Auto-Flag Chip", desc: "Automatically flags only mines proven by a completed row or column. Never opens safe cells.", meta: () => "0.5% · MYTHIC" },
             line_scout: { title: "Line Scout", desc: "At each new sector, pulses the clue line with the fewest hidden cells. Visual guidance only; never opens or flags.", meta: () => "1 Scan / Sector" },
             prism_lens: { title: "Prism Lens", desc: "Tap a clue once per sector to highlight up to 2 mathematically confirmed hidden mines. Never opens or flags.", meta: () => "1 Scan · Up to 2" },
-            gold_vein: { title: "Gold Vein", desc: "Clear a sector without taking damage to earn +12G, multiplied by your Gold bonuses.", meta: () => "+12G / Flawless Sector" }
+            gold_vein: { title: "Gold Vein", desc: "Clear a sector without taking damage to earn +12 base Run Gold, multiplied by your Gold bonuses.", meta: () => "+12 base G / Flawless Sector" }
           }
         },
         tr: {
@@ -5400,7 +5404,7 @@
           planetNextBtn: "SONRAKİ GEZEGENE GEÇ",
           planetSavedDescNext: "SON MAYIN İMHA EDİLDİ — {code} güvende! Sıradaki hedef: {next}. Altın, ipucu, kart ve yükseltmelerin yeni gezegene taşınır.",
           expeditionCompleteTitle: "TÜM GEZEGENLER KURTARILDI",
-          expeditionCompleteDesc: "Beş gezegenin de son mayını imha edildi — AQUA-01, ÇÖL-02, BİYO-03, VOLKAN-04 ve SİBER-05 güvende. {g} Altın topladın.",
+          expeditionCompleteDesc: "Beş gezegenin de son mayını imha edildi — AQUA-01, ÇÖL-02, BİYO-03, VOLKAN-04 ve SİBER-05 güvende. {g}G kasaya aktarıldı.",
           newExpedition: "Yeni Sefer (AQUA-01)",
           planetActive: "AKTİF",
           planetNext: "SIRADAKİ",
@@ -5436,6 +5440,9 @@
           installModalTitle: "MineGram'ı Yükle",
           installIosDesc: "Safari'de alttaki Paylaş (↑) simgesine dokun ve 'Ana Ekrana Ekle'yi seç.",
           upgradesTitle: "Kalıcı Yükseltmeler",
+          runGoldLabel: "Koşu Altını",
+          bankGoldLabel: "Kasa Altını",
+          runGoldTransferNote: "Koşu Altını kasadan ayrıdır; koşu bitince kasaya aktarılır: {g}G.",
           upgMaxHpTitle: "Max Can",
           upgMaxHpDesc: "Her koşuya +1 Max Can ile başlarsın.",
           upgShieldTitle: "Başlangıç Kalkanı",
@@ -5443,9 +5450,9 @@
           upgHintTitle: "Başlangıç İpucu",
           upgHintDesc: "Her koşuya +1 Başlangıç İpucu ile başlarsın (katlar arası taşınır).",
           upgGoldTitle: "Altın Çarpanı",
-          upgGoldDesc: "Kombolardan kazanılan altını kalıcı +%20 artırır.",
+          upgGoldDesc: "Koşularda kazanılan altını %20 artırır.",
           upgSkipAquaTitle: "AQUA-01 Atlama / Hızlı Başlangıç",
-          upgSkipAquaDesc: "Yeni seferlere ÇÖL-02'den başla. Atlanan her seferde 3 ipucu ve bir kez +250 altın kazan.",
+          upgSkipAquaDesc: "Yeni seferlere ÇÖL-02'den başla. Atlanan her seferde 3 ipucu ve bir kez +250 temel Koşu Altını kazan.",
           upgSkipAquaLocked: "Bu yükseltmeyi açmak için AQUA-01'i bir kez tamamla.",
           upgSkipAquaEnabled: "AÇIK",
           upgSkipAquaDisabled: "KAPALI",
@@ -5471,9 +5478,9 @@
           cpRespawnDesc: "Kat {died}'de düştün ama Checkpoint ile Kat {cp}'den devam edebilirsin (tek kullanımlık).",
           cpRespawnBtn: "Kat {cp}'de Yeniden Doğ",
           cpRespawnBanner: "Checkpoint · Kat {cp}'den Devam",
-          toastHintBought: "İpucu alındı (-{cost}G) · {msg}",
-          toastHintNoGold: "İpucu için yetersiz altın! ({cost} Altın gerekli)",
-          hintBuyTitle: "İpucu Satın Al ({cost} Altın)",
+          toastHintBought: "İpucu Koşu Altınından alındı (-{cost}G) · {msg}",
+          toastHintNoGold: "İpucu için yetersiz Koşu Altını! ({cost}G gerekli)",
+          hintBuyTitle: "Koşu Altınıyla İpucu Al ({cost}G)",
           hintUseTitle: "İpucu Kullan ({n} kaldı)",
           floorLabel: "Sek {n}",
           sectorOfTotal: "SEKTÖR {n}/{t}",
@@ -5483,7 +5490,7 @@
           regionEndless: "SONSUZ ∞",
           disarmedStamp: "TEMİZLENDİ",
           planetSavedTitle: "GEZEGEN KURTARILDI!",
-          planetSavedDesc: "SON MAYIN İMHA EDİLDİ — {code} ({t}/{t}) tamamen güvenli! {g} Altın toplandı.",
+          planetSavedDesc: "SON MAYIN İMHA EDİLDİ — {code} ({t}/{t}) güvenli! {g}G kasaya aktarıldı.",
           planetSavedContinue: "Sonsuz Modda Devam Et (Sektör 31+)",
           tagDungeon: "{p} · İMHA TERMİNALİ",
           tagDaily: "GÜNLÜK BULMACA",
@@ -5498,7 +5505,7 @@
           floatShield: "-1 Kalkan",
           floatLife: "-1 Can",
           floatDodge: "Kaçındı!",
-          floatGold100: "+100 Altın!",
+          floatGold100: "+Koşu Altını!",
           toastNoHints: "Bu katta ipucu hakkın bitti",
           toastWrongFlag: "İpucu: Hatalı bayrak kaldırıldı!",
           toastHintMine: "İpucu ({reason}): Mayın işaretlendi!",
@@ -5509,7 +5516,7 @@
           reasonSafe: "Güvenli kare",
           toastDodged: "Tuzak Çözücü! Hasar almadan kurtuldun!",
           toastShieldBreak: "Kalkan kırıldı! Canın korundu.",
-          toastFastDig: "Hızlı Kazma: +10 Altın/kare",
+          toastFastDig: "Hızlı Kazma: kare başına +6 temel Altın",
           toastScannerOpen: "Tarayıcı: {n} güvenli köşe vurgulandı",
           toastScannerMines: "Tarayıcı: Vurgulanacak güvenli köşe yok",
           toastObserver: "Gözlemci: Mayınlar bayraklandı (satır {rows})",
@@ -5537,7 +5544,7 @@
           phoenixBtn: "Kat {f}'de Diril",
           phoenixBanner: "Anka Tüyü · Kat {f}'de Diril",
           rewardTitle: "Kat {f} Temizlendi!",
-          rewardDesc: "Toplam {g} Altın · Kat {next} için 1 kart seç.",
+          rewardDesc: "Koşu bakiyesi: {g}G · Kat {next} için 1 kart seç.",
           rarityCommon: "Normal",
           rarityRare: "Nadir",
           rarityLegendary: "Efsanevi",
@@ -5547,10 +5554,10 @@
           pickCard: "Kart Seç",
           newRun: "Yeni Koşu",
           newRunFloor1: "Yeni Koşu (Kat 1)",
-          bannerCleared: "Kat {f} temizlendi · {g} Altın",
+          bannerCleared: "Kat {f} temizlendi · Koşu Altını {g}G",
           bannerGameOver: "Kat {f} · Oyun bitti",
           gameOverTitle: "Kat {f}'de Düştün!",
-          gameOverDesc: "Zindan koşusu sona erdi. Toplam {g} Altın topladın.",
+          gameOverDesc: "Koşu bitti. {g}G kasaya aktarıldı.",
           statTime: "Süre",
           statFloor: "Kat",
           statGold: "Altın",
@@ -5607,13 +5614,13 @@
           helpControlsTitle: "Oynanış & Kontroller",
           helpControlsBody: "<kbd class='k-accent'>AÇ</kbd> veya <kbd>BAYRAK / DEFUSE</kbd> modunu seç (sürükleyerek boya). Satır/sütun <strong>Nonogram</strong> ipuçları mayın blok uzunluğunu verir; açılan kareler <strong>komşu mayın sayısını</strong> gösterir. Çözülen çizgiler solar ve mühürlenir.",
           helpHintTitle: "İpucu Ekonomisi",
-          helpHintBody: "İpuçları otomatik yenilenmez. Artanlar sonraki sektöre taşınır; 0 kalınca butona dokunarak <kbd class='k-gold'>altınla</kbd> <kbd class='k-gold'>75G</kbd> karşılığında ipucu alırsın.",
+          helpHintBody: "İpuçları otomatik yenilenmez. Artanlar sonraki sektöre taşınır; 0 kalınca <kbd class='k-gold'>Koşu Altınıyla</kbd> <kbd class='k-gold'>75G</kbd> karşılığında ipucu alırsın.",
           helpCardsTitle: "Kartlar, Nadirlik & Yükseltmeler",
-          helpCardsBody: "Her temizlenen sektörde 3 karttan 1'ini seçersin. Güvenli kare <strong>kombolarıyla</strong> kalıcı altın kazan, menüdeki <strong>Yükseltmeler</strong>'de harca.",
+          helpCardsBody: "Her temizlenen sektörde 3 karttan 1'ini seçersin. Güvenli karelerden Koşu Altını kazanıp checkpoint ve ipuçlarında harca; kalan bakiye koşu bitince kasaya aktarılır.",
           helpPlanetsTitle: "Gezegenler & Zorluk",
-          helpPlanetsBody: "Her run 5 gezegenlik bir seferdir: <kbd class='k-accent'>AQUA-01</kbd> → <kbd>ÇÖL-02</kbd> → <kbd>BİYO-03</kbd> → <kbd>VOLKAN-04</kbd> → <kbd>SİBER-05</kbd>. Her gezegen 30 sektördür; kendi tahta boyutu, mayın yoğunluğu ve altın çarpanı vardır. Altın, ipucu ve kartlar taşınır.",
+          helpPlanetsBody: "Her koşu 5 gezegenlik bir seferdir: <kbd class='k-accent'>AQUA-01</kbd> → <kbd>ÇÖL-02</kbd> → <kbd>BİYO-03</kbd> → <kbd>VOLKAN-04</kbd> → <kbd>SİBER-05</kbd>. Her gezegen 30 sektördür; kendi tahta boyutu, mayın yoğunluğu ve altın çarpanı vardır. Koşu Altını, ipucu ve kartlar gezegenler arasında taşınır; kalan altın koşu bitince kasaya aktarılır.",
           helpCheckpointTitle: "Checkpoint & İlerleme",
-          helpCheckpointBody: "Koşu başına altınla bir <kbd class='k-gold'>Checkpoint</kbd> alabilirsin. Düşersen <kbd>SEKTÖR 01</kbd> yerine o sektörde yeniden doğarsın. Yeni gezegene geçince kullanılmamış checkpoint kapanır.",
+          helpCheckpointBody: "Koşu başına Koşu Altınıyla bir <kbd class='k-gold'>Checkpoint</kbd> alabilirsin. Düşersen <kbd>SEKTÖR 01</kbd> yerine o sektörde yeniden doğarsın. Yeni gezegene geçince kullanılmamış checkpoint kapanır.",
           btnGotIt: "Anladım",
           months: ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
           lore: {
@@ -5670,15 +5677,15 @@
             detector: { title: "Dedektör", desc: "Sonraki katta ipucu sınırı içinde en fazla 1 rastgele mayını bayraklar.", meta: () => "+1 Bayrak" },
             bomb_defusal: { title: "Bomba İmha", desc: "Sonraki katta ipucu sınırı içinde en fazla 2 rastgele mayını bayraklar.", meta: () => "+2 Bayrak" },
             observer: { title: "Gözlemci", desc: "Sonraki katta rastgele bir satırdaki mayınları katın ipucu sınırı içinde bayraklar.", meta: () => "1 Satır · Sınırlı" },
-            greedy: { title: "Açgözlü", desc: "Her kopya kazanılan altını %50 artırır (en fazla 2 kopya).", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
-            fast_dig: { title: "Hızlı Kazma", desc: "Sonraki katta güvenli kareler +6 Altın verir.", meta: () => "+6G / Kare" },
-            lucky_dice: { title: "Şanslı Zar", desc: "Anında +100 Altın kazandırır.", meta: () => "+100 Altın" },
+            greedy: { title: "Açgözlü", desc: "Her kopya koşuda kazanılan altını %50 artırır (en fazla 2 kopya).", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
+            fast_dig: { title: "Hızlı Kazma", desc: "Sonraki katta güvenli kareler +6 temel Altın verir.", meta: () => "+6 temel G / Kare" },
+            lucky_dice: { title: "Şanslı Zar", desc: "Koşu bakiyene +100 temel Altın ekler.", meta: () => "+100 temel Altın" },
             trap_disarmer: { title: "Tuzak Çözücü", desc: "Mayına basıldığında %30 ihtimalle hasar almaz.", meta: (r) => `Kaçınma: %${Math.round(r.dodgeChance * 100)} → %${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}` },
-            copper_charm: { title: "Bakır Bilezik", desc: "Sonraki katta ilk açılan güvenli kare ekstra +20 Altın verir.", meta: () => "+20G İlk Güvenli" },
+            copper_charm: { title: "Bakır Bilezik", desc: "Sonraki katta ilk açılan güvenli kare +20 temel Altın verir.", meta: () => "+20 temel G İlk Güvenli" },
             kevlar_vest: { title: "Çelik Yelek", desc: "Canın 1'e düştüğünde otomatik +1 Kalkan kazanırsın (koşuda 1 kez).", meta: () => "1 Can → +1 Kalkan" },
             map_scrap: { title: "Harita Parçası", desc: "Sonraki katta rastgele bir güvenli köşeyi katın ipucu sınırı içinde vurgular.", meta: () => "+1 Güvenli İpucu" },
             strong_coffee: { title: "Taze Kahve", desc: "Anında +1 İpucu verir ve komboyu sonraki kata taşır.", meta: () => "+1 İpucu & Kombo" },
-            scavenger: { title: "Hurdacı", desc: "Mayın kalkan/can kaybettirdiğinde +25 Altın tazminat verir.", meta: (r) => `+${(r.scavengerStacks || 0) * 25} → +${((r.scavengerStacks || 0) + 1) * 25}G` },
+            scavenger: { title: "Hurdacı", desc: "Mayın kalkan/can kaybettirdiğinde +25 temel Altın verir.", meta: (r) => `+${(r.scavengerStacks || 0) * 25} → +${((r.scavengerStacks || 0) + 1) * 25} temel G` },
             eagle_eye: { title: "Keskin Göz", desc: "Her katta büyük ipuçlu bir satırda 1 güvenli kareyi vurgular.", meta: () => "Kat başına 1 ipucu" },
             magnifier: { title: "Büyüteç", desc: "İpucu kullanınca katın sınırı içinde en fazla 1 ek güvenli kareyi vurgular.", meta: () => "1 Ek İpucu" },
             loaded_die: { title: "Şanslı Zar", desc: "Ödül ekranında kat başına 1 ücretsiz kart Yenileme (Reroll) açar.", meta: (r) => `Yenile: ${(r.rerollStacks || 0) + 1}/Kat` },
@@ -5687,13 +5694,13 @@
             thrift: { title: "Tasarrufçu", desc: "Checkpoint satın alma maliyetini kalıcı %30 düşürür.", meta: (r) => `-%${Math.round((1 - Math.pow(0.7, (r.thriftStacks || 0) + 1)) * 100)} CP Fiyatı` },
             phoenix_feather: { title: "Anka Kuşu Tüyü", desc: "Öldüğünde checkpoint harcamadan o katta 1 Can + 1 Kalkanla dirilirsin.", meta: () => "1× Dirilme" },
             overdrive: { title: "Kombo Makinesi", desc: "Her 5'li kombo serisinde rastgele 1 güvenli kareyi vurgular.", meta: () => "5 Kombo İpucu" },
-            golden_age: { title: "Altın Çağ", desc: "Her kat başında mevcut altının %10'u kadar ekstra altın verir (max +50).", meta: (r) => `Max +${((r.goldenAgeStacks || 0) + 1) * 50}G/Kat` },
-            bastion: { title: "Kalkan Ustası", desc: "Her aktif Kalkan kombo altını %10 artırır; artış en fazla %75. En fazla 2 kopya.", meta: () => "+%10 / Kalkan · Üst sınır %75" },
+            golden_age: { title: "Altın Çağ", desc: "Her kat başında mevcut Koşu Altınının %10'u kadar temel altın verir (kopya başına en fazla +50).", meta: (r) => `Max +${((r.goldenAgeStacks || 0) + 1) * 50} temel G/Kat` },
+            bastion: { title: "Kalkan Ustası", desc: "Her aktif Kalkan kazanılan altını %10 artırır; artış en fazla %75. En fazla 2 kopya.", meta: () => "+%10 / Kalkan · Üst sınır %75" },
             xray_lens: { title: "X-Ray Gözlüğü", desc: "Katın ipucu sınırında yer varsa basılan en fazla 1 mayını otomatik bayraklar.", meta: () => "Kat başına en fazla 1" },
             auto_flag_chip: { title: "Oto-Bayrak Çipi", desc: "Yalnızca tamamlanan satır veya sütunun kesinleştirdiği mayınları otomatik bayraklar. Güvenli kare açmaz.", meta: () => "%0,5 · MİTİK" },
             line_scout: { title: "İz Sürücü", desc: "Her yeni sektörde en az kapalı kare kalan ipucu çizgisini vurgular. Görsel yönlendirme yapar; kare açmaz veya bayraklamaz.", meta: () => "Sektör başına 1 tarama" },
             prism_lens: { title: "Prizma Merceği", desc: "Bir ipucuna dokunarak matematiksel olarak kesinleşmiş en fazla 2 kapalı mayını vurgula. Sektör başına 1 kez; kare açmaz veya bayraklamaz.", meta: () => "1 Tarama · En fazla 2" },
-            gold_vein: { title: "Altın Damarı", desc: "Hasar almadan tamamlanan sektörde altın bonuslarıyla çarpılan +12 Altın kazan.", meta: () => "+12 Altın / Kusursuz Sektör" }
+            gold_vein: { title: "Altın Damarı", desc: "Hasar almadan tamamlanan sektörde altın bonuslarıyla çarpılan +12 temel Koşu Altını kazan.", meta: () => "+12 temel G / Kusursuz Sektör" }
           }
         }
       };
@@ -5743,6 +5750,7 @@
       const HINT_GOLD_COST = 75;
       const SKIP_AQUA_START_GOLD = 250;
       const SKIP_AQUA_START_HINTS = 3;
+      const GOLD_REWARD_SCALE = 0.30;
 
       const META_UPGRADES = [
         {
@@ -5958,9 +5966,7 @@
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/></svg>`,
           meta: () => "+100 Altın",
           apply: (r) => {
-            save.gold = (save.gold || 0) + 100;
-            r.gold += 100;
-            persistSave();
+            addGold(100);
           }
         },
         {
@@ -6501,10 +6507,11 @@
       const STORAGE_KEY = "nonosweeper_prod_v1";
       const RUN_SAVE_KEY = "nonosweeper_active_run_v1";
       const LANG_SAVE_KEY = "minegram_lang_v1";
+      const GOLD_ECONOMY_VERSION = 2;
 
       function defaultSave() {
         return {
-          gold: 0,
+          bankGold: 0,
           upgrades: {
             maxHp: 0,
             startShield: 0,
@@ -6589,7 +6596,11 @@
             }
           }
           return {
-            gold: typeof parsed.gold === "number" && parsed.gold >= 0 ? Math.floor(parsed.gold) : 0,
+            bankGold: typeof parsed.bankGold === "number" && parsed.bankGold >= 0
+              ? Math.floor(parsed.bankGold)
+              : typeof parsed.gold === "number" && parsed.gold >= 0
+                ? Math.floor(parsed.gold)
+                : 0,
             upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
             settings: mergedSettings,
             daily: parsed.daily || {},
@@ -7523,7 +7534,9 @@
           pendingPlanetVictory: false,
           pendingPlanetAdvance: false,
           expeditionComplete: false,
-          gold: 0,
+          runGold: 0,
+          goldSettled: false,
+          goldSettledAmount: 0,
           floorGoldStart: 0,
           floorAssistCap: 0,
           floorAssistCells: [],
@@ -7624,6 +7637,7 @@
         screenGame: document.getElementById("screenGame"),
         // Home
         homeBestFloor: document.getElementById("homeBestFloor"),
+        homeGoldPill: document.getElementById("homeGoldPill"),
         homeGoldVal: document.getElementById("homeGoldVal"),
         homeStreakVal: document.getElementById("homeStreakVal"),
         btnThemeToggle: document.getElementById("btnThemeToggle"),
@@ -7724,6 +7738,7 @@
         upgradesOverlay: document.getElementById("upgradesOverlay"),
         btnCloseUpgrades: document.getElementById("btnCloseUpgrades"),
         upgradesGoldVal: document.getElementById("upgradesGoldVal"),
+        upgradesRunGoldNote: document.getElementById("upgradesRunGoldNote"),
         upgradesList: document.getElementById("upgradesList"),
         // Planets Sheet
         planetsOverlay: document.getElementById("planetsOverlay"),
@@ -7855,6 +7870,7 @@
         try {
           const payload = {
             v: 2,
+            goldEconomyVersion: GOLD_ECONOMY_VERSION,
             kind: game.kind,
             dailyKey: game.dailyKey,
             endlessCount: game.endlessCount,
@@ -7915,6 +7931,34 @@
         }
       }
 
+      function getUnbankedRunGold() {
+        if (game.puzzle && game.run && !game.run.goldSettled) {
+          return Math.max(0, Math.floor(game.run.runGold || 0));
+        }
+        const saved = loadActiveRun();
+        if (!saved || saved.goldEconomyVersion !== GOLD_ECONOMY_VERSION || !saved.run) return null;
+        return Math.max(0, Math.floor(saved.run.runGold || 0));
+      }
+
+      function settleRunGold() {
+        let runGold = 0;
+        if (game.puzzle && game.run && !game.run.goldSettled) {
+          runGold = Math.max(0, Math.floor(game.run.runGold || 0));
+          game.run.runGold = 0;
+          game.run.goldSettled = true;
+          game.run.goldSettledAmount = runGold;
+        } else if (!game.puzzle) {
+          const saved = loadActiveRun();
+          if (saved && saved.goldEconomyVersion === GOLD_ECONOMY_VERSION && saved.run) {
+            runGold = Math.max(0, Math.floor(saved.run.runGold || 0));
+          }
+        }
+        if (runGold > 0) save.bankGold = Math.max(0, Math.floor(save.bankGold || 0)) + runGold;
+        persistSave();
+        if (game.puzzle) updateHUD();
+        return runGold;
+      }
+
       function resumeSavedRun(saved) {
         if (!saved) return false;
         stopTimer();
@@ -7957,11 +8001,17 @@
           checkpointUsed: Boolean(saved.checkpointUsed),
           ...(saved.run || {})
         };
+        game.run.runGold = saved.goldEconomyVersion === GOLD_ECONOMY_VERSION
+          ? Math.max(0, Math.floor(saved.run && saved.run.runGold || 0))
+          : 0;
+        game.run.goldSettled = Boolean(saved.run && saved.run.goldSettled);
+        game.run.goldSettledAmount = Math.max(0, Math.floor(saved.run && saved.run.goldSettledAmount || 0));
+        delete game.run.gold;
         if (!Number.isInteger(saved.run && saved.run.checkpointPurchases)) {
           game.run.checkpointPurchases = game.run.checkpointFloor !== null || game.run.checkpointUsed ? 1 : 0;
         }
         if (!saved.run || typeof saved.run.floorGoldStart !== "number") {
-          game.run.floorGoldStart = game.run.gold || 0;
+          game.run.floorGoldStart = game.run.runGold || 0;
         }
         const savedPlanet = PLANETS.find(planet => planet.id === (saved.run && saved.run.planetId)) || PLANETS[0];
         const assistRatio = saved.kind === "roguelike"
@@ -8028,14 +8078,14 @@
         if (autoFlagCertainMines()) {
           updateHUD();
           updateClueStates(false);
-          saveActiveRun();
         }
+        saveActiveRun();
         if (game.status === "won") {
           if (game.run.pendingPlanetVictory) {
             applyPlanetVictoryTexts();
             el.endOverlay.classList.add("visible");
           } else {
-            el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold });
+            el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.runGold });
             el.btnBannerAction.textContent = t("pickCard");
             showRewardDraftModal(game.pendingDraftCardIds);
           }
@@ -8175,7 +8225,7 @@
             if (game.run.pendingPlanetVictory) {
               applyPlanetVictoryTexts();
             } else {
-              el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold });
+              el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.runGold });
               el.btnBannerAction.textContent = t("pickCard");
             }
           } else if (game.status === "lost") {
@@ -8193,7 +8243,7 @@
               el.resultBannerText.textContent = t("cpRespawnBanner", { cp: game.run.checkpointFloor });
             } else {
               el.endTitle.textContent = t("gameOverTitle", { f: game.run.floor });
-              el.endDesc.textContent = t("gameOverDesc", { g: game.run.gold });
+              el.endDesc.textContent = t("gameOverDesc", { g: game.run.goldSettledAmount || 0 });
               el.btnEndPrimary.textContent = t("newRunFloor1");
               el.btnBannerAction.textContent = t("newRun");
               el.resultBannerText.textContent = t("bannerGameOver", { f: game.run.floor });
@@ -8208,7 +8258,8 @@
          ========================================================= */
       function renderHome() {
         el.homeBestFloor.textContent = t("bestFloorPill", { n: save.stats.bestFloor || 0 });
-        el.homeGoldVal.textContent = String(save.gold || 0);
+        el.homeGoldVal.textContent = String(save.bankGold || 0);
+        el.homeGoldPill.title = t("bankGoldLabel");
         el.homeStreakVal.textContent = t("streak", { n: save.stats.streak });
 
         const savedRun = loadActiveRun();
@@ -8220,7 +8271,10 @@
           el.homePlayTitle.textContent = t("continueRun");
           const savedRows = savedRun.puzzle.rows || savedRun.puzzle.N || savedRun.rows || savedRun.size;
           const savedCols = savedRun.puzzle.cols || savedRun.puzzle.N || savedRun.cols || savedRun.size;
-          el.homePlaySub.textContent = t("continueRunSub", { p: getPlanetCode(rp), f: rf, s: `${savedCols}×${savedRows}`, l: savedRun.lives, m: rm, sh: rs, g: save.gold || 0 });
+          const savedRunGold = savedRun.goldEconomyVersion === GOLD_ECONOMY_VERSION
+            ? Math.max(0, Math.floor(savedRun.run && savedRun.run.runGold || 0))
+            : 0;
+          el.homePlaySub.textContent = t("continueRunSub", { p: getPlanetCode(rp), f: rf, s: `${savedCols}×${savedRows}`, l: savedRun.lives, m: rm, sh: rs, g: savedRunGold });
           el.btnHomeNewRun.style.display = "";
         } else {
           const activeP = PLANETS[0];
@@ -8372,7 +8426,10 @@
       }
 
       function renderUpgradesSheet() {
-        el.upgradesGoldVal.textContent = String(save.gold || 0);
+        el.upgradesGoldVal.textContent = String(save.bankGold || 0);
+        const runGold = getUnbankedRunGold();
+        el.upgradesRunGoldNote.style.display = runGold === null ? "none" : "";
+        if (runGold !== null) el.upgradesRunGoldNote.textContent = t("runGoldTransferNote", { g: runGold });
         el.upgradesList.innerHTML = "";
 
         META_UPGRADES.forEach(upg => {
@@ -8382,7 +8439,7 @@
           const isLocked = Boolean(upg.requiresAquaCleared && lv === 0 && !hasCompletedAqua());
           const isToggle = Boolean(upg.toggle && isMax);
           const toggleEnabled = Boolean(save.upgrades.skipAquaEnabled);
-          const canAfford = !isMax && !isLocked && (save.gold || 0) >= cost;
+          const canAfford = !isMax && !isLocked && (save.bankGold || 0) >= cost;
 
           const card = document.createElement("div");
           card.className = "upgrade-card";
@@ -8415,14 +8472,14 @@
             }
             if (isMax) return;
             Sound.unlock();
-            if ((save.gold || 0) < cost) {
+            if ((save.bankGold || 0) < cost) {
               buyBtn.classList.remove("shake-btn");
               void buyBtn.offsetWidth;
               buyBtn.classList.add("shake-btn");
               vibrate(30);
               return;
             }
-            save.gold -= cost;
+            save.bankGold -= cost;
             save.upgrades[upg.id] = lv + 1;
             if (upg.id === "skipAqua") save.upgrades.skipAquaEnabled = true;
             persistSave();
@@ -8515,7 +8572,7 @@
         const bastionExtra = (game.run && game.run.bastionStacks > 0)
           ? Math.min(0.75, (game.run.shields || 0) * 0.10 * Math.min(2, game.run.bastionStacks))
           : 0;
-        return Number(((metaMult + runExtra + bastionExtra) * planetMult).toFixed(2));
+        return Number((GOLD_REWARD_SCALE * (metaMult + runExtra + bastionExtra) * planetMult).toFixed(2));
       }
 
       const CARD_BY_ID = new Map(ROGUELIKE_CARDS.map(c => [c.id, c]));
@@ -8584,7 +8641,7 @@
         const btn = el.btnCheckpoint;
         const pauseBtn = el.btnPauseCheckpoint;
         const hasActiveCheckpoint = game.run.checkpointFloor !== null;
-        const canAfford = (save.gold || 0) >= cost;
+        const canAfford = (game.run.runGold || 0) >= cost;
         btn.classList.toggle("cp-saved", hasActiveCheckpoint);
         btn.classList.remove("cp-used");
         btn.classList.toggle("cant-afford", !canAfford);
@@ -8607,7 +8664,7 @@
         if (!game.puzzle || (game.status !== "playing" && game.status !== "paused")) return;
         Sound.unlock();
         const cost = getCheckpointCost();
-        if ((save.gold || 0) < cost) {
+        if ((game.run.runGold || 0) < cost) {
           if (triggerEl) {
             triggerEl.classList.remove("shake-btn");
             void triggerEl.offsetWidth;
@@ -8617,7 +8674,7 @@
           showToast(t("toastNotEnoughGold", { cost }));
           return;
         }
-        save.gold -= cost;
+        game.run.runGold -= cost;
         const previousPurchases = Number.isInteger(game.run.checkpointPurchases)
           ? Math.max(0, game.run.checkpointPurchases)
           : 0;
@@ -8649,7 +8706,7 @@
           el.hintBadge.style.opacity = "1";
         } else {
           el.btnHint.classList.add("hint-buy-mode");
-          el.btnHint.classList.toggle("cant-afford", (save.gold || 0) < HINT_GOLD_COST);
+          el.btnHint.classList.toggle("cant-afford", (game.run.runGold || 0) < HINT_GOLD_COST);
           el.btnHint.title = t("hintBuyTitle", { cost: HINT_GOLD_COST });
           if (el.hintPriceLabel) el.hintPriceLabel.textContent = String(HINT_GOLD_COST);
           el.hintBadge.textContent = `${HINT_GOLD_COST}G`;
@@ -8659,11 +8716,13 @@
         el.floorDisplay.textContent = t("floorLabel", { n: game.run.floor });
         el.shieldDisplay.textContent = String(game.run.shields);
         el.shieldPill.classList.toggle("has-shield", game.run.shields > 0);
-        el.goldDisplay.textContent = String(save.gold || 0);
-        el.homeGoldVal.textContent = String(save.gold || 0);
+        el.goldDisplay.textContent = String(game.run.runGold || 0);
+        el.goldPill.title = t("runGoldLabel");
+        el.homeGoldVal.textContent = String(save.bankGold || 0);
+        el.homeGoldPill.title = t("bankGoldLabel");
 
         const totalMult = getTotalGoldMultiplier();
-        if (totalMult > 1) {
+        if (Math.abs(totalMult - 1) > 0.001) {
           el.goldMultTag.textContent = `×${totalMult.toFixed(1)}`;
           el.goldMultTag.style.display = "";
         } else {
@@ -8674,12 +8733,12 @@
         renderPassiveBadges();
       }
 
-      function addGold(baseAmount) {
-        const gained = Math.round(baseAmount * getTotalGoldMultiplier());
-        if (gained <= 0) return 0;
-        save.gold = (save.gold || 0) + gained;
-        game.run.gold += gained;
-        persistSave();
+      function addGold(baseAmount, includeComboBonus = false) {
+        if (!(baseAmount > 0)) return 0;
+        const scaledBase = Math.max(1, Math.round(baseAmount * getTotalGoldMultiplier()));
+        const comboBonus = includeComboBonus ? Math.min(2, Math.max(0, game.combo - 1)) : 0;
+        const gained = scaledBase + comboBonus;
+        game.run.runGold = Math.max(0, Math.floor(game.run.runGold || 0)) + gained;
         el.goldPill.classList.remove("pop-anim");
         void el.goldPill.offsetWidth;
         el.goldPill.classList.add("pop-anim");
@@ -10083,16 +10142,12 @@
           if (pos) FX.burst(pos.x, pos.y, "dig");
           let goldGained = 0;
           if (res.newlyRewarded > 0) {
-            const comboFactor = 1 + Math.min(game.combo - 1, 10) * 0.25;
-            goldGained += addGold(res.newlyRewarded * (game.run.floorSafeGold || 3) * comboFactor);
+            goldGained += addGold(res.newlyRewarded * (game.run.floorSafeGold || 3), true);
           }
           if (game.run.floorFirstSafeBonus > 0) {
             const bonus = game.run.floorFirstSafeBonus;
             game.run.floorFirstSafeBonus = 0;
-            save.gold = (save.gold || 0) + bonus;
-            game.run.gold += bonus;
-            persistSave();
-            goldGained += bonus;
+            goldGained += addGold(bonus);
           }
           if (goldGained > 0) {
             spawnFloatOnCell(r, c, `+${goldGained} G`, "gold");
@@ -10186,15 +10241,11 @@
           const pos = getCellCenterInApp(r, c);
           if (pos) FX.burst(pos.x, pos.y, "dig");
           if (totalNewlyRewarded > 0) {
-            const comboFactor = 1 + Math.min(game.combo - 1, 10) * 0.25;
-            let totalGold = addGold(totalNewlyRewarded * (game.run.floorSafeGold || 3) * comboFactor);
+            let totalGold = addGold(totalNewlyRewarded * (game.run.floorSafeGold || 3), true);
             if (game.run.floorFirstSafeBonus > 0) {
               const bonus = game.run.floorFirstSafeBonus;
               game.run.floorFirstSafeBonus = 0;
-              save.gold = (save.gold || 0) + bonus;
-              game.run.gold += bonus;
-              persistSave();
-              totalGold += bonus;
+              totalGold += addGold(bonus);
             }
             if (totalGold > 0) {
               spawnFloatOnCell(r, c, `+${totalGold} G`, "gold");
@@ -10267,11 +10318,9 @@
         const grantScavenger = () => {
           if (game.run.scavengerStacks > 0) {
             const comp = 25 * game.run.scavengerStacks;
-            save.gold = (save.gold || 0) + comp;
-            game.run.gold += comp;
-            persistSave();
-            spawnFloatOnCell(r, c, `+${comp} G`, "gold", -20, 110);
-            spawnCoinFly(r, c, comp);
+            const gained = addGold(comp);
+            spawnFloatOnCell(r, c, `+${gained} G`, "gold", -20, 110);
+            spawnCoinFly(r, c, gained);
           }
         };
 
@@ -10354,7 +10403,7 @@
 
         let boughtWithGold = false;
         if (game.hintsLeft <= 0) {
-          if ((save.gold || 0) < HINT_GOLD_COST) {
+          if ((game.run.runGold || 0) < HINT_GOLD_COST) {
             el.btnHint.classList.remove("shake-btn");
             void el.btnHint.offsetWidth;
             el.btnHint.classList.add("shake-btn");
@@ -10362,8 +10411,7 @@
             vibrate(30);
             return;
           }
-          save.gold -= HINT_GOLD_COST;
-          persistSave();
+          game.run.runGold -= HINT_GOLD_COST;
           boughtWithGold = true;
         } else {
           game.hintsLeft--;
@@ -10498,7 +10546,7 @@
         const advancingTo = game.run.pendingPlanetAdvance ? getNextPlanet(game.run.planetId) : null;
         const nextFloor = advancingTo ? 1 : game.run.floor + 1;
         el.rewardTitle.textContent = t("rewardTitle", { f: game.run.floor });
-        el.rewardDesc.textContent = t("rewardDesc", { g: save.gold || 0, next: nextFloor });
+        el.rewardDesc.textContent = t("rewardDesc", { g: game.run.runGold || 0, next: nextFloor });
 
         if (el.rewardLore) {
           const loreMsg = getFloorLore(nextFloor, advancingTo || getActivePlanet());
@@ -10607,14 +10655,14 @@
           btn = t("planetNextBtn");
         } else {
           title = t("expeditionCompleteTitle");
-          desc = t("expeditionCompleteDesc", { g: game.run.gold });
+          desc = t("expeditionCompleteDesc", { g: game.run.goldSettledAmount || 0 });
           btn = t("newExpedition");
         }
         el.endTitle.textContent = title;
         el.endDesc.textContent = desc;
         el.statTime.textContent = formatTime(game.seconds);
         el.statLives.textContent = `${planet.totalSectors}/${planet.totalSectors}`;
-        el.statMines.textContent = `${save.gold || 0}G`;
+        el.statMines.textContent = `${next ? game.run.runGold || 0 : save.bankGold || 0}G`;
         el.btnEndPrimary.textContent = btn;
         el.btnBannerAction.textContent = btn;
         el.resultBannerText.textContent = `${getPlanetCode(planet)} · ${title}`;
@@ -10637,7 +10685,7 @@
         const rows = game.rows;
         const cols = game.cols;
         const maxDimension = Math.max(rows, cols);
-        let floorGoldEarned = Math.max(0, game.run.gold - (game.run.floorGoldStart || 0));
+        let floorGoldEarned = Math.max(0, game.run.runGold - (game.run.floorGoldStart || 0));
         let isNewRecord = false;
         const starsEarned = won ? Math.max(1, game.lives) : 0;
 
@@ -10735,6 +10783,7 @@
             if (!getNextPlanet(activePlanet.id)) {
               // Final planet cleared: the whole expedition is complete
               game.run.expeditionComplete = true;
+              settleRunGold();
               clearActiveRun();
             } else {
               saveActiveRun();
@@ -10746,7 +10795,7 @@
             return;
           }
 
-          el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold || 0 });
+          el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.runGold || 0 });
           el.btnBannerAction.textContent = t("pickCard");
           const sweepTotalMs = Math.max(660, (maxDimension * 2 - 2) * 25 + 280);
           setTimeout(() => showRewardDraftModal(), sweepTotalMs);
@@ -10773,7 +10822,7 @@
         el.endRecordPill.style.display = "none";
         el.statTime.textContent = formatTime(game.seconds);
         el.statLives.textContent = t("floorLabel", { n: game.run.floor });
-        el.statMines.textContent = `${save.gold || 0}G`;
+        el.statMines.textContent = `${game.run.runGold || 0}G`;
 
         if (game.run.phoenixCharges > 0) {
           // Phoenix Feather (Anka Kuşu Tüyü): revive at current floor WITHOUT consuming Checkpoint
@@ -10799,16 +10848,18 @@
           el.btnBannerAction.textContent = t("cpRespawnBtn", { cp: game.run.checkpointFloor });
           el.resultBannerText.textContent = t("cpRespawnBanner", { cp: game.run.checkpointFloor });
         } else {
-          // True Game Over -> clear active run & per-planet checkpoint (permanent save.gold and bestSector stay intact!)
+          // True Game Over -> transfer the remaining run balance before clearing the active run.
+          const transferredGold = settleRunGold();
           updatePlanetRecord(getActivePlanet().id, {
             checkpointFloor: null,
             checkpointUsed: false
           });
           clearActiveRun();
+          el.statMines.textContent = `${save.bankGold || 0}G`;
           el.endBadge.className = "modal-badge lose";
           el.endBadge.innerHTML = ICONS.boom;
           el.endTitle.textContent = t("gameOverTitle", { f: game.run.floor });
-          el.endDesc.textContent = t("gameOverDesc", { g: game.run.gold });
+          el.endDesc.textContent = t("gameOverDesc", { g: transferredGold });
           el.btnEndPrimary.textContent = t("newRunFloor1");
           el.btnBannerAction.textContent = t("newRun");
           el.resultBannerText.textContent = t("bannerGameOver", { f: game.run.floor });
@@ -10880,15 +10931,13 @@
 
         // Golden Age (Altın Çağ): +10% current gold at floor start (max +50 per stack)
         if (game.run.goldenAgeStacks > 0) {
-          const perStack = Math.min(50, Math.floor((save.gold || 0) * 0.10));
+          const perStack = Math.min(50, Math.floor((game.run.runGold || 0) * 0.10));
           const interest = perStack * game.run.goldenAgeStacks;
           if (interest > 0) {
-            save.gold = (save.gold || 0) + interest;
-            game.run.gold += interest;
-            persistSave();
-            notes.push(t("toastGoldenAge", { g: interest }));
+            const gained = addGold(interest);
+            notes.push(t("toastGoldenAge", { g: gained }));
             const center = getCellCenterInApp(Math.floor(rows / 2), Math.floor(cols / 2));
-            if (center) spawnFloatTextAt(center.x, center.y, `+${interest} G`, "gold");
+            if (center) spawnFloatTextAt(center.x, center.y, `+${gained} G`, "gold");
           }
         }
 
@@ -11081,7 +11130,7 @@
         game.rows = puzzle.rows;
         game.cols = puzzle.cols;
         game.puzzle = puzzle;
-        game.run.floorGoldStart = game.run.gold;
+        game.run.floorGoldStart = game.run.runGold;
         game.status = "playing";
         if (!keepRunLives) {
           game.maxLives = MAX_LIVES + ((save.upgrades && save.upgrades.maxHp) || 0);
@@ -11167,6 +11216,7 @@
       }
 
       function startRoguelikeRun() {
+        settleRunGold();
         const skipAqua = Number(save.upgrades.skipAqua || 0) > 0 &&
           Boolean(save.upgrades.skipAquaEnabled) &&
           hasCompletedAqua();
@@ -11180,8 +11230,7 @@
         if (skipAqua) {
           game.hintsLeft += SKIP_AQUA_START_HINTS;
           if (!save.upgrades.skipAquaGoldClaimed) {
-            save.gold = (save.gold || 0) + SKIP_AQUA_START_GOLD;
-            game.run.gold += SKIP_AQUA_START_GOLD;
+            addGold(SKIP_AQUA_START_GOLD);
             save.upgrades.skipAquaGoldClaimed = true;
             persistSave();
           }
@@ -11220,6 +11269,8 @@
       }
 
       function launchDailyChallenge() {
+        settleRunGold();
+        clearActiveRun();
         game.kind = "daily";
         game.dailyKey = getTodayKey();
         resetRoguelikeRun();
@@ -11228,6 +11279,8 @@
       }
 
       function launchEndlessGame(size, increment = false) {
+        settleRunGold();
+        clearActiveRun();
         game.kind = "endless";
         resetRoguelikeRun();
         if (increment) game.endlessCount++;
@@ -11238,7 +11291,6 @@
       }
 
       function restartCurrentGame() {
-        clearActiveRun();
         startRoguelikeRun();
       }
 
@@ -11339,7 +11391,6 @@
       el.btnHomeNewRun.addEventListener("click", () => {
         Sound.unlock();
         Sound.uiTap();
-        clearActiveRun();
         startRoguelikeRun();
       });
 
