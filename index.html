@@ -9912,8 +9912,12 @@
         return true;
       }
 
+      function hasAutoFlagChip() {
+        return Boolean(game.run && game.run.autoFlagChip);
+      }
+
       function flagHiddenMine(r, c, useAssistBudget = true) {
-        if (game.cells[r][c] !== "hidden" || !game.puzzle.grid[r][c]) return false;
+        if (!hasAutoFlagChip() || game.cells[r][c] !== "hidden" || !game.puzzle.grid[r][c]) return false;
         if (useAssistBudget && !registerFloorAssistCell(r, c)) return false;
         game.cells[r][c] = "flagged";
         game.rewardedFlag[r][c] = true;
@@ -9924,7 +9928,7 @@
       }
 
       function autoFlagCertainMines() {
-        if (game.status !== "playing" || !game.run || !game.run.autoFlagChip) return false;
+        if (game.status !== "playing" || !hasAutoFlagChip()) return false;
         const rows = game.rows;
         const cols = game.cols;
         // Gather deductions from one board snapshot so automatic flags cannot chain in repeated passes.
@@ -10213,7 +10217,7 @@
         const pos = getCellCenterInApp(r, c);
 
         // X-Ray Lens (X-Ray Gözlüğü): first mine(s) stepped on each floor auto-flag instead of exploding
-        if (game.run.floorXrayLeft > 0 && flagHiddenMine(r, c)) {
+        if (hasAutoFlagChip() && game.run.floorXrayLeft > 0 && flagHiddenMine(r, c)) {
           game.run.floorXrayLeft--;
           if (!deferAutoFlag) autoFlagCertainMines();
           updateHUD();
@@ -10378,9 +10382,9 @@
           cellEls[hint.r][hint.c].classList.add("hint-pulse");
           detailMsg = t("toastWrongFlag");
         } else if (hint.type === "mine") {
-          game.cells[hint.r][hint.c] = "flagged";
-          game.flaggedCount++;
-          renderCell(hint.r, hint.c);
+          if (hasAutoFlagChip()) {
+            flagHiddenMine(hint.r, hint.c, false);
+          }
           cellEls[hint.r][hint.c].classList.add("hint-pulse");
           detailMsg = t("toastHintMine", { reason: t(hint.reasonKey || "reasonSafe") });
         } else {
@@ -10702,9 +10706,14 @@
           for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
               if (game.puzzle.grid[r][c] && game.cells[r][c] === "hidden") {
-                game.cells[r][c] = "flagged";
-                game.flaggedCount++;
-                renderCell(r, c);
+                if (hasAutoFlagChip()) {
+                  game.cells[r][c] = "flagged";
+                  game.flaggedCount++;
+                  renderCell(r, c);
+                } else {
+                  cellEls[r][c].className = "cell missed-mine";
+                  cellEls[r][c].innerHTML = ICONS.mine;
+                }
               }
             }
           }
