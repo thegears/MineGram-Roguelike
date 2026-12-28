@@ -965,6 +965,71 @@
       cursor: default;
     }
 
+    /* Active Passives Badge Strip */
+    .passive-bar {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 1px 0;
+    }
+
+    .passive-bar::-webkit-scrollbar { display: none; }
+    .passive-bar.has-items { display: flex; }
+
+    .passive-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15, 22, 38, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .passive-chip svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    .passive-chip-stack {
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      margin-left: 1px;
+    }
+
+    .reroll-btn {
+      width: 100%;
+      min-height: 42px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(37, 99, 235, 0.22));
+      color: #e0f2fe;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.08s ease;
+    }
+
+    .reroll-btn.visible { display: flex; }
+    .reroll-btn:active { transform: scale3d(0.96, 0.96, 1); }
+
     /* Meta Upgrades Sheet Cards */
     .upgrade-card {
       background: rgba(10, 15, 26, 0.68);
@@ -2678,6 +2743,9 @@
         </button>
       </section>
 
+      <!-- Active Passives Badge Strip -->
+      <section class="passive-bar" id="passiveBar" aria-label="Active Passives"></section>
+
       <div class="game-toast" id="gameToast"></div>
 
       <!-- Board -->
@@ -2977,6 +3045,13 @@
         <h2 class="modal-title" id="rewardTitle">Floor 1 Cleared!</h2>
         <p class="modal-desc" id="rewardDesc" style="margin-bottom: 14px;">Pick 1 of 3 cards for the next floor.</p>
         <div class="reward-cards" id="rewardCardsContainer"></div>
+        <button type="button" class="reroll-btn" id="btnRewardReroll">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span id="rewardRerollLabel">Reroll (Free)</span>
+        </button>
         <div class="btn-row" style="margin-top: 4px;">
           <button class="secondary-btn" id="btnRewardInspect" data-i18n="inspectBoard">Inspect Board</button>
           <button class="secondary-btn" id="btnRewardHome" data-i18n="mainMenu">Main Menu</button>
@@ -3113,6 +3188,22 @@
           toastObserver: "Observer: Row {rows} mines revealed",
           toastRadar: "Radar: {n} safe cells opened",
           toastMinesFlagged: "Mines Flagged: +{n}",
+          rerollFree: "Reroll ({n} Free)",
+          toastKevlar: "Kevlar Vest! +1 Shield!",
+          toastScavenger: "Scavenger: +{g}G",
+          toastEagleEye: "Eagle Eye: +{n} safe",
+          toastMapScrap: "Map Scrap: corner opened",
+          toastSafeZone: "Safe Zone! Clean 0-area revealed!",
+          toastShieldsmith: "Shieldsmith! +{n} Shield!",
+          toastOverdrive: "Overdrive! +{n} safe cell!",
+          toastGoldenAge: "Golden Age: +{g}G",
+          toastXray: "X-Ray Lens! Mine auto-flagged!",
+          floatXray: "X-Ray!",
+          floatKevlar: "+1 Shield!",
+          phoenixTitle: "Phoenix Feather!",
+          phoenixDesc: "Revive on Floor {f} with 1 Life and 1 Shield without using your Checkpoint!",
+          phoenixBtn: "Revive on Floor {f}",
+          phoenixBanner: "Phoenix · Revive Floor {f}",
           rewardTitle: "Floor {f} Cleared!",
           rewardDesc: "Total {g} Gold · Pick 1 card for Floor {next}.",
           rarityCommon: "Common",
@@ -3186,7 +3277,23 @@
             greedy: { title: "Greedy", desc: "Permanently boosts earned Gold by +50%.", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
             fast_dig: { title: "Fast Dig", desc: "Safe cells grant +10 Gold each on the next floor.", meta: () => "+10G / Cell" },
             lucky_dice: { title: "Lucky Dice", desc: "Instantly grants +100 Gold.", meta: () => "+100 Gold" },
-            trap_disarmer: { title: "Trap Disarmer", desc: "30% chance to avoid all damage when hitting a mine.", meta: (r) => `Dodge: ${Math.round(r.dodgeChance * 100)}% → ${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}%` }
+            trap_disarmer: { title: "Trap Disarmer", desc: "30% chance to avoid all damage when hitting a mine.", meta: (r) => `Dodge: ${Math.round(r.dodgeChance * 100)}% → ${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}%` },
+            copper_charm: { title: "Copper Charm", desc: "First safe cell opened next floor grants extra +20 Gold.", meta: () => "+20G First Safe" },
+            kevlar_vest: { title: "Kevlar Vest", desc: "Auto-grants +1 Shield when Life drops to 1 (once per run).", meta: () => "1 HP → +1 Shield" },
+            map_scrap: { title: "Map Scrap", desc: "Next floor starts with 1 random safe corner opened.", meta: () => "+1 Safe Corner" },
+            strong_coffee: { title: "Strong Coffee", desc: "Grants +1 Hint and carries combo to the next floor.", meta: () => "+1 Hint & Combo" },
+            scavenger: { title: "Scavenger", desc: "Gain +25 Gold compensation whenever a mine costs Shield or Life.", meta: (r) => `+${(r.scavengerStacks || 0) * 25} → +${((r.scavengerStacks || 0) + 1) * 25}G` },
+            eagle_eye: { title: "Eagle Eye", desc: "Each floor auto-opens 1 safe cell in the largest clue line.", meta: (r) => `Passive ×${(r.eagleEyeStacks || 0) + 1}` },
+            magnifier: { title: "Magnifier", desc: "Hints open +1 extra random safe cell (stackable).", meta: (r) => `Hint: +${(r.magnifierStacks || 0) + 1} Extra` },
+            loaded_die: { title: "Loaded Die", desc: "Unlocks 1 free card Reroll per floor on the reward screen.", meta: (r) => `Rerolls: ${(r.rerollStacks || 0) + 1}/Floor` },
+            safe_zone: { title: "Safe Zone", desc: "For 3 floors, your first dig is always a clean 0 safe cell.", meta: (r) => `${(r.safeZoneFloors || 0) + 3} Floors` },
+            shieldsmith: { title: "Shieldsmith", desc: "Clear 2 floors in a row without damage to gain +1 Shield.", meta: (r) => `Passive ×${(r.shieldsmithStacks || 0) + 1}` },
+            thrift: { title: "Thrift", desc: "Permanently reduces Checkpoint gold cost by 30%.", meta: (r) => `-${Math.round((1 - Math.pow(0.7, (r.thriftStacks || 0) + 1)) * 100)}% CP Cost` },
+            phoenix_feather: { title: "Phoenix Feather", desc: "On death, revive on current floor with 1 Life + 1 Shield (keeps Checkpoint).", meta: () => "1× Revive" },
+            overdrive: { title: "Overdrive", desc: "Every 5-combo streak auto-opens 1 random safe cell.", meta: (r) => `5-Combo: +${(r.overdriveStacks || 0) + 1} Safe` },
+            golden_age: { title: "Golden Age", desc: "Gain +10% of current Gold at each floor start (max +50/floor).", meta: (r) => `Max +${((r.goldenAgeStacks || 0) + 1) * 50}G/Floor` },
+            bastion: { title: "Bastion", desc: "Each active Shield boosts combo Gold by an extra +15%.", meta: (r) => `+${((r.bastionStacks || 0) + 1) * 15}% / Shield` },
+            xray_lens: { title: "X-Ray Lens", desc: "First mine hit each floor is auto-flagged instead of exploding.", meta: (r) => `${(r.xrayStacks || 0) + 1}× / Floor` }
           }
         },
         tr: {
@@ -3281,6 +3388,22 @@
           toastObserver: "Gözlemci: Satır {rows} mayınları açığa çıktı",
           toastRadar: "Radar: {n} güvenli kare açıldı",
           toastMinesFlagged: "Mayın İşaretlendi: +{n}",
+          rerollFree: "Yenile ({n} Ücretsiz)",
+          toastKevlar: "Çelik Yelek! +1 Kalkan!",
+          toastScavenger: "Hurdacı: +{g} Altın",
+          toastEagleEye: "Keskin Göz: +{n} güvenli",
+          toastMapScrap: "Harita Parçası: köşe açıldı",
+          toastSafeZone: "Güvenli Bölge! Temiz 0 alanı açıldı!",
+          toastShieldsmith: "Kalkan Dökümcüsü! +{n} Kalkan!",
+          toastOverdrive: "Kombo Makinesi! +{n} güvenli kare!",
+          toastGoldenAge: "Altın Çağ: +{g} Altın",
+          toastXray: "X-Ray Gözlüğü! Mayın otomatik bayraklandı!",
+          floatXray: "X-Ray!",
+          floatKevlar: "+1 Kalkan!",
+          phoenixTitle: "Anka Kuşu Tüyü!",
+          phoenixDesc: "Checkpoint harcamadan Kat {f}'de 1 Can ve 1 Kalkan ile diril!",
+          phoenixBtn: "Kat {f}'de Diril",
+          phoenixBanner: "Anka Tüyü · Kat {f}'de Diril",
           rewardTitle: "Kat {f} Temizlendi!",
           rewardDesc: "Toplam {g} Altın · Kat {next} için 1 kart seç.",
           rarityCommon: "Normal",
@@ -3354,7 +3477,23 @@
             greedy: { title: "Açgözlü", desc: "Kazanılan altınları kalıcı olarak %50 artırır.", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
             fast_dig: { title: "Hızlı Kazma", desc: "Sonraki katta güvenli kareler +10 Altın verir.", meta: () => "+10G / Kare" },
             lucky_dice: { title: "Şanslı Zar", desc: "Anında +100 Altın kazandırır.", meta: () => "+100 Altın" },
-            trap_disarmer: { title: "Tuzak Çözücü", desc: "Mayına basıldığında %30 ihtimalle hasar almaz.", meta: (r) => `Kaçınma: %${Math.round(r.dodgeChance * 100)} → %${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}` }
+            trap_disarmer: { title: "Tuzak Çözücü", desc: "Mayına basıldığında %30 ihtimalle hasar almaz.", meta: (r) => `Kaçınma: %${Math.round(r.dodgeChance * 100)} → %${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}` },
+            copper_charm: { title: "Bakır Bilezik", desc: "Sonraki katta ilk açılan güvenli kare ekstra +20 Altın verir.", meta: () => "+20G İlk Güvenli" },
+            kevlar_vest: { title: "Çelik Yelek", desc: "Canın 1'e düştüğünde otomatik +1 Kalkan kazanırsın (koşuda 1 kez).", meta: () => "1 Can → +1 Kalkan" },
+            map_scrap: { title: "Harita Parçası", desc: "Sonraki katta rastgele 1 güvenli köşe karesi açık başlar.", meta: () => "+1 Güvenli Köşe" },
+            strong_coffee: { title: "Taze Kahve", desc: "Anında +1 İpucu verir ve komboyu sonraki kata taşır.", meta: () => "+1 İpucu & Kombo" },
+            scavenger: { title: "Hurdacı", desc: "Mayın kalkan/can kaybettirdiğinde +25 Altın tazminat verir.", meta: (r) => `+${(r.scavengerStacks || 0) * 25} → +${((r.scavengerStacks || 0) + 1) * 25}G` },
+            eagle_eye: { title: "Keskin Göz", desc: "Her kat başında en büyük ipuçlu satır/sütunda 1 güvenli kare açılır.", meta: (r) => `Pasif ×${(r.eagleEyeStacks || 0) + 1}` },
+            magnifier: { title: "Büyüteç", desc: "İpucu kullanınca +1 ekstra rastgele güvenli kare açılır (stacklenir).", meta: (r) => `İpucu: +${(r.magnifierStacks || 0) + 1} Ekstra` },
+            loaded_die: { title: "Şanslı Zar", desc: "Ödül ekranında kat başına 1 ücretsiz kart Yenileme (Reroll) açar.", meta: (r) => `Yenile: ${(r.rerollStacks || 0) + 1}/Kat` },
+            safe_zone: { title: "Güvenli Bölge", desc: "Sonraki 3 katta ilk açtığın kare her zaman temiz '0' güvenli karesi olur.", meta: (r) => `${(r.safeZoneFloors || 0) + 3} Kat` },
+            shieldsmith: { title: "Kalkan Dökümcüsü", desc: "Hasar almadan 2 kat arka arkaya geçersen +1 Kalkan kazanırsın.", meta: (r) => `Pasif ×${(r.shieldsmithStacks || 0) + 1}` },
+            thrift: { title: "Tasarrufçu", desc: "Checkpoint satın alma maliyetini kalıcı %30 düşürür.", meta: (r) => `-%${Math.round((1 - Math.pow(0.7, (r.thriftStacks || 0) + 1)) * 100)} CP Fiyatı` },
+            phoenix_feather: { title: "Anka Kuşu Tüyü", desc: "Öldüğünde checkpoint harcamadan o katta 1 Can + 1 Kalkanla dirilirsin.", meta: () => "1× Dirilme" },
+            overdrive: { title: "Kombo Makinesi", desc: "Her 5'li kombo serisinde rastgele 1 güvenli kare otomatik açılır.", meta: (r) => `5 Kombo: +${(r.overdriveStacks || 0) + 1} Kare` },
+            golden_age: { title: "Altın Çağ", desc: "Her kat başında mevcut altının %10'u kadar ekstra altın verir (max +50).", meta: (r) => `Max +${((r.goldenAgeStacks || 0) + 1) * 50}G/Kat` },
+            bastion: { title: "Kalkan Ustası", desc: "Sahip olduğun her Kalkan kombo altın kazancını ekstra +%15 artırır.", meta: (r) => `+%${((r.bastionStacks || 0) + 1) * 15} / Kalkan` },
+            xray_lens: { title: "X-Ray Gözlüğü", desc: "Her katta ilk bastığın mayın patlamak yerine otomatik bayraklanır.", meta: (r) => `${(r.xrayStacks || 0) + 1}× / Kat` }
           }
         }
       };
@@ -3479,7 +3618,9 @@
       ];
 
       function getCheckpointCost(floor) {
-        return 30 + floor * 15;
+        const base = 30 + floor * 15;
+        const thrift = (typeof game !== "undefined" && game.run && game.run.thriftStacks) ? game.run.thriftStacks : 0;
+        return Math.max(10, Math.round(base * Math.pow(0.7, thrift)));
       }
 
       const ROGUELIKE_CARDS = [
@@ -3604,7 +3745,10 @@
           bg: "rgba(251, 191, 36, 0.2)",
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="none" stroke="#92400e" stroke-width="1.8"/></svg>`,
           meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}`,
-          apply: (r) => { r.goldMultiplier = Number((r.goldMultiplier + 0.5).toFixed(2)); }
+          apply: (r) => {
+            r.goldMultiplier = Number((r.goldMultiplier + 0.5).toFixed(2));
+            r.greedyStacks = (r.greedyStacks || 0) + 1;
+          }
         },
         {
           id: "fast_dig",
@@ -3644,7 +3788,142 @@
           bg: "rgba(167, 139, 250, 0.2)",
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="currentColor" fill-opacity="0.22"/></svg>`,
           meta: (r) => `Kaçınma: %${Math.round(r.dodgeChance * 100)} → %${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}`,
-          apply: (r) => { r.dodgeChance = Math.min(0.75, Number((r.dodgeChance + 0.30).toFixed(2))); }
+          apply: (r) => {
+            r.dodgeChance = Math.min(0.75, Number((r.dodgeChance + 0.30).toFixed(2)));
+            r.trapStacks = (r.trapStacks || 0) + 1;
+          }
+        },
+        // 16 NEW ROGUELIKE CARDS (Common: 5, Rare: 6, Legendary: 5)
+        {
+          id: "copper_charm",
+          rarity: "common",
+          color: "#ea580c",
+          bg: "rgba(234, 88, 12, 0.18)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 4v2M12 18v2"/></svg>`,
+          apply: (r) => { r.pendingCopperCharm = (r.pendingCopperCharm || 0) + 20; }
+        },
+        {
+          id: "kevlar_vest",
+          rarity: "common",
+          color: "#94a3b8",
+          bg: "rgba(148, 163, 184, 0.2)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h3l2 3 2-3h3l2 4-2 2v10H7V10L5 8l2-4z" fill="currentColor" fill-opacity="0.2"/><path d="M12 10v6M9.5 13h5"/></svg>`,
+          apply: (r) => { r.kevlarActive = true; }
+        },
+        {
+          id: "map_scrap",
+          rarity: "common",
+          color: "#d97706",
+          bg: "rgba(217, 119, 6, 0.18)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
+          apply: (r) => { r.pendingMapScrap = (r.pendingMapScrap || 0) + 1; }
+        },
+        {
+          id: "strong_coffee",
+          rarity: "common",
+          color: "#b45309",
+          bg: "rgba(180, 83, 9, 0.2)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" fill="currentColor" fill-opacity="0.18"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`,
+          apply: (r) => {
+            r.pendingCoffeeHint = (r.pendingCoffeeHint || 0) + 1;
+            r.carryComboNext = true;
+          }
+        },
+        {
+          id: "scavenger",
+          rarity: "common",
+          color: "#eab308",
+          bg: "rgba(234, 179, 8, 0.18)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+          apply: (r) => { r.scavengerStacks = (r.scavengerStacks || 0) + 1; }
+        },
+        {
+          id: "eagle_eye",
+          rarity: "rare",
+          color: "#06b6d4",
+          bg: "rgba(6, 182, 212, 0.18)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>`,
+          apply: (r) => { r.eagleEyeStacks = (r.eagleEyeStacks || 0) + 1; }
+        },
+        {
+          id: "magnifier",
+          rarity: "rare",
+          color: "#38bdf8",
+          bg: "rgba(56, 189, 248, 0.2)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7" fill="currentColor" fill-opacity="0.16"/><line x1="21" y1="21" x2="15.5" y2="15.5"/><line x1="10.5" y1="7.5" x2="10.5" y2="13.5"/><line x1="7.5" y1="10.5" x2="13.5" y2="10.5"/></svg>`,
+          apply: (r) => { r.magnifierStacks = (r.magnifierStacks || 0) + 1; }
+        },
+        {
+          id: "loaded_die",
+          rarity: "rare",
+          color: "#60a5fa",
+          bg: "rgba(96, 165, 250, 0.2)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>`,
+          apply: (r) => { r.rerollStacks = (r.rerollStacks || 0) + 1; }
+        },
+        {
+          id: "safe_zone",
+          rarity: "rare",
+          color: "#10b981",
+          bg: "rgba(16, 185, 129, 0.2)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor" fill-opacity="0.18"/><path d="M9 12l2 2 4-4"/></svg>`,
+          apply: (r) => { r.safeZoneFloors = (r.safeZoneFloors || 0) + 3; }
+        },
+        {
+          id: "shieldsmith",
+          rarity: "rare",
+          color: "#0ea5e9",
+          bg: "rgba(14, 165, 233, 0.2)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6c0 5.2 3.4 9.9 8 11 4.6-1.1 8-5.8 8-11V5l-8-3z" fill="currentColor" fill-opacity="0.2"/><path d="M9 12l2 2 4-4"/></svg>`,
+          apply: (r) => { r.shieldsmithStacks = (r.shieldsmithStacks || 0) + 1; }
+        },
+        {
+          id: "thrift",
+          rarity: "rare",
+          color: "#34d399",
+          bg: "rgba(52, 211, 153, 0.18)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" fill="currentColor" fill-opacity="0.18"/><line x1="9" y1="9" x2="15" y2="9"/></svg>`,
+          apply: (r) => { r.thriftStacks = (r.thriftStacks || 0) + 1; }
+        },
+        {
+          id: "phoenix_feather",
+          rarity: "legendary",
+          color: "#fb923c",
+          bg: "rgba(251, 146, 60, 0.22)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" fill="currentColor" fill-opacity="0.24"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>`,
+          apply: (r) => { r.phoenixCharges = (r.phoenixCharges || 0) + 1; }
+        },
+        {
+          id: "overdrive",
+          rarity: "legendary",
+          color: "#e879f9",
+          bg: "rgba(232, 121, 249, 0.22)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" fill-opacity="0.26"/></svg>`,
+          apply: (r) => { r.overdriveStacks = (r.overdriveStacks || 0) + 1; }
+        },
+        {
+          id: "golden_age",
+          rarity: "legendary",
+          color: "#fbbf24",
+          bg: "rgba(251, 191, 36, 0.24)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-4.5 4L12 5l-3.5 7L4 8l-2 10z" fill="currentColor" fill-opacity="0.26"/><line x1="4" y1="21" x2="20" y2="21"/></svg>`,
+          apply: (r) => { r.goldenAgeStacks = (r.goldenAgeStacks || 0) + 1; }
+        },
+        {
+          id: "bastion",
+          rarity: "legendary",
+          color: "#818cf8",
+          bg: "rgba(129, 140, 248, 0.24)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6c0 5.2 3.4 9.9 8 11 4.6-1.1 8-5.8 8-11V5l-8-3z" fill="currentColor" fill-opacity="0.26"/><circle cx="12" cy="11" r="3"/></svg>`,
+          apply: (r) => { r.bastionStacks = (r.bastionStacks || 0) + 1; }
+        },
+        {
+          id: "xray_lens",
+          rarity: "legendary",
+          color: "#22d3ee",
+          bg: "rgba(34, 211, 238, 0.24)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="13" r="4" fill="currentColor" fill-opacity="0.22"/><circle cx="17" cy="13" r="4" fill="currentColor" fill-opacity="0.22"/><path d="M11 13h2M3 13l-1-3M21 13l1-3"/></svg>`,
+          apply: (r) => { r.xrayStacks = (r.xrayStacks || 0) + 1; }
         }
       ];
 
@@ -4331,7 +4610,7 @@
         return { N, grid, rowClues, colClues, adj, totalMines, starterCell };
       }
 
-      function generateSolvablePuzzle(N, rng = Math.random, densityBias = 0.5) {
+      function generateSolvablePuzzle(N, rng = Math.random, densityBias = 0.5, requireZero = false) {
         const totalCells = N * N;
         const baseMin = 0.30 + densityBias * 0.05;
         const baseMax = 0.42 + densityBias * 0.06;
@@ -4373,12 +4652,41 @@
           }
           if (emptyLines > 1) continue;
 
+          // If Safe Zone is active, require a 0-valued safe cell (relaxing after 450 tries)
+          if (requireZero && attempt < 450) {
+            const adjCheck = computeAdjacentCounts(grid, N);
+            let hasZero = false;
+            for (let r = 0; r < N && !hasZero; r++) {
+              for (let c = 0; c < N; c++) {
+                if (!grid[r][c] && adjCheck[r][c] === 0) { hasZero = true; break; }
+              }
+            }
+            if (!hasZero) continue;
+          }
+
           // Condition (a): Must NOT be uniquely solvable by Nonogram clues alone
           if (!hasNonogramAmbiguity(rowClues, colClues, N)) continue;
 
           // Condition (b): Must be 100% logically solvable with Nonogram + Minesweeper + 1 starter safe cell
           const starterCell = findDualMechanicStarter(grid, N, rng);
           if (!starterCell) continue;
+
+          // Ensure Safe Zone still has a hidden 0-cell not already flood-opened by starterCell
+          if (requireZero && attempt < 450) {
+            const adjCheck = computeAdjacentCounts(grid, N);
+            const probe = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
+            applyStarterToKnown(grid, adjCheck, N, probe, starterCell);
+            let hasHiddenZero = false;
+            for (let r = 0; r < N && !hasHiddenZero; r++) {
+              for (let c = 0; c < N; c++) {
+                if (!grid[r][c] && adjCheck[r][c] === 0 && probe[r][c] === -1) {
+                  hasHiddenZero = true;
+                  break;
+                }
+              }
+            }
+            if (!hasHiddenZero) continue;
+          }
 
           return buildPuzzleObject(grid, N, starterCell);
         }
@@ -4499,6 +4807,55 @@
         resetConfirmTimer: null
       };
 
+      function createDefaultRunState() {
+        return {
+          floor: 1,
+          shields: 0,
+          gold: 0,
+          goldMultiplier: 1.0,
+          greedyStacks: 0,
+          dodgeChance: 0,
+          trapStacks: 0,
+          floorSafeGold: 5,
+          pendingFastDig: false,
+          pendingRadar: 0,
+          pendingDetector: 0,
+          pendingObserver: 0,
+          pendingScanner: false,
+          lastDraftIds: [],
+          checkpointFloor: null,
+          checkpointUsed: false,
+          pendingCheckpointRespawn: false,
+          // 16 new card fields
+          pendingCopperCharm: 0,
+          floorFirstSafeBonus: 0,
+          kevlarActive: false,
+          kevlarUsed: false,
+          pendingMapScrap: 0,
+          pendingCoffeeHint: 0,
+          carryComboNext: false,
+          scavengerStacks: 0,
+          eagleEyeStacks: 0,
+          magnifierStacks: 0,
+          rerollStacks: 0,
+          floorRerollsLeft: 0,
+          safeZoneFloors: 0,
+          floorSafeZoneReady: false,
+          shieldsmithStacks: 0,
+          noDamageStreak: 0,
+          tookDamageThisFloor: false,
+          thriftStacks: 0,
+          phoenixCharges: 0,
+          phoenixUsed: false,
+          pendingPhoenixRevive: false,
+          overdriveStacks: 0,
+          goldenAgeStacks: 0,
+          bastionStacks: 0,
+          xrayStacks: 0,
+          floorXrayLeft: 0
+        };
+      }
+
       const game = {
         kind: "roguelike", // "roguelike" | "campaign" | "daily" | "endless"
         campaignLevel: 1,
@@ -4524,23 +4881,7 @@
         combo: 0,
         completedRows: [],
         completedCols: [],
-        run: {
-          floor: 1,
-          shields: 0,
-          gold: 0,
-          goldMultiplier: 1.0,
-          dodgeChance: 0,
-          floorSafeGold: 5,
-          pendingFastDig: false,
-          pendingRadar: 0,
-          pendingDetector: 0,
-          pendingObserver: 0,
-          pendingScanner: false,
-          lastDraftIds: [],
-          checkpointFloor: null,
-          checkpointUsed: false,
-          pendingCheckpointRespawn: false
-        }
+        run: createDefaultRunState()
       };
 
       /* =========================================================
@@ -4608,6 +4949,7 @@
         goldMultTag: document.getElementById("goldMultTag"),
         btnCheckpoint: document.getElementById("btnCheckpoint"),
         checkpointLabel: document.getElementById("checkpointLabel"),
+        passiveBar: document.getElementById("passiveBar"),
         gameToast: document.getElementById("gameToast"),
         boardStage: document.getElementById("boardStage"),
         boardFrame: document.getElementById("boardFrame"),
@@ -4673,6 +5015,8 @@
         rewardTitle: document.getElementById("rewardTitle"),
         rewardDesc: document.getElementById("rewardDesc"),
         rewardCardsContainer: document.getElementById("rewardCardsContainer"),
+        btnRewardReroll: document.getElementById("btnRewardReroll"),
+        rewardRerollLabel: document.getElementById("rewardRerollLabel"),
         btnRewardInspect: document.getElementById("btnRewardInspect"),
         btnRewardHome: document.getElementById("btnRewardHome"),
         // Help
@@ -4755,9 +5099,12 @@
       }
 
       function saveActiveRun() {
-        const hasPendingCp = Boolean(game.run && game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null);
+        const hasPendingRevive = Boolean(game.run && (
+          game.run.pendingPhoenixRevive ||
+          (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null)
+        ));
         if (!game.puzzle) return;
-        if (!hasPendingCp && (game.status === "lost" || game.lives <= 0)) return;
+        if (!hasPendingRevive && (game.status === "lost" || game.lives <= 0)) return;
         try {
           const payload = {
             v: 2,
@@ -4802,8 +5149,11 @@
           if (!raw) return null;
           const data = JSON.parse(raw);
           if (!data || !data.puzzle || !Array.isArray(data.puzzle.grid) || !Array.isArray(data.cells)) return null;
-          const hasPendingCp = Boolean(data.run && data.run.pendingCheckpointRespawn && data.run.checkpointFloor !== null);
-          if (!hasPendingCp && (typeof data.lives !== "number" || data.lives <= 0)) return null;
+          const hasPendingRevive = Boolean(data.run && (
+            data.run.pendingPhoenixRevive ||
+            (data.run.pendingCheckpointRespawn && data.run.checkpointFloor !== null)
+          ));
+          if (!hasPendingRevive && (typeof data.lives !== "number" || data.lives <= 0)) return null;
           const N = data.puzzle.N;
           if (!N || data.puzzle.grid.length !== N || data.cells.length !== N) return null;
           return data;
@@ -4848,21 +5198,9 @@
         game.completedCols = Array(N).fill(false);
         game.pendingDraftCardIds = Array.isArray(saved.pendingDraftCardIds) ? saved.pendingDraftCardIds.slice() : null;
         game.run = {
-          floor: 1,
-          shields: 0,
-          gold: 0,
-          goldMultiplier: 1.0,
-          dodgeChance: 0,
-          floorSafeGold: 5,
-          pendingFastDig: false,
-          pendingRadar: 0,
-          pendingDetector: 0,
-          pendingObserver: 0,
-          pendingScanner: false,
-          lastDraftIds: [],
+          ...createDefaultRunState(),
           checkpointFloor: typeof saved.checkpointFloor === "number" ? saved.checkpointFloor : null,
           checkpointUsed: Boolean(saved.checkpointUsed),
-          pendingCheckpointRespawn: false,
           ...(saved.run || {})
         };
 
@@ -4894,6 +5232,10 @@
         updateHUD();
         updateClueStates(false);
 
+        if (game.run.pendingPhoenixRevive) {
+          reviveWithPhoenix();
+          return true;
+        }
         if (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null) {
           respawnAtCheckpoint();
           return true;
@@ -4970,7 +5312,13 @@
             el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold });
             el.btnBannerAction.textContent = t("pickCard");
           } else if (game.status === "lost") {
-            if (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null) {
+            if (game.run.pendingPhoenixRevive) {
+              el.endTitle.textContent = t("phoenixTitle");
+              el.endDesc.textContent = t("phoenixDesc", { f: game.run.floor });
+              el.btnEndPrimary.textContent = t("phoenixBtn", { f: game.run.floor });
+              el.btnBannerAction.textContent = t("phoenixBtn", { f: game.run.floor });
+              el.resultBannerText.textContent = t("phoenixBanner", { f: game.run.floor });
+            } else if (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null) {
               el.endTitle.textContent = t("cpRespawnTitle");
               el.endDesc.textContent = t("cpRespawnDesc", { died: game.run.floor, cp: game.run.checkpointFloor });
               el.btnEndPrimary.textContent = t("cpRespawnBtn", { cp: game.run.checkpointFloor });
@@ -5246,7 +5594,67 @@
       function getTotalGoldMultiplier() {
         const metaMult = 1 + ((save.upgrades && save.upgrades.goldBonus) || 0) * 0.20;
         const runExtra = Math.max(0, (game.run ? game.run.goldMultiplier : 1) - 1);
-        return Number((metaMult + runExtra).toFixed(2));
+        const bastionExtra = (game.run && game.run.bastionStacks > 0)
+          ? (game.run.shields || 0) * 0.15 * game.run.bastionStacks
+          : 0;
+        return Number((metaMult + runExtra + bastionExtra).toFixed(2));
+      }
+
+      const CARD_BY_ID = new Map(ROGUELIKE_CARDS.map(c => [c.id, c]));
+
+      function renderPassiveBadges() {
+        if (!el.passiveBar || !game.run) return;
+        const r = game.run;
+        const items = [];
+        const addItem = (id, stack = 1, badgeText = null) => {
+          const card = CARD_BY_ID.get(id);
+          if (!card) return;
+          items.push({ card, stack, badgeText });
+        };
+
+        if (r.phoenixCharges > 0) addItem("phoenix_feather", r.phoenixCharges);
+        if (r.kevlarActive && !r.kevlarUsed) addItem("kevlar_vest", 1);
+        if (r.xrayStacks > 0) addItem("xray_lens", r.xrayStacks);
+        if (r.trapStacks > 0) addItem("trap_disarmer", r.trapStacks);
+        if (r.overdriveStacks > 0) addItem("overdrive", r.overdriveStacks);
+        if (r.bastionStacks > 0) addItem("bastion", r.bastionStacks);
+        if (r.goldenAgeStacks > 0) addItem("golden_age", r.goldenAgeStacks);
+        if (r.greedyStacks > 0) addItem("greedy", r.greedyStacks);
+        if (r.eagleEyeStacks > 0) addItem("eagle_eye", r.eagleEyeStacks);
+        if (r.magnifierStacks > 0) addItem("magnifier", r.magnifierStacks);
+        if (r.rerollStacks > 0) addItem("loaded_die", r.rerollStacks);
+        if (r.shieldsmithStacks > 0) addItem("shieldsmith", r.shieldsmithStacks);
+        if (r.thriftStacks > 0) addItem("thrift", r.thriftStacks);
+        if (r.scavengerStacks > 0) addItem("scavenger", r.scavengerStacks);
+        const safeZoneLeft = (r.safeZoneFloors || 0) + (r.floorSafeZoneReady ? 1 : 0);
+        if (safeZoneLeft > 0) addItem("safe_zone", safeZoneLeft, `${safeZoneLeft}`);
+        if (r.floorFirstSafeBonus > 0) addItem("copper_charm", 1, `+${r.floorFirstSafeBonus}G`);
+
+        if (items.length === 0) {
+          el.passiveBar.classList.remove("has-items");
+          el.passiveBar.innerHTML = "";
+          return;
+        }
+
+        el.passiveBar.classList.add("has-items");
+        el.passiveBar.innerHTML = "";
+        for (const item of items) {
+          const copy = getCardCopy(item.card);
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "passive-chip";
+          chip.style.borderColor = item.card.color;
+          chip.title = `${copy.title}: ${copy.desc}`;
+          const stackHtml = item.badgeText
+            ? `<span class="passive-chip-stack">${item.badgeText}</span>`
+            : (item.stack > 1 ? `<span class="passive-chip-stack">x${item.stack}</span>` : "");
+          chip.innerHTML = `<span style="color:${item.card.color}; display:grid; place-items:center;">${item.card.icon}</span><span>${copy.title}</span>${stackHtml}`;
+          chip.addEventListener("click", () => {
+            Sound.uiTap();
+            showToast(`${copy.title}: ${copy.desc}`);
+          });
+          el.passiveBar.appendChild(chip);
+        }
       }
 
       function updateCheckpointUI() {
@@ -5335,6 +5743,7 @@
         }
 
         updateCheckpointUI();
+        renderPassiveBadges();
       }
 
       function addGold(baseAmount) {
@@ -5539,6 +5948,33 @@
         updateComboUI(true);
         if (game.combo >= 2 && (game.combo <= 5 || game.combo % 3 === 0)) {
           spawnFloatOnCell(r, c, t("comboFloat", { n: game.combo }), "combo", -18, 90);
+        }
+        // Overdrive (Kombo Makinesi): every 5-combo streak auto-opens 1 random safe cell per stack
+        if (game.combo > 0 && game.combo % 5 === 0 && game.run.overdriveStacks > 0) {
+          const N = game.size;
+          let autoOpened = 0;
+          for (let k = 0; k < game.run.overdriveStacks; k++) {
+            const safeHidden = [];
+            for (let rr = 0; rr < N; rr++) {
+              for (let cc = 0; cc < N; cc++) {
+                if (!game.puzzle.grid[rr][cc] && game.cells[rr][cc] === "hidden") {
+                  safeHidden.push([rr, cc]);
+                }
+              }
+            }
+            if (!safeHidden.length) break;
+            const [or, oc] = safeHidden[Math.floor(Math.random() * safeHidden.length)];
+            const oRes = revealSafeFlood(or, oc, false);
+            if (oRes.opened > 0) {
+              autoOpened++;
+              cellEls[or][oc].classList.add("hint-pulse");
+              const oPos = getCellCenterInApp(or, oc);
+              if (oPos) FX.burst(oPos.x, oPos.y, "dig");
+            }
+          }
+          if (autoOpened > 0) {
+            showToast(t("toastOverdrive", { n: autoOpened }));
+          }
         }
       }
 
@@ -5780,6 +6216,39 @@
 
       function openHiddenCell(r, c) {
         if (game.cells[r][c] !== "hidden") return;
+
+        // Safe Zone (Güvenli Bölge): first dig on this floor always opens a clean 0-valued safe cell
+        if (game.run.floorSafeZoneReady) {
+          game.run.floorSafeZoneReady = false;
+          if (game.puzzle.grid[r][c] || game.puzzle.adj[r][c] !== 0) {
+            const N = game.size;
+            let bestZero = null;
+            let bestZeroDist = Infinity;
+            let bestSafe = null;
+            let bestAdj = 99;
+            for (let rr = 0; rr < N; rr++) {
+              for (let cc = 0; cc < N; cc++) {
+                if (game.puzzle.grid[rr][cc] || game.cells[rr][cc] !== "hidden") continue;
+                const a = game.puzzle.adj[rr][cc];
+                if (a === 0) {
+                  const d = Math.abs(rr - r) + Math.abs(cc - c);
+                  if (d < bestZeroDist) { bestZeroDist = d; bestZero = [rr, cc]; }
+                } else if (a < bestAdj) {
+                  bestAdj = a;
+                  bestSafe = [rr, cc];
+                }
+              }
+            }
+            const target = bestZero || bestSafe;
+            if (target) {
+              r = target[0];
+              c = target[1];
+              cellEls[r][c].classList.add("hint-pulse");
+            }
+          }
+          showToast(t("toastSafeZone"));
+        }
+
         if (game.puzzle.grid[r][c]) {
           triggerMineHit(r, c);
           return;
@@ -5791,11 +6260,20 @@
           vibrate(15);
           const pos = getCellCenterInApp(r, c);
           if (pos) FX.burst(pos.x, pos.y, "dig");
+          let goldGained = 0;
           if (res.newlyRewarded > 0) {
             const comboFactor = 1 + Math.min(game.combo - 1, 10) * 0.25;
-            const goldGained = addGold(res.newlyRewarded * (game.run.floorSafeGold || 5) * comboFactor);
-            if (goldGained > 0) spawnFloatOnCell(r, c, `+${goldGained} 💰`, "gold");
+            goldGained += addGold(res.newlyRewarded * (game.run.floorSafeGold || 5) * comboFactor);
           }
+          if (game.run.floorFirstSafeBonus > 0) {
+            const bonus = game.run.floorFirstSafeBonus;
+            game.run.floorFirstSafeBonus = 0;
+            save.gold = (save.gold || 0) + bonus;
+            game.run.gold += bonus;
+            persistSave();
+            goldGained += bonus;
+          }
+          if (goldGained > 0) spawnFloatOnCell(r, c, `+${goldGained} 💰`, "gold");
         }
         updateHUD();
         updateClueStates(true);
@@ -5882,7 +6360,15 @@
           if (pos) FX.burst(pos.x, pos.y, "dig");
           if (totalNewlyRewarded > 0) {
             const comboFactor = 1 + Math.min(game.combo - 1, 10) * 0.25;
-            const totalGold = addGold(totalNewlyRewarded * (game.run.floorSafeGold || 5) * comboFactor);
+            let totalGold = addGold(totalNewlyRewarded * (game.run.floorSafeGold || 5) * comboFactor);
+            if (game.run.floorFirstSafeBonus > 0) {
+              const bonus = game.run.floorFirstSafeBonus;
+              game.run.floorFirstSafeBonus = 0;
+              save.gold = (save.gold || 0) + bonus;
+              game.run.gold += bonus;
+              persistSave();
+              totalGold += bonus;
+            }
             if (totalGold > 0) spawnFloatOnCell(r, c, `+${totalGold} 💰`, "gold");
           }
         }
@@ -5895,11 +6381,30 @@
       }
 
       function triggerMineHit(r, c) {
+        const pos = getCellCenterInApp(r, c);
+
+        // X-Ray Lens (X-Ray Gözlüğü): first mine(s) stepped on each floor auto-flag instead of exploding
+        if (game.run.floorXrayLeft > 0) {
+          game.run.floorXrayLeft--;
+          game.cells[r][c] = "flagged";
+          game.flaggedCount++;
+          renderCell(r, c);
+          cellEls[r][c].classList.add("hint-pulse");
+          updateHUD();
+          updateClueStates(false);
+
+          Sound.hint();
+          vibrate(20);
+          if (pos) FX.burst(pos.x, pos.y, "shield");
+          spawnFloatOnCell(r, c, t("floatXray"), "shield");
+          showToast(t("toastXray"));
+          saveActiveRun();
+          return;
+        }
+
         game.cells[r][c] = "exploded";
         game.explodedCount++;
         renderCell(r, c);
-
-        const pos = getCellCenterInApp(r, c);
 
         // Trap Disarmer passive: %30 chance per stack to avoid damage completely
         if (game.run.dodgeChance > 0 && Math.random() < game.run.dodgeChance) {
@@ -5920,12 +6425,26 @@
           return;
         }
 
-        // Hitting a mine breaks the combo streak
+        // Real damage taken: breaks combo and Shieldsmith streak
         resetCombo();
+        game.run.tookDamageThisFloor = true;
+        game.run.noDamageStreak = 0;
+
+        // Scavenger (Hurdacı): +25G per stack whenever a mine costs Shield or Life
+        const grantScavenger = () => {
+          if (game.run.scavengerStacks > 0) {
+            const comp = 25 * game.run.scavengerStacks;
+            save.gold = (save.gold || 0) + comp;
+            game.run.gold += comp;
+            persistSave();
+            spawnFloatOnCell(r, c, `+${comp} 💰`, "gold", -20, 110);
+          }
+        };
 
         // Shield absorbs mine damage before losing a heart
         if (game.run.shields > 0) {
           game.run.shields--;
+          grantScavenger();
           updateHUD();
           updateClueStates(false);
 
@@ -5948,6 +6467,17 @@
         }
 
         game.lives = Math.max(0, game.lives - 1);
+        grantScavenger();
+
+        // Kevlar Vest (Çelik Yelek): auto-grant +1 Shield when HP drops to 1 (once per run)
+        let kevlarTriggered = false;
+        if (game.lives === 1 && game.run.kevlarActive && !game.run.kevlarUsed) {
+          game.run.kevlarUsed = true;
+          game.run.kevlarActive = false;
+          game.run.shields += 1;
+          kevlarTriggered = true;
+        }
+
         renderHearts(game.lives);
         updateHUD();
         updateClueStates(false);
@@ -5957,6 +6487,14 @@
         triggerScreenShake();
         if (pos) FX.burst(pos.x, pos.y, "explosion");
         spawnFloatOnCell(r, c, t("floatLife"), "danger");
+
+        if (kevlarTriggered) {
+          setTimeout(() => {
+            Sound.cardPick();
+            spawnFloatOnCell(r, c, t("floatKevlar"), "shield", -24, 60);
+            showToast(t("toastKevlar"));
+          }, 180);
+        }
 
         el.damageFlash.classList.add("active");
         setTimeout(() => el.damageFlash.classList.remove("active"), 260);
@@ -6012,6 +6550,28 @@
           detailMsg = t("toastHintSafe", { reason: t(hint.reasonKey || "reasonSafe") });
         }
 
+        // Magnifier (Büyüteç): opens +1 extra random safe cell per stack on every Hint use
+        if (game.run.magnifierStacks > 0) {
+          const N = game.size;
+          for (let m = 0; m < game.run.magnifierStacks; m++) {
+            const safeHidden = [];
+            for (let rr = 0; rr < N; rr++) {
+              for (let cc = 0; cc < N; cc++) {
+                if (!game.puzzle.grid[rr][cc] && game.cells[rr][cc] === "hidden") {
+                  safeHidden.push([rr, cc]);
+                }
+              }
+            }
+            if (!safeHidden.length) break;
+            const [er, ec] = safeHidden[Math.floor(Math.random() * safeHidden.length)];
+            const eRes = revealSafeFlood(er, ec, false);
+            if (eRes.opened > 0) {
+              openedSafe = true;
+              cellEls[er][ec].classList.add("hint-pulse");
+            }
+          }
+        }
+
         showToast(boughtWithGold ? t("toastHintBought", { cost: HINT_GOLD_COST, msg: detailMsg }) : detailMsg);
         updateHUD();
         updateClueStates(openedSafe);
@@ -6028,9 +6588,16 @@
         }
       }
 
-      function drawThreeRandomCards() {
-        const lastIds = new Set(game.run.lastDraftIds || []);
-        let pool = ROGUELIKE_CARDS.filter(card => !lastIds.has(card.id));
+      function drawThreeRandomCards(extraExcludeIds = []) {
+        const exclude = new Set([...(game.run.lastDraftIds || []), ...extraExcludeIds]);
+        const isEligible = (card) => {
+          if (card.id === "kevlar_vest" && (game.run.kevlarActive || game.run.kevlarUsed)) return false;
+          if (card.id === "phoenix_feather" && (game.run.phoenixCharges > 0 || game.run.phoenixUsed)) return false;
+          return true;
+        };
+
+        let pool = ROGUELIKE_CARDS.filter(card => isEligible(card) && !exclude.has(card.id));
+        if (pool.length < 3) pool = ROGUELIKE_CARDS.filter(card => isEligible(card));
         if (pool.length < 3) pool = ROGUELIKE_CARDS.slice();
 
         for (let i = pool.length - 1; i > 0; i--) {
@@ -6044,9 +6611,13 @@
         return picked;
       }
 
-      function showRewardDraftModal(savedCardIds = null) {
+      function showRewardDraftModal(savedCardIds = null, isReroll = false) {
         el.rewardTitle.textContent = t("rewardTitle", { f: game.run.floor });
         el.rewardDesc.textContent = t("rewardDesc", { g: save.gold || 0, next: game.run.floor + 1 });
+
+        if (!savedCardIds && !isReroll) {
+          game.run.floorRerollsLeft = game.run.rerollStacks || 0;
+        }
 
         let choices = null;
         if (Array.isArray(savedCardIds) && savedCardIds.length === 3) {
@@ -6054,9 +6625,21 @@
           const restored = savedCardIds.map(id => byId.get(id)).filter(Boolean);
           if (restored.length === 3) choices = restored;
         }
-        if (!choices) choices = drawThreeRandomCards();
+        if (!choices) {
+          const prevIds = isReroll && Array.isArray(game.pendingDraftCardIds) ? game.pendingDraftCardIds : [];
+          choices = drawThreeRandomCards(prevIds);
+        }
         game.pendingDraftCardIds = choices.map(c => c.id);
         saveActiveRun();
+
+        // Loaded Die (Şanslı Zar): show free Reroll button when rerolls remain
+        const rerollsLeft = game.run.floorRerollsLeft || 0;
+        if (el.btnRewardReroll) {
+          el.btnRewardReroll.classList.toggle("visible", rerollsLeft > 0);
+          if (rerollsLeft > 0 && el.rewardRerollLabel) {
+            el.rewardRerollLabel.textContent = t("rerollFree", { n: rerollsLeft });
+          }
+        }
 
         el.rewardCardsContainer.innerHTML = "";
         let pickingLocked = false;
@@ -6160,6 +6743,16 @@
         persistSave();
 
         if (won) {
+          // Shieldsmith (Kalkan Dökümcüsü): 2 consecutive no-damage floors grant +1 Shield per stack
+          if (!game.run.tookDamageThisFloor) {
+            game.run.noDamageStreak = (game.run.noDamageStreak || 0) + 1;
+            if (game.run.shieldsmithStacks > 0 && game.run.noDamageStreak >= 2) {
+              game.run.shields += game.run.shieldsmithStacks;
+              game.run.noDamageStreak = 0;
+              showToast(t("toastShieldsmith", { n: game.run.shieldsmithStacks }));
+            }
+          }
+
           for (let r = 0; r < N; r++) {
             for (let c = 0; c < N; c++) {
               if (game.puzzle.grid[r][c] && game.cells[r][c] === "hidden") {
@@ -6201,7 +6794,19 @@
         el.statLives.textContent = t("floorLabel", { n: game.run.floor });
         el.statMines.textContent = `${save.gold || 0}G`;
 
-        if (game.run.checkpointFloor !== null && !game.run.checkpointUsed) {
+        if (game.run.phoenixCharges > 0) {
+          // Phoenix Feather (Anka Kuşu Tüyü): revive at current floor WITHOUT consuming Checkpoint
+          game.run.pendingPhoenixRevive = true;
+          saveActiveRun();
+
+          el.endBadge.className = "modal-badge win";
+          el.endBadge.innerHTML = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" fill="currentColor" fill-opacity="0.22"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>`;
+          el.endTitle.textContent = t("phoenixTitle");
+          el.endDesc.textContent = t("phoenixDesc", { f: game.run.floor });
+          el.btnEndPrimary.textContent = t("phoenixBtn", { f: game.run.floor });
+          el.btnBannerAction.textContent = t("phoenixBtn", { f: game.run.floor });
+          el.resultBannerText.textContent = t("phoenixBanner", { f: game.run.floor });
+        } else if (game.run.checkpointFloor !== null && !game.run.checkpointUsed) {
           game.run.pendingCheckpointRespawn = true;
           saveActiveRun();
 
@@ -6229,6 +6834,25 @@
         }, 450);
       }
 
+      function reviveWithPhoenix() {
+        game.run.phoenixCharges = Math.max(0, (game.run.phoenixCharges || 1) - 1);
+        game.run.phoenixUsed = true;
+        game.run.pendingPhoenixRevive = false;
+        game.lives = 1;
+        game.run.shields += 1;
+        game.combo = 0;
+
+        if (game.kind === "campaign" && game.run.floor >= 1 && game.run.floor <= TOTAL_CAMPAIGN_LEVELS) {
+          game.campaignLevel = game.run.floor;
+          const puzzle = generateCampaignPuzzle(game.run.floor);
+          initGameSession(puzzle, "", "", true);
+          return;
+        }
+        const cfg = getFloorConfig(game.run.floor);
+        const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg.densityBias, (game.run.safeZoneFloors || 0) > 0);
+        initGameSession(puzzle, "", "", true);
+      }
+
       function respawnAtCheckpoint() {
         const spawnFloor = game.run.checkpointFloor;
         if (spawnFloor === null) {
@@ -6249,7 +6873,7 @@
           return;
         }
         const cfg = getFloorConfig(spawnFloor);
-        const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg.densityBias);
+        const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg.densityBias, (game.run.safeZoneFloors || 0) > 0);
         initGameSession(puzzle, "", "", true);
       }
 
@@ -6259,21 +6883,8 @@
         game.lives = game.maxLives;
         game.combo = 0;
         game.run = {
-          floor: 1,
-          shields: upg.startShield || 0,
-          gold: 0,
-          goldMultiplier: 1.0,
-          dodgeChance: 0,
-          floorSafeGold: 5,
-          pendingFastDig: false,
-          pendingRadar: 0,
-          pendingDetector: 0,
-          pendingObserver: 0,
-          pendingScanner: false,
-          lastDraftIds: [],
-          checkpointFloor: null,
-          checkpointUsed: false,
-          pendingCheckpointRespawn: false
+          ...createDefaultRunState(),
+          shields: upg.startShield || 0
         };
       }
 
@@ -6290,6 +6901,26 @@
           }
         }
 
+        // Golden Age (Altın Çağ): +10% current gold at floor start (max +50 per stack)
+        if (game.run.goldenAgeStacks > 0) {
+          const perStack = Math.min(50, Math.floor((save.gold || 0) * 0.10));
+          const interest = perStack * game.run.goldenAgeStacks;
+          if (interest > 0) {
+            save.gold = (save.gold || 0) + interest;
+            game.run.gold += interest;
+            persistSave();
+            notes.push(t("toastGoldenAge", { g: interest }));
+          }
+        }
+
+        // Kevlar Vest check if player enters floor already at 1 HP
+        if (game.lives === 1 && game.run.kevlarActive && !game.run.kevlarUsed) {
+          game.run.kevlarUsed = true;
+          game.run.kevlarActive = false;
+          game.run.shields += 1;
+          notes.push(t("toastKevlar"));
+        }
+
         // Fast Dig (Hızlı Kazma) for this floor
         if (game.run.pendingFastDig) {
           game.run.floorSafeGold = 10;
@@ -6297,6 +6928,66 @@
           notes.push(t("toastFastDig"));
         } else {
           game.run.floorSafeGold = 5;
+        }
+
+        // Map Scrap (Harita Parçası): open 1 random safe corner per stack
+        if (game.run.pendingMapScrap > 0) {
+          const scraps = game.run.pendingMapScrap;
+          game.run.pendingMapScrap = 0;
+          const safeCorners = [[0, 0], [0, N - 1], [N - 1, 0], [N - 1, N - 1]]
+            .filter(([cr, cc]) => !game.puzzle.grid[cr][cc] && game.cells[cr][cc] === "hidden");
+          let openedCorner = 0;
+          for (let k = 0; k < scraps && safeCorners.length > 0; k++) {
+            const idx = Math.floor(Math.random() * safeCorners.length);
+            const [cr, cc] = safeCorners.splice(idx, 1)[0];
+            if (game.cells[cr][cc] === "hidden") {
+              revealSafeFlood(cr, cc, false);
+              cellEls[cr][cc].classList.add("hint-pulse");
+              openedCorner++;
+            }
+          }
+          if (openedCorner > 0) notes.push(t("toastMapScrap"));
+        }
+
+        // Eagle Eye (Keskin Göz): auto-open 1 safe cell per stack in the row/col with the largest Nonogram clue
+        if (game.run.eagleEyeStacks > 0) {
+          const lines = [];
+          for (let r = 0; r < N; r++) {
+            const clues = game.puzzle.rowClues[r];
+            const maxC = Math.max(...clues);
+            const sumC = clues.reduce((a, b) => a + b, 0);
+            lines.push({ isRow: true, idx: r, maxC, sumC });
+          }
+          for (let c = 0; c < N; c++) {
+            const clues = game.puzzle.colClues[c];
+            const maxC = Math.max(...clues);
+            const sumC = clues.reduce((a, b) => a + b, 0);
+            lines.push({ isRow: false, idx: c, maxC, sumC });
+          }
+          lines.sort((a, b) => (b.maxC - a.maxC) || (b.sumC - a.sumC));
+
+          let eagleOpened = 0;
+          for (let k = 0; k < game.run.eagleEyeStacks; k++) {
+            let picked = null;
+            for (const ln of lines) {
+              const cands = [];
+              for (let i = 0; i < N; i++) {
+                const rr = ln.isRow ? ln.idx : i;
+                const cc = ln.isRow ? i : ln.idx;
+                if (!game.puzzle.grid[rr][cc] && game.cells[rr][cc] === "hidden") cands.push([rr, cc]);
+              }
+              if (cands.length > 0) {
+                picked = cands[Math.floor(Math.random() * cands.length)];
+                break;
+              }
+            }
+            if (!picked) break;
+            const [er, ec] = picked;
+            revealSafeFlood(er, ec, false);
+            cellEls[er][ec].classList.add("hint-pulse");
+            eagleOpened++;
+          }
+          if (eagleOpened > 0) notes.push(t("toastEagleEye", { n: eagleOpened }));
         }
 
         // Scanner (Tarayıcı): open all safe corner cells
@@ -6428,7 +7119,19 @@
           game.maxLives = MAX_LIVES + ((save.upgrades && save.upgrades.maxHp) || 0);
           game.lives = game.maxLives;
         }
-        game.hintsLeft = HINTS_PER_GAME + ((save.upgrades && save.upgrades.startHint) || 0);
+        game.hintsLeft = HINTS_PER_GAME + ((save.upgrades && save.upgrades.startHint) || 0) + (game.run.pendingCoffeeHint || 0);
+        game.run.pendingCoffeeHint = 0;
+        game.run.floorXrayLeft = game.run.xrayStacks || 0;
+        game.run.tookDamageThisFloor = false;
+        game.run.floorFirstSafeBonus = game.run.pendingCopperCharm || 0;
+        game.run.pendingCopperCharm = 0;
+        if (game.run.safeZoneFloors > 0) {
+          game.run.safeZoneFloors--;
+          game.run.floorSafeZoneReady = true;
+        } else {
+          game.run.floorSafeZoneReady = false;
+        }
+
         game.revealedSafe = 0;
         game.flaggedCount = 0;
         game.explodedCount = 0;
@@ -6437,7 +7140,11 @@
         game.pendingDraftCardIds = null;
         game.completedRows = Array(puzzle.N).fill(false);
         game.completedCols = Array(puzzle.N).fill(false);
-        if (!keepRunLives) game.combo = 0;
+        if (keepRunLives && game.run.carryComboNext) {
+          game.run.carryComboNext = false;
+        } else {
+          game.combo = 0;
+        }
         game.cells = Array.from({ length: puzzle.N }, () => Array(puzzle.N).fill("hidden"));
         game.rewardedSafe = Array.from({ length: puzzle.N }, () => Array(puzzle.N).fill(false));
         game.rewardedFlag = Array.from({ length: puzzle.N }, () => Array(puzzle.N).fill(false));
@@ -6484,7 +7191,7 @@
           return;
         }
         const cfg = getFloorConfig(game.run.floor);
-        const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg.densityBias);
+        const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg.densityBias, (game.run.safeZoneFloors || 0) > 0);
         initGameSession(puzzle, "", "", true);
       }
 
@@ -6523,6 +7230,10 @@
         el.endOverlay.classList.remove("visible");
         if (game.status === "won") {
           el.rewardOverlay.classList.add("visible");
+          return;
+        }
+        if (game.run.pendingPhoenixRevive) {
+          reviveWithPhoenix();
           return;
         }
         if (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null) {
@@ -6749,6 +7460,14 @@
       });
 
       // Reward Draft Modal Buttons
+      el.btnRewardReroll.addEventListener("click", () => {
+        if ((game.run.floorRerollsLeft || 0) <= 0) return;
+        Sound.unlock();
+        Sound.hint();
+        vibrate(15);
+        game.run.floorRerollsLeft--;
+        showRewardDraftModal(null, true);
+      });
       el.btnRewardInspect.addEventListener("click", () => {
         Sound.uiTap();
         el.rewardOverlay.classList.remove("visible");
