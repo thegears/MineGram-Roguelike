@@ -65,6 +65,7 @@
       --grid-gap: 4px;
       --zone-color: #22d3ee;
       --zone-soft: rgba(34, 211, 238, 0.34);
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
       /* High-contrast Cyber-Dungeon Minesweeper numbers: 1 cyan, 2 green, 3 yellow/orange, 4+ red/purple */
       --num-1: #22d3ee;
@@ -140,7 +141,7 @@
       align-items: center;
     }
 
-    /* 1. Real-Time Low-Res Balatro Swirl / Plasma Canvas Background (60fps, calm & soft) */
+    /* 1. Real-Time Planet Environment 2D Canvas Background (60fps, calm ocean rain & bubbles) */
     .bg-swirl-canvas {
       position: fixed;
       inset: 0;
@@ -148,8 +149,7 @@
       height: 100%;
       z-index: -1;
       pointer-events: none;
-      opacity: 0.30;
-      image-rendering: auto;
+      opacity: 0.92;
       transition: opacity 0.25s ease;
     }
 
@@ -769,6 +769,175 @@
       background: linear-gradient(160deg, rgba(251, 191, 36, 0.11) 0%, rgba(14, 21, 36, 0.95) 62%);
     }
 
+    .menu-card.planets-card {
+      border-color: rgba(34, 211, 238, 0.44);
+      border-bottom: 4px solid #083344;
+      background: linear-gradient(160deg, rgba(34, 211, 238, 0.12) 0%, rgba(14, 21, 36, 0.95) 62%);
+    }
+
+    .daily-row-card {
+      width: 100%;
+      background: rgba(14, 21, 36, 0.94);
+      border: 1.5px solid rgba(245, 158, 11, 0.28);
+      border-bottom: 4px solid #050914;
+      border-radius: 16px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease;
+    }
+
+    .daily-row-card:active {
+      transform: translate3d(0, 3px, 0);
+      border-bottom-width: 1px;
+    }
+
+    /* Planet Cards inside Planets Sheet */
+    .planet-card {
+      background: rgba(10, 16, 28, 0.88);
+      border: 1.5px solid rgba(34, 211, 238, 0.42);
+      border-bottom: 4px solid #083344;
+      border-radius: 16px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .planet-card.is-locked {
+      border-color: rgba(148, 163, 184, 0.18);
+      border-bottom-color: #050914;
+      background: rgba(10, 15, 26, 0.52);
+      opacity: 0.62;
+    }
+
+    .planet-card-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .planet-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .planet-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+    }
+
+    .planet-code-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .planet-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--accent);
+    }
+
+    .planet-name {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .planet-theme-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .planet-lock-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .planet-progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .planet-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+
+    .planet-track-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #06b6d4, #38bdf8);
+      transition: transform 0.3s ease;
+    }
+
+    .planet-deploy-btn {
+      width: 100%;
+      min-height: 40px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      border-bottom: 4px solid #0e7490;
+      background: linear-gradient(135deg, #0891b2, #1d4ed8);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease;
+    }
+
+    .planet-deploy-btn:active {
+      transform: translate3d(0, 3px, 0);
+      border-bottom-width: 1px;
+    }
+
     .menu-card-icon {
       width: 38px;
       height: 38px;
@@ -949,16 +1118,64 @@
     }
 
     .game-mode-tag {
-      font-size: 10.5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
+      letter-spacing: 0.09em;
+      color: var(--zone-color);
     }
 
     .game-level-name {
-      font-size: 15px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    /* Top Planet Clearance Progress Strip */
+    .planet-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 4px 8px 5px;
+      border-radius: 10px;
+      background: rgba(9, 15, 28, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      flex-shrink: 0;
+    }
+
+    .planet-progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
       font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .planet-progress-pct {
+      color: var(--zone-color);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .planet-progress-rail {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+
+    .planet-progress-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-strong), var(--zone-color));
+      transform-origin: left center;
+      transform: scaleX(0.03);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* HUD Bar — Primary 4-Capsule Strip (Lives, Floor+Region, Gold, Combo) */
@@ -1014,8 +1231,9 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      min-height: 40px;
-      font-size: 13px;
+      min-height: 38px;
+      font-family: var(--font-mono);
+      font-size: 12px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--text-main);
@@ -1652,20 +1870,24 @@
       border-bottom: 1px solid var(--zone-color);
     }
 
-    /* 1. 3D Perspective Retro-Arcade Console Board Table */
+    /* 1. Riveted 3D Bomb-Defusal Terminal Frame */
     .board-frame {
       position: relative;
       z-index: 2;
       max-width: 100%;
       max-height: 100%;
       background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 18%),
-        linear-gradient(180deg, #121c33 0%, #0a1120 26%, #060b15 100%);
-      border: 2px solid rgba(148, 163, 184, 0.30);
-      border-top-color: rgba(226, 232, 240, 0.34);
-      border-bottom: 8px solid #02040a;
-      border-radius: 20px;
-      padding: 10px;
+        radial-gradient(circle at 8px 8px, rgba(148, 163, 184, 0.45) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(148, 163, 184, 0.45) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(148, 163, 184, 0.45) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(148, 163, 184, 0.45) 0 2px, rgba(2, 6, 14, 0.8) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, rgba(34, 211, 238, 0.05) 0%, transparent 20%),
+        linear-gradient(180deg, #101b2e 0%, #09111f 28%, #050912 100%);
+      border: 2px solid rgba(56, 189, 248, 0.34);
+      border-top-color: rgba(186, 230, 253, 0.34);
+      border-bottom: 8px solid #02050c;
+      border-radius: 14px;
+      padding: 11px;
       box-shadow:
         0 22px 44px rgba(0, 0, 0, 0.78),
         0 3px 0 var(--zone-soft),
@@ -1676,48 +1898,84 @@
       transition: border-color 0.18s ease, opacity 0.2s ease;
     }
 
-    .board-frame.mode-flag {
-      border-color: rgba(245, 158, 11, 0.6);
-      border-top-color: rgba(253, 224, 71, 0.52);
-      border-bottom-color: #3b1404;
+    /* Progressive Ocean Depth Intensification inside AQUA-01 */
+    .board-frame[data-region="surface"] {
+      border-radius: 14px;
+      border-color: rgba(34, 211, 238, 0.42);
+      border-bottom: 8px solid #051525;
     }
 
-    /* 3. Region-Specific Board Material & Geometric Character */
-    .board-frame[data-region="surface"] {
+    .board-frame[data-region="mid"] {
       border-radius: 12px;
-      border-color: rgba(148, 163, 184, 0.34);
-      border-top-color: rgba(226, 232, 240, 0.32);
-      border-bottom: 8px solid #04070e;
+      border-color: rgba(14, 165, 233, 0.56);
+      border-bottom: 8px solid #041022;
+      background:
+        radial-gradient(circle at 8px 8px, rgba(125, 211, 252, 0.5) 0 2px, rgba(2, 6, 14, 0.85) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(125, 211, 252, 0.5) 0 2px, rgba(2, 6, 14, 0.85) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(125, 211, 252, 0.5) 0 2px, rgba(2, 6, 14, 0.85) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(125, 211, 252, 0.5) 0 2px, rgba(2, 6, 14, 0.85) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #0c172b 0%, #070e1c 35%, #040710 100%);
+      transform: perspective(1000px) rotateX(6.6deg);
     }
 
     .board-frame[data-region="core"] {
-      border-radius: 19px;
-      border-color: rgba(251, 146, 60, 0.56);
-      border-top-color: rgba(254, 215, 170, 0.48);
-      border-bottom: 8px solid #6c270f;
-      background:
-        linear-gradient(180deg, rgba(251, 146, 60, 0.08) 0%, transparent 22%),
-        linear-gradient(180deg, #1d151c 0%, #120d14 34%, #09060b 100%);
-      transform: perspective(1000px) rotateX(7.2deg);
-    }
-
-    .board-frame[data-region="deep"] {
-      border-radius: 6px;
-      border: 2px solid rgba(192, 132, 252, 0.68);
-      border-top-color: rgba(240, 171, 252, 0.72);
-      border-bottom: 8px solid #2e1065;
+      border-radius: 8px;
+      border-color: rgba(56, 189, 248, 0.72);
+      border-top-color: rgba(186, 230, 253, 0.65);
+      border-bottom: 8px solid #020817;
       box-shadow:
-        0 22px 44px rgba(0, 0, 0, 0.8),
-        0 3px 0 rgba(192, 132, 252, 0.28),
-        inset 0 0 0 2px rgba(192, 132, 252, 0.2),
-        inset 0 -3px 8px rgba(0, 0, 0, 0.68);
+        0 24px 48px rgba(0, 0, 0, 0.85),
+        0 3px 0 rgba(56, 189, 248, 0.34),
+        inset 0 0 0 2px rgba(56, 189, 248, 0.2),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.75);
+      transform: perspective(1000px) rotateX(7deg);
     }
 
     .board-frame[data-region="endless"] {
-      border-radius: 14px;
-      border-color: rgba(52, 211, 153, 0.62);
-      border-top-color: rgba(167, 243, 208, 0.56);
-      border-bottom: 8px solid #064e3b;
+      border-radius: 10px;
+      border-color: rgba(52, 211, 153, 0.68);
+      border-bottom: 8px solid #042f2e;
+    }
+
+    .board-frame.mode-flag {
+      border-color: rgba(245, 158, 11, 0.68);
+      border-top-color: rgba(253, 224, 71, 0.55);
+      border-bottom-color: #3b1404;
+    }
+
+    /* Sector Clear "DISARMED / TEMİZLENDİ" Stamp (GPU transform + opacity only) */
+    .disarmed-stamp {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 26;
+      pointer-events: none;
+      opacity: 0;
+      padding: 8px 20px;
+      border: 3px solid #34d399;
+      border-radius: 10px;
+      background: rgba(6, 24, 22, 0.92);
+      color: #6ee7b7;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transform: translate3d(-50%, -50%, 0) rotate(-10deg) scale3d(1.6, 1.6, 1);
+    }
+
+    .disarmed-stamp.active {
+      will-change: transform, opacity;
+      animation: disarmedSlam 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes disarmedSlam {
+      0% { opacity: 0; transform: translate3d(-50%, -50%, 0) rotate(-14deg) scale3d(1.75, 1.75, 1); }
+      22% { opacity: 1; transform: translate3d(-50%, -50%, 0) rotate(-9deg) scale3d(0.95, 0.95, 1); }
+      38% { opacity: 1; transform: translate3d(-50%, -50%, 0) rotate(-10deg) scale3d(1.02, 1.02, 1); }
+      78% { opacity: 1; transform: translate3d(-50%, -50%, 0) rotate(-10deg) scale3d(1, 1, 1); }
+      100% { opacity: 0; transform: translate3d(-50%, -56%, 0) rotate(-10deg) scale3d(1.06, 1.06, 1); }
     }
 
     .board-frame.paused-blur {
@@ -1805,6 +2063,7 @@
     }
 
     .clue-num {
+      font-family: var(--font-mono);
       font-size: clamp(11px, calc(var(--cell-size) * 0.31), 15px);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
@@ -2968,8 +3227,8 @@
       --num-8: #0F172A;
     }
 
-    html[data-theme="light"] .bg-swirl-canvas { opacity: 0.34; }
-    html[data-theme="light"] .app { background: rgba(242, 239, 233, 0.72); }
+    html[data-theme="light"] .bg-swirl-canvas { opacity: 0.92; }
+    html[data-theme="light"] .app { background: rgba(238, 236, 230, 0.46); }
     html[data-theme="light"] .app::before {
       background-image:
         linear-gradient(rgba(30, 41, 59, 0.055) 1px, transparent 1px),
@@ -3018,6 +3277,43 @@
       border-color: rgba(217, 119, 6, 0.45);
       border-bottom-color: #B45309;
     }
+    html[data-theme="light"] .menu-card.planets-card {
+      background: linear-gradient(160deg, rgba(2, 132, 199, 0.14) 0%, #F7F4EE 62%);
+      border-color: rgba(2, 132, 199, 0.45);
+      border-bottom-color: #0369A1;
+    }
+    html[data-theme="light"] .daily-row-card {
+      background: #F7F4EE;
+      border-color: rgba(217, 119, 6, 0.38);
+      border-bottom-color: #B8B0A2;
+      color: var(--text-main);
+    }
+    html[data-theme="light"] .planet-progress-wrap {
+      background: #F5F2EB;
+      border-color: rgba(2, 132, 199, 0.28);
+    }
+    html[data-theme="light"] .planet-card {
+      background: #F7F4EE;
+      border-color: rgba(2, 132, 199, 0.46);
+      border-bottom-color: #0369A1;
+    }
+    html[data-theme="light"] .planet-card.is-locked {
+      background: #EAE5DC;
+      border-color: rgba(71, 85, 105, 0.22);
+      border-bottom-color: #B8B0A2;
+    }
+    html[data-theme="light"] .planet-code {
+      background: rgba(2, 132, 199, 0.14);
+      color: #0369A1;
+    }
+    html[data-theme="light"] .planet-track {
+      background: rgba(71, 85, 105, 0.16);
+    }
+    html[data-theme="light"] .disarmed-stamp {
+      background: rgba(236, 253, 245, 0.96);
+      border-color: #059669;
+      color: #047857;
+    }
     html[data-theme="light"] .install-app-btn {
       background: #F7F4EE;
       border-color: rgba(2, 132, 199, 0.35);
@@ -3035,17 +3331,38 @@
       border-bottom-color: #B8B0A2;
       color: var(--text-main);
     }
-    html[data-theme="light"] .board-frame[data-region="core"] {
-      background: linear-gradient(180deg, #EFE4D6 0%, #E0CFC0 100%);
-      border-color: #EA580C;
-      border-top-color: #FFEDD5;
-      border-bottom: 8px solid #9A3412;
+    html[data-theme="light"] .board-frame[data-region="surface"] {
+      background:
+        radial-gradient(circle at 8px 8px, rgba(71, 85, 105, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(71, 85, 105, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(71, 85, 105, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(71, 85, 105, 0.5) 0 2px, rgba(255, 255, 255, 0.7) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #E5E3DC 0%, #D7D5CE 100%);
+      border-color: #9FB7C2;
+      border-top-color: #FAF8F4;
+      border-bottom: 8px solid #7C929C;
     }
-    html[data-theme="light"] .board-frame[data-region="deep"] {
-      background: linear-gradient(180deg, #EAE4F2 0%, #DBD2E8 100%);
-      border-color: #9333EA;
-      border-top-color: #F3E8FF;
-      border-bottom: 8px solid #581C87;
+    html[data-theme="light"] .board-frame[data-region="mid"] {
+      background:
+        radial-gradient(circle at 8px 8px, rgba(51, 65, 85, 0.55) 0 2px, rgba(255, 255, 255, 0.65) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(51, 65, 85, 0.55) 0 2px, rgba(255, 255, 255, 0.65) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(51, 65, 85, 0.55) 0 2px, rgba(255, 255, 255, 0.65) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(51, 65, 85, 0.55) 0 2px, rgba(255, 255, 255, 0.65) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #DCE4E8 0%, #CBD6DC 100%);
+      border-color: #0284C7;
+      border-top-color: #F0F9FF;
+      border-bottom: 8px solid #0369A1;
+    }
+    html[data-theme="light"] .board-frame[data-region="core"] {
+      background:
+        radial-gradient(circle at 8px 8px, rgba(30, 41, 59, 0.6) 0 2px, rgba(255, 255, 255, 0.6) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) 8px, rgba(30, 41, 59, 0.6) 0 2px, rgba(255, 255, 255, 0.6) 2.5px, transparent 3.2px),
+        radial-gradient(circle at 8px calc(100% - 8px), rgba(30, 41, 59, 0.6) 0 2px, rgba(255, 255, 255, 0.6) 2.5px, transparent 3.2px),
+        radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(30, 41, 59, 0.6) 0 2px, rgba(255, 255, 255, 0.6) 2.5px, transparent 3.2px),
+        linear-gradient(180deg, #D3DFE6 0%, #BFCDD6 100%);
+      border-color: #0369A1;
+      border-top-color: #E0F2FE;
+      border-bottom: 8px solid #0C4A6E;
     }
     html[data-theme="light"] .board-frame[data-region="endless"] {
       background: linear-gradient(180deg, #DFEEE8 0%, #CCE2DA 100%);
@@ -3366,8 +3683,21 @@
         </button>
         <button class="secondary-btn" id="btnHomeNewRun" data-i18n="newGameBtn" style="display:none; min-height: 40px;">New Game (Start Floor 1)</button>
 
-        <!-- 2. Upgrades + 3. Daily Challenge -->
+        <!-- 2. Planets + Upgrades (2-col grid) -->
         <div class="mode-cards-grid">
+          <button class="menu-card planets-card" id="btnHomePlanets">
+            <div class="menu-card-icon" style="background: rgba(34, 211, 238, 0.16); color: var(--accent);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8"/>
+                <path d="M2 12c2.5-3 6-4.5 10-4.5s7.5 1.5 10 4.5c-2.5 3-6 4.5-10 4.5S4.5 15 2 12z" opacity="0.55"/>
+              </svg>
+            </div>
+            <div>
+              <div class="menu-card-title" data-i18n="navPlanets">Planets</div>
+              <div class="menu-card-sub" id="homePlanetsSub">AQUA-01 · 0/30</div>
+            </div>
+          </button>
+
           <button class="menu-card upgrades-card" id="btnHomeUpgrades">
             <div class="menu-card-icon" style="background: rgba(251, 191, 36, 0.16); color: var(--gold);">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -3380,10 +3710,12 @@
               <div class="menu-card-sub" id="homeUpgradesSub">Lv 0/14 · Bonuses</div>
             </div>
           </button>
+        </div>
 
-          <button class="menu-card" id="btnOpenDaily">
-            <span class="card-badge pending" id="dailyStatusBadge">NEW</span>
-            <div class="menu-card-icon" style="background: rgba(245, 158, 11, 0.16); color: var(--accent-flag);">
+        <!-- 3. Daily Defusal Mission -->
+        <button class="daily-row-card" id="btnOpenDaily">
+          <div class="endless-left">
+            <div class="menu-card-icon" style="background: rgba(245, 158, 11, 0.16); color: var(--accent-flag); flex-shrink:0;">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="4" width="18" height="18" rx="2"/>
                 <line x1="16" y1="2" x2="16" y2="6"/>
@@ -3392,11 +3724,12 @@
               </svg>
             </div>
             <div>
-              <div class="menu-card-title" data-i18n="dailyPuzzle">Daily Puzzle</div>
-              <div class="menu-card-sub" id="homeDailyDate">Today · 7×7</div>
+              <div class="menu-card-title" style="font-size: 13.5px;" data-i18n="dailyPuzzle">Daily Puzzle</div>
+              <div class="menu-card-sub" id="homeDailyDate" style="font-size: 11px;">Today · 7×7</div>
             </div>
-          </button>
-        </div>
+          </div>
+          <span class="card-badge pending" id="dailyStatusBadge" style="position: static;">NEW</span>
+        </button>
 
         <!-- 4. Free / Endless Quick Play -->
         <div class="endless-card">
@@ -3501,7 +3834,18 @@
         </div>
       </header>
 
-      <!-- Primary Compact Capsule HUD: Lives, Floor+Region, Gold, Combo -->
+      <!-- Planet Clearance Progress Bar -->
+      <div class="planet-progress-wrap" id="planetProgressWrap">
+        <div class="planet-progress-meta">
+          <span id="planetBarLabel">AQUA-01 · SECTOR 01/30</span>
+          <span class="planet-progress-pct" id="planetBarPct">0%</span>
+        </div>
+        <div class="planet-progress-rail">
+          <div class="planet-progress-fill" id="planetBarFill"></div>
+        </div>
+      </div>
+
+      <!-- Primary Compact Capsule HUD: Lives, Sector+Depth, Gold, Combo -->
       <section class="hud" id="gameHud" aria-label="Game Status">
         <div class="hud-capsule" title="Lives">
           <div class="hearts" id="heartsContainer"></div>
@@ -3582,6 +3926,7 @@
           <span class="console-rail right"></span>
         </div>
         <div class="combo-badge" id="comboBadge">×2 COMBO</div>
+        <div class="disarmed-stamp" id="disarmedStamp" aria-hidden="true">DISARMED</div>
         <div class="board-frame" id="boardFrame">
           <div class="board-grid" id="boardGrid" role="grid" aria-label="MineGram Board"></div>
         </div>
@@ -3805,6 +4150,22 @@
     </div>
 
     <!-- =========================================================
+         OVERLAY 2C: PLANETS VIEW SHEET (EXTENSIBLE PLANET SELECTOR)
+         ========================================================= -->
+    <div class="overlay sheet-mode" id="planetsOverlay" aria-modal="true" role="dialog">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h2 class="sheet-title" data-i18n="planetsTitle">Planets</h2>
+          <button class="icon-btn" id="btnClosePlanets" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="sheet-body" id="planetsList"></div>
+      </div>
+    </div>
+
+    <!-- =========================================================
          OVERLAY 3: PAUSE MODAL
          ========================================================= -->
     <div class="overlay" id="pauseOverlay" aria-modal="true" role="dialog">
@@ -3946,14 +4307,28 @@
       const I18N = {
         en: {
           pageTitle: "MineGram — Nonogram × Minesweeper",
-          tagline: "Nonogram Logic × Minesweeper",
-          bestFloorPill: "Best Floor {n}",
+          tagline: "Planetary Bomb Defusal Terminal",
+          bestFloorPill: "Best Sec {n}",
           streak: "{n} Streak",
-          enterDungeon: "ENTER DUNGEON",
-          enterDungeonSub: "Floor 1 · 6×6 Roguelike Run",
-          continueRun: "CONTINUE",
-          continueRunSub: "Floor {f} · {s}×{s} · ♥ {l}/{m} · 🛡 {sh} · {g}G",
-          newGameBtn: "New Game (Start Floor 1)",
+          enterDungeon: "DEPLOY: AQUA-01",
+          enterDungeonSub: "Sector 01/30 · 6×6 Defusal Terminal",
+          continueRun: "RESUME MISSION",
+          continueRunSub: "AQUA-01 · Sec {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g}G",
+          newGameBtn: "New Mission (Sector 01)",
+          navPlanets: "Planets",
+          planetsTitle: "Planetary Missions",
+          planetComingSoon: "COMING SOON",
+          planetDeploy: "DEPLOY / PLAY",
+          planetResume: "RESUME MISSION",
+          planetRescued: "RESCUED",
+          planetAquaName: "Ocean Planet",
+          planetAquaTheme: "Oceanic Trench · 30 Sectors",
+          planetVolkanName: "Volcano Planet",
+          planetVolkanTheme: "Magma Caldera · 30 Sectors",
+          planetBuzulName: "Glacier Planet",
+          planetBuzulTheme: "Cryo Core · 30 Sectors",
+          planetColName: "Desert Planet",
+          planetColTheme: "Dune Grid · 30 Sectors",
           upgradesCardSub: "Lv {cur}/{max} · Bonuses",
           dailyPuzzle: "Daily Puzzle",
           badgeNew: "NEW",
@@ -3998,12 +4373,17 @@
           toastHintNoGold: "Not enough Gold for Hint! ({cost}G needed)",
           hintBuyTitle: "Buy Hint ({cost}G)",
           hintUseTitle: "Use Hint ({n} left)",
-          floorLabel: "Floor {n}",
+          floorLabel: "Sec {n}",
+          sectorOfTotal: "SECTOR {n}/{t}",
           regionSurface: "SURFACE",
+          regionMid: "MID-DEPTH",
           regionCore: "CORE",
-          regionDeep: "DEEP GRID",
-          regionEndless: "ENDLESS",
-          tagDungeon: "DUNGEON · ROGUELIKE",
+          regionEndless: "ABYSS ∞",
+          disarmedStamp: "DISARMED",
+          planetSavedTitle: "PLANET SAVED!",
+          planetSavedDesc: "FINAL MINE DISARMED — {code} ({t}/{t}) is safe! Total {g} Gold collected.",
+          planetSavedContinue: "Continue Endless (Sector 31+)",
+          tagDungeon: "AQUA-01 · DEFUSAL TERMINAL",
           tagDaily: "DAILY PUZZLE",
           tagEndless: "FREE PLAY",
           modeDig: "DIG",
@@ -4110,24 +4490,24 @@
           months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
           lore: {
             surface: [
-              "Signal is weak. Go deeper.",
-              "Someone left flags here before.",
-              "The grid hums beneath your feet."
+              "Signal is weak. Dive deeper.",
+              "Someone left buoys here before.",
+              "Ocean currents hum beneath the grid."
+            ],
+            mid: [
+              "Pressure rises. Mid-depth mines armed.",
+              "Metallic ticks echo through the hull.",
+              "Old sonar clues linger in the dark."
             ],
             core: [
-              "Heat rises. The core is near.",
-              "Something ticks behind the walls.",
-              "Old clues echo in the dark."
-            ],
-            deep: [
-              "The system just noticed you.",
-              "Almost at the grid's core.",
-              "Every tile watches your move."
+              "Core mines detected. Stay sharp.",
+              "Almost at AQUA-01's core.",
+              "Every tile guards the planet's heart."
             ],
             endless: [
-              "Only you and the grid remain.",
+              "Only you and the abyss remain.",
               "Silence hums beyond the core.",
-              "No map reaches this deep."
+              "No chart reaches this deep."
             ]
           },
           cards: {
@@ -4164,14 +4544,28 @@
         },
         tr: {
           pageTitle: "MineGram — Nonogram × Mayın Tarlası",
-          tagline: "Nonogram Mantığı × Mayın Tarlası",
-          bestFloorPill: "En Yüksek Kat {n}",
+          tagline: "Gezegen Kurtarma · Bomba İmha Terminali",
+          bestFloorPill: "Rekor Sek {n}",
           streak: "{n} Seri",
-          enterDungeon: "ZİNDANA GİR",
-          enterDungeonSub: "Kat 1 · 6×6 Roguelike Başlangıç",
-          continueRun: "DEVAM ET",
-          continueRunSub: "Kat {f} · {s}×{s} · ♥ {l}/{m} · 🛡 {sh} · {g} Altın",
-          newGameBtn: "Yeni Oyun (Kat 1'den Başla)",
+          enterDungeon: "GÖREVE BAŞLA: AQUA-01",
+          enterDungeonSub: "Sektör 01/30 · 6×6 İmha Terminali",
+          continueRun: "GÖREVE DEVAM ET",
+          continueRunSub: "AQUA-01 · Sek {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g} Altın",
+          newGameBtn: "Yeni Görev (Sektör 01)",
+          navPlanets: "Gezegenler",
+          planetsTitle: "Gezegen Görevleri",
+          planetComingSoon: "YAKINDA",
+          planetDeploy: "GİRİŞ / OYNA",
+          planetResume: "GÖREVE DEVAM ET",
+          planetRescued: "KURTARILDI",
+          planetAquaName: "Okyanus Gezegeni",
+          planetAquaTheme: "Okyanus Çukuru · 30 Sektör",
+          planetVolkanName: "Volkan Gezegeni",
+          planetVolkanTheme: "Magma Kalderası · 30 Sektör",
+          planetBuzulName: "Buzul Gezegeni",
+          planetBuzulTheme: "Kriyo Çekirdek · 30 Sektör",
+          planetColName: "Çöl Gezegeni",
+          planetColTheme: "Kumul Izgarası · 30 Sektör",
           upgradesCardSub: "Sv {cur}/{max} · Bonuslar",
           dailyPuzzle: "Günlük Bulmaca",
           badgeNew: "YENİ",
@@ -4216,12 +4610,17 @@
           toastHintNoGold: "İpucu için yetersiz altın! ({cost} Altın gerekli)",
           hintBuyTitle: "İpucu Satın Al ({cost} Altın)",
           hintUseTitle: "İpucu Kullan ({n} kaldı)",
-          floorLabel: "Kat {n}",
+          floorLabel: "Sek {n}",
+          sectorOfTotal: "SEKTÖR {n}/{t}",
           regionSurface: "YÜZEY",
+          regionMid: "ORTA DERİNLİK",
           regionCore: "ÇEKİRDEK",
-          regionDeep: "DERİN AĞ",
-          regionEndless: "SONSUZ",
-          tagDungeon: "ZİNDAN · ROGUELIKE",
+          regionEndless: "SONSUZ ∞",
+          disarmedStamp: "TEMİZLENDİ",
+          planetSavedTitle: "GEZEGEN KURTARILDI!",
+          planetSavedDesc: "SON MAYIN İMHA EDİLDİ — {code} ({t}/{t}) tamamen güvenli! {g} Altın toplandı.",
+          planetSavedContinue: "Sonsuz Modda Devam Et (Sektör 31+)",
+          tagDungeon: "AQUA-01 · İMHA TERMİNALİ",
           tagDaily: "GÜNLÜK BULMACA",
           tagEndless: "SERBEST OYUN",
           modeDig: "AÇ",
@@ -4328,22 +4727,22 @@
           months: ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
           lore: {
             surface: [
-              "Sinyal zayıf, derine in.",
-              "Burada birileri daha önce bayrak bırakmış.",
-              "Izgara ayaklarının altında uğulduyor."
+              "Sinyal zayıf, derine dal.",
+              "Burada birileri daha önce şamandıra bırakmış.",
+              "Okyanus akıntıları ızgaranın altında uğulduyor."
+            ],
+            mid: [
+              "Basınç artıyor, orta derinlik mayınlı.",
+              "Gövdenin ardında metalik tıkırtılar var.",
+              "Eski sonar izleri karanlıkta yankılanıyor."
             ],
             core: [
-              "Isı artıyor, çekirdek yaklaşıyor.",
-              "Duvarların ardında tıkırtı var.",
-              "Eski ipuçları karanlıkta yankılanıyor."
-            ],
-            deep: [
-              "Sistem seni fark etti.",
-              "Çekirdeğe çok az kaldı.",
-              "Her kare hamleni izliyor."
+              "Çekirdek mayınları tespit edildi.",
+              "AQUA-01 çekirdeğine çok az kaldı.",
+              "Her kare gezegenin kalbini koruyor."
             ],
             endless: [
-              "Artık sadece sen ve ızgara varsınız.",
+              "Artık sadece sen ve derinlik varsınız.",
               "Çekirdeğin ötesinde sessizlik uğulduyor.",
               "Hiçbir harita bu kadar derine inmez."
             ]
@@ -4778,17 +5177,100 @@
         }
       ];
 
-      const REGIONS = ["surface", "core", "deep"];
+      /* =========================================================
+         EXTENSIBLE PLANETS ARCHITECTURE (Add new planets here)
+         ========================================================= */
+      const PLANETS = [
+        {
+          id: "aqua_01",
+          code: "AQUA-01",
+          nameKey: "planetAquaName",
+          themeKey: "planetAquaTheme",
+          totalSectors: 30,
+          locked: false,
+          bgEffect: "ocean_rain_bubbles",
+          accent: "#22d3ee",
+          accentSoft: "rgba(34, 211, 238, 0.34)",
+          iconBg: "rgba(34, 211, 238, 0.16)",
+          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="currentColor" fill-opacity="0.22"/></svg>`,
+          paletteDark: {
+            surface: { bgTop: "#081b2d", bgBot: "#040c18", accent: "#22d3ee", soft: "rgba(34, 211, 238, 0.32)", rain: "rgba(125, 211, 252, 0.22)", bubble: "rgba(186, 230, 253, 0.28)" },
+            mid:     { bgTop: "#061426", bgBot: "#030812", accent: "#0ea5e9", soft: "rgba(14, 165, 233, 0.34)", rain: "rgba(56, 189, 248, 0.20)", bubble: "rgba(125, 211, 252, 0.26)" },
+            core:    { bgTop: "#040c1a", bgBot: "#02050c", accent: "#38bdf8", soft: "rgba(56, 189, 248, 0.38)", rain: "rgba(96, 165, 250, 0.18)", bubble: "rgba(147, 197, 253, 0.30)" },
+            endless: { bgTop: "#04161a", bgBot: "#02080a", accent: "#34d399", soft: "rgba(52, 211, 153, 0.36)", rain: "rgba(110, 231, 183, 0.20)", bubble: "rgba(167, 243, 208, 0.28)" }
+          },
+          paletteLight: {
+            surface: { bgTop: "#ECE9E2", bgBot: "#DEE6E8", accent: "#0284C7", soft: "rgba(2, 132, 199, 0.24)", rain: "rgba(2, 132, 199, 0.18)", bubble: "rgba(14, 116, 144, 0.22)" },
+            mid:     { bgTop: "#E5EAEB", bgBot: "#D4E0E4", accent: "#0369A1", soft: "rgba(3, 105, 161, 0.26)", rain: "rgba(3, 105, 161, 0.20)", bubble: "rgba(3, 105, 161, 0.24)" },
+            core:    { bgTop: "#DDE5E9", bgBot: "#C9D7DF", accent: "#075985", soft: "rgba(7, 89, 133, 0.28)", rain: "rgba(7, 89, 133, 0.22)", bubble: "rgba(12, 74, 110, 0.26)" },
+            endless: { bgTop: "#E3ECE8", bgBot: "#CFE0D9", accent: "#059669", soft: "rgba(5, 150, 105, 0.26)", rain: "rgba(5, 150, 105, 0.20)", bubble: "rgba(4, 120, 87, 0.24)" }
+          }
+        },
+        {
+          id: "volkan_02",
+          code: "VOLKAN-02",
+          nameKey: "planetVolkanName",
+          themeKey: "planetVolkanTheme",
+          totalSectors: 30,
+          locked: true,
+          bgEffect: "embers",
+          accent: "#fb923c",
+          accentSoft: "rgba(251, 146, 60, 0.32)",
+          iconBg: "rgba(251, 146, 60, 0.16)",
+          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.6 4-2 6-2 9a4 4 0 0 0 8 0c0-2-1-4-2-5 0 2-1.2 3-2 3 1-3 0-5.5-2-7zM6 13a6 6 0 1 0 12 0c0-3-2-5.5-3-7 .5 2.5-.5 4-1.5 4.5C13 7 11 4.5 10.5 2 8 5.5 6 8.5 6 13z"/></svg>`,
+          paletteDark: null,
+          paletteLight: null
+        },
+        {
+          id: "buzul_03",
+          code: "BUZUL-03",
+          nameKey: "planetBuzulName",
+          themeKey: "planetBuzulTheme",
+          totalSectors: 30,
+          locked: true,
+          bgEffect: "frost",
+          accent: "#7dd3fc",
+          accentSoft: "rgba(125, 211, 252, 0.32)",
+          iconBg: "rgba(125, 211, 252, 0.16)",
+          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>`,
+          paletteDark: null,
+          paletteLight: null
+        },
+        {
+          id: "col_04",
+          code: "ÇÖL-04",
+          nameKey: "planetColName",
+          themeKey: "planetColTheme",
+          totalSectors: 30,
+          locked: true,
+          bgEffect: "sandstorm",
+          accent: "#fbbf24",
+          accentSoft: "rgba(251, 191, 36, 0.32)",
+          iconBg: "rgba(251, 191, 36, 0.16)",
+          icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>`,
+          paletteDark: null,
+          paletteLight: null
+        }
+      ];
 
+      function getActivePlanet() {
+        const pid = (typeof game !== "undefined" && game.run && game.run.planetId) ? game.run.planetId : "aqua_01";
+        return PLANETS.find(p => p.id === pid && !p.locked) || PLANETS[0];
+      }
+
+      // Progressive depth tier inside the active planet (Sectors 1-10 Surface, 11-20 Mid-Depth, 21-30 Core, 31+ Endless)
       function getRegionForFloor(floor) {
         const f = Math.max(1, floor || 1);
-        if (f > 30) return "endless";
-        return REGIONS[Math.floor((f - 1) / 3) % REGIONS.length];
+        const total = getActivePlanet().totalSectors || 30;
+        if (f > total) return "endless";
+        if (f > 20) return "core";
+        if (f > 10) return "mid";
+        return "surface";
       }
 
       function getRegionLabel(region) {
+        if (region === "mid") return t("regionMid");
         if (region === "core") return t("regionCore");
-        if (region === "deep") return t("regionDeep");
         if (region === "endless") return t("regionEndless");
         return t("regionSurface");
       }
@@ -4829,6 +5311,9 @@
             theme: "midnight"
           },
           daily: {},    // "YYYY-MM-DD" -> { won: true, time: sec, stars: 1..3 }
+          planets: {
+            aqua_01: { clearedSectors: 0, rescued: false }
+          },
           stats: {
             played: 0,
             won: 0,
@@ -4860,6 +5345,10 @@
             upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
             settings: mergedSettings,
             daily: parsed.daily || {},
+            planets: {
+              ...def.planets,
+              ...(parsed.planets || {})
+            },
             stats: {
               ...def.stats,
               ...(parsed.stats || {}),
@@ -4938,7 +5427,7 @@
           return Math.max(0.05, Math.min(1, (save.settings.volume || 80) / 100));
         }
 
-        // Subtle acoustic shift as player transitions across regions (every 3 floors)
+        // Progressive depth acoustic shift inside active planet (1-10 Surface, 11-20 Mid, 21-30 Core, 31+ Endless)
         function getDepthProfile() {
           const inGame = typeof appState !== "undefined" && appState.activeScreen === "game";
           const floor = (inGame && typeof game !== "undefined" && game.run && game.run.floor) ? game.run.floor : 1;
@@ -4946,10 +5435,10 @@
           if (region === "surface") {
             return { pitch: 1.0, dur: 1.0, filter: 1.0, subGain: 0, dry: false };
           }
-          if (region === "core") {
+          if (region === "mid") {
             return { pitch: 0.85, dur: 1.04, filter: 0.88, subGain: 0, dry: false };
           }
-          if (region === "deep") {
+          if (region === "core") {
             return { pitch: 0.75, dur: 1.08, filter: 0.76, subGain: 0.055, dry: false };
           }
           return { pitch: 0.88, dur: 0.82, filter: 1.06, subGain: 0, dry: true };
@@ -5700,8 +6189,10 @@
 
       function createDefaultRunState() {
         return {
+          planetId: "aqua_01",
           floor: 1,
           shields: 0,
+          pendingPlanetVictory: false,
           gold: 0,
           goldMultiplier: 1.0,
           greedyStacks: 0,
@@ -5796,11 +6287,13 @@
         btnThemeToggle: document.getElementById("btnThemeToggle"),
         homePlayTitle: document.getElementById("homePlayTitle"),
         homePlaySub: document.getElementById("homePlaySub"),
+        homePlanetsSub: document.getElementById("homePlanetsSub"),
         homeUpgradesSub: document.getElementById("homeUpgradesSub"),
         homeDailyDate: document.getElementById("homeDailyDate"),
         dailyStatusBadge: document.getElementById("dailyStatusBadge"),
         btnHomePlay: document.getElementById("btnHomePlay"),
         btnHomeNewRun: document.getElementById("btnHomeNewRun"),
+        btnHomePlanets: document.getElementById("btnHomePlanets"),
         btnOpenDaily: document.getElementById("btnOpenDaily"),
         btnHomeUpgrades: document.getElementById("btnHomeUpgrades"),
         btnHomeStats: document.getElementById("btnHomeStats"),
@@ -5821,6 +6314,9 @@
         comboBadge: document.getElementById("comboBadge"),
         gameModeTag: document.getElementById("gameModeTag"),
         gameLevelName: document.getElementById("gameLevelName"),
+        planetBarLabel: document.getElementById("planetBarLabel"),
+        planetBarPct: document.getElementById("planetBarPct"),
+        planetBarFill: document.getElementById("planetBarFill"),
         gameHud: document.getElementById("gameHud"),
         rogueBar: document.getElementById("rogueBar"),
         heartsContainer: document.getElementById("heartsContainer"),
@@ -5841,6 +6337,7 @@
         passiveBar: document.getElementById("passiveBar"),
         gameToast: document.getElementById("gameToast"),
         boardStage: document.getElementById("boardStage"),
+        disarmedStamp: document.getElementById("disarmedStamp"),
         consoleHudTop: document.getElementById("consoleHudTop"),
         consoleHudBotL: document.getElementById("consoleHudBotL"),
         consoleHudBotR: document.getElementById("consoleHudBotR"),
@@ -5880,6 +6377,10 @@
         btnCloseUpgrades: document.getElementById("btnCloseUpgrades"),
         upgradesGoldVal: document.getElementById("upgradesGoldVal"),
         upgradesList: document.getElementById("upgradesList"),
+        // Planets Sheet
+        planetsOverlay: document.getElementById("planetsOverlay"),
+        btnClosePlanets: document.getElementById("btnClosePlanets"),
+        planetsList: document.getElementById("planetsList"),
         // Pause
         pauseOverlay: document.getElementById("pauseOverlay"),
         pauseSubDesc: document.getElementById("pauseSubDesc"),
@@ -5942,9 +6443,9 @@
       }
 
       function getFloorLore(targetFloor) {
-        // Show when entering a new region (every 3 floors: 1, 4, 7, 10... or 31)
-        const isRegionEntry = targetFloor === 31 || (targetFloor - 1) % 3 === 0;
-        if (!isRegionEntry) return null;
+        // Show on ocean depth tier transitions (1, 11, 21, 31) or every 3rd sector
+        const isDepthEntry = targetFloor === 1 || targetFloor === 11 || targetFloor === 21 || targetFloor === 31;
+        if (!isDepthEntry && targetFloor % 3 !== 0) return null;
 
         const dict = I18N[getLang()] || I18N.en;
         const loreBank = dict.lore || I18N.en.lore;
@@ -5952,8 +6453,9 @@
 
         const list = loreBank[zone] || loreBank.surface;
         if (!list || !list.length) return null;
-        const cycle = Math.floor((Math.max(1, targetFloor) - 1) / 3);
-        return list[cycle % list.length];
+        if (isDepthEntry) return list[0];
+        const idx = Math.floor(targetFloor / 3) % list.length;
+        return list[idx];
       }
 
       function updateLowHpVignette() {
@@ -6133,9 +6635,26 @@
           return true;
         }
         if (game.status === "won") {
-          el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold });
-          el.btnBannerAction.textContent = t("pickCard");
-          showRewardDraftModal(game.pendingDraftCardIds);
+          if (game.run.pendingPlanetVictory) {
+            const activePlanet = getActivePlanet();
+            el.endStarsRow.style.display = "none";
+            el.endRecordPill.style.display = "none";
+            el.endBadge.className = "modal-badge win";
+            el.endBadge.innerHTML = ICONS.trophy;
+            el.endTitle.textContent = t("planetSavedTitle");
+            el.endDesc.textContent = t("planetSavedDesc", { code: activePlanet.code, t: activePlanet.totalSectors, g: game.run.gold });
+            el.statTime.textContent = formatTime(game.seconds);
+            el.statLives.textContent = `${activePlanet.totalSectors}/${activePlanet.totalSectors}`;
+            el.statMines.textContent = `${save.gold || 0}G`;
+            el.btnEndPrimary.textContent = t("planetSavedContinue");
+            el.resultBannerText.textContent = `${activePlanet.code} · ${t("planetSavedTitle")}`;
+            el.btnBannerAction.textContent = t("planetSavedContinue");
+            el.endOverlay.classList.add("visible");
+          } else {
+            el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold });
+            el.btnBannerAction.textContent = t("pickCard");
+            showRewardDraftModal(game.pendingDraftCardIds);
+          }
         } else if (game.timerStarted) {
           resumeTimer();
         }
@@ -6144,63 +6663,70 @@
 
       function updateConsoleTelemetry() {
         if (!el.consoleHudTop) return;
+        const planet = getActivePlanet();
         const fl = (game.run && game.run.floor) ? game.run.floor : 1;
-        const region = getRegionForFloor(fl);
-        const depthM = fl * 60 + 60;
-        let sector = "SECTOR-01";
-        let syncStatus = "GRID_SYNC: OK";
-        if (region === "endless") {
-          sector = "SECTOR-∞";
-          syncStatus = "VOID_LINK: PURE";
-        } else if (region === "deep") {
-          sector = "SECTOR-03";
-          syncStatus = "SIG_TRACE: LOCK";
-        } else if (region === "core") {
-          sector = "SECTOR-02";
-          syncStatus = "CORE_HEAT: HIGH";
-        }
+        const depthTier = getRegionForFloor(fl);
+        const depthM = fl * 80 + 40;
+        let syncStatus = "SONAR_SYNC: OK";
+        if (depthTier === "endless") syncStatus = "ABYSS_LINK: DEEP";
+        else if (depthTier === "core") syncStatus = "CORE_ARMED: HIGH";
+        else if (depthTier === "mid") syncStatus = "PRESSURE: RISING";
         if (game.lives === 1 && game.status === "playing") {
           syncStatus = "HULL_CRIT: 01HP";
         }
-        el.consoleHudTop.textContent = `${sector} // ${depthM}m`;
+        el.consoleHudTop.textContent = `${planet.code} // -${depthM}m`;
         el.consoleHudBotL.textContent = syncStatus;
-        el.consoleHudBotR.textContent = `SYS::0${game.size}×0${game.size}`;
+        el.consoleHudBotR.textContent = `TERM::0${game.size}×0${game.size}`;
+      }
+
+      function updatePlanetProgressBar() {
+        const planet = getActivePlanet();
+        const total = planet.totalSectors || 30;
+        const fl = (game.run && game.run.floor) ? game.run.floor : 1;
+        const cleared = game.status === "won" ? Math.min(total, fl) : Math.min(total, Math.max(0, fl - 1));
+        const pct = Math.min(100, Math.round((cleared / total) * 100));
+        const secStr = String(fl).padStart(2, "0");
+        if (el.planetBarLabel) {
+          el.planetBarLabel.textContent = `${planet.code} · ${t("sectorOfTotal", { n: secStr, t: total })}`;
+        }
+        if (el.planetBarPct) el.planetBarPct.textContent = `${pct}%`;
+        if (el.planetBarFill) {
+          el.planetBarFill.style.transform = `scaleX(${Math.max(0.02, pct / 100).toFixed(3)})`;
+        }
       }
 
       function updateZoneAccent(floor) {
         const root = document.documentElement.style;
-        const region = getRegionForFloor(floor);
-        if (region === "surface") {
-          root.setProperty("--zone-color", "#22d3ee");
-          root.setProperty("--zone-soft", "rgba(34, 211, 238, 0.34)");
-        } else if (region === "core") {
-          root.setProperty("--zone-color", "#fb923c");
-          root.setProperty("--zone-soft", "rgba(251, 146, 60, 0.36)");
-        } else if (region === "deep") {
-          root.setProperty("--zone-color", "#c084fc");
-          root.setProperty("--zone-soft", "rgba(192, 132, 252, 0.38)");
-        } else {
-          root.setProperty("--zone-color", "#34d399");
-          root.setProperty("--zone-soft", "rgba(52, 211, 153, 0.36)");
+        const planet = getActivePlanet();
+        const depthTier = getRegionForFloor(floor);
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        const palBank = isLight ? planet.paletteLight : planet.paletteDark;
+        const pal = (palBank && palBank[depthTier]) || (planet.paletteDark && planet.paletteDark.surface);
+        if (pal) {
+          root.setProperty("--zone-color", pal.accent);
+          root.setProperty("--zone-soft", pal.soft);
         }
-        if (el.boardFrame) el.boardFrame.setAttribute("data-region", region);
-        if (el.regionTag) el.regionTag.textContent = getRegionLabel(region);
+        if (el.boardFrame) el.boardFrame.setAttribute("data-region", depthTier);
+        if (el.regionTag) el.regionTag.textContent = getRegionLabel(depthTier);
         if (typeof BgSwirl !== "undefined") BgSwirl.setFloor(floor);
+        updatePlanetProgressBar();
         updateConsoleTelemetry();
       }
 
       function updateGameHeaderLabels() {
         updateZoneAccent(game.run.floor);
-        const floorText = t("floorLabel", { n: game.run.floor });
+        const planet = getActivePlanet();
+        const secStr = String(game.run.floor).padStart(2, "0");
+        const sectorTitle = t("sectorOfTotal", { n: secStr, t: planet.totalSectors });
         if (game.kind === "daily") {
           el.gameModeTag.textContent = t("tagDaily");
-          el.gameLevelName.textContent = `${floorText} · ${getTodayDisplay()} (${game.size}×${game.size})`;
+          el.gameLevelName.textContent = `${getTodayDisplay()} · ${game.size}×${game.size}`;
         } else if (game.kind === "endless") {
           el.gameModeTag.textContent = t("tagEndless");
-          el.gameLevelName.textContent = `${floorText} · ${game.size}×${game.size}`;
+          el.gameLevelName.textContent = `${sectorTitle} · ${game.size}×${game.size}`;
         } else {
           el.gameModeTag.textContent = t("tagDungeon");
-          el.gameLevelName.textContent = `${floorText} · ${game.size}×${game.size}`;
+          el.gameLevelName.textContent = `${sectorTitle} · ${game.size}×${game.size}`;
         }
       }
 
@@ -6224,6 +6750,7 @@
 
         // Refresh all dynamic UI labels immediately without page reload
         renderHome();
+        renderPlanetsSheet();
         renderStatsSheet();
         renderUpgradesSheet();
         resetResetBtn();
@@ -6249,8 +6776,17 @@
             showRewardDraftModal(game.pendingDraftCardIds);
           }
           if (game.status === "won") {
-            el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold });
-            el.btnBannerAction.textContent = t("pickCard");
+            if (game.run.pendingPlanetVictory) {
+              const activePlanet = getActivePlanet();
+              el.endTitle.textContent = t("planetSavedTitle");
+              el.endDesc.textContent = t("planetSavedDesc", { code: activePlanet.code, t: activePlanet.totalSectors, g: game.run.gold });
+              el.btnEndPrimary.textContent = t("planetSavedContinue");
+              el.resultBannerText.textContent = `${activePlanet.code} · ${t("planetSavedTitle")}`;
+              el.btnBannerAction.textContent = t("planetSavedContinue");
+            } else {
+              el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold });
+              el.btnBannerAction.textContent = t("pickCard");
+            }
           } else if (game.status === "lost") {
             if (game.run.pendingPhoenixRevive) {
               el.endTitle.textContent = t("phoenixTitle");
@@ -6302,6 +6838,13 @@
         const upgMax = META_UPGRADES.reduce((acc, u) => acc + u.maxLevel, 0);
         el.homeUpgradesSub.textContent = t("upgradesCardSub", { cur: upgCur, max: upgMax });
 
+        if (el.homePlanetsSub) {
+          const activeP = PLANETS[0];
+          const pRec = (save.planets && save.planets[activeP.id]) || { clearedSectors: 0 };
+          const bestCleared = Math.min(activeP.totalSectors, Math.max(pRec.clearedSectors || 0, Math.min(activeP.totalSectors, save.stats.bestFloor || 0)));
+          el.homePlanetsSub.textContent = `${activeP.code} · ${String(bestCleared).padStart(2, "0")}/${activeP.totalSectors}`;
+        }
+
         const todayKey = getTodayKey();
         const dailyRec = save.daily[todayKey];
         el.homeDailyDate.textContent = `${getTodayDisplay()} · 7×7`;
@@ -6344,6 +6887,64 @@
         if (game.puzzle && appState.activeScreen === "game") {
           updateClueStates();
         }
+      }
+
+      function renderPlanetsSheet() {
+        if (!el.planetsList) return;
+        el.planetsList.innerHTML = "";
+        const savedRun = loadActiveRun();
+
+        PLANETS.forEach(planet => {
+          const card = document.createElement("div");
+          card.className = `planet-card${planet.locked ? " is-locked" : ""}`;
+          const pRec = (save.planets && save.planets[planet.id]) || { clearedSectors: 0, rescued: false };
+          const cleared = planet.locked ? 0 : Math.min(planet.totalSectors, Math.max(pRec.clearedSectors || 0, Math.min(planet.totalSectors, save.stats.bestFloor || 0)));
+          const pct = Math.round((cleared / planet.totalSectors) * 100);
+          const hasActiveRun = !planet.locked && Boolean(savedRun);
+
+          const lockSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+
+          card.innerHTML = `
+            <div class="planet-card-top">
+              <div class="planet-icon-box" style="background:${planet.iconBg}; color:${planet.accent};">${planet.icon}</div>
+              <div class="planet-meta">
+                <div class="planet-code-row">
+                  <span class="planet-code" style="color:${planet.accent};">${planet.code}</span>
+                  ${pRec.rescued ? `<span class="card-badge" style="position:static;">✓ ${t("planetRescued")}</span>` : ""}
+                </div>
+                <span class="planet-name">${t(planet.nameKey)}</span>
+                <span class="planet-theme-lbl">${t(planet.themeKey)}</span>
+              </div>
+              ${planet.locked ? `<span class="planet-lock-pill">${lockSvg} ${t("planetComingSoon")}</span>` : ""}
+            </div>
+            ${planet.locked ? "" : `
+              <div>
+                <div class="planet-progress-row">
+                  <span>${t("sectorOfTotal", { n: String(cleared).padStart(2, "0"), t: planet.totalSectors })}</span>
+                  <span style="color:var(--accent);">${pct}%</span>
+                </div>
+                <div class="planet-track">
+                  <div class="planet-track-fill" style="width:${pct}%;"></div>
+                </div>
+              </div>
+              <button type="button" class="planet-deploy-btn">${hasActiveRun ? t("planetResume") : t("planetDeploy")}</button>
+            `}
+          `;
+
+          if (!planet.locked) {
+            const btn = card.querySelector(".planet-deploy-btn");
+            btn.addEventListener("click", () => {
+              Sound.unlock();
+              Sound.uiTap();
+              el.planetsOverlay.classList.remove("visible");
+              const activeSaved = loadActiveRun();
+              if (activeSaved) resumeSavedRun(activeSaved);
+              else startRoguelikeRun(planet.id);
+            });
+          }
+
+          el.planetsList.appendChild(card);
+        });
       }
 
       function renderUpgradesSheet() {
@@ -6680,74 +7281,62 @@
       }
 
       /* =========================================================
-         REAL-TIME BALATRO SWIRL / PLASMA CANVAS BACKGROUND (1/4 RES)
+         PLANET ENVIRONMENT 2D CANVAS (AQUA-01 Rain/Waterfall + Rising Bubbles)
          ========================================================= */
       const BgSwirl = (() => {
         const canvas = el.bgSwirlCanvas;
-        const ctx = canvas ? canvas.getContext("2d", { alpha: false }) : null;
-        let cw = 96, ch = 160;
-        let img = null;
-        let buf = null;
+        const ctx = canvas ? canvas.getContext("2d") : null;
+        let vw = 390, vh = 844;
         let rafId = null;
-        let t = Math.random() * 10;
-
-        // 4 Zone Palettes (Dark & Soft Light): [baseRGB, primarySwirlRGB, secondarySwirlRGB]
-        const ZONES_DARK = {
-          surface: [[5, 10, 22], [14, 72, 118], [46, 36, 118]],
-          core:    [[14, 7, 14], [126, 46, 22], [108, 22, 54]],
-          deep:    [[10, 6, 22], [88, 30, 128], [134, 24, 88]],
-          endless: [[5, 14, 18], [12, 96, 82],  [18, 66, 112]]
-        };
-
-        const ZONES_LIGHT = {
-          surface: [[234, 230, 223], [147, 197, 253], [165, 180, 252]],
-          core:    [[237, 231, 222], [253, 186, 116], [253, 164, 175]],
-          deep:    [[234, 229, 236], [196, 181, 253], [240, 171, 252]],
-          endless: [[230, 236, 232], [110, 231, 183], [103, 232, 249]]
-        };
-
-        let activeZoneKey = "surface";
+        let activeDepth = "surface";
         let lightMode = false;
-        let target = ZONES_DARK.surface;
-        const cur = [
-          [...ZONES_DARK.surface[0]],
-          [...ZONES_DARK.surface[1]],
-          [...ZONES_DARK.surface[2]]
-        ];
+        let frameTick = 0;
 
-        function syncTargetPalette(instant = false) {
-          const bank = lightMode ? ZONES_LIGHT : ZONES_DARK;
-          target = bank[activeZoneKey] || bank.surface;
-          if (instant) {
-            for (let k = 0; k < 3; k++) {
-              cur[k][0] = target[k][0];
-              cur[k][1] = target[k][1];
-              cur[k][2] = target[k][2];
-            }
+        // Lightweight particle pools (zero per-frame allocations)
+        const drops = [];
+        const bubbles = [];
+        const DROP_COUNT = 28;
+        const BUBBLE_COUNT = 22;
+
+        function seedParticles() {
+          drops.length = 0;
+          bubbles.length = 0;
+          for (let i = 0; i < DROP_COUNT; i++) {
+            drops.push({
+              x: Math.random() * vw,
+              y: Math.random() * vh,
+              len: 18 + Math.random() * 34,
+              vy: 0.55 + Math.random() * 0.95,
+              alpha: 0.35 + Math.random() * 0.65
+            });
+          }
+          for (let i = 0; i < BUBBLE_COUNT; i++) {
+            bubbles.push({
+              x: Math.random() * vw,
+              y: Math.random() * vh,
+              r: 1.5 + Math.random() * 3.2,
+              vy: 0.22 + Math.random() * 0.45,
+              phase: Math.random() * Math.PI * 2,
+              sway: 0.18 + Math.random() * 0.35
+            });
           }
         }
 
         function resize() {
           if (!canvas || !ctx) return;
-          const vw = window.innerWidth || 390;
-          const vh = window.innerHeight || 844;
-          // 1/4 resolution capped for guaranteed 60fps across all mobile devices
-          cw = Math.max(68, Math.min(128, Math.round(vw / 4)));
-          ch = Math.max(110, Math.min(210, Math.round(vh / 4)));
-          canvas.width = cw;
-          canvas.height = ch;
-          img = ctx.createImageData(cw, ch);
-          buf = img.data;
+          vw = Math.max(240, window.innerWidth || 390);
+          vh = Math.max(400, window.innerHeight || 844);
+          canvas.width = vw;
+          canvas.height = vh;
+          if (!drops.length) seedParticles();
         }
 
         function setFloor(floor) {
-          activeZoneKey = getRegionForFloor(floor);
-          syncTargetPalette(false);
+          activeDepth = getRegionForFloor(floor);
         }
 
-        function setLightMode(isLight, instant = false) {
+        function setLightMode(isLight) {
           lightMode = Boolean(isLight);
-          syncTargetPalette(instant);
         }
 
         function drawFrame() {
@@ -6755,67 +7344,56 @@
             rafId = null;
             return;
           }
-          // ~70% slower calm, meditative swirl speed
-          t += 0.0042;
+          frameTick += 0.016;
+          const planet = getActivePlanet();
+          const bank = lightMode ? planet.paletteLight : planet.paletteDark;
+          const pal = (bank && bank[activeDepth]) || planet.paletteDark.surface;
 
-          // Smoothly blend palette toward active depth zone & light/dark mode
-          for (let k = 0; k < 3; k++) {
-            cur[k][0] += (target[k][0] - cur[k][0]) * 0.045;
-            cur[k][1] += (target[k][1] - cur[k][1]) * 0.045;
-            cur[k][2] += (target[k][2] - cur[k][2]) * 0.045;
-          }
+          // Smooth vertical oceanic depth gradient
+          const grad = ctx.createLinearGradient(0, 0, 0, vh);
+          grad.addColorStop(0, pal.bgTop);
+          grad.addColorStop(1, pal.bgBot);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, vw, vh);
 
-          const c0r = cur[0][0], c0g = cur[0][1], c0b = cur[0][2];
-          const c1r = cur[1][0], c1g = cur[1][1], c1b = cur[1][2];
-          const c2r = cur[2][0], c2g = cur[2][1], c2b = cur[2][2];
-
-          const invW = 2 / cw;
-          const invH = 2 / ch;
-          const aspect = cw / ch;
-          const sinT = Math.sin(t * 0.65);
-          const cosT = Math.cos(t * 0.55);
-
-          let idx = 0;
-          for (let y = 0; y < ch; y++) {
-            const ny = y * invH - 1;
-            for (let x = 0; x < cw; x++) {
-              const nx = (x * invW - 1) * aspect;
-              const dist = Math.sqrt(nx * nx + ny * ny);
-              // Gentle polar Balatro vortex twist
-              const swirl = dist * 2.1 - t * 0.42;
-              const cs = Math.cos(swirl);
-              const sn = Math.sin(swirl);
-              const sx = nx * cs - ny * sn;
-              const sy = nx * sn + ny * cs;
-
-              // Layered domain-warped trigonometric plasma waves
-              const w1 = Math.sin(sx * 2.6 + Math.cos(sy * 2.3 + t * 0.8) + sinT);
-              const w2 = Math.cos(sy * 2.8 - Math.sin(sx * 2.2 - t * 0.65) + cosT);
-              const band = Math.sin((w1 + w2) * 1.3 + dist * 1.9);
-
-              // Softened low-contrast blend for effortless readability
-              const m1 = Math.max(0, Math.min(1, 0.5 + 0.5 * band));
-              const m2 = Math.max(0, Math.min(1, 0.5 + 0.5 * Math.sin(w1 * 1.7 - w2 * 1.2 + t * 0.35)));
-              const vig = lightMode ? Math.max(0.88, 1.02 - dist * 0.08) : Math.max(0.46, 1.02 - dist * 0.32);
-
-              const r = (c0r + (c1r - c0r) * m1 * 0.62 + (c2r - c0r) * m2 * 0.38) * vig;
-              const g = (c0g + (c1g - c0g) * m1 * 0.62 + (c2g - c0g) * m2 * 0.38) * vig;
-              const b = (c0b + (c1b - c0b) * m1 * 0.62 + (c2b - c0b) * m2 * 0.38) * vig;
-
-              buf[idx++] = r > 255 ? 255 : r;
-              buf[idx++] = g > 255 ? 255 : g;
-              buf[idx++] = b > 255 ? 255 : b;
-              buf[idx++] = 255;
+          // Thin slow-falling waterfall / rain streaks
+          ctx.strokeStyle = pal.rain;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          for (let i = 0; i < drops.length; i++) {
+            const d = drops[i];
+            d.y += d.vy;
+            if (d.y - d.len > vh) {
+              d.y = -d.len - Math.random() * 40;
+              d.x = Math.random() * vw;
             }
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x, d.y + d.len);
+          }
+          ctx.stroke();
+
+          // Slowly rising tiny ocean air bubbles
+          ctx.strokeStyle = pal.bubble;
+          ctx.lineWidth = 1;
+          for (let i = 0; i < bubbles.length; i++) {
+            const b = bubbles[i];
+            b.y -= b.vy;
+            const bx = b.x + Math.sin(frameTick * 1.1 + b.phase) * 8 * b.sway;
+            if (b.y + b.r < -10) {
+              b.y = vh + b.r + Math.random() * 30;
+              b.x = Math.random() * vw;
+            }
+            ctx.beginPath();
+            ctx.arc(bx, b.y, b.r, 0, Math.PI * 2);
+            ctx.stroke();
           }
 
-          ctx.putImageData(img, 0, 0);
           rafId = requestAnimationFrame(drawFrame);
         }
 
         function start() {
           if (!canvas || !ctx) return;
-          if (!img) resize();
+          if (!drops.length) resize();
           if (rafId === null) rafId = requestAnimationFrame(drawFrame);
         }
 
@@ -6834,10 +7412,10 @@
         const MAX_LIVE = 54;
 
         function getZoneSparkColors() {
-          const region = getRegionForFloor((game.run && game.run.floor) ? game.run.floor : 1);
-          if (region === "surface") return ["#22d3ee", "#67e8f9", "#38bdf8", "#e0f2fe"];
-          if (region === "core") return ["#fb923c", "#fbbf24", "#f97316", "#fef08a"];
-          if (region === "deep") return ["#c084fc", "#e879f9", "#f472b6", "#f5d0fe"];
+          const depthTier = getRegionForFloor((game.run && game.run.floor) ? game.run.floor : 1);
+          if (depthTier === "surface") return ["#22d3ee", "#67e8f9", "#38bdf8", "#e0f2fe"];
+          if (depthTier === "mid") return ["#0ea5e9", "#38bdf8", "#7dd3fc", "#bae6fd"];
+          if (depthTier === "core") return ["#38bdf8", "#60a5fa", "#818cf8", "#e0f2fe"];
           return ["#34d399", "#2dd4bf", "#6ee7b7", "#fef08a"];
         }
 
@@ -7945,6 +8523,14 @@
         el.rewardOverlay.classList.add("visible");
       }
 
+      function showDisarmedStamp() {
+        if (!el.disarmedStamp) return;
+        el.disarmedStamp.textContent = t("disarmedStamp");
+        el.disarmedStamp.classList.remove("active");
+        void el.disarmedStamp.offsetWidth;
+        el.disarmedStamp.classList.add("active");
+      }
+
       function finishGame(won) {
         cancelDrag();
         game.status = won ? "won" : "lost";
@@ -7972,6 +8558,16 @@
           if (game.run.floor > (save.stats.bestFloor || 0)) {
             save.stats.bestFloor = game.run.floor;
           }
+
+          const activePlanet = getActivePlanet();
+          if (!save.planets) save.planets = {};
+          const prevPlanetRec = save.planets[activePlanet.id] || { clearedSectors: 0, rescued: false };
+          const nextCleared = Math.min(activePlanet.totalSectors, Math.max(prevPlanetRec.clearedSectors || 0, game.run.floor));
+          const justRescued = game.run.floor === activePlanet.totalSectors;
+          save.planets[activePlanet.id] = {
+            clearedSectors: nextCleared,
+            rescued: Boolean(prevPlanetRec.rescued || justRescued)
+          };
 
           if (game.kind === "daily") {
             const prev = save.daily[game.dailyKey];
@@ -8009,13 +8605,39 @@
             }
           }
           updateHUD();
+          updatePlanetProgressBar();
           updateClueStates();
           Sound.win();
           playFloorClearSweep(N);
+          showDisarmedStamp();
+
+          const activePlanet = getActivePlanet();
+          if (game.kind === "roguelike" && game.run.floor === activePlanet.totalSectors) {
+            // Sector 30 Finale: Planet Rescued Victory Screen!
+            game.run.pendingPlanetVictory = true;
+            saveActiveRun();
+
+            el.endStarsRow.style.display = "none";
+            el.endRecordPill.style.display = "none";
+            el.endBadge.className = "modal-badge win";
+            el.endBadge.innerHTML = ICONS.trophy;
+            el.endTitle.textContent = t("planetSavedTitle");
+            el.endDesc.textContent = t("planetSavedDesc", { code: activePlanet.code, t: activePlanet.totalSectors, g: game.run.gold });
+            el.statTime.textContent = formatTime(game.seconds);
+            el.statLives.textContent = `${activePlanet.totalSectors}/${activePlanet.totalSectors}`;
+            el.statMines.textContent = `${save.gold || 0}G`;
+            el.btnEndPrimary.textContent = t("planetSavedContinue");
+            el.resultBannerText.textContent = `${activePlanet.code} · ${t("planetSavedTitle")}`;
+            el.btnBannerAction.textContent = t("planetSavedContinue");
+
+            const sweepTotalMs = Math.max(700, (N * 2 - 2) * 25 + 320);
+            setTimeout(() => el.endOverlay.classList.add("visible"), sweepTotalMs);
+            return;
+          }
 
           el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold || 0 });
           el.btnBannerAction.textContent = t("pickCard");
-          const sweepTotalMs = Math.max(450, (N * 2 - 2) * 25 + 180);
+          const sweepTotalMs = Math.max(660, (N * 2 - 2) * 25 + 280);
           setTimeout(() => showRewardDraftModal(), sweepTotalMs);
           return;
         }
@@ -8423,10 +9045,11 @@
         if (game.status === "playing") saveActiveRun();
       }
 
-      function startRoguelikeRun() {
+      function startRoguelikeRun(planetId = "aqua_01") {
         clearActiveRun();
         game.kind = "roguelike";
         resetRoguelikeRun();
+        game.run.planetId = planetId;
         const cfg = getFloorConfig(1);
         const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg.densityBias);
         initGameSession(puzzle, "", "", true);
@@ -8464,6 +9087,11 @@
       function handleEndPrimaryAction() {
         el.endOverlay.classList.remove("visible");
         if (game.status === "won") {
+          if (game.run.pendingPlanetVictory) {
+            game.run.pendingPlanetVictory = false;
+            showRewardDraftModal();
+            return;
+          }
           el.rewardOverlay.classList.add("visible");
           return;
         }
@@ -8562,6 +9190,22 @@
           Sound.uiTap();
           launchEndlessGame(Number(chip.dataset.endless), false);
         });
+      });
+
+      el.btnHomePlanets.addEventListener("click", () => {
+        Sound.unlock();
+        Sound.uiTap();
+        renderPlanetsSheet();
+        el.planetsOverlay.classList.add("visible");
+      });
+
+      el.btnClosePlanets.addEventListener("click", () => {
+        Sound.uiTap();
+        el.planetsOverlay.classList.remove("visible");
+      });
+
+      el.planetsOverlay.addEventListener("click", (e) => {
+        if (e.target === el.planetsOverlay) el.planetsOverlay.classList.remove("visible");
       });
 
       el.btnHomeUpgrades.addEventListener("click", () => {
@@ -9015,6 +9659,7 @@
           el.btnThemeToggle.textContent = isLight ? "☀️" : "🌙";
         }
         BgSwirl.setLightMode(isLight, instantCanvas);
+        if (game.puzzle) updateZoneAccent(game.run.floor);
       }
 
       if (el.btnThemeToggle) {
