@@ -336,6 +336,26 @@
       border: 1.5px solid var(--bg-app);
     }
 
+    .icon-badge.buy-hint {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b0f17;
+      font-size: 9px;
+      padding: 0 4px;
+    }
+
+    .shake-btn {
+      will-change: transform;
+      animation: btnDenyShake 0.32s ease;
+    }
+
+    @keyframes btnDenyShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-5px, 0, 0); }
+      45% { transform: translate3d(5px, 0, 0); }
+      70% { transform: translate3d(-3px, 0, 0); }
+      88% { transform: translate3d(2px, 0, 0); }
+    }
+
     /* =========================================================
        HOME SCREEN (MAIN MENU)
        ========================================================= */
@@ -646,11 +666,11 @@
       background: var(--accent-soft);
     }
 
-    /* Home Bottom Nav */
+    /* Home Bottom Nav (4-column with Upgrades) */
     .home-footer {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
       flex-shrink: 0;
     }
 
@@ -658,9 +678,9 @@
       background: var(--bg-panel);
       border: 1px solid var(--bg-panel-border);
       border-radius: 14px;
-      padding: 10px 6px;
+      padding: 10px 4px;
       color: var(--text-muted);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
@@ -668,6 +688,12 @@
       gap: 5px;
       cursor: pointer;
       transition: transform 0.08s ease, color 0.14s ease, background 0.14s ease;
+    }
+
+    .nav-pill-btn.highlight-gold {
+      color: var(--gold);
+      border-color: rgba(251, 191, 36, 0.32);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.08) 0%, var(--bg-panel) 100%);
     }
 
     .nav-pill-btn:active {
@@ -888,11 +914,11 @@
       display: none;
     }
 
-    /* Roguelike Top Strip: Kat, Kalkan, Altın */
+    /* Roguelike Top Strip: Floor, Shield, Gold, Checkpoint */
     .rogue-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: 0.95fr 0.65fr 1fr 1.15fr;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -900,16 +926,131 @@
       background: var(--bg-panel);
       border: 1px solid var(--bg-panel-border);
       border-radius: 12px;
-      padding: 6px 8px;
+      padding: 6px 6px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       min-height: 36px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      transition: border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+      color: var(--text-main);
+      transition: border-color 0.16s ease, transform 0.14s ease, opacity 0.16s ease;
+    }
+
+    .rogue-pill.cp-btn {
+      cursor: pointer;
+      border-color: rgba(251, 191, 36, 0.35);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.1) 0%, var(--bg-panel) 100%);
+      font-family: inherit;
+    }
+
+    .rogue-pill.cp-btn:active {
+      transform: scale3d(0.95, 0.95, 1);
+    }
+
+    .rogue-pill.cp-btn.cp-saved {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      cursor: default;
+    }
+
+    .rogue-pill.cp-btn.cp-used {
+      opacity: 0.45;
+      border-color: var(--bg-panel-border);
+      background: var(--bg-panel);
+      color: var(--text-dim);
+      cursor: default;
+    }
+
+    /* Meta Upgrades Sheet Cards */
+    .upgrade-card {
+      background: rgba(10, 15, 26, 0.68);
+      border: 1px solid var(--bg-panel-border);
+      border-radius: 15px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .upgrade-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .upgrade-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .upgrade-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .upgrade-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .upgrade-lvl {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .upgrade-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .upgrade-buy-btn {
+      min-width: 74px;
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(180, 83, 9, 0.24));
+      color: #fde047;
+      font-size: 12px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .upgrade-buy-btn:active { transform: scale3d(0.94, 0.94, 1); }
+
+    .upgrade-buy-btn.cant-afford {
+      opacity: 0.48;
+      border-color: rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.5);
+      color: var(--text-muted);
+    }
+
+    .upgrade-buy-btn.is-max {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      cursor: default;
     }
 
     .rogue-pill.has-shield {
@@ -2241,6 +2382,10 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           <span id="homeTotalStars">0 / 90</span>
         </div>
+        <div class="pill-stat" id="homeGoldPill" title="Gold">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="none" stroke="#92400e" stroke-width="1.8"/></svg>
+          <span id="homeGoldVal">0</span>
+        </div>
         <div class="pill-stat" id="homeStreakPill" title="Win Streak">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="#f97316"><path d="M12 2c.5 4-2 6-2 9a4 4 0 0 0 8 0c0-2-1-4-2-5 0 2-1.2 3-2 3 1-3 0-5.5-2-7zM6 13a6 6 0 1 0 12 0c0-3-2-5.5-3-7 .5 2.5-.5 4-1.5 4.5C13 7 11 4.5 10.5 2 8 5.5 6 8.5 6 13z"/></svg>
           <span id="homeStreakVal">0 Streak</span>
@@ -2342,6 +2487,13 @@
       </div>
 
       <nav class="home-footer" aria-label="Bottom Navigation">
+        <button class="nav-pill-btn highlight-gold" id="btnHomeUpgrades">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19V5"/>
+            <polyline points="5 12 12 5 19 12"/>
+          </svg>
+          <span data-i18n="navUpgrades">Upgrades</span>
+        </button>
         <button class="nav-pill-btn" id="btnHomeStats">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10"/>
@@ -2516,6 +2668,14 @@
           <span id="goldDisplay">0</span>
           <span class="gold-mult-tag" id="goldMultTag" style="display:none;">×1.5</span>
         </div>
+        <button type="button" class="rogue-pill cp-btn" id="btnCheckpoint" title="Checkpoint">
+          <span class="hud-icon" style="color: currentColor;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+          </span>
+          <span id="checkpointLabel">CP 45G</span>
+        </button>
       </section>
 
       <div class="game-toast" id="gameToast"></div>
@@ -2724,6 +2884,28 @@
     </div>
 
     <!-- =========================================================
+         OVERLAY 2B: PERMANENT UPGRADES SHEET (META-PROGRESSION)
+         ========================================================= -->
+    <div class="overlay sheet-mode" id="upgradesOverlay" aria-modal="true" role="dialog">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <h2 class="sheet-title" data-i18n="upgradesTitle">Upgrades</h2>
+            <span class="pill-stat" style="padding: 4px 10px; border-color: rgba(251, 191, 36, 0.35); color: #fde047;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#fbbf24"><circle cx="12" cy="12" r="9"/></svg>
+              <span id="upgradesGoldVal">0</span>
+            </span>
+          </div>
+          <button class="icon-btn" id="btnCloseUpgrades" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="sheet-body" id="upgradesList"></div>
+      </div>
+    </div>
+
+    <!-- =========================================================
          OVERLAY 3: PAUSE MODAL
          ========================================================= -->
     <div class="overlay" id="pauseOverlay" aria-modal="true" role="dialog">
@@ -2738,6 +2920,7 @@
         <p class="modal-desc" id="pauseSubDesc">Timer paused. Ready when you are.</p>
         <div class="stack-btns">
           <button class="primary-btn" id="btnResume" data-i18n="btnResume">Resume</button>
+          <button class="secondary-btn" id="btnPauseCheckpoint" style="border-color: rgba(251, 191, 36, 0.45); color: #fde047;">Checkpoint (45G)</button>
           <button class="secondary-btn" id="btnPauseRestart" data-i18n="btnPauseRestart">New Game (Floor 1)</button>
           <div class="btn-row" style="margin-top: 0;">
             <button class="secondary-btn" id="btnPauseLevels" data-i18n="btnPauseLevels">Levels</button>
@@ -2855,9 +3038,38 @@
           badgeNew: "NEW",
           endlessMode: "Free Play",
           endlessSub: "Infinite solvable",
+          navUpgrades: "Upgrades",
           navStats: "Stats",
           navHelp: "How to Play",
           navSettings: "Settings",
+          upgradesTitle: "Permanent Upgrades",
+          upgMaxHpTitle: "Max Life",
+          upgMaxHpDesc: "+1 Max HP at the start of every run.",
+          upgShieldTitle: "Starting Shield",
+          upgShieldDesc: "+1 Shield at the start of every run.",
+          upgHintTitle: "Starting Hint",
+          upgHintDesc: "+1 Free Hint on every floor.",
+          upgGoldTitle: "Gold Multiplier",
+          upgGoldDesc: "+20% permanent Gold bonus from combos.",
+          upgMaxed: "MAX",
+          upgLevel: "Lv {cur}/{max}",
+          toastUpgBought: "{name} upgraded!",
+          toastNotEnoughGold: "Not enough Gold! ({cost}G needed)",
+          cpShort: "CP {cost}G",
+          cpSavedShort: "CP F{f}",
+          cpUsedShort: "CP Used",
+          cpBtnBuy: "Buy Checkpoint · Floor {f} ({cost}G)",
+          cpBtnSaved: "Checkpoint Active · Floor {f}",
+          cpBtnUsed: "Checkpoint Used This Run",
+          toastCpSaved: "Checkpoint saved at Floor {f}! (-{cost}G)",
+          toastCpAlready: "Checkpoint already set at Floor {f}",
+          toastCpUsed: "Checkpoint already used in this run",
+          cpRespawnTitle: "Checkpoint Saved You!",
+          cpRespawnDesc: "You fell on Floor {died}, but your Checkpoint returns you to Floor {cp} (1-time use).",
+          cpRespawnBtn: "Respawn at Floor {cp}",
+          cpRespawnBanner: "Checkpoint · Respawn Floor {cp}",
+          toastHintBought: "Hint bought (-{cost}G) · {msg}",
+          toastHintNoGold: "Not enough Gold for Hint! ({cost}G)",
           levelSelectTitle: "Level Select",
           ch0Name: "Novice",
           ch0BannerTitle: "Chapter I · Novice (6×6)",
@@ -2994,9 +3206,38 @@
           badgeNew: "YENİ",
           endlessMode: "Serbest Mod",
           endlessSub: "Sonsuz çözülebilir",
+          navUpgrades: "Yükselt",
           navStats: "İstatistik",
           navHelp: "Nasıl Oynanır",
           navSettings: "Ayarlar",
+          upgradesTitle: "Kalıcı Yükseltmeler",
+          upgMaxHpTitle: "Max Can",
+          upgMaxHpDesc: "Her koşuya +1 Max Can ile başlarsın.",
+          upgShieldTitle: "Başlangıç Kalkanı",
+          upgShieldDesc: "Her koşuya +1 Kalkan ile başlarsın.",
+          upgHintTitle: "Başlangıç İpucu",
+          upgHintDesc: "Her katta +1 ücretsiz İpucu hakkı verir.",
+          upgGoldTitle: "Altın Çarpanı",
+          upgGoldDesc: "Kombolardan kazanılan altını kalıcı +%20 artırır.",
+          upgMaxed: "MAX",
+          upgLevel: "Sv {cur}/{max}",
+          toastUpgBought: "{name} yükseltildi!",
+          toastNotEnoughGold: "Yetersiz altın! ({cost} Altın gerekli)",
+          cpShort: "CP {cost}G",
+          cpSavedShort: "CP K{f}",
+          cpUsedShort: "CP Bitti",
+          cpBtnBuy: "Checkpoint Al · Kat {f} ({cost}G)",
+          cpBtnSaved: "Checkpoint Aktif · Kat {f}",
+          cpBtnUsed: "Bu Koşuda Checkpoint Kullanıldı",
+          toastCpSaved: "Kat {f} Checkpoint kaydedildi! (-{cost}G)",
+          toastCpAlready: "Checkpoint zaten Kat {f}'de aktif",
+          toastCpUsed: "Bu koşudaki checkpoint hakkın kullanıldı",
+          cpRespawnTitle: "Checkpoint Seni Kurtardı!",
+          cpRespawnDesc: "Kat {died}'de düştün ama Checkpoint ile Kat {cp}'den devam edebilirsin (tek kullanımlık).",
+          cpRespawnBtn: "Kat {cp}'de Yeniden Doğ",
+          cpRespawnBanner: "Checkpoint · Kat {cp}'den Devam",
+          toastHintBought: "İpucu alındı (-{cost}G) · {msg}",
+          toastHintNoGold: "İpucu için yetersiz altın! ({cost} Altın)",
           levelSelectTitle: "Bölüm Seçimi",
           ch0Name: "Başlangıç",
           ch0BannerTitle: "Bölüm I · Başlangıç (6×6)",
@@ -3192,6 +3433,54 @@
       const TOTAL_CAMPAIGN_LEVELS = 30;
       const MAX_LIVES = 3;
       const HINTS_PER_GAME = 2;
+      const HINT_GOLD_COST = 25;
+
+      const META_UPGRADES = [
+        {
+          id: "maxHp",
+          maxLevel: 3,
+          costs: [80, 160, 300],
+          titleKey: "upgMaxHpTitle",
+          descKey: "upgMaxHpDesc",
+          color: "#fb7185",
+          bg: "rgba(244, 63, 94, 0.16)",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+        },
+        {
+          id: "startShield",
+          maxLevel: 3,
+          costs: [70, 150, 280],
+          titleKey: "upgShieldTitle",
+          descKey: "upgShieldDesc",
+          color: "#38bdf8",
+          bg: "rgba(56, 189, 248, 0.16)",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>`
+        },
+        {
+          id: "startHint",
+          maxLevel: 3,
+          costs: [60, 130, 240],
+          titleKey: "upgHintTitle",
+          descKey: "upgHintDesc",
+          color: "#c084fc",
+          bg: "rgba(192, 132, 252, 0.16)",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>`
+        },
+        {
+          id: "goldBonus",
+          maxLevel: 5,
+          costs: [75, 140, 230, 350, 500],
+          titleKey: "upgGoldTitle",
+          descKey: "upgGoldDesc",
+          color: "#fbbf24",
+          bg: "rgba(251, 191, 36, 0.16)",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="none" stroke="#92400e" stroke-width="1.8"/></svg>`
+        }
+      ];
+
+      function getCheckpointCost(floor) {
+        return 30 + floor * 15;
+      }
 
       const ROGUELIKE_CARDS = [
         {
@@ -3339,7 +3628,11 @@
           bg: "rgba(250, 204, 21, 0.18)",
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/></svg>`,
           meta: () => "+100 Altın",
-          apply: (r) => { r.gold += 100; }
+          apply: (r) => {
+            save.gold = (save.gold || 0) + 100;
+            r.gold += 100;
+            persistSave();
+          }
         },
         {
           id: "trap_disarmer",
@@ -3373,6 +3666,13 @@
 
       function defaultSave() {
         return {
+          gold: 0,
+          upgrades: {
+            maxHp: 0,
+            startShield: 0,
+            startHint: 0,
+            goldBonus: 0
+          },
           settings: {
             lang: "en",
             sound: true,
@@ -3411,6 +3711,8 @@
           if (storedLang === "en" || storedLang === "tr") mergedSettings.lang = storedLang;
           else if (mergedSettings.lang !== "en" && mergedSettings.lang !== "tr") mergedSettings.lang = "en";
           return {
+            gold: typeof parsed.gold === "number" && parsed.gold >= 0 ? Math.floor(parsed.gold) : 0,
+            upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
             settings: mergedSettings,
             campaign: parsed.campaign || {},
             daily: parsed.daily || {},
@@ -4234,7 +4536,10 @@
           pendingDetector: 0,
           pendingObserver: 0,
           pendingScanner: false,
-          lastDraftIds: []
+          lastDraftIds: [],
+          checkpointFloor: null,
+          checkpointUsed: false,
+          pendingCheckpointRespawn: false
         }
       };
 
@@ -4253,6 +4558,7 @@
         screenGame: document.getElementById("screenGame"),
         // Home
         homeTotalStars: document.getElementById("homeTotalStars"),
+        homeGoldVal: document.getElementById("homeGoldVal"),
         homeStreakVal: document.getElementById("homeStreakVal"),
         homeProgressLabel: document.getElementById("homeProgressLabel"),
         homeProgressBar: document.getElementById("homeProgressBar"),
@@ -4265,6 +4571,7 @@
         btnHomeNewRun: document.getElementById("btnHomeNewRun"),
         btnOpenLevels: document.getElementById("btnOpenLevels"),
         btnOpenDaily: document.getElementById("btnOpenDaily"),
+        btnHomeUpgrades: document.getElementById("btnHomeUpgrades"),
         btnHomeStats: document.getElementById("btnHomeStats"),
         btnHomeHelp: document.getElementById("btnHomeHelp"),
         btnHomeSettings: document.getElementById("btnHomeSettings"),
@@ -4299,6 +4606,8 @@
         goldPill: document.getElementById("goldPill"),
         goldDisplay: document.getElementById("goldDisplay"),
         goldMultTag: document.getElementById("goldMultTag"),
+        btnCheckpoint: document.getElementById("btnCheckpoint"),
+        checkpointLabel: document.getElementById("checkpointLabel"),
         gameToast: document.getElementById("gameToast"),
         boardStage: document.getElementById("boardStage"),
         boardFrame: document.getElementById("boardFrame"),
@@ -4332,10 +4641,16 @@
         stBest7: document.getElementById("stBest7"),
         stBest8: document.getElementById("stBest8"),
         stDailyWon: document.getElementById("stDailyWon"),
+        // Upgrades
+        upgradesOverlay: document.getElementById("upgradesOverlay"),
+        btnCloseUpgrades: document.getElementById("btnCloseUpgrades"),
+        upgradesGoldVal: document.getElementById("upgradesGoldVal"),
+        upgradesList: document.getElementById("upgradesList"),
         // Pause
         pauseOverlay: document.getElementById("pauseOverlay"),
         pauseSubDesc: document.getElementById("pauseSubDesc"),
         btnResume: document.getElementById("btnResume"),
+        btnPauseCheckpoint: document.getElementById("btnPauseCheckpoint"),
         btnPauseRestart: document.getElementById("btnPauseRestart"),
         btnPauseLevels: document.getElementById("btnPauseLevels"),
         btnPauseHome: document.getElementById("btnPauseHome"),
@@ -4440,10 +4755,12 @@
       }
 
       function saveActiveRun() {
-        if (!game.puzzle || game.status === "lost" || game.lives <= 0) return;
+        const hasPendingCp = Boolean(game.run && game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null);
+        if (!game.puzzle) return;
+        if (!hasPendingCp && (game.status === "lost" || game.lives <= 0)) return;
         try {
           const payload = {
-            v: 1,
+            v: 2,
             kind: game.kind,
             campaignLevel: game.campaignLevel,
             dailyKey: game.dailyKey,
@@ -4471,6 +4788,8 @@
             explodedCount: game.explodedCount,
             combo: game.combo || 0,
             pendingDraftCardIds: game.pendingDraftCardIds || null,
+            checkpointFloor: game.run.checkpointFloor,
+            checkpointUsed: Boolean(game.run.checkpointUsed),
             run: { ...game.run }
           };
           localStorage.setItem(RUN_SAVE_KEY, JSON.stringify(payload));
@@ -4483,7 +4802,8 @@
           if (!raw) return null;
           const data = JSON.parse(raw);
           if (!data || !data.puzzle || !Array.isArray(data.puzzle.grid) || !Array.isArray(data.cells)) return null;
-          if (typeof data.lives !== "number" || data.lives <= 0) return null;
+          const hasPendingCp = Boolean(data.run && data.run.pendingCheckpointRespawn && data.run.checkpointFloor !== null);
+          if (!hasPendingCp && (typeof data.lives !== "number" || data.lives <= 0)) return null;
           const N = data.puzzle.N;
           if (!N || data.puzzle.grid.length !== N || data.cells.length !== N) return null;
           return data;
@@ -4507,10 +4827,10 @@
         game.size = N;
         game.puzzle = puzzle;
         game.mode = saved.mode === "flag" ? "flag" : "dig";
-        game.maxLives = Math.max(MAX_LIVES, saved.maxLives || MAX_LIVES);
-        game.lives = Math.max(1, Math.min(game.maxLives, saved.lives));
-        game.hintsLeft = typeof saved.hintsLeft === "number" ? saved.hintsLeft : HINTS_PER_GAME;
-        game.status = saved.status === "won" ? "won" : "playing";
+        game.maxLives = Math.max(MAX_LIVES + (save.upgrades.maxHp || 0), saved.maxLives || MAX_LIVES);
+        game.lives = Math.max(0, Math.min(game.maxLives, saved.lives));
+        game.hintsLeft = typeof saved.hintsLeft === "number" ? saved.hintsLeft : (HINTS_PER_GAME + (save.upgrades.startHint || 0));
+        game.status = saved.status === "won" ? "won" : saved.status === "lost" ? "lost" : "playing";
         game.seconds = Math.max(0, saved.seconds || 0);
         game.timerStarted = Boolean(saved.timerStarted);
         game.cells = saved.cells.map(row => row.slice());
@@ -4540,6 +4860,9 @@
           pendingObserver: 0,
           pendingScanner: false,
           lastDraftIds: [],
+          checkpointFloor: typeof saved.checkpointFloor === "number" ? saved.checkpointFloor : null,
+          checkpointUsed: Boolean(saved.checkpointUsed),
+          pendingCheckpointRespawn: false,
           ...(saved.run || {})
         };
 
@@ -4571,8 +4894,12 @@
         updateHUD();
         updateClueStates(false);
 
+        if (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null) {
+          respawnAtCheckpoint();
+          return true;
+        }
         if (game.status === "won") {
-          el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.gold });
+          el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold });
           el.btnBannerAction.textContent = t("pickCard");
           showRewardDraftModal(game.pendingDraftCardIds);
         } else if (game.timerStarted) {
@@ -4622,6 +4949,7 @@
         renderHome();
         renderLevels();
         renderStatsSheet();
+        renderUpgradesSheet();
         resetResetBtn();
 
         if (game.puzzle) {
@@ -4639,15 +4967,23 @@
             showRewardDraftModal(game.pendingDraftCardIds);
           }
           if (game.status === "won") {
-            el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.gold });
+            el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold });
             el.btnBannerAction.textContent = t("pickCard");
           } else if (game.status === "lost") {
-            el.endTitle.textContent = t("gameOverTitle", { f: game.run.floor });
-            el.endDesc.textContent = t("gameOverDesc", { g: game.run.gold });
-            el.btnEndPrimary.textContent = t("newRunFloor1");
-            el.btnBannerAction.textContent = t("newRun");
+            if (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null) {
+              el.endTitle.textContent = t("cpRespawnTitle");
+              el.endDesc.textContent = t("cpRespawnDesc", { died: game.run.floor, cp: game.run.checkpointFloor });
+              el.btnEndPrimary.textContent = t("cpRespawnBtn", { cp: game.run.checkpointFloor });
+              el.btnBannerAction.textContent = t("cpRespawnBtn", { cp: game.run.checkpointFloor });
+              el.resultBannerText.textContent = t("cpRespawnBanner", { cp: game.run.checkpointFloor });
+            } else {
+              el.endTitle.textContent = t("gameOverTitle", { f: game.run.floor });
+              el.endDesc.textContent = t("gameOverDesc", { g: game.run.gold });
+              el.btnEndPrimary.textContent = t("newRunFloor1");
+              el.btnBannerAction.textContent = t("newRun");
+              el.resultBannerText.textContent = t("bannerGameOver", { f: game.run.floor });
+            }
             el.statLives.textContent = t("floorLabel", { n: game.run.floor });
-            el.resultBannerText.textContent = t("bannerGameOver", { f: game.run.floor });
           }
         }
       }
@@ -4660,6 +4996,7 @@
         const pct = Math.round((sum.completed / TOTAL_CAMPAIGN_LEVELS) * 100);
 
         el.homeTotalStars.textContent = `${sum.totalStars} / ${TOTAL_CAMPAIGN_LEVELS * 3}`;
+        el.homeGoldVal.textContent = String(save.gold || 0);
         el.homeStreakVal.textContent = t("streak", { n: save.stats.streak });
         el.homeProgressLabel.textContent = t("levelsCount", { done: sum.completed, total: TOTAL_CAMPAIGN_LEVELS });
         el.homeProgressBar.style.width = `${pct}%`;
@@ -4668,10 +5005,9 @@
         if (savedRun) {
           const rf = (savedRun.run && savedRun.run.floor) || 1;
           const rs = (savedRun.run && savedRun.run.shields) || 0;
-          const rg = (savedRun.run && savedRun.run.gold) || 0;
           const rm = savedRun.maxLives || MAX_LIVES;
           el.homePlayTitle.textContent = t("continueRun");
-          el.homePlaySub.textContent = t("continueRunSub", { f: rf, s: savedRun.size, l: savedRun.lives, m: rm, sh: rs, g: rg });
+          el.homePlaySub.textContent = t("continueRunSub", { f: rf, s: savedRun.size, l: savedRun.lives, m: rm, sh: rs, g: save.gold || 0 });
           el.btnHomeNewRun.style.display = "";
         } else {
           el.homePlayTitle.textContent = t("enterDungeon");
@@ -4790,6 +5126,57 @@
         }
       }
 
+      function renderUpgradesSheet() {
+        el.upgradesGoldVal.textContent = String(save.gold || 0);
+        el.upgradesList.innerHTML = "";
+
+        META_UPGRADES.forEach(upg => {
+          const lv = (save.upgrades && save.upgrades[upg.id]) || 0;
+          const isMax = lv >= upg.maxLevel;
+          const cost = isMax ? 0 : upg.costs[lv];
+          const canAfford = !isMax && (save.gold || 0) >= cost;
+
+          const card = document.createElement("div");
+          card.className = "upgrade-card";
+          card.innerHTML = `
+            <div class="upgrade-icon" style="background:${upg.bg}; color:${upg.color};">${upg.icon}</div>
+            <div class="upgrade-info">
+              <div class="upgrade-head">
+                <span class="upgrade-title">${t(upg.titleKey)}</span>
+                <span class="upgrade-lvl">${t("upgLevel", { cur: lv, max: upg.maxLevel })}</span>
+              </div>
+              <span class="upgrade-desc">${t(upg.descKey)}</span>
+            </div>
+            <button type="button" class="upgrade-buy-btn${isMax ? " is-max" : !canAfford ? " cant-afford" : ""}">
+              ${isMax ? t("upgMaxed") : `💰 ${cost}`}
+            </button>
+          `;
+
+          const buyBtn = card.querySelector(".upgrade-buy-btn");
+          buyBtn.addEventListener("click", () => {
+            if (isMax) return;
+            Sound.unlock();
+            if ((save.gold || 0) < cost) {
+              buyBtn.classList.remove("shake-btn");
+              void buyBtn.offsetWidth;
+              buyBtn.classList.add("shake-btn");
+              vibrate(30);
+              return;
+            }
+            save.gold -= cost;
+            save.upgrades[upg.id] = lv + 1;
+            persistSave();
+            Sound.cardPick();
+            vibrate(18);
+            renderUpgradesSheet();
+            renderHome();
+            if (game.puzzle) updateHUD();
+          });
+
+          el.upgradesList.appendChild(card);
+        });
+      }
+
       function renderStatsSheet() {
         const st = save.stats;
         const rate = st.played > 0 ? Math.round((st.won / st.played) * 100) : 0;
@@ -4856,29 +5243,106 @@
         el.heartsContainer.innerHTML = html;
       }
 
+      function getTotalGoldMultiplier() {
+        const metaMult = 1 + ((save.upgrades && save.upgrades.goldBonus) || 0) * 0.20;
+        const runExtra = Math.max(0, (game.run ? game.run.goldMultiplier : 1) - 1);
+        return Number((metaMult + runExtra).toFixed(2));
+      }
+
+      function updateCheckpointUI() {
+        const cost = getCheckpointCost(game.run.floor);
+        const btn = el.btnCheckpoint;
+        const pauseBtn = el.btnPauseCheckpoint;
+
+        btn.classList.remove("cp-saved", "cp-used");
+        if (game.run.checkpointUsed) {
+          btn.classList.add("cp-used");
+          el.checkpointLabel.textContent = t("cpUsedShort");
+          pauseBtn.textContent = t("cpBtnUsed");
+          pauseBtn.style.opacity = "0.5";
+        } else if (game.run.checkpointFloor !== null) {
+          btn.classList.add("cp-saved");
+          el.checkpointLabel.textContent = t("cpSavedShort", { f: game.run.checkpointFloor });
+          pauseBtn.textContent = t("cpBtnSaved", { f: game.run.checkpointFloor });
+          pauseBtn.style.opacity = "1";
+        } else {
+          el.checkpointLabel.textContent = t("cpShort", { cost });
+          pauseBtn.textContent = t("cpBtnBuy", { f: game.run.floor, cost });
+          pauseBtn.style.opacity = "1";
+        }
+      }
+
+      function buyCheckpoint(triggerEl = el.btnCheckpoint) {
+        if (!game.puzzle || (game.status !== "playing" && game.status !== "paused")) return;
+        Sound.unlock();
+        if (game.run.checkpointUsed) {
+          showToast(t("toastCpUsed"));
+          vibrate(20);
+          return;
+        }
+        if (game.run.checkpointFloor !== null) {
+          showToast(t("toastCpAlready", { f: game.run.checkpointFloor }));
+          return;
+        }
+        const cost = getCheckpointCost(game.run.floor);
+        if ((save.gold || 0) < cost) {
+          if (triggerEl) {
+            triggerEl.classList.remove("shake-btn");
+            void triggerEl.offsetWidth;
+            triggerEl.classList.add("shake-btn");
+          }
+          vibrate(30);
+          showToast(t("toastNotEnoughGold", { cost }));
+          return;
+        }
+        save.gold -= cost;
+        game.run.checkpointFloor = game.run.floor;
+        persistSave();
+        Sound.cardPick();
+        vibrate(20);
+        updateHUD();
+        saveActiveRun();
+        showToast(t("toastCpSaved", { f: game.run.floor, cost }));
+      }
+
       function updateHUD() {
         const remaining = game.puzzle.totalMines - game.flaggedCount - game.explodedCount;
         el.minesLeft.textContent = String(remaining);
         el.timerDisplay.textContent = formatTime(game.seconds);
-        el.hintBadge.textContent = String(game.hintsLeft);
-        el.hintBadge.style.opacity = game.hintsLeft > 0 ? "1" : "0.4";
+
+        if (game.hintsLeft > 0) {
+          el.hintBadge.textContent = String(game.hintsLeft);
+          el.hintBadge.classList.remove("buy-hint");
+          el.hintBadge.style.opacity = "1";
+        } else {
+          el.hintBadge.textContent = `${HINT_GOLD_COST}G`;
+          el.hintBadge.classList.add("buy-hint");
+          el.hintBadge.style.opacity = "1";
+        }
 
         el.floorDisplay.textContent = t("floorLabel", { n: game.run.floor });
         el.shieldDisplay.textContent = String(game.run.shields);
         el.shieldPill.classList.toggle("has-shield", game.run.shields > 0);
-        el.goldDisplay.textContent = String(game.run.gold);
-        if (game.run.goldMultiplier > 1) {
-          el.goldMultTag.textContent = `×${game.run.goldMultiplier.toFixed(1)}`;
+        el.goldDisplay.textContent = String(save.gold || 0);
+        el.homeGoldVal.textContent = String(save.gold || 0);
+
+        const totalMult = getTotalGoldMultiplier();
+        if (totalMult > 1) {
+          el.goldMultTag.textContent = `×${totalMult.toFixed(1)}`;
           el.goldMultTag.style.display = "";
         } else {
           el.goldMultTag.style.display = "none";
         }
+
+        updateCheckpointUI();
       }
 
       function addGold(baseAmount) {
-        const gained = Math.round(baseAmount * game.run.goldMultiplier);
+        const gained = Math.round(baseAmount * getTotalGoldMultiplier());
         if (gained <= 0) return 0;
+        save.gold = (save.gold || 0) + gained;
         game.run.gold += gained;
+        persistSave();
         el.goldPill.classList.remove("pop-anim");
         void el.goldPill.offsetWidth;
         el.goldPill.classList.add("pop-anim");
@@ -5327,8 +5791,10 @@
           vibrate(15);
           const pos = getCellCenterInApp(r, c);
           if (pos) FX.burst(pos.x, pos.y, "dig");
-          if (res.goldGained > 0) {
-            spawnFloatOnCell(r, c, `+${res.goldGained}`, "gold");
+          if (res.newlyRewarded > 0) {
+            const comboFactor = 1 + Math.min(game.combo - 1, 10) * 0.25;
+            const goldGained = addGold(res.newlyRewarded * (game.run.floorSafeGold || 5) * comboFactor);
+            if (goldGained > 0) spawnFloatOnCell(r, c, `+${goldGained} 💰`, "gold");
           }
         }
         updateHUD();
@@ -5337,11 +5803,11 @@
         checkWin();
       }
 
-      function revealSafeFlood(startR, startC, grantGold = true) {
+      function revealSafeFlood(startR, startC, markRewardable = true) {
         const N = game.size;
         const queue = [[startR, startC]];
         let opened = 0;
-        let goldGained = 0;
+        let newlyRewarded = 0;
 
         while (queue.length > 0) {
           const [r, c] = queue.shift();
@@ -5351,9 +5817,11 @@
           game.cells[r][c] = "open";
           game.revealedSafe++;
           opened++;
-          if (grantGold && !game.rewardedSafe[r][c]) {
+          if (markRewardable && !game.rewardedSafe[r][c]) {
             game.rewardedSafe[r][c] = true;
-            goldGained += addGold(game.run.floorSafeGold || 5);
+            newlyRewarded++;
+          } else if (!markRewardable) {
+            game.rewardedSafe[r][c] = true;
           }
           renderCell(r, c);
 
@@ -5369,7 +5837,7 @@
             }
           }
         }
-        return { opened, goldGained };
+        return { opened, newlyRewarded };
       }
 
       function tryChordOpen(r, c) {
@@ -5392,7 +5860,7 @@
         if (markedAdj !== needed || hiddenAdj.length === 0) return;
 
         let totalOpened = 0;
-        let totalGold = 0;
+        let totalNewlyRewarded = 0;
         let hitMine = false;
         for (const [nr, nc] of hiddenAdj) {
           if (game.status !== "playing") break;
@@ -5403,7 +5871,7 @@
           } else {
             const res = revealSafeFlood(nr, nc, true);
             totalOpened += res.opened;
-            totalGold += res.goldGained;
+            totalNewlyRewarded += res.newlyRewarded;
           }
         }
         if (totalOpened > 0 && !hitMine) {
@@ -5412,7 +5880,11 @@
           vibrate(15);
           const pos = getCellCenterInApp(r, c);
           if (pos) FX.burst(pos.x, pos.y, "dig");
-          if (totalGold > 0) spawnFloatOnCell(r, c, `+${totalGold}`, "gold");
+          if (totalNewlyRewarded > 0) {
+            const comboFactor = 1 + Math.min(game.combo - 1, 10) * 0.25;
+            const totalGold = addGold(totalNewlyRewarded * (game.run.floorSafeGold || 5) * comboFactor);
+            if (totalGold > 0) spawnFloatOnCell(r, c, `+${totalGold} 💰`, "gold");
+          }
         }
         updateHUD();
         updateClueStates(true);
@@ -5495,40 +5967,52 @@
 
       function useLogicalHint() {
         if (game.status !== "playing") return;
-        if (game.hintsLeft <= 0) {
-          showToast(t("toastNoHints"));
-          vibrate(25);
-          return;
-        }
         const hint = findLogicalHint(game.puzzle, game.cells);
         if (!hint) return;
 
+        let boughtWithGold = false;
+        if (game.hintsLeft <= 0) {
+          if ((save.gold || 0) < HINT_GOLD_COST) {
+            el.btnHint.classList.remove("shake-btn");
+            void el.btnHint.offsetWidth;
+            el.btnHint.classList.add("shake-btn");
+            showToast(t("toastHintNoGold", { cost: HINT_GOLD_COST }));
+            vibrate(30);
+            return;
+          }
+          save.gold -= HINT_GOLD_COST;
+          persistSave();
+          boughtWithGold = true;
+        } else {
+          game.hintsLeft--;
+        }
+
         startTimerIfNeeded();
-        game.hintsLeft--;
         Sound.hint();
         vibrate(18);
 
         let openedSafe = false;
+        let detailMsg = "";
         if (hint.type === "wrong_flag") {
           game.cells[hint.r][hint.c] = "hidden";
           game.flaggedCount--;
           renderCell(hint.r, hint.c);
           cellEls[hint.r][hint.c].classList.add("hint-pulse");
-          showToast(t("toastWrongFlag"));
+          detailMsg = t("toastWrongFlag");
         } else if (hint.type === "mine") {
           game.cells[hint.r][hint.c] = "flagged";
           game.flaggedCount++;
           renderCell(hint.r, hint.c);
           cellEls[hint.r][hint.c].classList.add("hint-pulse");
-          showToast(t("toastHintMine", { reason: t(hint.reasonKey || "reasonSafe") }));
+          detailMsg = t("toastHintMine", { reason: t(hint.reasonKey || "reasonSafe") });
         } else {
-          const res = revealSafeFlood(hint.r, hint.c, true);
+          const res = revealSafeFlood(hint.r, hint.c, false);
           openedSafe = res.opened > 0;
           cellEls[hint.r][hint.c].classList.add("hint-pulse");
-          if (res.goldGained > 0) spawnFloatOnCell(hint.r, hint.c, `+${res.goldGained}`, "gold");
-          showToast(t("toastHintSafe", { reason: t(hint.reasonKey || "reasonSafe") }));
+          detailMsg = t("toastHintSafe", { reason: t(hint.reasonKey || "reasonSafe") });
         }
 
+        showToast(boughtWithGold ? t("toastHintBought", { cost: HINT_GOLD_COST, msg: detailMsg }) : detailMsg);
         updateHUD();
         updateClueStates(openedSafe);
         saveActiveRun();
@@ -5562,7 +6046,7 @@
 
       function showRewardDraftModal(savedCardIds = null) {
         el.rewardTitle.textContent = t("rewardTitle", { f: game.run.floor });
-        el.rewardDesc.textContent = t("rewardDesc", { g: game.run.gold, next: game.run.floor + 1 });
+        el.rewardDesc.textContent = t("rewardDesc", { g: save.gold || 0, next: game.run.floor + 1 });
 
         let choices = null;
         if (Array.isArray(savedCardIds) && savedCardIds.length === 3) {
@@ -5689,14 +6173,13 @@
           updateClueStates();
           Sound.win();
 
-          el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.gold });
+          el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold || 0 });
           el.btnBannerAction.textContent = t("pickCard");
           setTimeout(() => showRewardDraftModal(), 300);
           return;
         }
 
-        // Lost (0 lives) -> clear saved run so next session starts fresh at Floor 1
-        clearActiveRun();
+        // Lost (0 lives): check if 1-time Checkpoint is active!
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
             const isMine = game.puzzle.grid[r][c];
@@ -5712,32 +6195,72 @@
         }
         setTimeout(() => Sound.lose(), 220);
 
-        el.endBadge.className = "modal-badge lose";
-        el.endBadge.innerHTML = ICONS.boom;
         el.endStarsRow.style.display = "none";
         el.endRecordPill.style.display = "none";
-        el.endTitle.textContent = t("gameOverTitle", { f: game.run.floor });
-        el.endDesc.textContent = t("gameOverDesc", { g: game.run.gold });
-        el.btnEndPrimary.textContent = t("newRunFloor1");
-        el.btnBannerAction.textContent = t("newRun");
-
         el.statTime.textContent = formatTime(game.seconds);
         el.statLives.textContent = t("floorLabel", { n: game.run.floor });
-        el.statMines.textContent = `${game.run.gold}G`;
-        el.resultBannerText.textContent = t("bannerGameOver", { f: game.run.floor });
+        el.statMines.textContent = `${save.gold || 0}G`;
+
+        if (game.run.checkpointFloor !== null && !game.run.checkpointUsed) {
+          game.run.pendingCheckpointRespawn = true;
+          saveActiveRun();
+
+          el.endBadge.className = "modal-badge win";
+          el.endBadge.innerHTML = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
+          el.endTitle.textContent = t("cpRespawnTitle");
+          el.endDesc.textContent = t("cpRespawnDesc", { died: game.run.floor, cp: game.run.checkpointFloor });
+          el.btnEndPrimary.textContent = t("cpRespawnBtn", { cp: game.run.checkpointFloor });
+          el.btnBannerAction.textContent = t("cpRespawnBtn", { cp: game.run.checkpointFloor });
+          el.resultBannerText.textContent = t("cpRespawnBanner", { cp: game.run.checkpointFloor });
+        } else {
+          // True Game Over -> clear active run save (permanent save.gold stays intact!)
+          clearActiveRun();
+          el.endBadge.className = "modal-badge lose";
+          el.endBadge.innerHTML = ICONS.boom;
+          el.endTitle.textContent = t("gameOverTitle", { f: game.run.floor });
+          el.endDesc.textContent = t("gameOverDesc", { g: game.run.gold });
+          el.btnEndPrimary.textContent = t("newRunFloor1");
+          el.btnBannerAction.textContent = t("newRun");
+          el.resultBannerText.textContent = t("bannerGameOver", { f: game.run.floor });
+        }
 
         setTimeout(() => {
           el.endOverlay.classList.add("visible");
         }, 450);
       }
 
+      function respawnAtCheckpoint() {
+        const spawnFloor = game.run.checkpointFloor;
+        if (spawnFloor === null) {
+          startRoguelikeRun();
+          return;
+        }
+        game.run.floor = spawnFloor;
+        game.run.checkpointFloor = null;
+        game.run.checkpointUsed = true;
+        game.run.pendingCheckpointRespawn = false;
+        game.lives = game.maxLives;
+        game.combo = 0;
+
+        if (game.kind === "campaign" && spawnFloor >= 1 && spawnFloor <= TOTAL_CAMPAIGN_LEVELS) {
+          game.campaignLevel = spawnFloor;
+          const puzzle = generateCampaignPuzzle(spawnFloor);
+          initGameSession(puzzle, "", "", true);
+          return;
+        }
+        const cfg = getFloorConfig(spawnFloor);
+        const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg.densityBias);
+        initGameSession(puzzle, "", "", true);
+      }
+
       function resetRoguelikeRun() {
-        game.maxLives = MAX_LIVES;
-        game.lives = MAX_LIVES;
+        const upg = save.upgrades || {};
+        game.maxLives = MAX_LIVES + (upg.maxHp || 0);
+        game.lives = game.maxLives;
         game.combo = 0;
         game.run = {
           floor: 1,
-          shields: 0,
+          shields: upg.startShield || 0,
           gold: 0,
           goldMultiplier: 1.0,
           dodgeChance: 0,
@@ -5747,7 +6270,10 @@
           pendingDetector: 0,
           pendingObserver: 0,
           pendingScanner: false,
-          lastDraftIds: []
+          lastDraftIds: [],
+          checkpointFloor: null,
+          checkpointUsed: false,
+          pendingCheckpointRespawn: false
         };
       }
 
@@ -5899,10 +6425,10 @@
         game.puzzle = puzzle;
         game.status = "playing";
         if (!keepRunLives) {
-          game.maxLives = MAX_LIVES;
-          game.lives = MAX_LIVES;
+          game.maxLives = MAX_LIVES + ((save.upgrades && save.upgrades.maxHp) || 0);
+          game.lives = game.maxLives;
         }
-        game.hintsLeft = HINTS_PER_GAME;
+        game.hintsLeft = HINTS_PER_GAME + ((save.upgrades && save.upgrades.startHint) || 0);
         game.revealedSafe = 0;
         game.flaggedCount = 0;
         game.explodedCount = 0;
@@ -5999,6 +6525,10 @@
           el.rewardOverlay.classList.add("visible");
           return;
         }
+        if (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null) {
+          respawnAtCheckpoint();
+          return;
+        }
         startRoguelikeRun();
       }
 
@@ -6093,6 +6623,22 @@
         });
       });
 
+      el.btnHomeUpgrades.addEventListener("click", () => {
+        Sound.unlock();
+        Sound.uiTap();
+        renderUpgradesSheet();
+        el.upgradesOverlay.classList.add("visible");
+      });
+
+      el.btnCloseUpgrades.addEventListener("click", () => {
+        Sound.uiTap();
+        el.upgradesOverlay.classList.remove("visible");
+      });
+
+      el.upgradesOverlay.addEventListener("click", (e) => {
+        if (e.target === el.upgradesOverlay) el.upgradesOverlay.classList.remove("visible");
+      });
+
       el.btnHomeStats.addEventListener("click", () => {
         Sound.unlock();
         Sound.uiTap();
@@ -6141,6 +6687,14 @@
           Sound.unlock();
           Sound.uiTap();
         }
+      });
+
+      el.btnCheckpoint.addEventListener("click", () => {
+        buyCheckpoint(el.btnCheckpoint);
+      });
+
+      el.btnPauseCheckpoint.addEventListener("click", () => {
+        buyCheckpoint(el.btnPauseCheckpoint);
       });
 
       el.btnHint.addEventListener("click", () => {
