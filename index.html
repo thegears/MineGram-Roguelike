@@ -3123,40 +3123,92 @@
       margin-top: 8px;
     }
 
-    /* Help Rules */
+    /* Help Rules (Comprehensive Scrollable Guide) */
+    .modal.help-modal {
+      max-height: 86dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 16px 16px;
+    }
+
+    .help-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      margin: -4px 0 12px;
+      opacity: 0.9;
+    }
+
     .rules-list {
       text-align: left;
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 9px;
-      margin-bottom: 16px;
-      font-size: 12.5px;
+      margin-bottom: 14px;
+      font-size: 12.2px;
       color: #cbd5e1;
-      line-height: 1.42;
+      line-height: 1.44;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+      padding-right: 3px;
+      -webkit-overflow-scrolling: touch;
     }
 
     .rules-list li {
       display: flex;
       gap: 10px;
       align-items: flex-start;
-      background: rgba(10, 15, 26, 0.62);
-      border: 1px solid rgba(148, 163, 184, 0.1);
+      background: rgba(10, 15, 26, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
       border-radius: 12px;
-      padding: 10px;
+      padding: 10px 11px;
     }
 
     .rule-num {
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
       background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25);
       color: var(--accent);
       font-weight: 800;
-      font-size: 12px;
+      font-size: 13px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .rule-content {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rule-head {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .rule-body {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.44;
+    }
+
+    .rule-body strong {
+      color: var(--text-main);
+      font-weight: 800;
     }
 
     /* =========================================================
@@ -3583,6 +3635,15 @@
       color: var(--text-main);
     }
     html[data-theme="light"] .rules-list { color: #334155; }
+    html[data-theme="light"] .help-sub { color: #0369A1; }
+    html[data-theme="light"] .rule-head { color: #0F172A; }
+    html[data-theme="light"] .rule-body { color: #334155; }
+    html[data-theme="light"] .rule-body strong { color: #0F172A; }
+    html[data-theme="light"] .rule-num {
+      background: rgba(2, 132, 199, 0.14);
+      border-color: rgba(2, 132, 199, 0.34);
+      color: #0369A1;
+    }
     html[data-theme="light"] .lang-switch { background: #E3DDD2; }
     html[data-theme="light"] .theme-swatch { background: #F7F4EE; }
     html[data-theme="light"] .toggle { background: #CBD5E1; }
@@ -4255,7 +4316,10 @@
           <button class="primary-btn" id="btnResume" data-i18n="btnResume">Resume</button>
           <button class="secondary-btn" id="btnPauseCheckpoint" style="border-color: rgba(251, 191, 36, 0.45); color: #fde047;">Checkpoint (45G)</button>
           <button class="secondary-btn" id="btnPauseRestart" data-i18n="btnPauseRestart">New Game (Floor 1)</button>
-          <button class="secondary-btn" id="btnPauseHome" data-i18n="mainMenu">Main Menu</button>
+          <div class="btn-row">
+            <button class="secondary-btn" id="btnPauseHelp" data-i18n="navHelp">How to Play</button>
+            <button class="secondary-btn" id="btnPauseHome" data-i18n="mainMenu">Main Menu</button>
+          </div>
         </div>
       </div>
     </div>
@@ -4326,24 +4390,51 @@
          OVERLAY 5: HOW TO PLAY MODAL
          ========================================================= -->
     <div class="overlay" id="helpOverlay" aria-modal="true" role="dialog">
-      <div class="modal">
-        <h2 class="modal-title" style="margin-bottom: 12px;" data-i18n="helpTitle">How to Play</h2>
+      <div class="modal help-modal">
+        <h2 class="modal-title" style="margin-bottom: 8px;" data-i18n="helpTitle">How to Play</h2>
+        <p class="help-sub" data-i18n="helpSub">DEFUSAL TERMINAL · FIELD MANUAL</p>
         <ul class="rules-list">
           <li>
-            <span class="rule-num">1</span>
-            <span data-i18n-html="helpRule1"><strong>Nonogram Clues:</strong> Numbers on row &amp; column edges show consecutive <strong>mine</strong> block lengths in that line.</span>
+            <span class="rule-num" aria-hidden="true">🎯</span>
+            <div class="rule-content">
+              <span class="rule-head" data-i18n="helpGoalTitle">Mission Objective</span>
+              <span class="rule-body" data-i18n-html="helpGoalBody">Clear all <strong>30 sectors</strong> on the planet and disarm the final core mine to rescue it, then push into Endless depth.</span>
+            </div>
           </li>
           <li>
-            <span class="rule-num">2</span>
-            <span data-i18n-html="helpRule2"><strong>Minesweeper Numbers:</strong> Opening a safe cell reveals the total mines among its 8 surrounding neighbors.</span>
+            <span class="rule-num" aria-hidden="true">🎮</span>
+            <div class="rule-content">
+              <span class="rule-head" data-i18n="helpControlsTitle">Gameplay &amp; Controls</span>
+              <span class="rule-body" data-i18n-html="helpControlsBody">Switch between <strong>DIG</strong> (open safe tiles / drag-to-fill) and <strong>FLAG / DEFUSE</strong> (neutral mine marker). Combine row/column <strong>Nonogram</strong> mine-block clues with <strong>Minesweeper</strong> neighbor counts. Completed lines automatically dim &amp; seal; tap an open number to Quick Chord.</span>
+            </div>
           </li>
           <li>
-            <span class="rule-num">3</span>
-            <span data-i18n-html="helpRule3"><strong>Roguelike Floors &amp; Cards:</strong> Clear floors to draft 1 of 3 upgrade cards. Shields block mines before you lose a life!</span>
+            <span class="rule-num" aria-hidden="true">💡</span>
+            <div class="rule-content">
+              <span class="rule-head" data-i18n="helpHintTitle">Hint Economy</span>
+              <span class="rule-body" data-i18n-html="helpHintBody">Hints do <strong>not</strong> auto-refill each sector. Any hints from upgrades or cards carry across sectors; when you have 0 left, tapping Hint buys one immediately for <strong>75 Gold</strong>.</span>
+            </div>
           </li>
           <li>
-            <span class="rule-num">4</span>
-            <span data-i18n-html="helpRule4"><strong>Quick Chord &amp; Hints:</strong> Tap an open number once its neighbor mines are flagged to reveal remaining cells, or use a logical <strong>Hint</strong>.</span>
+            <span class="rule-num" aria-hidden="true">🃏</span>
+            <div class="rule-content">
+              <span class="rule-head" data-i18n="helpCardsTitle">Cards, Rarity &amp; Upgrades</span>
+              <span class="rule-body" data-i18n-html="helpCardsBody">Clearing a sector drafts 1 of 3 cards (<strong>Common / Rare / Legendary</strong>). Consecutive safe digs build <strong>Combos</strong> that earn permanent <strong>Gold</strong> — spend it in Main Menu <strong>Upgrades</strong> for Max HP, Starting Shield, Starting Hints, and Gold Bonus.</span>
+            </div>
+          </li>
+          <li>
+            <span class="rule-num" aria-hidden="true">🪐</span>
+            <div class="rule-content">
+              <span class="rule-head" data-i18n="helpPlanetsTitle">Planets &amp; Difficulty</span>
+              <span class="rule-body" data-i18n-html="helpPlanetsBody">Each planet has its own grid size, mine density, and Gold multiplier. <strong>AQUA-01</strong> (Chill) starts on a <strong>4×4</strong> board and scales up to <strong>6×6</strong>; harder locked planets arrive in upcoming updates.</span>
+            </div>
+          </li>
+          <li>
+            <span class="rule-num" aria-hidden="true">🚩</span>
+            <div class="rule-content">
+              <span class="rule-head" data-i18n="helpCheckpointTitle">Checkpoint &amp; Progress</span>
+              <span class="rule-body" data-i18n-html="helpCheckpointBody">Buy a 1-time <strong>Checkpoint</strong> with Gold during a run. If you lose all lives, you respawn at that saved sector instead of Sector 01. Dying without a checkpoint or resetting returns to Sector 01 while preserving your Gold and per-planet best sector.</span>
+            </div>
           </li>
         </ul>
         <button class="primary-btn" id="btnCloseHelp" data-i18n="btnGotIt">Got It</button>
@@ -4559,10 +4650,19 @@
           stBest8Lbl: "Best 8×8 Time",
           stDailyLbl: "Daily Challenges",
           helpTitle: "How to Play",
-          helpRule1: "<strong>Nonogram Clues:</strong> Numbers on row &amp; column edges show consecutive <strong>mine</strong> block lengths in that line.",
-          helpRule2: "<strong>Minesweeper Numbers:</strong> Opening a safe cell reveals the total mines among its 8 surrounding neighbors.",
-          helpRule3: "<strong>Roguelike Floors &amp; Cards:</strong> Clear floors to draft 1 of 3 upgrade cards. Shields block mines before you lose a life!",
-          helpRule4: "<strong>Quick Chord &amp; Hints:</strong> Tap an open number once its neighbor mines are flagged to reveal remaining cells, or use a logical <strong>Hint</strong>.",
+          helpSub: "DEFUSAL TERMINAL · FIELD MANUAL",
+          helpGoalTitle: "Mission Objective",
+          helpGoalBody: "Clear all <strong>30 sectors</strong> on the planet and disarm the final core mine to rescue it, then push into Endless depth.",
+          helpControlsTitle: "Gameplay & Controls",
+          helpControlsBody: "Switch between <strong>DIG</strong> (open safe tiles / drag-to-fill) and <strong>FLAG / DEFUSE</strong> (neutral mine marker). Combine row/column <strong>Nonogram</strong> mine-block clues with <strong>Minesweeper</strong> neighbor counts. Completed lines automatically dim &amp; seal; tap an open number to Quick Chord.",
+          helpHintTitle: "Hint Economy",
+          helpHintBody: "Hints do <strong>not</strong> auto-refill each sector. Any hints from upgrades or cards carry across sectors; when you have 0 left, tapping Hint buys one immediately for <strong>75 Gold</strong>.",
+          helpCardsTitle: "Cards, Rarity & Upgrades",
+          helpCardsBody: "Clearing a sector drafts 1 of 3 cards (<strong>Common / Rare / Legendary</strong>). Consecutive safe digs build <strong>Combos</strong> that earn permanent <strong>Gold</strong> — spend it in Main Menu <strong>Upgrades</strong> for Max HP, Starting Shield, Starting Hints, and Gold Bonus.",
+          helpPlanetsTitle: "Planets & Difficulty",
+          helpPlanetsBody: "Each planet has its own grid size, mine density, and Gold multiplier. <strong>AQUA-01</strong> (Chill) starts on a <strong>4×4</strong> board and scales up to <strong>6×6</strong>; harder locked planets arrive in upcoming updates.",
+          helpCheckpointTitle: "Checkpoint & Progress",
+          helpCheckpointBody: "Buy a 1-time <strong>Checkpoint</strong> with Gold during a run. If you lose all lives, you respawn at that saved sector instead of Sector 01. Dying without a checkpoint or resetting returns to Sector 01 while preserving your Gold and per-planet best sector.",
           btnGotIt: "Got It",
           months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
           lore: {
@@ -4800,10 +4900,19 @@
           stBest8Lbl: "En İyi 8×8 Süresi",
           stDailyLbl: "Günlük Bulmacalar",
           helpTitle: "Nasıl Oynanır?",
-          helpRule1: "<strong>Nonogram İpuçları:</strong> Satır ve sütun başlarındaki sayılar, o çizgideki ardışık <strong>mayın</strong> bloklarının uzunluğunu gösterir.",
-          helpRule2: "<strong>Mayın Tarlası Sayıları:</strong> Güvenli bir kare açıldığında etrafındaki 8 komşudaki toplam mayın sayısını verir.",
-          helpRule3: "<strong>Roguelike Katlar &amp; Kartlar:</strong> Katları temizleyip 3 karttan 1 yükseltme seç. Kalkanlar can gitmeden mayını engeller!",
-          helpRule4: "<strong>Hızlı Açma &amp; İpucu:</strong> Açık sayının etrafında yeterli bayrak varsa sayıya dokunup kalan komşuları açabilir, sıkışırsan <strong>İpucu</strong> kullanabilirsin.",
+          helpSub: "İMHA TERMİNALİ · SAHA REHBERİ",
+          helpGoalTitle: "Amaç",
+          helpGoalBody: "Gezegendeki <strong>30 sektörün</strong> tamamını temizleyip son çekirdek mayını imha ederek gezegeni kurtar, ardından Sonsuz derinlikte ilerle.",
+          helpControlsTitle: "Oynanış & Kontroller",
+          helpControlsBody: "<strong>AÇ</strong> (güvenli kare aç / sürükleyerek boya) ve <strong>BAYRAK / DEFUSE</strong> (nötr mayın işareti) arasında geçiş yap. Satır/sütun başlarındaki <strong>Nonogram</strong> mayın blok ipuçlarını <strong>Mayın Tarlası</strong> komşu sayılarıyla birleştir. Tamamlanan satır/sütunlar otomatik solar ve mühürlenir; açık sayıya dokunarak komşuları hızlı açabilirsin.",
+          helpHintTitle: "İpucu Ekonomisi",
+          helpHintBody: "İpuçları her sektörde otomatik yenilenmez. Yükseltme veya kartlardan gelen ipuçları sonraki sektörlere taşınır; elinde ipucu kalmadığında butona dokunarak <strong>75 Altın</strong> karşılığında anında satın alıp kullanabilirsin.",
+          helpCardsTitle: "Kartlar, Nadirlik & Yükseltmeler",
+          helpCardsBody: "Sektör temizleyince 3 ödül kartından 1'ini seçersin (<strong>Normal / Nadir / Efsanevi</strong>). Hata yapmadan güvenli kare açmak <strong>Kombo</strong> ve kalıcı <strong>Altın</strong> kazandırır; altını Ana Menüdeki <strong>Yükseltmeler</strong> sekmesinde Max Can, Başlangıç Kalkanı, Başlangıç İpucu ve Altın Çarpanı için harca.",
+          helpPlanetsTitle: "Gezegenler & Zorluk",
+          helpPlanetsBody: "Her gezegenin kendi tahta boyutu, mayın yoğunluğu ve altın çarpanı vardır. Aktif <strong>AQUA-01</strong> (Kolay) <strong>4×4</strong> tahta ile rahat başlar ve derinleştikçe <strong>6×6</strong>'ya büyür; kilitli zor gezegenler gelecek güncellemelerle açılır.",
+          helpCheckpointTitle: "Checkpoint & İlerleme",
+          helpCheckpointBody: "Koşu sırasında altınla tek kullanımlık <strong>Checkpoint</strong> alabilirsin. Canın 0 olursa Sektör 01 yerine kaydettiğin sektörde yeniden doğarsın. Checkpoint olmadan ölünce veya koşuyu sıfırlayınca Sektör 01'e dönersin; kalıcı altınların ve gezegen bazlı rekorların korunur.",
           btnGotIt: "Anladım",
           months: ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
           lore: {
@@ -5459,7 +5568,7 @@
           },
           daily: {},    // "YYYY-MM-DD" -> { won: true, time: sec, stars: 1..3 }
           planets: {
-            aqua_01: { clearedSectors: 0, rescued: false }
+            aqua_01: { bestSector: 0, clearedSectors: 0, rescued: false, checkpointFloor: null, checkpointUsed: false }
           },
           stats: {
             played: 0,
@@ -5487,15 +5596,27 @@
           const mergedSettings = { ...def.settings, ...(parsed.settings || {}) };
           if (storedLang === "en" || storedLang === "tr") mergedSettings.lang = storedLang;
           else if (mergedSettings.lang !== "en" && mergedSettings.lang !== "tr") mergedSettings.lang = "en";
+          const rawPlanets = parsed.planets || {};
+          const mergedPlanets = {};
+          PLANETS.forEach(p => {
+            const prev = rawPlanets[p.id] || {};
+            const legacyBest = p.id === "aqua_01" ? ((parsed.stats && parsed.stats.bestFloor) || 0) : 0;
+            const cleared = Math.min(p.totalSectors, Math.max(prev.clearedSectors || 0, Math.min(p.totalSectors, legacyBest)));
+            const bestSec = Math.max(prev.bestSector || 0, cleared, legacyBest);
+            mergedPlanets[p.id] = {
+              bestSector: bestSec,
+              clearedSectors: cleared,
+              rescued: Boolean(prev.rescued),
+              checkpointFloor: typeof prev.checkpointFloor === "number" ? prev.checkpointFloor : null,
+              checkpointUsed: Boolean(prev.checkpointUsed)
+            };
+          });
           return {
             gold: typeof parsed.gold === "number" && parsed.gold >= 0 ? Math.floor(parsed.gold) : 0,
             upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
             settings: mergedSettings,
             daily: parsed.daily || {},
-            planets: {
-              ...def.planets,
-              ...(parsed.planets || {})
-            },
+            planets: mergedPlanets,
             stats: {
               ...def.stats,
               ...(parsed.stats || {}),
@@ -5508,6 +5629,27 @@
       }
 
       let save = loadSave();
+
+      function getPlanetRecord(planetId = "aqua_01") {
+        if (!save.planets) save.planets = {};
+        if (!save.planets[planetId]) {
+          save.planets[planetId] = {
+            bestSector: 0,
+            clearedSectors: 0,
+            rescued: false,
+            checkpointFloor: null,
+            checkpointUsed: false
+          };
+        }
+        return save.planets[planetId];
+      }
+
+      function updatePlanetRecord(planetId, patch) {
+        const rec = getPlanetRecord(planetId);
+        Object.assign(rec, patch);
+        persistSave();
+        return rec;
+      }
 
       function persistSave() {
         try {
@@ -6576,6 +6718,7 @@
         btnResume: document.getElementById("btnResume"),
         btnPauseCheckpoint: document.getElementById("btnPauseCheckpoint"),
         btnPauseRestart: document.getElementById("btnPauseRestart"),
+        btnPauseHelp: document.getElementById("btnPauseHelp"),
         btnPauseHome: document.getElementById("btnPauseHome"),
         // End
         endOverlay: document.getElementById("endOverlay"),
@@ -6786,6 +6929,13 @@
           save.stats.bestFloor = game.run.floor;
           persistSave();
         }
+        if (game.kind === "roguelike") {
+          const ap = getActivePlanet();
+          const pr = getPlanetRecord(ap.id);
+          if (game.run.floor > (pr.bestSector || 0)) {
+            updatePlanetRecord(ap.id, { bestSector: game.run.floor });
+          }
+        }
 
         updateGameHeaderLabels();
         el.endOverlay.classList.remove("visible");
@@ -6950,6 +7100,13 @@
           save.stats.bestFloor = game.run.floor;
           persistSave();
         }
+        if (game.kind === "roguelike") {
+          const ap = getActivePlanet();
+          const pr = getPlanetRecord(ap.id);
+          if (game.run.floor > (pr.bestSector || 0)) {
+            updatePlanetRecord(ap.id, { bestSector: game.run.floor });
+          }
+        }
 
         updateGameHeaderLabels();
           updateHUD();
@@ -7030,8 +7187,8 @@
 
         if (el.homePlanetsSub) {
           const activeP = PLANETS[0];
-          const pRec = (save.planets && save.planets[activeP.id]) || { clearedSectors: 0 };
-          const bestCleared = Math.min(activeP.totalSectors, Math.max(pRec.clearedSectors || 0, Math.min(activeP.totalSectors, save.stats.bestFloor || 0)));
+          const pRec = getPlanetRecord(activeP.id);
+          const bestCleared = Math.min(activeP.totalSectors, pRec.clearedSectors || 0);
           el.homePlanetsSub.textContent = `${activeP.code} · ${String(bestCleared).padStart(2, "0")}/${activeP.totalSectors}`;
         }
 
@@ -7087,10 +7244,11 @@
         PLANETS.forEach(planet => {
           const card = document.createElement("div");
           card.className = `planet-card${planet.locked ? " is-locked" : ""}`;
-          const pRec = (save.planets && save.planets[planet.id]) || { clearedSectors: 0, rescued: false };
-          const cleared = planet.locked ? 0 : Math.min(planet.totalSectors, Math.max(pRec.clearedSectors || 0, Math.min(planet.totalSectors, save.stats.bestFloor || 0)));
+          const pRec = getPlanetRecord(planet.id);
+          const cleared = planet.locked ? 0 : Math.min(planet.totalSectors, pRec.clearedSectors || 0);
           const pct = Math.round((cleared / planet.totalSectors) * 100);
-          const hasActiveRun = !planet.locked && Boolean(savedRun);
+          const savedPlanetId = savedRun && savedRun.run && savedRun.run.planetId ? savedRun.run.planetId : "aqua_01";
+          const hasActiveRun = !planet.locked && Boolean(savedRun) && savedPlanetId === planet.id;
 
           const lockSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
           const diff = planet.difficulty || { tier: "easy", labelKey: "diffEasy", goldMultiplier: 1.0 };
@@ -7132,7 +7290,8 @@
               Sound.uiTap();
               el.planetsOverlay.classList.remove("visible");
               const activeSaved = loadActiveRun();
-              if (activeSaved) resumeSavedRun(activeSaved);
+              const activePid = activeSaved && activeSaved.run && activeSaved.run.planetId ? activeSaved.run.planetId : "aqua_01";
+              if (activeSaved && activePid === planet.id) resumeSavedRun(activeSaved);
               else startRoguelikeRun(planet.id);
             });
           }
@@ -7378,7 +7537,10 @@
         }
         save.gold -= cost;
         game.run.checkpointFloor = game.run.floor;
-        persistSave();
+        updatePlanetRecord(getActivePlanet().id, {
+          checkpointFloor: game.run.floor,
+          checkpointUsed: false
+        });
         Sound.cardPick();
         vibrate(20);
         updateHUD();
@@ -8759,14 +8921,16 @@
           }
 
           const activePlanet = getActivePlanet();
-          if (!save.planets) save.planets = {};
-          const prevPlanetRec = save.planets[activePlanet.id] || { clearedSectors: 0, rescued: false };
+          const prevPlanetRec = getPlanetRecord(activePlanet.id);
+          const nextBest = Math.max(prevPlanetRec.bestSector || 0, game.run.floor);
           const nextCleared = Math.min(activePlanet.totalSectors, Math.max(prevPlanetRec.clearedSectors || 0, game.run.floor));
           const justRescued = game.run.floor === activePlanet.totalSectors;
-          save.planets[activePlanet.id] = {
+          // Note: Rescuing a planet records completion for this planetId only; locked planets stay locked until enabled in PLANETS config
+          updatePlanetRecord(activePlanet.id, {
+            bestSector: nextBest,
             clearedSectors: nextCleared,
             rescued: Boolean(prevPlanetRec.rescued || justRescued)
-          };
+          });
 
           if (game.kind === "daily") {
             const prev = save.daily[game.dailyKey];
@@ -8887,7 +9051,11 @@
           el.btnBannerAction.textContent = t("cpRespawnBtn", { cp: game.run.checkpointFloor });
           el.resultBannerText.textContent = t("cpRespawnBanner", { cp: game.run.checkpointFloor });
         } else {
-          // True Game Over -> clear active run save (permanent save.gold stays intact!)
+          // True Game Over -> clear active run & per-planet checkpoint (permanent save.gold and bestSector stay intact!)
+          updatePlanetRecord(getActivePlanet().id, {
+            checkpointFloor: null,
+            checkpointUsed: false
+          });
           clearActiveRun();
           el.endBadge.className = "modal-badge lose";
           el.endBadge.innerHTML = ICONS.boom;
@@ -8917,9 +9085,10 @@
       }
 
       function respawnAtCheckpoint() {
+        const pid = (game.run && game.run.planetId) || "aqua_01";
         const spawnFloor = game.run.checkpointFloor;
         if (spawnFloor === null) {
-          startRoguelikeRun();
+          startRoguelikeRun(pid);
           return;
         }
         game.run.floor = spawnFloor;
@@ -8928,6 +9097,10 @@
         game.run.pendingCheckpointRespawn = false;
         game.lives = game.maxLives;
         game.combo = 0;
+        updatePlanetRecord(pid, {
+          checkpointFloor: null,
+          checkpointUsed: true
+        });
 
         const cfg = getFloorConfig(spawnFloor);
         const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg, (game.run.safeZoneFloors || 0) > 0);
@@ -9219,6 +9392,13 @@
           save.stats.bestFloor = game.run.floor;
           persistSave();
         }
+        if (game.kind === "roguelike") {
+          const ap = getActivePlanet();
+          const pr = getPlanetRecord(ap.id);
+          if (game.run.floor > (pr.bestSector || 0)) {
+            updatePlanetRecord(ap.id, { bestSector: game.run.floor });
+          }
+        }
 
         updateGameHeaderLabels();
         el.endOverlay.classList.remove("visible");
@@ -9245,11 +9425,17 @@
       }
 
       function startRoguelikeRun(planetId = "aqua_01") {
+        // Locked planets remain locked until activated via PLANETS config
+        const targetPlanet = PLANETS.find(p => p.id === planetId && !p.locked) || PLANETS[0];
         clearActiveRun();
         game.kind = "roguelike";
         resetRoguelikeRun();
-        game.run.planetId = planetId;
-        const cfg = getFloorConfig(1);
+        game.run.planetId = targetPlanet.id;
+        updatePlanetRecord(targetPlanet.id, {
+          checkpointFloor: null,
+          checkpointUsed: false
+        });
+        const cfg = getFloorConfig(1, targetPlanet);
         const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg);
         initGameSession(puzzle, "", "", true);
       }
@@ -9687,6 +9873,12 @@
         if (e.target === el.statsOverlay) el.statsOverlay.classList.remove("visible");
       });
 
+      if (el.btnPauseHelp) {
+        el.btnPauseHelp.addEventListener("click", () => {
+          Sound.uiTap();
+          el.helpOverlay.classList.add("visible");
+        });
+      }
       el.btnCloseHelp.addEventListener("click", () => { Sound.uiTap(); el.helpOverlay.classList.remove("visible"); });
       el.helpOverlay.addEventListener("click", (e) => {
         if (e.target === el.helpOverlay) el.helpOverlay.classList.remove("visible");
