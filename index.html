@@ -58,6 +58,8 @@
       --clue-w: 54px;
       --clue-h: 54px;
       --grid-gap: 4px;
+      --zone-color: #22d3ee;
+      --zone-soft: rgba(34, 211, 238, 0.34);
 
       /* High-contrast Cyber-Dungeon Minesweeper numbers: 1 cyan, 2 green, 3 yellow/orange, 4+ red/purple */
       --num-1: #22d3ee;
@@ -160,16 +162,14 @@
 
     .app.screen-shake {
       will-change: transform;
-      animation: appScreenShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+      animation: appScreenShake 0.12s cubic-bezier(0.36, 0.07, 0.19, 0.97);
     }
 
     @keyframes appScreenShake {
       0%, 100% { transform: translate3d(0, 0, 0); }
-      14% { transform: translate3d(-6px, 3px, 0); }
-      28% { transform: translate3d(6px, -3px, 0); }
-      44% { transform: translate3d(-5px, -2px, 0); }
-      62% { transform: translate3d(4px, 2px, 0); }
-      80% { transform: translate3d(-2px, 0, 0); }
+      25% { transform: translate3d(-5px, 2px, 0); }
+      55% { transform: translate3d(5px, -2px, 0); }
+      82% { transform: translate3d(-3px, 1px, 0); }
     }
 
     .fx-canvas {
@@ -214,6 +214,65 @@
       18% { opacity: 1; transform: translate3d(-50%, -65%, 0) scale(1.1); }
       72% { opacity: 1; transform: translate3d(-50%, -135%, 0) scale(1); }
       100% { opacity: 0; transform: translate3d(-50%, -185%, 0) scale(0.92); }
+    }
+
+    /* 2. Coin Magnet Fly (GPU transform + opacity only) */
+    .fly-coin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a 0%, #fbbf24 58%, #d97706 100%);
+      border: 1.5px solid #fef9c3;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: coinFlyArc 0.52s cubic-bezier(0.22, 0.72, 0.25, 1) forwards;
+    }
+
+    @keyframes coinFlyArc {
+      0% {
+        transform: translate3d(var(--sx), var(--sy), 0) translate3d(-50%, -50%, 0) scale3d(0.65, 0.65, 1);
+        opacity: 0.95;
+      }
+      45% {
+        transform: translate3d(var(--mx), var(--my), 0) translate3d(-50%, -50%, 0) scale3d(1.12, 1.12, 1);
+        opacity: 1;
+      }
+      88% {
+        transform: translate3d(var(--ex), var(--ey), 0) translate3d(-50%, -50%, 0) scale3d(0.85, 0.85, 1);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate3d(var(--ex), var(--ey), 0) translate3d(-50%, -50%, 0) scale3d(0.45, 0.45, 1);
+        opacity: 0;
+      }
+    }
+
+    /* 3. Mine Shockwave Ring (GPU transform + opacity only) */
+    .mine-shockwave {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(244, 63, 94, 0.92);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: mineShockwaveRing 0.36s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+    }
+
+    @keyframes mineShockwaveRing {
+      0% {
+        transform: translate3d(var(--x), var(--y), 0) translate3d(-50%, -50%, 0) scale3d(0.4, 0.4, 1);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translate3d(var(--x), var(--y), 0) translate3d(-50%, -50%, 0) scale3d(2.5, 2.5, 1);
+        opacity: 0;
+      }
     }
 
     @media (min-width: 480px) and (min-height: 680px) {
@@ -924,7 +983,13 @@
     }
 
     .rogue-pill.pop-anim {
-      animation: pillPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform;
+      animation: pillPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .rogue-pill.coin-bounce {
+      will-change: transform;
+      animation: goldCounterBounce 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .rogue-pill.shield-break {
@@ -933,9 +998,15 @@
     }
 
     @keyframes pillPop {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.09); }
-      100% { transform: scale(1); }
+      0% { transform: scale3d(1, 1, 1); }
+      45% { transform: scale3d(1.1, 1.1, 1); }
+      100% { transform: scale3d(1, 1, 1); }
+    }
+
+    @keyframes goldCounterBounce {
+      0% { transform: scale3d(1, 1, 1); }
+      42% { transform: scale3d(1.25, 1.25, 1); }
+      100% { transform: scale3d(1, 1, 1); }
     }
 
     .gold-mult-tag {
@@ -1033,15 +1104,39 @@
 
     .reward-card.is-picked {
       will-change: transform, opacity;
-      transform: scale3d(1.04, 1.04, 1) !important;
       border-color: #ffffff !important;
       z-index: 3;
+      pointer-events: none;
+      animation: cardPickFlash 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .reward-card.is-picked::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.65), rgba(253, 224, 71, 0.42));
+      pointer-events: none;
+      will-change: opacity;
+      animation: cardFlashOverlay 0.42s ease-out forwards;
+    }
+
+    @keyframes cardPickFlash {
+      0% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); opacity: 1; }
+      48% { transform: translate3d(0, -4px, 0) scale3d(1.08, 1.08, 1); opacity: 1; }
+      100% { transform: translate3d(0, -42px, 0) scale3d(1.04, 1.04, 1); opacity: 0; }
+    }
+
+    @keyframes cardFlashOverlay {
+      0% { opacity: 0; }
+      42% { opacity: 0.58; }
+      100% { opacity: 0; }
     }
 
     .reward-card.is-dismissed {
       will-change: transform, opacity;
-      opacity: 0.16;
-      transform: scale3d(0.94, 0.94, 1);
+      opacity: 0;
+      transform: translate3d(0, 20px, 0) scale3d(0.96, 0.96, 1);
       pointer-events: none;
     }
 
@@ -1368,29 +1463,71 @@
     }
 
     .combo-badge.bump {
-      animation: comboBump 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform;
+      animation: comboBump 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     @keyframes comboBump {
-      0% { transform: scale(calc(var(--combo-scale, 1) * 1.28)); }
-      100% { transform: scale(var(--combo-scale, 1)); }
+      0% { transform: scale3d(calc(var(--combo-scale, 1) * 1.2), calc(var(--combo-scale, 1) * 1.2), 1); }
+      100% { transform: scale3d(var(--combo-scale, 1), var(--combo-scale, 1), 1); }
     }
 
-    /* GPU-only transform + opacity clue completion flash */
+    /* 5. Combo Streak Pulse at x5, x10, x15... (GPU transform + opacity only) */
+    .combo-badge.streak-pulse {
+      will-change: transform;
+      border-color: var(--zone-color);
+      animation: comboStreakPulse 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .combo-badge.streak-pulse::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: inherit;
+      border: 2px solid var(--zone-color);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: comboStreakRing 0.42s ease-out forwards;
+    }
+
+    @keyframes comboStreakPulse {
+      0% { transform: scale3d(var(--combo-scale, 1), var(--combo-scale, 1), 1); }
+      38% { transform: scale3d(calc(var(--combo-scale, 1) * 1.3), calc(var(--combo-scale, 1) * 1.3), 1); }
+      100% { transform: scale3d(var(--combo-scale, 1), var(--combo-scale, 1), 1); }
+    }
+
+    @keyframes comboStreakRing {
+      0% { transform: scale3d(0.92, 0.92, 1); opacity: 0.9; }
+      100% { transform: scale3d(1.45, 1.45, 1); opacity: 0; }
+    }
+
+    /* 1. Nonogram Clue Bounce & Seal (GPU transform + opacity only) */
+    .clue-col.clue-complete-flash, .clue-row.clue-complete-flash {
+      will-change: transform, opacity;
+      animation: clueSealBounce 0.44s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes clueSealBounce {
+      0% { transform: scale3d(1, 1, 1); opacity: 1; }
+      38% { transform: scale3d(1.13, 1.13, 1); opacity: 1; }
+      100% { transform: scale3d(1, 1, 1); opacity: 0.78; }
+    }
+
     .clue-col.clue-complete-flash::after, .clue-row.clue-complete-flash::after {
       content: "";
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background: rgba(52, 211, 153, 0.55);
+      background: var(--zone-soft);
+      border: 1.5px solid var(--zone-color);
       pointer-events: none;
       will-change: transform, opacity;
-      animation: clueFlashGreen 0.52s ease-out forwards;
+      animation: clueFlashGreen 0.46s ease-out forwards;
     }
 
     @keyframes clueFlashGreen {
       0% { opacity: 0.95; transform: scale3d(0.9, 0.9, 1); }
-      40% { opacity: 0.65; transform: scale3d(1.02, 1.02, 1); }
+      40% { opacity: 0.7; transform: scale3d(1.02, 1.02, 1); }
       100% { opacity: 0; transform: scale3d(1, 1, 1); }
     }
 
@@ -1446,22 +1583,58 @@
       100% { transform: scale3d(1, 1, 1); opacity: 1; }
     }
 
-    /* Row/Column Completion Light Sweep (GPU transform + opacity only) */
+    /* 1. Row/Column Completion Domino Wave (GPU transform + opacity only) */
+    .cell.line-sweep {
+      will-change: transform;
+      animation: cellDominoScale 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
     .cell.line-sweep::after {
       content: "";
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background: radial-gradient(circle at center, rgba(52, 211, 153, 0.52) 0%, rgba(34, 211, 238, 0.14) 70%, transparent 100%);
+      border: 1.5px solid var(--zone-color);
+      background: var(--zone-soft);
       pointer-events: none;
       will-change: transform, opacity;
-      animation: cellSweepGlow 0.48s ease-out forwards;
+      animation: cellSweepGlow 0.38s ease-out forwards;
+    }
+
+    @keyframes cellDominoScale {
+      0% { transform: scale3d(1, 1, 1); }
+      45% { transform: scale3d(1.1, 1.1, 1); }
+      100% { transform: scale3d(1, 1, 1); }
     }
 
     @keyframes cellSweepGlow {
-      0% { opacity: 0.95; transform: scale3d(0.86, 0.86, 1); }
-      40% { opacity: 0.75; transform: scale3d(1.04, 1.04, 1); }
-      100% { opacity: 0; transform: scale3d(1.08, 1.08, 1); }
+      0% { opacity: 0.92; transform: scale3d(0.9, 0.9, 1); }
+      45% { opacity: 0.65; transform: scale3d(1.03, 1.03, 1); }
+      100% { opacity: 0; transform: scale3d(1.06, 1.06, 1); }
+    }
+
+    /* 6. Floor Clear Diagonal Sweep (GPU transform + opacity only) */
+    .cell.floor-clear-cell {
+      will-change: transform;
+      animation: floorClearPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cell.floor-clear-cell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1.5px solid var(--zone-color);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), var(--zone-soft));
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: cellSweepGlow 0.34s ease-out forwards;
+    }
+
+    @keyframes floorClearPop {
+      0% { transform: scale3d(1, 1, 1); }
+      46% { transform: scale3d(1.09, 1.09, 1); }
+      100% { transform: scale3d(1, 1, 1); }
     }
 
     .cell.hint-pulse {
@@ -1482,12 +1655,35 @@
 
     .cell.flagged .cell-svg {
       color: var(--accent-flag);
-      animation: flagDrop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    @keyframes flagDrop {
-      0% { transform: translate3d(0, -6px, 0) scale3d(0.45, 0.45, 1); opacity: 0.4; }
+    /* 4. Neutral Flag Lock Stamp + expanding base ring (GPU transform + opacity only) */
+    .cell.flagged.flag-stamp .cell-svg {
+      will-change: transform, opacity;
+      animation: flagLockStamp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cell.flagged.flag-stamp::after {
+      content: "";
+      position: absolute;
+      inset: 22%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(251, 191, 36, 0.85);
+      background: rgba(251, 191, 36, 0.22);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: flagBasePulse 0.28s ease-out forwards;
+    }
+
+    @keyframes flagLockStamp {
+      0% { transform: translate3d(0, -6px, 0) scale3d(1.35, 1.35, 1); opacity: 0.6; }
+      68% { transform: translate3d(0, 0, 0) scale3d(0.95, 0.95, 1); opacity: 1; }
       100% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); opacity: 1; }
+    }
+
+    @keyframes flagBasePulse {
+      0% { transform: scale3d(0.35, 0.35, 1); opacity: 0.85; }
+      100% { transform: scale3d(1.45, 1.45, 1); opacity: 0; }
     }
 
     .cell.exploded {
@@ -5015,7 +5211,25 @@
         return true;
       }
 
+      function updateZoneAccent(floor) {
+        const root = document.documentElement.style;
+        if (floor <= 10) {
+          root.setProperty("--zone-color", "#22d3ee");
+          root.setProperty("--zone-soft", "rgba(34, 211, 238, 0.34)");
+        } else if (floor <= 20) {
+          root.setProperty("--zone-color", "#fb923c");
+          root.setProperty("--zone-soft", "rgba(251, 146, 60, 0.36)");
+        } else if (floor <= 30) {
+          root.setProperty("--zone-color", "#c084fc");
+          root.setProperty("--zone-soft", "rgba(192, 132, 252, 0.38)");
+        } else {
+          root.setProperty("--zone-color", "#34d399");
+          root.setProperty("--zone-soft", "rgba(52, 211, 153, 0.36)");
+        }
+      }
+
       function updateGameHeaderLabels() {
+        updateZoneAccent(game.run.floor);
         const floorText = t("floorLabel", { n: game.run.floor });
         if (game.kind === "daily") {
           el.gameModeTag.textContent = t("tagDaily");
@@ -5614,6 +5828,89 @@
         spawnFloatTextAt(pos.x, pos.y + yOffset, text, variant, delayMs);
       }
 
+      function bounceGoldCounter() {
+        if (!el.goldPill) return;
+        el.goldPill.classList.remove("coin-bounce", "pop-anim");
+        void el.goldPill.offsetWidth;
+        el.goldPill.classList.add("coin-bounce");
+      }
+
+      function spawnCoinFly(r, c, goldAmount = 5) {
+        const start = getCellCenterInApp(r, c);
+        if (!start || !el.goldPill) return;
+        const appRect = el.app.getBoundingClientRect();
+        const gRect = el.goldPill.getBoundingClientRect();
+        const ex = gRect.left - appRect.left + gRect.width / 2;
+        const ey = gRect.top - appRect.top + gRect.height / 2;
+
+        const count = goldAmount >= 25 ? 3 : goldAmount >= 12 ? 2 : 1;
+        const MAX_COINS = 6;
+
+        for (let i = 0; i < count; i++) {
+          const liveCoins = el.floatLayer.querySelectorAll(".fly-coin");
+          if (liveCoins.length >= MAX_COINS) liveCoins[0].remove();
+
+          const coin = document.createElement("div");
+          coin.className = "fly-coin";
+          const jitterX = (i - (count - 1) / 2) * 14;
+          const jitterY = (i % 2 === 0 ? -4 : 5);
+          const sx = start.x + jitterX;
+          const sy = start.y + jitterY;
+          // Arc control midpoint bowed sideways for fluid magnet curve
+          const arcDir = (sx < ex ? -1 : 1) * (24 + i * 10);
+          const mx = (sx + ex) * 0.5 + arcDir;
+          const my = (sy + ey) * 0.5 - 22;
+
+          coin.style.setProperty("--sx", `${sx.toFixed(1)}px`);
+          coin.style.setProperty("--sy", `${sy.toFixed(1)}px`);
+          coin.style.setProperty("--mx", `${mx.toFixed(1)}px`);
+          coin.style.setProperty("--my", `${my.toFixed(1)}px`);
+          coin.style.setProperty("--ex", `${ex.toFixed(1)}px`);
+          coin.style.setProperty("--ey", `${ey.toFixed(1)}px`);
+          const delayMs = i * 55;
+          if (delayMs > 0) coin.style.animationDelay = `${delayMs}ms`;
+
+          el.floatLayer.appendChild(coin);
+          let done = false;
+          const cleanup = () => {
+            if (done) return;
+            done = true;
+            if (coin.parentNode) coin.remove();
+            bounceGoldCounter();
+          };
+          coin.addEventListener("animationend", cleanup, { once: true });
+          setTimeout(cleanup, 620 + delayMs);
+        }
+      }
+
+      function spawnShockwave(r, c) {
+        const pos = getCellCenterInApp(r, c);
+        if (!pos) return;
+        const ring = document.createElement("div");
+        ring.className = "mine-shockwave";
+        ring.style.setProperty("--x", `${pos.x.toFixed(1)}px`);
+        ring.style.setProperty("--y", `${pos.y.toFixed(1)}px`);
+        el.floatLayer.appendChild(ring);
+        const cleanup = () => { if (ring.parentNode) ring.remove(); };
+        ring.addEventListener("animationend", cleanup, { once: true });
+        setTimeout(cleanup, 420);
+      }
+
+      function playFloorClearSweep(N) {
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const cell = cellEls[r] && cellEls[r][c];
+            if (!cell) continue;
+            const delay = (r + c) * 25;
+            setTimeout(() => {
+              cell.classList.remove("floor-clear-cell");
+              void cell.offsetWidth;
+              cell.classList.add("floor-clear-cell");
+            }, delay);
+          }
+        }
+      }
+
       function triggerScreenShake() {
         el.app.classList.remove("screen-shake");
         void el.app.offsetWidth;
@@ -5624,7 +5921,7 @@
         const c = game.combo || 0;
         const badge = el.comboBadge;
         if (c < 2) {
-          badge.classList.remove("visible", "tier-mid", "tier-hot", "bump");
+          badge.classList.remove("visible", "tier-mid", "tier-hot", "bump", "streak-pulse");
           return;
         }
         badge.textContent = t("comboBadge", { n: c });
@@ -5634,9 +5931,10 @@
         badge.classList.toggle("tier-hot", c >= 10);
         badge.classList.add("visible");
         if (bump) {
-          badge.classList.remove("bump");
+          badge.classList.remove("bump", "streak-pulse");
           void badge.offsetWidth;
-          badge.classList.add("bump");
+          if (c >= 5 && c % 5 === 0) badge.classList.add("streak-pulse");
+          else badge.classList.add("bump");
         }
       }
 
@@ -5702,7 +6000,7 @@
               const pos = getCellCenterInApp(r, c);
               if (pos) FX.burst(pos.x, pos.y, "line");
             }
-          }, i * 32);
+          }, i * 30);
         }
       }
 
@@ -5886,9 +6184,11 @@
         if (actionMode === "flag") {
           if (st === "open" || st === "exploded") return;
           // Flagging is strictly a neutral player note — zero info leak, no gold, no combo
+          let placedFlag = false;
           if (st === "hidden") {
             game.cells[r][c] = "flagged";
             game.flaggedCount++;
+            placedFlag = true;
             Sound.flagOn();
             vibrate(15);
           } else if (st === "flagged") {
@@ -5897,6 +6197,9 @@
             Sound.flagOff();
           }
           renderCell(r, c);
+          if (placedFlag && cellEls[r] && cellEls[r][c]) {
+            cellEls[r][c].classList.add("flag-stamp");
+          }
           updateHUD();
           updateClueStates(false);
           saveActiveRun();
@@ -5970,7 +6273,10 @@
             persistSave();
             goldGained += bonus;
           }
-          if (goldGained > 0) spawnFloatOnCell(r, c, `+${goldGained} 💰`, "gold");
+          if (goldGained > 0) {
+            spawnFloatOnCell(r, c, `+${goldGained} 💰`, "gold");
+            spawnCoinFly(r, c, goldGained);
+          }
         }
         updateHUD();
         updateClueStates(true);
@@ -6066,7 +6372,10 @@
               persistSave();
               totalGold += bonus;
             }
-            if (totalGold > 0) spawnFloatOnCell(r, c, `+${totalGold} 💰`, "gold");
+            if (totalGold > 0) {
+              spawnFloatOnCell(r, c, `+${totalGold} 💰`, "gold");
+              spawnCoinFly(r, c, totalGold);
+            }
           }
         }
         updateHUD();
@@ -6135,6 +6444,7 @@
             game.run.gold += comp;
             persistSave();
             spawnFloatOnCell(r, c, `+${comp} 💰`, "gold", -20, 110);
+            spawnCoinFly(r, c, comp);
           }
         };
 
@@ -6148,6 +6458,7 @@
           Sound.shieldBreak();
           vibrate([40, 30, 40]);
           triggerScreenShake();
+          spawnShockwave(r, c);
           if (pos) FX.burst(pos.x, pos.y, "shield");
           spawnFloatOnCell(r, c, t("floatShield"), "shield");
 
@@ -6182,6 +6493,7 @@
         Sound.explode();
         vibrate([40, 30, 40]);
         triggerScreenShake();
+        spawnShockwave(r, c);
         if (pos) FX.burst(pos.x, pos.y, "explosion");
         spawnFloatOnCell(r, c, t("floatLife"), "danger");
 
@@ -6396,7 +6708,7 @@
             setTimeout(() => {
               el.rewardOverlay.classList.remove("visible");
               advanceToNextFloor();
-            }, 340);
+            }, 420);
           });
           cardButtons.push(btn);
           el.rewardCardsContainer.appendChild(btn);
@@ -6470,10 +6782,12 @@
           updateHUD();
           updateClueStates();
           Sound.win();
+          playFloorClearSweep(N);
 
           el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: save.gold || 0 });
           el.btnBannerAction.textContent = t("pickCard");
-          setTimeout(() => showRewardDraftModal(), 300);
+          const sweepTotalMs = Math.max(450, (N * 2 - 2) * 25 + 180);
+          setTimeout(() => showRewardDraftModal(), sweepTotalMs);
           return;
         }
 
