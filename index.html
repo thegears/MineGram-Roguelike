@@ -1472,24 +1472,86 @@
       align-items: center;
       justify-content: center;
       position: relative;
+      padding: 6px 2px 10px;
       touch-action: none;
     }
 
+    /* 3. Ambient Retro-Console Telemetry HUD (pointer-events: none, ~20% opacity) */
+    .console-hud {
+      position: absolute;
+      inset: 2px 4px;
+      pointer-events: none;
+      z-index: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--zone-color);
+      opacity: 0.24;
+      user-select: none;
+    }
+
+    .console-tag {
+      position: absolute;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .console-tag.tl { top: 0; left: 2px; }
+    .console-tag.bl { bottom: 0; left: 2px; }
+    .console-tag.br { bottom: 0; right: 2px; }
+
+    .console-rail {
+      position: absolute;
+      top: 18px;
+      bottom: 18px;
+      width: 6px;
+      opacity: 0.72;
+    }
+
+    .console-rail.left {
+      left: 0;
+      border-left: 1px solid var(--zone-color);
+      border-top: 1px solid var(--zone-color);
+      border-bottom: 1px solid var(--zone-color);
+    }
+
+    .console-rail.right {
+      right: 0;
+      border-right: 1px solid var(--zone-color);
+      border-top: 1px solid var(--zone-color);
+      border-bottom: 1px solid var(--zone-color);
+    }
+
+    /* 1. 3D Perspective Retro-Arcade Console Board Table */
     .board-frame {
+      position: relative;
+      z-index: 2;
       max-width: 100%;
       max-height: 100%;
-      background: #0a101e;
-      border: 2px solid rgba(148, 163, 184, 0.28);
-      border-bottom: 6px solid #03060c;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 18%),
+        linear-gradient(180deg, #121c33 0%, #0a1120 26%, #060b15 100%);
+      border: 2px solid rgba(148, 163, 184, 0.30);
+      border-top-color: rgba(226, 232, 240, 0.34);
+      border-bottom: 8px solid #02040a;
       border-radius: 20px;
-      padding: 9px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: 10px;
+      box-shadow:
+        0 22px 44px rgba(0, 0, 0, 0.78),
+        0 3px 0 var(--zone-soft),
+        inset 0 2px 0 rgba(255, 255, 255, 0.12),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.65);
+      transform: perspective(1000px) rotateX(6deg);
+      transform-origin: 50% 62%;
       transition: border-color 0.18s ease, opacity 0.2s ease;
     }
 
     .board-frame.mode-flag {
-      border-color: rgba(245, 158, 11, 0.55);
-      border-bottom-color: #451a03;
+      border-color: rgba(245, 158, 11, 0.6);
+      border-top-color: rgba(253, 224, 71, 0.52);
+      border-bottom-color: #3b1404;
     }
 
     .board-frame.paused-blur {
@@ -1502,25 +1564,25 @@
       animation: boardShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
     }
 
-    /* 4. Tactile Board Punch on Line Clear & 5x Combo Milestones (GPU transform only) */
+    /* 4. Tactile Board Punch on Line Clear & 5x Combo Milestones (keeps 3D tilt, GPU transform only) */
     .board-frame.board-punch {
       will-change: transform;
       animation: boardPunch 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes boardPunch {
-      0% { transform: scale3d(1, 1, 1); }
-      42% { transform: scale3d(1.025, 1.025, 1); }
-      100% { transform: scale3d(1, 1, 1); }
+      0% { transform: perspective(1000px) rotateX(6deg) scale3d(1, 1, 1); }
+      42% { transform: perspective(1000px) rotateX(6deg) scale3d(1.025, 1.025, 1); }
+      100% { transform: perspective(1000px) rotateX(6deg) scale3d(1, 1, 1); }
     }
 
     @keyframes boardShake {
-      0%, 100% { transform: translate3d(0, 0, 0); }
-      15% { transform: translate3d(-7px, 2px, 0); }
-      30% { transform: translate3d(6px, -2px, 0); }
-      45% { transform: translate3d(-5px, 1px, 0); }
-      65% { transform: translate3d(4px, 0, 0); }
-      85% { transform: translate3d(-2px, 0, 0); }
+      0%, 100% { transform: perspective(1000px) rotateX(6deg) translate3d(0, 0, 0); }
+      15% { transform: perspective(1000px) rotateX(6deg) translate3d(-7px, 2px, 0); }
+      30% { transform: perspective(1000px) rotateX(6deg) translate3d(6px, -2px, 0); }
+      45% { transform: perspective(1000px) rotateX(6deg) translate3d(-5px, 1px, 0); }
+      65% { transform: perspective(1000px) rotateX(6deg) translate3d(4px, 0, 0); }
+      85% { transform: perspective(1000px) rotateX(6deg) translate3d(-2px, 0, 0); }
     }
 
     .board-grid {
@@ -1706,14 +1768,24 @@
       100% { opacity: 0; transform: scale3d(1, 1, 1); }
     }
 
+    /* 2. Tactile Raised Keycap Cells with Micro-Diagonal Ridges vs Recessed Sockets */
     .cell {
       width: var(--cell-size);
       height: var(--cell-size);
       border-radius: 10px;
-      border: 1.5px solid var(--cell-hidden-border);
-      border-bottom: 4px solid #091020;
-      background: linear-gradient(180deg, #2d4064 0%, #1c2a44 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      border: 1.5px solid rgba(125, 165, 230, 0.42);
+      border-top-color: rgba(226, 238, 255, 0.36);
+      border-bottom: 4px solid #080e1c;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.048) 0px,
+          rgba(255, 255, 255, 0.048) 2px,
+          transparent 2px,
+          transparent 5px
+        ),
+        linear-gradient(180deg, #334a73 0%, #223352 54%, #17243c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 2px rgba(0, 0, 0, 0.42);
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -1729,23 +1801,33 @@
     .cell:active:not(.open):not(.exploded) {
       transform: translate3d(0, 3px, 0);
       border-bottom-width: 1px;
-      background: var(--cell-hidden-active);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 2px,
+          transparent 2px,
+          transparent 5px
+        ),
+        linear-gradient(180deg, #1b2942 0%, #141e32 100%);
     }
 
     .cell.open {
-      background: var(--cell-open);
-      border: 1px solid var(--cell-open-border);
-      border-top: 2px solid #04070e;
-      border-bottom-width: 1px;
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.62);
+      background: radial-gradient(circle at 50% 62%, #0b1120 0%, #050912 100%);
+      border: 1px solid rgba(56, 189, 248, 0.11);
+      border-top: 2px solid #020409;
+      border-left-color: #03060d;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.84), inset 0 0 0 1px rgba(0, 0, 0, 0.45);
       cursor: default;
       animation: cellPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .cell.open.safe-zero {
-      background: var(--cell-open-zero);
-      border-color: rgba(56, 189, 248, 0.065);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.68);
+      background: radial-gradient(circle at 50% 55%, #070b15 0%, #03060c 100%);
+      border-color: rgba(56, 189, 248, 0.06);
+      border-top-color: #010307;
+      box-shadow: inset 0 4px 9px rgba(0, 0, 0, 0.9);
     }
 
     .cell.open.chordable {
@@ -2919,6 +3001,13 @@
 
       <!-- Board -->
       <section class="board-stage" id="boardStage">
+        <div class="console-hud" aria-hidden="true">
+          <span class="console-tag tl" id="consoleHudTop">SECTOR-01 // 120m</span>
+          <span class="console-tag bl" id="consoleHudBotL">GRID_SYNC: OK</span>
+          <span class="console-tag br" id="consoleHudBotR">SYS::06×06</span>
+          <span class="console-rail left"></span>
+          <span class="console-rail right"></span>
+        </div>
         <div class="combo-badge" id="comboBadge">×2 COMBO</div>
         <div class="board-frame" id="boardFrame">
           <div class="board-grid" id="boardGrid" role="grid" aria-label="MineGram Board"></div>
@@ -5145,6 +5234,9 @@
         passiveBar: document.getElementById("passiveBar"),
         gameToast: document.getElementById("gameToast"),
         boardStage: document.getElementById("boardStage"),
+        consoleHudTop: document.getElementById("consoleHudTop"),
+        consoleHudBotL: document.getElementById("consoleHudBotL"),
+        consoleHudBotR: document.getElementById("consoleHudBotR"),
         boardFrame: document.getElementById("boardFrame"),
         boardGrid: document.getElementById("boardGrid"),
         resultBanner: document.getElementById("resultBanner"),
@@ -5447,6 +5539,30 @@
         return true;
       }
 
+      function updateConsoleTelemetry() {
+        if (!el.consoleHudTop) return;
+        const fl = (game.run && game.run.floor) ? game.run.floor : 1;
+        const depthM = fl * 60 + 60;
+        let sector = "SECTOR-01";
+        let syncStatus = "GRID_SYNC: OK";
+        if (fl > 30) {
+          sector = "SECTOR-∞";
+          syncStatus = "VOID_LINK: PURE";
+        } else if (fl > 20) {
+          sector = "SECTOR-03";
+          syncStatus = "SIG_TRACE: LOCK";
+        } else if (fl > 10) {
+          sector = "SECTOR-02";
+          syncStatus = "CORE_HEAT: HIGH";
+        }
+        if (game.lives === 1 && game.status === "playing") {
+          syncStatus = "HULL_CRIT: 01HP";
+        }
+        el.consoleHudTop.textContent = `${sector} // ${depthM}m`;
+        el.consoleHudBotL.textContent = syncStatus;
+        el.consoleHudBotR.textContent = `SYS::0${game.size}×0${game.size}`;
+      }
+
       function updateZoneAccent(floor) {
         const root = document.documentElement.style;
         if (floor <= 10) {
@@ -5463,6 +5579,7 @@
           root.setProperty("--zone-soft", "rgba(52, 211, 153, 0.36)");
         }
         if (typeof BgSwirl !== "undefined") BgSwirl.setFloor(floor);
+        updateConsoleTelemetry();
       }
 
       function updateGameHeaderLabels() {
@@ -5738,6 +5855,7 @@
         }
         el.heartsContainer.innerHTML = html;
         updateLowHpVignette();
+        updateConsoleTelemetry();
       }
 
       function getTotalGoldMultiplier() {
