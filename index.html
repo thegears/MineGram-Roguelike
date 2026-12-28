@@ -1105,6 +1105,25 @@
       line-height: 1.35;
     }
 
+    .reward-lore {
+      display: none;
+      margin: -4px auto 11px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: #94a3b8;
+      font-size: 11px;
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      max-width: 100%;
+    }
+
+    .reward-lore.visible {
+      display: inline-block;
+    }
+
     .hud-card {
       background: var(--bg-panel);
       border: 1px solid var(--bg-panel-border);
@@ -1533,6 +1552,27 @@
     }
 
     .damage-flash.active, .shield-flash.active { opacity: 1; }
+
+    /* Low-HP Breathing Vignette (GPU opacity-only, zero blur/box-shadow) */
+    .low-hp-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 36;
+      opacity: 0;
+      background: radial-gradient(ellipse at center, transparent 52%, rgba(185, 28, 28, 0.28) 82%, rgba(127, 29, 29, 0.56) 100%);
+      transition: opacity 0.25s ease;
+    }
+
+    .low-hp-vignette.active {
+      will-change: opacity;
+      animation: lowHpBreathe 2.8s ease-in-out infinite;
+    }
+
+    @keyframes lowHpBreathe {
+      0%, 100% { opacity: 0.30; }
+      50% { opacity: 0.88; }
+    }
 
     /* Result Inspect Banner */
     .result-banner {
@@ -2774,6 +2814,7 @@
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
         </div>
         <h2 class="modal-title" id="rewardTitle">Floor 1 Cleared!</h2>
+        <p class="reward-lore" id="rewardLore"></p>
         <p class="modal-desc" id="rewardDesc" style="margin-bottom: 14px;">Pick 1 of 3 cards for the next floor.</p>
         <div class="reward-cards" id="rewardCardsContainer"></div>
         <button type="button" class="reroll-btn" id="btnRewardReroll">
@@ -2818,6 +2859,7 @@
       </div>
     </div>
   </main>
+  <div class="low-hp-vignette" id="lowHpVignette" aria-hidden="true"></div>
 
   <script>
     (() => {
@@ -2979,6 +3021,28 @@
           helpRule4: "<strong>Quick Chord &amp; Hints:</strong> Tap an open number once its neighbor mines are flagged to reveal remaining cells, or use a logical <strong>Hint</strong>.",
           btnGotIt: "Got It",
           months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+          lore: {
+            surface: [
+              "Signal is weak. Go deeper.",
+              "Someone left flags here before.",
+              "The grid hums beneath your feet."
+            ],
+            core: [
+              "Heat rises. The core is near.",
+              "Something ticks behind the walls.",
+              "Old clues echo in the dark."
+            ],
+            deep: [
+              "The system just noticed you.",
+              "Almost at the grid's core.",
+              "Every tile watches your move."
+            ],
+            endless: [
+              "Only you and the grid remain.",
+              "Silence hums beyond the core.",
+              "No map reaches this deep."
+            ]
+          },
           cards: {
             iron_shield: { title: "Iron Shield", desc: "Grants +1 Shield (blocks a mine hit).", meta: (r) => `Shield: ${r.shields} → ${r.shields + 1}` },
             steel_armor: { title: "Steel Armor", desc: "Grants +2 Shields (blocks mine hits).", meta: (r) => `Shield: ${r.shields} → ${r.shields + 2}` },
@@ -3163,6 +3227,28 @@
           helpRule4: "<strong>Hızlı Açma &amp; İpucu:</strong> Açık sayının etrafında yeterli bayrak varsa sayıya dokunup kalan komşuları açabilir, sıkışırsan <strong>İpucu</strong> kullanabilirsin.",
           btnGotIt: "Anladım",
           months: ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
+          lore: {
+            surface: [
+              "Sinyal zayıf, derine in.",
+              "Burada birileri daha önce bayrak bırakmış.",
+              "Izgara ayaklarının altında uğulduyor."
+            ],
+            core: [
+              "Isı artıyor, çekirdek yaklaşıyor.",
+              "Duvarların ardında tıkırtı var.",
+              "Eski ipuçları karanlıkta yankılanıyor."
+            ],
+            deep: [
+              "Sistem seni fark etti.",
+              "Çekirdeğe çok az kaldı.",
+              "Her kare hamleni izliyor."
+            ],
+            endless: [
+              "Artık sadece sen ve ızgara varsınız.",
+              "Çekirdeğin ötesinde sessizlik uğulduyor.",
+              "Hiçbir harita bu kadar derine inmez."
+            ]
+          },
           cards: {
             iron_shield: { title: "Demir Kalkan", desc: "+1 Kalkan verir (mayından korur).", meta: (r) => `Kalkan: ${r.shields} → ${r.shields + 1}` },
             steel_armor: { title: "Çelik Zırh", desc: "+2 Kalkan verir (mayından korur).", meta: (r) => `Kalkan: ${r.shields} → ${r.shields + 2}` },
@@ -3719,7 +3805,7 @@
       }
 
       /* =========================================================
-         WEB AUDIO SYNTHESIZER (Master Volume Controlled)
+         WEB AUDIO SYNTHESIZER (Depth-Aware Tone & Master Volume)
          ========================================================= */
       const Sound = (() => {
         let ctx = null;
@@ -3738,33 +3824,71 @@
           return Math.max(0.05, Math.min(1, (save.settings.volume || 80) / 100));
         }
 
-        function playTone({ type = "sine", freq = 440, endFreq = null, duration = 0.08, gain = 0.14, delay = 0 }) {
+        // Subtle acoustic shift as player descends deeper into the dungeon
+        function getDepthProfile() {
+          const inGame = typeof appState !== "undefined" && appState.activeScreen === "game";
+          const floor = (inGame && typeof game !== "undefined" && game.run && game.run.floor) ? game.run.floor : 1;
+          if (floor <= 10) {
+            return { pitch: 1.0, dur: 1.0, filter: 1.0, subGain: 0, dry: false };
+          }
+          if (floor <= 20) {
+            return { pitch: 0.85, dur: 1.04, filter: 0.88, subGain: 0, dry: false };
+          }
+          if (floor <= 30) {
+            return { pitch: 0.75, dur: 1.08, filter: 0.76, subGain: 0.055, dry: false };
+          }
+          return { pitch: 0.88, dur: 0.82, filter: 1.06, subGain: 0, dry: true };
+        }
+
+        function playTone({ type = "sine", freq = 440, endFreq = null, duration = 0.08, gain = 0.14, delay = 0, depthAware = true, subRes = false }) {
           const c = ensureCtx();
           if (!c) return;
+          const prof = depthAware ? getDepthProfile() : { pitch: 1.0, dur: 1.0, filter: 1.0, subGain: 0, dry: false };
           const v = gain * volScale();
+          const dur = Math.max(0.025, duration * prof.dur);
+          const fStart = Math.max(24, freq * prof.pitch);
+          const fEnd = endFreq !== null ? Math.max(20, endFreq * prof.pitch) : null;
           const t = c.currentTime + delay;
+
           const osc = c.createOscillator();
           const g = c.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, t);
-          if (endFreq !== null) {
-            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + duration);
+          osc.type = (prof.dry && type === "sawtooth") ? "triangle" : type;
+          osc.frequency.setValueAtTime(fStart, t);
+          if (fEnd !== null) {
+            osc.frequency.exponentialRampToValueAtTime(fEnd, t + dur);
           }
           g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(v, t + 0.008);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+          g.gain.linearRampToValueAtTime(v, t + (prof.dry ? 0.004 : 0.008));
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
           osc.connect(g);
           g.connect(c.destination);
           osc.start(t);
-          osc.stop(t + duration + 0.01);
+          osc.stop(t + dur + 0.01);
+
+          // Subtle low-frequency resonance in Deep Grid (Floor 21-30)
+          if (subRes && prof.subGain > 0) {
+            const sub = c.createOscillator();
+            const sg = c.createGain();
+            sub.type = "sine";
+            sub.frequency.setValueAtTime(Math.max(42, fStart * 0.25), t);
+            sg.gain.setValueAtTime(0.0001, t);
+            sg.gain.linearRampToValueAtTime(prof.subGain * volScale(), t + 0.01);
+            sg.gain.exponentialRampToValueAtTime(0.0001, t + dur * 1.25);
+            sub.connect(sg);
+            sg.connect(c.destination);
+            sub.start(t);
+            sub.stop(t + dur * 1.25 + 0.01);
+          }
         }
 
         function playNoise({ duration = 0.18, gain = 0.2, filterType = "lowpass", filterFreq = 600, endFreq = 90, q = 1.2, delay = 0 }) {
           const c = ensureCtx();
           if (!c) return;
+          const prof = getDepthProfile();
           const v = gain * volScale();
+          const dur = Math.max(0.02, duration * prof.dur);
           const t = c.currentTime + delay;
-          const len = Math.floor(c.sampleRate * duration);
+          const len = Math.floor(c.sampleRate * dur);
           const buf = c.createBuffer(1, len, c.sampleRate);
           const data = buf.getChannelData(0);
           for (let i = 0; i < len; i++) {
@@ -3775,19 +3899,19 @@
 
           const filter = c.createBiquadFilter();
           filter.type = filterType;
-          filter.frequency.setValueAtTime(filterFreq, t);
-          filter.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + duration);
+          filter.frequency.setValueAtTime(Math.max(60, filterFreq * prof.filter), t);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq * prof.filter), t + dur);
           filter.Q.value = q;
 
           const g = c.createGain();
           g.gain.setValueAtTime(v, t);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
 
           src.connect(filter);
           filter.connect(g);
           g.connect(c.destination);
           src.start(t);
-          src.stop(t + duration + 0.01);
+          src.stop(t + dur + 0.01);
         }
 
         // C-Major Pentatonic scale for addictive combo pitch escalation
@@ -3796,18 +3920,18 @@
         return {
           unlock() { ensureCtx(); },
           uiTap() {
-            playTone({ type: "sine", freq: 520, endFreq: 640, duration: 0.036, gain: 0.065 });
+            playTone({ type: "sine", freq: 520, endFreq: 640, duration: 0.036, gain: 0.065, depthAware: false });
           },
           dig(comboStep = 1) {
             const idx = Math.max(0, Math.min(PENTATONIC.length - 1, comboStep - 1));
             const base = PENTATONIC[idx];
-            playTone({ type: "sine", freq: base * 0.85, endFreq: base, duration: 0.065, gain: 0.14 });
+            playTone({ type: "sine", freq: base * 0.85, endFreq: base, duration: 0.065, gain: 0.14, subRes: true });
             playTone({ type: "triangle", freq: base * 1.5, endFreq: base * 2, duration: 0.055, gain: 0.055, delay: 0.012 });
             playNoise({ duration: 0.025, gain: 0.05, filterType: "bandpass", filterFreq: 1800, endFreq: 900, q: 1.5 });
           },
           flagOn() {
             playNoise({ duration: 0.03, gain: 0.11, filterType: "highpass", filterFreq: 1900, endFreq: 1200, q: 1.1 });
-            playTone({ type: "triangle", freq: 560, endFreq: 860, duration: 0.055, gain: 0.12 });
+            playTone({ type: "triangle", freq: 560, endFreq: 860, duration: 0.055, gain: 0.12, subRes: true });
             playTone({ type: "sine", freq: 1120, endFreq: 1320, duration: 0.045, gain: 0.06, delay: 0.024 });
           },
           flagOff() {
@@ -3816,13 +3940,13 @@
           lineComplete() {
             const notes = [659.25, 987.77, 1318.51];
             notes.forEach((f, i) => {
-              playTone({ type: "triangle", freq: f, endFreq: f * 1.006, duration: 0.22, gain: 0.095, delay: i * 0.042 });
+              playTone({ type: "triangle", freq: f, endFreq: f * 1.006, duration: 0.22, gain: 0.095, delay: i * 0.042, subRes: i === 0 });
               playTone({ type: "sine", freq: f * 2, duration: 0.14, gain: 0.035, delay: i * 0.042 });
             });
           },
           shieldBreak() {
             playNoise({ duration: 0.24, gain: 0.24, filterType: "highpass", filterFreq: 2600, endFreq: 900, q: 2.2 });
-            playTone({ type: "triangle", freq: 1480, endFreq: 520, duration: 0.18, gain: 0.14 });
+            playTone({ type: "triangle", freq: 1480, endFreq: 520, duration: 0.18, gain: 0.14, subRes: true });
             playTone({ type: "sine", freq: 2180, endFreq: 760, duration: 0.22, gain: 0.1, delay: 0.025 });
             playTone({ type: "sine", freq: 1790, endFreq: 610, duration: 0.19, gain: 0.08, delay: 0.05 });
           },
@@ -3831,7 +3955,7 @@
             playTone({ type: "triangle", freq: 1110, endFreq: 1480, duration: 0.14, gain: 0.09, delay: 0.07 });
           },
           explode() {
-            playTone({ type: "sine", freq: 120, endFreq: 26, duration: 0.42, gain: 0.3 });
+            playTone({ type: "sine", freq: 120, endFreq: 26, duration: 0.42, gain: 0.3, subRes: true });
             playTone({ type: "triangle", freq: 86, endFreq: 24, duration: 0.36, gain: 0.24 });
             playTone({ type: "sawtooth", freq: 140, endFreq: 38, duration: 0.22, gain: 0.14 });
             playNoise({ duration: 0.34, gain: 0.3, filterType: "lowpass", filterFreq: 820, endFreq: 80, q: 0.9 });
@@ -3844,7 +3968,7 @@
           win() {
             const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
             notes.forEach((n, idx) => {
-              playTone({ type: "triangle", freq: n, endFreq: n * 1.005, duration: 0.24, gain: 0.13, delay: idx * 0.072 });
+              playTone({ type: "triangle", freq: n, endFreq: n * 1.005, duration: 0.24, gain: 0.13, delay: idx * 0.072, subRes: idx === 0 });
               playTone({ type: "sine", freq: n * 2, duration: 0.16, gain: 0.04, delay: idx * 0.072 });
             });
           },
@@ -4544,6 +4668,7 @@
         floatLayer: document.getElementById("floatLayer"),
         damageFlash: document.getElementById("damageFlash"),
         shieldFlash: document.getElementById("shieldFlash"),
+        lowHpVignette: document.getElementById("lowHpVignette"),
         // Screens
         screenHome: document.getElementById("screenHome"),
         screenGame: document.getElementById("screenGame"),
@@ -4651,6 +4776,7 @@
         // Reward Draft Modal
         rewardOverlay: document.getElementById("rewardOverlay"),
         rewardTitle: document.getElementById("rewardTitle"),
+        rewardLore: document.getElementById("rewardLore"),
         rewardDesc: document.getElementById("rewardDesc"),
         rewardCardsContainer: document.getElementById("rewardCardsContainer"),
         btnRewardReroll: document.getElementById("btnRewardReroll"),
@@ -4684,6 +4810,31 @@
         toastTimer = setTimeout(() => el.gameToast.classList.remove("visible"), 2200);
       }
 
+      function getFloorLore(targetFloor) {
+        // Show on zone boundaries (1, 11, 21, 31) or every 3rd floor
+        const isZoneEntry = targetFloor === 1 || targetFloor === 11 || targetFloor === 21 || targetFloor === 31;
+        if (!isZoneEntry && targetFloor % 3 !== 0) return null;
+
+        const dict = I18N[getLang()] || I18N.en;
+        const loreBank = dict.lore || I18N.en.lore;
+        let zone = "surface";
+        if (targetFloor >= 31) zone = "endless";
+        else if (targetFloor >= 21) zone = "deep";
+        else if (targetFloor >= 11) zone = "core";
+
+        const list = loreBank[zone] || loreBank.surface;
+        if (!list || !list.length) return null;
+        if (isZoneEntry) return list[0];
+        const idx = Math.floor(targetFloor / 3) % list.length;
+        return list[idx];
+      }
+
+      function updateLowHpVignette() {
+        if (!el.lowHpVignette) return;
+        const critical = appState.activeScreen === "game" && game.status === "playing" && game.lives === 1;
+        el.lowHpVignette.classList.toggle("active", critical);
+      }
+
       function navigateTo(screenName) {
         if (appState.activeScreen === "game" && screenName !== "game") {
           stopTimer();
@@ -4692,6 +4843,7 @@
         appState.activeScreen = screenName;
         el.screenHome.classList.toggle("active", screenName === "home");
         el.screenGame.classList.toggle("active", screenName === "game");
+        updateLowHpVignette();
 
         if (screenName === "home") renderHome();
         else if (screenName === "game") {
@@ -5133,6 +5285,7 @@
           );
         }
         el.heartsContainer.innerHTML = html;
+        updateLowHpVignette();
       }
 
       function getTotalGoldMultiplier() {
@@ -6156,8 +6309,20 @@
       }
 
       function showRewardDraftModal(savedCardIds = null, isReroll = false) {
+        const nextFloor = game.run.floor + 1;
         el.rewardTitle.textContent = t("rewardTitle", { f: game.run.floor });
-        el.rewardDesc.textContent = t("rewardDesc", { g: save.gold || 0, next: game.run.floor + 1 });
+        el.rewardDesc.textContent = t("rewardDesc", { g: save.gold || 0, next: nextFloor });
+
+        if (el.rewardLore) {
+          const loreMsg = getFloorLore(nextFloor);
+          if (loreMsg) {
+            el.rewardLore.textContent = `“${loreMsg}”`;
+            el.rewardLore.classList.add("visible");
+          } else {
+            el.rewardLore.textContent = "";
+            el.rewardLore.classList.remove("visible");
+          }
+        }
 
         if (!savedCardIds && !isReroll) {
           game.run.floorRerollsLeft = game.run.rerollStacks || 0;
@@ -6243,6 +6408,7 @@
       function finishGame(won) {
         game.status = won ? "won" : "lost";
         stopTimer();
+        updateLowHpVignette();
 
         const N = game.size;
         let isNewRecord = false;
@@ -6630,6 +6796,11 @@
         updateClueStates();
         if (notes.length > 0) {
           showToast(notes.join(" · "));
+        } else {
+          const entryLore = getFloorLore(game.run.floor);
+          if (entryLore && (game.run.floor === 1 || game.run.floor === 11 || game.run.floor === 21 || game.run.floor === 31)) {
+            showToast(entryLore);
+          }
         }
         checkWin();
       }
@@ -6770,6 +6941,7 @@
         }
         game.status = "paused";
         stopTimer();
+        updateLowHpVignette();
         el.boardFrame.classList.add("paused-blur");
         el.pauseSubDesc.textContent = t("pauseSub", {
           title: el.gameLevelName.textContent,
@@ -6783,6 +6955,7 @@
         game.status = "playing";
         el.pauseOverlay.classList.remove("visible");
         el.boardFrame.classList.remove("paused-blur");
+        updateLowHpVignette();
         resumeTimer();
       }
 
