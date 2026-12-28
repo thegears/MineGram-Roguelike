@@ -2984,6 +2984,122 @@
       overflow: visible;
     }
 
+    .modal.help-modal.terminal-panel {
+      max-height: 86vh;
+      max-height: 86dvh;
+    }
+
+    .terminal-panel .help-head-text {
+      gap: 3px;
+    }
+
+    .terminal-panel .help-scroll {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .upgrade-run-note {
+      flex-shrink: 0;
+      margin: 0 16px 8px;
+      padding: 8px 10px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 9px;
+      background: rgba(10, 17, 32, 0.72);
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .stats-section {
+      flex-shrink: 0;
+      height: auto;
+      overflow: visible;
+      gap: 9px;
+    }
+
+    .stats-section .help-card-head {
+      min-height: 22px;
+    }
+
+    .stats-kpi-grid .kpi-card,
+    .best-times-list,
+    .best-time-row {
+      box-sizing: border-box;
+      flex-shrink: 0;
+      height: auto;
+      overflow: visible;
+    }
+
+    .stats-kpi-grid .kpi-card {
+      background: rgba(10, 17, 32, 0.82);
+      border-color: rgba(148, 163, 184, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    }
+
+    .best-times-list {
+      width: 100%;
+      background: rgba(10, 17, 32, 0.82);
+      border-color: rgba(148, 163, 184, 0.18);
+    }
+
+    .upgrade-vault-badge {
+      width: fit-content;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      padding: 3px 8px;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      border-radius: 7px;
+      background: rgba(251, 191, 36, 0.11);
+      color: #fde047;
+      font: 800 10px/1.3 var(--font-mono);
+    }
+
+    .terminal-panel .upgrade-buy-btn {
+      min-width: 82px;
+      border-radius: 9px;
+    }
+
+    .terminal-panel .upgrade-card {
+      box-sizing: border-box;
+      flex-shrink: 0;
+      height: auto;
+      overflow: visible;
+      border-color: rgba(148, 163, 184, 0.2);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px 12px 12px 4px;
+      background: rgba(10, 17, 32, 0.82);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    }
+
+    .terminal-panel .planet-card {
+      box-sizing: border-box;
+      flex-shrink: 0;
+      height: auto;
+      overflow: visible;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-left: 3px solid var(--planet-accent, var(--accent));
+      border-radius: 4px 12px 12px 4px;
+      background: rgba(10, 17, 32, 0.82);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    }
+
+    .terminal-panel .planet-card.is-active {
+      border-color: var(--planet-accent, var(--accent));
+      border-left-width: 3px;
+      background: rgba(12, 22, 38, 0.96);
+    }
+
+    .terminal-panel .planet-card.is-done {
+      border-color: rgba(52, 211, 153, 0.5);
+      border-left-color: #34d399;
+    }
+
+    .terminal-panel .planet-card.is-locked {
+      opacity: 0.72;
+    }
+
     /* Settings Controls */
     .setting-group {
       background: rgba(10, 15, 26, 0.55);
@@ -4261,6 +4377,15 @@
       border-color: rgba(71, 85, 105, 0.45);
       border-bottom-color: #9A9284;
     }
+    html[data-theme="light"] .terminal-panel .upgrade-vault-badge {
+      color: #92400E;
+      background: #FEF3C7;
+      border-color: #D97706;
+    }
+    html[data-theme="light"] .terminal-panel .upgrade-run-note {
+      background: #FBF9F5;
+      border-color: rgba(71, 85, 105, 0.24);
+    }
     html[data-theme="light"] .help-card {
       background: #FBF9F5;
       border-color: rgba(71, 85, 105, 0.24);
@@ -4521,6 +4646,12 @@
       background: #F1F5EE;
       border-color: rgba(5, 150, 105, 0.5);
       border-bottom-color: #047857;
+    }
+    html[data-theme="light"] .terminal-panel .planet-card {
+      border-left-color: var(--planet-accent, #0369A1);
+    }
+    html[data-theme="light"] .terminal-panel .planet-card.is-done {
+      border-left-color: #047857;
     }
     html[data-theme="light"] .planet-status.st-done {
       color: #047857;
@@ -5056,69 +5187,84 @@
     <!-- =========================================================
          OVERLAY 2: STATS SHEET
          ========================================================= -->
-    <div class="overlay sheet-mode" id="statsOverlay" aria-modal="true" role="dialog">
-      <div class="sheet">
-        <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <h2 class="sheet-title" data-i18n="statsTitle">Statistics</h2>
-          <button class="icon-btn" id="btnCloseStats" aria-label="Close">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
+    <div class="overlay" id="statsOverlay" aria-modal="true" role="dialog" aria-labelledby="statsTitleText">
+      <div class="modal help-modal terminal-panel">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="help-head">
+          <div class="help-head-text">
+            <h2 class="help-title" id="statsTitleText" data-i18n="statsTitle">Statistics</h2>
+            <p class="help-sub" data-i18n="statsPanelSub">SYSTEM PANEL · PERFORMANCE LOGS</p>
+          </div>
+          <button class="help-close-btn" id="btnCloseStats" type="button" aria-label="Close">×</button>
         </div>
-        <div class="sheet-body">
-          <div class="stats-kpi-grid">
-            <div class="kpi-card">
-              <span class="kpi-val" id="stWon">0</span>
-              <span class="kpi-lbl" data-i18n="stWonLbl">Puzzles Cleared</span>
+        <div class="help-scroll stats-scroll">
+          <section class="help-card stats-section">
+            <div class="help-card-head">
+              <span class="help-tag">01</span>
+              <h3 class="help-card-title" data-i18n="statsGeneralHeading">GENERAL PERFORMANCE</h3>
             </div>
-            <div class="kpi-card">
-              <span class="kpi-val" id="stRate">0%</span>
-              <span class="kpi-lbl" data-i18n="stRateLbl">Win Rate</span>
+            <div class="stats-kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-val" id="stWon">0</span>
+                <span class="kpi-lbl" data-i18n="stWonLbl">Puzzles Cleared</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-val" id="stRate">0%</span>
+                <span class="kpi-lbl" data-i18n="stRateLbl">Win Rate</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-val" id="stBestStreak">0</span>
+                <span class="kpi-lbl" data-i18n="stBestStreakLbl">Best Streak</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-val" id="stPerfect">0</span>
+                <span class="kpi-lbl" data-i18n="stPerfectLbl">Flawless (3/3)</span>
+              </div>
             </div>
-            <div class="kpi-card">
-              <span class="kpi-val" id="stBestStreak">0</span>
-              <span class="kpi-lbl" data-i18n="stBestStreakLbl">Best Streak</span>
+          </section>
+          <section class="help-card stats-section">
+            <div class="help-card-head">
+              <span class="help-tag">02</span>
+              <h3 class="help-card-title" data-i18n="statsBestHeading">BEST TIMES</h3>
             </div>
-            <div class="kpi-card">
-              <span class="kpi-val" id="stPerfect">0</span>
-              <span class="kpi-lbl" data-i18n="stPerfectLbl">Flawless (3/3)</span>
+            <div class="best-times-list">
+              <div class="best-time-row">
+                <span style="color: var(--text-muted);" data-i18n="stBest5x5Lbl">Best 5×5 Time</span>
+                <span id="stBest5x5" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+              </div>
+              <div class="best-time-row">
+                <span style="color: var(--text-muted);" data-i18n="stBest6x6Lbl">Best 6×6 Time</span>
+                <span id="stBest6x6" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+              </div>
+              <div class="best-time-row">
+                <span style="color: var(--text-muted);" data-i18n="stBest7x8Lbl">Best 7×8 Time</span>
+                <span id="stBest7x8" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+              </div>
+              <div class="best-time-row">
+                <span style="color: var(--text-muted);" data-i18n="stBest8x10Lbl">Best 8×10 Time</span>
+                <span id="stBest8x10" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+              </div>
+              <div class="best-time-row">
+                <span style="color: var(--text-muted);" data-i18n="stBest8x12Lbl">Best 8×12 Time</span>
+                <span id="stBest8x12" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+              </div>
+              <div class="best-time-row">
+                <span style="color: var(--text-muted);" data-i18n="stBest9x13Lbl">Best 9×13 Time</span>
+                <span id="stBest9x13" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+              </div>
+              <div class="best-time-row">
+                <span style="color: var(--text-muted);" data-i18n="stBest9x15Lbl">Best 9×15 Time</span>
+                <span id="stBest9x15" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+              </div>
+              <div class="best-time-row">
+                <span style="color: var(--text-muted);" data-i18n="stDailyLbl">Daily Challenges</span>
+                <span id="stDailyWon" style="font-variant-numeric: tabular-nums; color: var(--gold);">0</span>
+              </div>
             </div>
-          </div>
-
-          <div class="best-times-list">
-            <div class="best-time-row">
-              <span style="color: var(--text-muted);" data-i18n="stBest5x5Lbl">Best 5×5 Time</span>
-              <span id="stBest5x5" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
-            </div>
-            <div class="best-time-row">
-              <span style="color: var(--text-muted);" data-i18n="stBest6x6Lbl">Best 6×6 Time</span>
-              <span id="stBest6x6" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
-            </div>
-            <div class="best-time-row">
-              <span style="color: var(--text-muted);" data-i18n="stBest7x8Lbl">Best 7×8 Time</span>
-              <span id="stBest7x8" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
-            </div>
-            <div class="best-time-row">
-              <span style="color: var(--text-muted);" data-i18n="stBest8x10Lbl">Best 8×10 Time</span>
-              <span id="stBest8x10" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
-            </div>
-            <div class="best-time-row">
-              <span style="color: var(--text-muted);" data-i18n="stBest8x12Lbl">Best 8×12 Time</span>
-              <span id="stBest8x12" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
-            </div>
-            <div class="best-time-row">
-              <span style="color: var(--text-muted);" data-i18n="stBest9x13Lbl">Best 9×13 Time</span>
-              <span id="stBest9x13" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
-            </div>
-            <div class="best-time-row">
-              <span style="color: var(--text-muted);" data-i18n="stBest9x15Lbl">Best 9×15 Time</span>
-              <span id="stBest9x15" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
-            </div>
-            <div class="best-time-row">
-              <span style="color: var(--text-muted);" data-i18n="stDailyLbl">Daily Challenges</span>
-              <span id="stDailyWon" style="font-variant-numeric: tabular-nums; color: var(--gold);">0</span>
-            </div>
-          </div>
+          </section>
         </div>
       </div>
     </div>
@@ -5126,39 +5272,45 @@
     <!-- =========================================================
          OVERLAY 2B: PERMANENT UPGRADES SHEET (META-PROGRESSION)
          ========================================================= -->
-    <div class="overlay sheet-mode" id="upgradesOverlay" aria-modal="true" role="dialog">
-      <div class="sheet">
-        <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <h2 class="sheet-title" data-i18n="upgradesTitle">Upgrades</h2>
-            <span class="pill-stat" style="padding: 4px 10px; border-color: rgba(251, 191, 36, 0.35); color: #fde047;">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="#fbbf24"><circle cx="12" cy="12" r="9"/></svg>
-              <span id="upgradesGoldVal">0</span>
+    <div class="overlay" id="upgradesOverlay" aria-modal="true" role="dialog" aria-labelledby="upgradesTitleText">
+      <div class="modal help-modal terminal-panel">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="help-head">
+          <div class="help-head-text">
+            <h2 class="help-title" id="upgradesTitleText" data-i18n="upgradesTitle">Permanent Upgrades</h2>
+            <p class="help-sub" data-i18n="upgradesPanelSub">TERMINAL · PERMANENT UPGRADES</p>
+            <span class="upgrade-vault-badge">
+              <span data-i18n="bankGoldLabel">Vault Gold</span>
+              <span id="upgradesGoldVal">0</span>G
             </span>
           </div>
-          <button class="icon-btn" id="btnCloseUpgrades" aria-label="Close">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
+          <button class="help-close-btn" id="btnCloseUpgrades" type="button" aria-label="Close">×</button>
         </div>
-        <p id="upgradesRunGoldNote" style="display:none; margin:0 20px 10px; color:var(--text-muted); font-size:11px; line-height:1.4;"></p>
-        <div class="sheet-body" id="upgradesList"></div>
+        <p id="upgradesRunGoldNote" class="upgrade-run-note" style="display:none;"></p>
+        <div class="help-scroll upgrades-scroll" id="upgradesList"></div>
       </div>
     </div>
 
     <!-- =========================================================
          OVERLAY 2C: PLANETS VIEW SHEET (EXTENSIBLE PLANET SELECTOR)
          ========================================================= -->
-    <div class="overlay sheet-mode" id="planetsOverlay" aria-modal="true" role="dialog">
-      <div class="sheet">
-        <div class="sheet-handle"></div>
-        <div class="sheet-header">
-          <h2 class="sheet-title" data-i18n="planetsTitle">Planets</h2>
-          <button class="icon-btn" id="btnClosePlanets" aria-label="Close">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
+    <div class="overlay" id="planetsOverlay" aria-modal="true" role="dialog" aria-labelledby="planetsTitleText">
+      <div class="modal help-modal terminal-panel">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="help-head">
+          <div class="help-head-text">
+            <h2 class="help-title" id="planetsTitleText" data-i18n="planetsTitle">Expedition Route</h2>
+            <p class="help-sub" data-i18n="planetsPanelSub">SECTOR MAP · TARGET PLANETS</p>
+          </div>
+          <button class="help-close-btn" id="btnClosePlanets" type="button" aria-label="Close">×</button>
         </div>
-        <div class="sheet-body" id="planetsList"></div>
+        <div class="help-scroll planets-scroll" id="planetsList"></div>
       </div>
     </div>
 
@@ -5374,6 +5526,7 @@
           continueRunSub: "{p} · Sec {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g}G",
           newGameBtn: "New Mission (Sector 01)",
           navPlanets: "Planets",
+          planetsPanelSub: "SECTOR MAP · TARGET PLANETS",
           planetsTitle: "Expedition Route",
           planetComingSoon: "COMING SOON",
           planetDeploy: "DEPLOY / PLAY",
@@ -5418,6 +5571,7 @@
           toastAlreadyInstalled: "App is already installed — launch it from the MineGram icon on your home screen.",
           installModalTitle: "Install MineGram",
           installIosDesc: "Tap the Share icon (↑) in Safari and select 'Add to Home Screen'.",
+          upgradesPanelSub: "TERMINAL · PERMANENT UPGRADES",
           upgradesTitle: "Permanent Upgrades",
           runGoldLabel: "Run Gold",
           bankGoldLabel: "Vault Gold",
@@ -5587,6 +5741,9 @@
           themeAmethyst: "Amethyst",
           resetBtn: "Reset All Progress",
           resetConfirm: "Are you sure? Tap again to confirm",
+          statsPanelSub: "SYSTEM PANEL · PERFORMANCE LOGS",
+          statsGeneralHeading: "GENERAL PERFORMANCE",
+          statsBestHeading: "BEST TIMES",
           statsTitle: "Statistics",
           stWonLbl: "Puzzles Cleared",
           stRateLbl: "Win Rate",
@@ -5713,6 +5870,7 @@
           continueRunSub: "{p} · Sek {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g} Altın",
           newGameBtn: "Yeni Görev (Sektör 01)",
           navPlanets: "Gezegenler",
+          planetsPanelSub: "SEKTÖR HARİTASI · HEDEF GEZEGENLER",
           planetsTitle: "Sefer Rotası",
           planetComingSoon: "YAKINDA",
           planetDeploy: "GİRİŞ / OYNA",
@@ -5757,6 +5915,7 @@
           toastAlreadyInstalled: "Oyun zaten yüklü — ana ekrandaki MineGram ikonundan açabilirsin.",
           installModalTitle: "MineGram'ı Yükle",
           installIosDesc: "Safari'de alttaki Paylaş (↑) simgesine dokun ve 'Ana Ekrana Ekle'yi seç.",
+          upgradesPanelSub: "TERMİNAL · KALICI GELİŞTİRMELER",
           upgradesTitle: "Kalıcı Yükseltmeler",
           runGoldLabel: "Koşu Altını",
           bankGoldLabel: "Kasa Altını",
@@ -5926,6 +6085,9 @@
           themeAmethyst: "Ametist",
           resetBtn: "Tüm İlerlemeyi Sıfırla",
           resetConfirm: "Emin misin? Onaylamak için tekrar dokun",
+          statsPanelSub: "SİSTEM PANELİ · PERFORMANS KAYITLARI",
+          statsGeneralHeading: "GENEL PERFORMANS",
+          statsBestHeading: "EN İYİ SÜRELER",
           statsTitle: "İstatistikler",
           stWonLbl: "Çözülen Bulmaca",
           stRateLbl: "Kazanma Oranı",
