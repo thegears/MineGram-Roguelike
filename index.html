@@ -468,6 +468,40 @@
       padding: 0 4px;
     }
 
+    .icon-btn.hint-buy-mode {
+      width: auto;
+      padding: 0 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-color: rgba(251, 191, 36, 0.52);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.18) 0%, var(--bg-panel) 100%);
+      color: #fde047;
+    }
+
+    .icon-btn.hint-buy-mode.cant-afford {
+      opacity: 0.62;
+      border-color: var(--bg-panel-border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+    }
+
+    .hint-price-label {
+      display: none;
+      font-size: 11.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .icon-btn.hint-buy-mode .hint-price-label {
+      display: inline;
+    }
+
+    .icon-btn.hint-buy-mode .icon-badge {
+      display: none;
+    }
+
     .shake-btn {
       will-change: transform;
       animation: btnDenyShake 0.32s ease;
@@ -3259,6 +3293,16 @@
       background: #E11D48;
       color: #FFFFFF;
     }
+    html[data-theme="light"] .icon-btn.hint-buy-mode {
+      background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
+      border-color: #D97706;
+      color: #92400E;
+    }
+    html[data-theme="light"] .icon-btn.hint-buy-mode.cant-afford {
+      background: #EAE5DC;
+      border-color: rgba(71, 85, 105, 0.28);
+      color: #475569;
+    }
   </style>
 </head>
 <body>
@@ -3440,12 +3484,13 @@
 
         <div class="header-right">
           <button class="icon-btn" id="btnHint" aria-label="Hint" title="Logical Hint">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 18h6"/>
               <path d="M10 22h4"/>
               <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>
             </svg>
-            <span class="icon-badge" id="hintBadge">2</span>
+            <span class="hint-price-label" id="hintPriceLabel">75</span>
+            <span class="icon-badge" id="hintBadge">0</span>
           </button>
           <button class="icon-btn" id="btnGameSettings" aria-label="Settings" title="Settings">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -3929,7 +3974,7 @@
           upgShieldTitle: "Starting Shield",
           upgShieldDesc: "+1 Shield at the start of every run.",
           upgHintTitle: "Starting Hint",
-          upgHintDesc: "+1 Free Hint on every floor.",
+          upgHintDesc: "+1 Starting Hint at the start of every run (carries across floors).",
           upgGoldTitle: "Gold Multiplier",
           upgGoldDesc: "+20% permanent Gold bonus from combos.",
           upgMaxed: "MAX",
@@ -3950,7 +3995,9 @@
           cpRespawnBtn: "Respawn at Floor {cp}",
           cpRespawnBanner: "Checkpoint · Respawn Floor {cp}",
           toastHintBought: "Hint bought (-{cost}G) · {msg}",
-          toastHintNoGold: "Not enough Gold for Hint! ({cost}G)",
+          toastHintNoGold: "Not enough Gold for Hint! ({cost}G needed)",
+          hintBuyTitle: "Buy Hint ({cost}G)",
+          hintUseTitle: "Use Hint ({n} left)",
           floorLabel: "Floor {n}",
           regionSurface: "SURFACE",
           regionCore: "CORE",
@@ -4145,7 +4192,7 @@
           upgShieldTitle: "Başlangıç Kalkanı",
           upgShieldDesc: "Her koşuya +1 Kalkan ile başlarsın.",
           upgHintTitle: "Başlangıç İpucu",
-          upgHintDesc: "Her katta +1 ücretsiz İpucu hakkı verir.",
+          upgHintDesc: "Her koşuya +1 Başlangıç İpucu ile başlarsın (katlar arası taşınır).",
           upgGoldTitle: "Altın Çarpanı",
           upgGoldDesc: "Kombolardan kazanılan altını kalıcı +%20 artırır.",
           upgMaxed: "MAX",
@@ -4166,7 +4213,9 @@
           cpRespawnBtn: "Kat {cp}'de Yeniden Doğ",
           cpRespawnBanner: "Checkpoint · Kat {cp}'den Devam",
           toastHintBought: "İpucu alındı (-{cost}G) · {msg}",
-          toastHintNoGold: "İpucu için yetersiz altın! ({cost} Altın)",
+          toastHintNoGold: "İpucu için yetersiz altın! ({cost} Altın gerekli)",
+          hintBuyTitle: "İpucu Satın Al ({cost} Altın)",
+          hintUseTitle: "İpucu Kullan ({n} kaldı)",
           floorLabel: "Kat {n}",
           regionSurface: "YÜZEY",
           regionCore: "ÇEKİRDEK",
@@ -4373,8 +4422,8 @@
       };
 
       const MAX_LIVES = 3;
-      const HINTS_PER_GAME = 2;
-      const HINT_GOLD_COST = 25;
+      const HINTS_PER_GAME = 0;
+      const HINT_GOLD_COST = 75;
 
       const META_UPGRADES = [
         {
@@ -5767,6 +5816,7 @@
         gameSoundOff: document.getElementById("gameSoundOff"),
         btnHint: document.getElementById("btnHint"),
         hintBadge: document.getElementById("hintBadge"),
+        hintPriceLabel: document.getElementById("hintPriceLabel"),
         btnGameSettings: document.getElementById("btnGameSettings"),
         comboBadge: document.getElementById("comboBadge"),
         gameModeTag: document.getElementById("gameModeTag"),
@@ -6016,7 +6066,7 @@
         game.mode = saved.mode === "flag" ? "flag" : "dig";
         game.maxLives = Math.max(MAX_LIVES + (save.upgrades.maxHp || 0), saved.maxLives || MAX_LIVES);
         game.lives = Math.max(0, Math.min(game.maxLives, saved.lives));
-        game.hintsLeft = typeof saved.hintsLeft === "number" ? saved.hintsLeft : (HINTS_PER_GAME + (save.upgrades.startHint || 0));
+        game.hintsLeft = typeof saved.hintsLeft === "number" ? Math.max(0, saved.hintsLeft) : (save.upgrades.startHint || 0);
         game.status = saved.status === "won" ? "won" : saved.status === "lost" ? "lost" : "playing";
         game.seconds = Math.max(0, saved.seconds || 0);
         game.timerStarted = Boolean(saved.timerStarted);
@@ -6543,13 +6593,18 @@
         el.timerDisplay.textContent = formatTime(game.seconds);
 
         if (game.hintsLeft > 0) {
+          el.btnHint.classList.remove("hint-buy-mode", "cant-afford");
+          el.btnHint.title = t("hintUseTitle", { n: game.hintsLeft });
           el.hintBadge.textContent = String(game.hintsLeft);
           el.hintBadge.classList.remove("buy-hint");
           el.hintBadge.style.opacity = "1";
         } else {
+          el.btnHint.classList.add("hint-buy-mode");
+          el.btnHint.classList.toggle("cant-afford", (save.gold || 0) < HINT_GOLD_COST);
+          el.btnHint.title = t("hintBuyTitle", { cost: HINT_GOLD_COST });
+          if (el.hintPriceLabel) el.hintPriceLabel.textContent = String(HINT_GOLD_COST);
           el.hintBadge.textContent = `${HINT_GOLD_COST}G`;
           el.hintBadge.classList.add("buy-hint");
-          el.hintBadge.style.opacity = "1";
         }
 
         el.floorDisplay.textContent = t("floorLabel", { n: game.run.floor });
@@ -8062,6 +8117,7 @@
         const upg = save.upgrades || {};
         game.maxLives = MAX_LIVES + (upg.maxHp || 0);
         game.lives = game.maxLives;
+        game.hintsLeft = upg.startHint || 0;
         game.combo = 0;
         game.run = {
           ...createDefaultRunState(),
@@ -8304,9 +8360,12 @@
         if (!keepRunLives) {
           game.maxLives = MAX_LIVES + ((save.upgrades && save.upgrades.maxHp) || 0);
           game.lives = game.maxLives;
+          game.hintsLeft = (save.upgrades && save.upgrades.startHint) || 0;
         }
-        game.hintsLeft = HINTS_PER_GAME + ((save.upgrades && save.upgrades.startHint) || 0) + (game.run.pendingCoffeeHint || 0);
-        game.run.pendingCoffeeHint = 0;
+        if (game.run.pendingCoffeeHint > 0) {
+          game.hintsLeft += game.run.pendingCoffeeHint;
+          game.run.pendingCoffeeHint = 0;
+        }
         game.run.floorXrayLeft = game.run.xrayStacks || 0;
         game.run.tookDamageThisFloor = false;
         game.run.floorFirstSafeBonus = game.run.pendingCopperCharm || 0;
