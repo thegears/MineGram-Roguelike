@@ -205,12 +205,12 @@
       pointer-events: none;
       z-index: 45;
       opacity: 0;
-      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.42) 0%, rgba(244, 63, 94, 0.52) 68%, rgba(185, 28, 28, 0.68) 100%);
+      background: radial-gradient(ellipse at center, rgba(244, 63, 94, 0.08) 0%, rgba(244, 63, 94, 0.18) 68%, rgba(127, 29, 29, 0.5) 100%);
     }
 
     .impact-flash.active {
       will-change: opacity;
-      animation: mineImpactFlash 0.08s ease-out forwards;
+      animation: mineImpactFlash 0.15s ease-out forwards;
     }
 
     @keyframes mineImpactFlash {
@@ -220,7 +220,7 @@
 
     .app.screen-shake {
       will-change: transform;
-      animation: appScreenShake 0.12s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+      animation: appScreenShake 0.15s cubic-bezier(0.36, 0.07, 0.19, 0.97);
     }
 
     @keyframes appScreenShake {
@@ -1953,6 +1953,26 @@
       transition: opacity 0.2s ease;
     }
 
+    .board-frame::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      z-index: 18;
+      border-radius: 8px;
+      background: linear-gradient(to bottom, var(--zone-color) 0, var(--zone-color) 1px, transparent 2px, transparent 100%);
+      opacity: 0.14;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: terminalScan 12s linear infinite;
+    }
+
+    @keyframes terminalScan {
+      0% { transform: translate3d(0, 0, 0); opacity: 0; }
+      6% { opacity: 0.14; }
+      94% { transform: translate3d(0, 100%, 0); opacity: 0.14; }
+      100% { transform: translate3d(0, 100%, 0); opacity: 0; }
+    }
+
     /* Progressive Ocean Depth Intensification inside AQUA-01 */
     .board-frame[data-region="surface"] {
       border-radius: 14px;
@@ -2038,9 +2058,13 @@
       pointer-events: none;
     }
 
+    .board-frame.paused-blur::after {
+      animation-play-state: paused;
+    }
+
     .board-frame.shake {
       will-change: transform;
-      animation: boardShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+      animation: boardShake 0.15s cubic-bezier(0.36, 0.07, 0.19, 0.97);
     }
 
     /* 4. Tactile Board Punch on Line Clear & 5x Combo Milestones (keeps 3D tilt, GPU transform only) */
@@ -2070,6 +2094,15 @@
       align-items: stretch;
       justify-items: stretch;
       touch-action: none;
+    }
+
+    .board-grid.terminal-refresh {
+      animation: terminalRefresh 0.18s ease-out both;
+    }
+
+    @keyframes terminalRefresh {
+      0% { opacity: 0.45; transform: translate3d(0, 7px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     .corner-cell {
@@ -2134,6 +2167,37 @@
     .clue-col.is-done .clue-num, .clue-row.is-done .clue-num {
       text-decoration: line-through;
       text-decoration-thickness: 1.8px;
+    }
+
+    .clue-col.is-zero-clue, .clue-row.is-zero-clue {
+      background: var(--clue-done-bg);
+      color: var(--clue-done-text);
+      border-color: rgba(16, 185, 129, 0.24);
+      opacity: 0.48;
+    }
+
+    .clue-col.is-zero-clue .clue-num, .clue-row.is-zero-clue .clue-num {
+      text-decoration: line-through;
+      text-decoration-thickness: 1.8px;
+    }
+
+    .clue-col.is-done::before, .clue-row.is-done::before,
+    .clue-col.is-zero-clue::before, .clue-row.is-zero-clue::before {
+      content: "✓";
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      color: var(--zone-color);
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .clue-row.is-done::before, .clue-row.is-zero-clue::before {
+      right: auto;
+      left: 3px;
     }
 
     .clue-col.is-over, .clue-row.is-over {
@@ -2310,7 +2374,7 @@
       border-bottom: 1px solid rgba(148, 163, 184, 0.14);
       box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.84), inset 0 0 0 1px rgba(0, 0, 0, 0.45);
       cursor: default;
-      animation: cellPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: cellPop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .cell.open.safe-zero {
@@ -2407,6 +2471,11 @@
 
     .cell.flagged .cell-svg {
       color: var(--accent-flag);
+    }
+
+    .cell.flagged.flag-stamp {
+      will-change: transform, opacity;
+      animation: cellPop 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     /* 4. Neutral Flag Lock Stamp + expanding base ring (GPU transform + opacity only) */
@@ -7129,6 +7198,7 @@
           pendingPlanetAdvance: false,
           expeditionComplete: false,
           gold: 0,
+          floorGoldStart: 0,
           goldMultiplier: 1.0,
           greedyStacks: 0,
           dodgeChance: 0,
@@ -7535,6 +7605,9 @@
           checkpointUsed: Boolean(saved.checkpointUsed),
           ...(saved.run || {})
         };
+        if (!saved.run || typeof saved.run.floorGoldStart !== "number") {
+          game.run.floorGoldStart = game.run.gold || 0;
+        }
 
         if (game.run.floor > (save.stats.bestFloor || 0)) {
           save.stats.bestFloor = game.run.floor;
@@ -8824,6 +8897,9 @@
         el.app.classList.remove("screen-shake");
         void el.app.offsetWidth;
         el.app.classList.add("screen-shake");
+        el.boardFrame.classList.remove("shake");
+        void el.boardFrame.offsetWidth;
+        el.boardFrame.classList.add("shake");
       }
 
       function triggerBoardPunch() {
@@ -9113,6 +9189,7 @@
         for (let c = 0; c < N; c++) {
           const colHeader = document.createElement("div");
           colHeader.className = "clue-col";
+          colHeader.classList.toggle("is-zero-clue", game.puzzle.colClues[c][0] === 0);
           colHeader.innerHTML = game.puzzle.colClues[c].map(n => `<span class="clue-num">${n}</span>`).join("");
           colClueEls[c] = colHeader;
           el.boardGrid.appendChild(colHeader);
@@ -9121,6 +9198,7 @@
         for (let r = 0; r < N; r++) {
           const rowHeader = document.createElement("div");
           rowHeader.className = "clue-row";
+          rowHeader.classList.toggle("is-zero-clue", game.puzzle.rowClues[r][0] === 0);
           rowHeader.innerHTML = game.puzzle.rowClues[r].map(n => `<span class="clue-num">${n}</span>`).join("");
           rowClueEls[r] = rowHeader;
           el.boardGrid.appendChild(rowHeader);
@@ -9139,6 +9217,9 @@
 
         updateBoardSizing();
         updateClueStates();
+        el.boardGrid.classList.remove("terminal-refresh");
+        void el.boardGrid.offsetWidth;
+        el.boardGrid.classList.add("terminal-refresh");
       }
 
       function autoResolveCompletedLines() {
@@ -9310,7 +9391,7 @@
             goldGained += bonus;
           }
           if (goldGained > 0) {
-            spawnFloatOnCell(r, c, `+${goldGained} 💰`, "gold");
+            spawnFloatOnCell(r, c, `+${goldGained} G`, "gold");
             spawnCoinFly(r, c, goldGained);
           }
         }
@@ -9410,7 +9491,7 @@
               totalGold += bonus;
             }
             if (totalGold > 0) {
-              spawnFloatOnCell(r, c, `+${totalGold} 💰`, "gold");
+              spawnFloatOnCell(r, c, `+${totalGold} G`, "gold");
               spawnCoinFly(r, c, totalGold);
             }
           }
@@ -9487,7 +9568,7 @@
             save.gold = (save.gold || 0) + comp;
             game.run.gold += comp;
             persistSave();
-            spawnFloatOnCell(r, c, `+${comp} 💰`, "gold", -20, 110);
+            spawnFloatOnCell(r, c, `+${comp} G`, "gold", -20, 110);
             spawnCoinFly(r, c, comp);
           }
         };
@@ -9844,6 +9925,7 @@
         updateLowHpVignette();
 
         const N = game.size;
+        const floorGoldEarned = Math.max(0, game.run.gold - (game.run.floorGoldStart || 0));
         let isNewRecord = false;
         const starsEarned = won ? Math.max(1, game.lives) : 0;
 
@@ -9918,6 +10000,10 @@
           Sound.win();
           playFloorClearSweep(N);
           showDisarmedStamp();
+          if (floorGoldEarned > 0) {
+            const center = getCellCenterInApp(Math.floor(N / 2), Math.floor(N / 2));
+            if (center) spawnFloatTextAt(center.x, center.y - 16, `+${floorGoldEarned} G`, "gold", 240);
+          }
 
           const activePlanet = getActivePlanet();
           if (game.kind === "roguelike" && game.run.floor === activePlanet.totalSectors) {
@@ -10080,6 +10166,8 @@
             game.run.gold += interest;
             persistSave();
             notes.push(t("toastGoldenAge", { g: interest }));
+            const center = getCellCenterInApp(Math.floor(N / 2), Math.floor(N / 2));
+            if (center) spawnFloatTextAt(center.x, center.y, `+${interest} G`, "gold");
           }
         }
 
@@ -10290,6 +10378,7 @@
         stopTimer();
         game.size = puzzle.N;
         game.puzzle = puzzle;
+        game.run.floorGoldStart = game.run.gold;
         game.status = "playing";
         if (!keepRunLives) {
           game.maxLives = MAX_LIVES + ((save.upgrades && save.upgrades.maxHp) || 0);
