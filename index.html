@@ -4829,16 +4829,32 @@
 
           <div class="best-times-list">
             <div class="best-time-row">
-              <span style="color: var(--text-muted);" data-i18n="stBest6Lbl">Best 6×6 Time</span>
-              <span id="stBest6" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+              <span style="color: var(--text-muted);" data-i18n="stBest5x5Lbl">Best 5×5 Time</span>
+              <span id="stBest5x5" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
             </div>
             <div class="best-time-row">
-              <span style="color: var(--text-muted);" data-i18n="stBest7Lbl">Best 7×7 Time</span>
-              <span id="stBest7" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+              <span style="color: var(--text-muted);" data-i18n="stBest6x6Lbl">Best 6×6 Time</span>
+              <span id="stBest6x6" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
             </div>
             <div class="best-time-row">
-              <span style="color: var(--text-muted);" data-i18n="stBest8Lbl">Best 8×8 Time</span>
-              <span id="stBest8" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+              <span style="color: var(--text-muted);" data-i18n="stBest7x8Lbl">Best 7×8 Time</span>
+              <span id="stBest7x8" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+            </div>
+            <div class="best-time-row">
+              <span style="color: var(--text-muted);" data-i18n="stBest8x10Lbl">Best 8×10 Time</span>
+              <span id="stBest8x10" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+            </div>
+            <div class="best-time-row">
+              <span style="color: var(--text-muted);" data-i18n="stBest8x12Lbl">Best 8×12 Time</span>
+              <span id="stBest8x12" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+            </div>
+            <div class="best-time-row">
+              <span style="color: var(--text-muted);" data-i18n="stBest9x13Lbl">Best 9×13 Time</span>
+              <span id="stBest9x13" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
+            </div>
+            <div class="best-time-row">
+              <span style="color: var(--text-muted);" data-i18n="stBest9x15Lbl">Best 9×15 Time</span>
+              <span id="stBest9x15" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
             </div>
             <div class="best-time-row">
               <span style="color: var(--text-muted);" data-i18n="stDailyLbl">Daily Challenges</span>
@@ -5292,9 +5308,13 @@
           stRateLbl: "Win Rate",
           stBestStreakLbl: "Best Streak",
           stPerfectLbl: "Flawless (3/3)",
-          stBest6Lbl: "Best 6×6 Time",
-          stBest7Lbl: "Best 7×7 Time",
-          stBest8Lbl: "Best 8×8 Time",
+          stBest5x5Lbl: "Best 5×5 Time",
+          stBest6x6Lbl: "Best 6×6 Time",
+          stBest7x8Lbl: "Best 7×8 Time",
+          stBest8x10Lbl: "Best 8×10 Time",
+          stBest8x12Lbl: "Best 8×12 Time",
+          stBest9x13Lbl: "Best 9×13 Time",
+          stBest9x15Lbl: "Best 9×15 Time",
           stDailyLbl: "Daily Challenges",
           helpTitle: "How to Play",
           helpSub: "DEFUSAL TERMINAL · FIELD MANUAL",
@@ -5602,9 +5622,13 @@
           stRateLbl: "Kazanma Oranı",
           stBestStreakLbl: "En İyi Seri",
           stPerfectLbl: "Kusursuz (3/3 Can)",
-          stBest6Lbl: "En İyi 6×6 Süresi",
-          stBest7Lbl: "En İyi 7×7 Süresi",
-          stBest8Lbl: "En İyi 8×8 Süresi",
+          stBest5x5Lbl: "En İyi 5×5 Süresi",
+          stBest6x6Lbl: "En İyi 6×6 Süresi",
+          stBest7x8Lbl: "En İyi 7×8 Süresi",
+          stBest8x10Lbl: "En İyi 8×10 Süresi",
+          stBest8x12Lbl: "En İyi 8×12 Süresi",
+          stBest9x13Lbl: "En İyi 9×13 Süresi",
+          stBest9x15Lbl: "En İyi 9×15 Süresi",
           stDailyLbl: "Günlük Bulmacalar",
           helpTitle: "Nasıl Oynanır?",
           helpSub: "İMHA TERMİNALİ · SAHA REHBERİ",
@@ -6547,7 +6571,15 @@
             streak: 0,
             bestStreak: 0,
             bestFloor: 0,
-            bestTimes: { 6: null, 7: null, 8: null },
+            bestTimes: {
+              "5x5": null,
+              "6x6": null,
+              "7x8": null,
+              "8x10": null,
+              "8x12": null,
+              "9x13": null,
+              "9x15": null
+            },
             dailyWon: 0
           }
         };
@@ -6581,6 +6613,17 @@
               checkpointUsed: Boolean(prev.checkpointUsed)
             };
           });
+          const storedBestTimes = parsed.stats && parsed.stats.bestTimes &&
+            typeof parsed.stats.bestTimes === "object"
+            ? parsed.stats.bestTimes
+            : {};
+          const mergedBestTimes = { ...def.stats.bestTimes, ...storedBestTimes };
+          for (const [legacySize, dimensionKey] of [[6, "6x6"], [7, "7x7"], [8, "8x8"]]) {
+            const legacyRecord = mergedBestTimes[legacySize];
+            if (mergedBestTimes[dimensionKey] == null && Number.isFinite(legacyRecord)) {
+              mergedBestTimes[dimensionKey] = legacyRecord;
+            }
+          }
           return {
             gold: typeof parsed.gold === "number" && parsed.gold >= 0 ? Math.floor(parsed.gold) : 0,
             upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
@@ -6590,7 +6633,7 @@
             stats: {
               ...def.stats,
               ...(parsed.stats || {}),
-              bestTimes: { ...def.stats.bestTimes, ...((parsed.stats && parsed.stats.bestTimes) || {}) }
+              bestTimes: mergedBestTimes
             }
           };
         } catch {
@@ -7703,9 +7746,15 @@
         stRate: document.getElementById("stRate"),
         stBestStreak: document.getElementById("stBestStreak"),
         stPerfect: document.getElementById("stPerfect"),
-        stBest6: document.getElementById("stBest6"),
-        stBest7: document.getElementById("stBest7"),
-        stBest8: document.getElementById("stBest8"),
+        bestTimeEls: {
+          "5x5": document.getElementById("stBest5x5"),
+          "6x6": document.getElementById("stBest6x6"),
+          "7x8": document.getElementById("stBest7x8"),
+          "8x10": document.getElementById("stBest8x10"),
+          "8x12": document.getElementById("stBest8x12"),
+          "9x13": document.getElementById("stBest9x13"),
+          "9x15": document.getElementById("stBest9x15")
+        },
         stDailyWon: document.getElementById("stDailyWon"),
         // Upgrades
         upgradesOverlay: document.getElementById("upgradesOverlay"),
@@ -8431,9 +8480,9 @@
         el.stRate.textContent = `${rate}%`;
         el.stBestStreak.textContent = String(st.bestStreak);
         el.stPerfect.textContent = String(st.perfect);
-        el.stBest6.textContent = formatTime(st.bestTimes[6]);
-        el.stBest7.textContent = formatTime(st.bestTimes[7]);
-        el.stBest8.textContent = formatTime(st.bestTimes[8]);
+        for (const [size, node] of Object.entries(el.bestTimeEls)) {
+          node.textContent = formatTime(st.bestTimes[size]);
+        }
         el.stDailyWon.textContent = String(st.dailyWon);
       }
 
@@ -10537,12 +10586,11 @@
           if (save.stats.streak > save.stats.bestStreak) save.stats.bestStreak = save.stats.streak;
           if (game.lives === MAX_LIVES) save.stats.perfect++;
 
-          if (rows === cols) {
-            const prevSizeBest = save.stats.bestTimes[rows];
-            if (prevSizeBest === null || prevSizeBest === undefined || game.seconds < prevSizeBest) {
-              save.stats.bestTimes[rows] = game.seconds;
-              if (game.kind === "endless") isNewRecord = true;
-            }
+          const sizeKey = `${cols}x${rows}`;
+          const prevSizeBest = save.stats.bestTimes[sizeKey];
+          if (prevSizeBest === null || prevSizeBest === undefined || game.seconds < prevSizeBest) {
+            save.stats.bestTimes[sizeKey] = game.seconds;
+            if (game.kind === "endless") isNewRecord = true;
           }
 
           if (game.run.floor > (save.stats.bestFloor || 0)) {
