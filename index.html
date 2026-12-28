@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#080c14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Nonosweeper — Nonogram × Mayın Tarlası</title>
+  <title>MineGram — Nonogram × Minesweeper</title>
   <style>
     :root {
       --bg-outer: #03050a;
@@ -1815,6 +1815,36 @@
       transform: translateX(20px);
     }
 
+    /* Language Switcher (EN | TR) */
+    .lang-switch {
+      display: flex;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--bg-panel-border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, var(--accent-strong), var(--accent-deep));
+      color: #ffffff;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
     /* Volume Slider */
     .volume-wrap {
       display: flex;
@@ -2220,13 +2250,13 @@
          ========================================================= -->
     <section class="screen home-screen active" id="screenHome" aria-label="Ana Ekran">
       <div class="home-top">
-        <div class="pill-stat" id="homeStarsPill" title="Toplam Yıldız">
+        <div class="pill-stat" id="homeStarsPill" title="Total Stars">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           <span id="homeTotalStars">0 / 90</span>
         </div>
-        <div class="pill-stat" id="homeStreakPill" title="Kazanma Serisi">
+        <div class="pill-stat" id="homeStreakPill" title="Win Streak">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="#f97316"><path d="M12 2c.5 4-2 6-2 9a4 4 0 0 0 8 0c0-2-1-4-2-5 0 2-1.2 3-2 3 1-3 0-5.5-2-7zM6 13a6 6 0 1 0 12 0c0-3-2-5.5-3-7 .5 2.5-.5 4-1.5 4.5C13 7 11 4.5 10.5 2 8 5.5 6 8.5 6 13z"/></svg>
-          <span id="homeStreakVal">0 Seri</span>
+          <span id="homeStreakVal">0 Streak</span>
         </div>
       </div>
 
@@ -2242,14 +2272,14 @@
           <div class="emblem-sq filled"></div>
           <div class="emblem-sq filled"></div>
         </div>
-        <h1 class="hero-title">NONOSWEEPER</h1>
-        <p class="hero-tagline">Nonogram Mantığı × Mayın Tarlası</p>
+        <h1 class="hero-title">MineGram</h1>
+        <p class="hero-tagline" data-i18n="tagline">Nonogram Logic × Minesweeper</p>
       </div>
 
       <div class="progress-card">
         <div class="progress-row">
-          <span style="color: var(--text-muted);">Kampanya İlerlemesi</span>
-          <span id="homeProgressLabel" style="color: var(--accent); font-variant-numeric: tabular-nums;">0 / 30 Bölüm</span>
+          <span style="color: var(--text-muted);" data-i18n="campaignProgress">Campaign Progress</span>
+          <span id="homeProgressLabel" style="color: var(--accent); font-variant-numeric: tabular-nums;">0 / 30 Levels</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="homeProgressBar"></div>
@@ -2260,14 +2290,14 @@
         <!-- Primary Play / Resume CTA -->
         <button class="play-cta" id="btnHomePlay">
           <div class="play-cta-left">
-            <span class="play-cta-label" id="homePlayTitle">OYNA</span>
-            <span class="play-cta-sub" id="homePlaySub">Kat 1 · 6×6 Roguelike Başlangıç</span>
+            <span class="play-cta-label" id="homePlayTitle">ENTER DUNGEON</span>
+            <span class="play-cta-sub" id="homePlaySub">Floor 1 · 6×6 Roguelike Run</span>
           </div>
           <div class="play-cta-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
           </div>
         </button>
-        <button class="secondary-btn" id="btnHomeNewRun" style="display:none; min-height: 40px;">Yeni Oyun (Kat 1'den Başla)</button>
+        <button class="secondary-btn" id="btnHomeNewRun" data-i18n="newGameBtn" style="display:none; min-height: 40px;">New Game (Start Floor 1)</button>
 
         <!-- Campaign Levels + Daily Challenge -->
         <div class="mode-cards-grid">
@@ -2281,13 +2311,13 @@
               </svg>
             </div>
             <div>
-              <div class="menu-card-title">Bölüm Seç</div>
-              <div class="menu-card-sub" id="homeLevelsSub">30 Bölüm · 3 Zorluk</div>
+              <div class="menu-card-title" data-i18n="selectLevel">Select Level</div>
+              <div class="menu-card-sub" id="homeLevelsSub">0/30 Completed</div>
             </div>
           </button>
 
           <button class="menu-card" id="btnOpenDaily">
-            <span class="card-badge pending" id="dailyStatusBadge">YENİ</span>
+            <span class="card-badge pending" id="dailyStatusBadge">NEW</span>
             <div class="menu-card-icon" style="background: rgba(245, 158, 11, 0.16); color: var(--accent-flag);">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="4" width="18" height="18" rx="2"/>
@@ -2297,8 +2327,8 @@
               </svg>
             </div>
             <div>
-              <div class="menu-card-title">Günlük Bulmaca</div>
-              <div class="menu-card-sub" id="homeDailyDate">Bugün · 7×7</div>
+              <div class="menu-card-title" data-i18n="dailyPuzzle">Daily Puzzle</div>
+              <div class="menu-card-sub" id="homeDailyDate">Today · 7×7</div>
             </div>
           </button>
         </div>
@@ -2312,8 +2342,8 @@
               </svg>
             </div>
             <div>
-              <div class="menu-card-title" style="font-size: 13.5px;">Serbest Mod</div>
-              <div class="menu-card-sub" style="font-size: 11px;">Sonsuz çözülebilir</div>
+              <div class="menu-card-title" style="font-size: 13.5px;" data-i18n="endlessMode">Free Play</div>
+              <div class="menu-card-sub" style="font-size: 11px;" data-i18n="endlessSub">Infinite solvable</div>
             </div>
           </div>
           <div class="endless-sizes">
@@ -2324,14 +2354,14 @@
         </div>
       </div>
 
-      <nav class="home-footer" aria-label="Alt Menü">
+      <nav class="home-footer" aria-label="Bottom Navigation">
         <button class="nav-pill-btn" id="btnHomeStats">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10"/>
             <line x1="12" y1="20" x2="12" y2="4"/>
             <line x1="6" y1="20" x2="6" y2="14"/>
           </svg>
-          <span>İstatistik</span>
+          <span data-i18n="navStats">Stats</span>
         </button>
         <button class="nav-pill-btn" id="btnHomeHelp">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -2339,14 +2369,14 @@
             <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
             <line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
-          <span>Nasıl Oynanır</span>
+          <span data-i18n="navHelp">How to Play</span>
         </button>
         <button class="nav-pill-btn" id="btnHomeSettings">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
-          <span>Ayarlar</span>
+          <span data-i18n="navSettings">Settings</span>
         </button>
       </nav>
     </section>
@@ -2354,13 +2384,13 @@
     <!-- =========================================================
          SCREEN 2: LEVEL SELECT (CAMPAIGN)
          ========================================================= -->
-    <section class="screen levels-screen" id="screenLevels" aria-label="Bölüm Seçimi">
+    <section class="screen levels-screen" id="screenLevels" aria-label="Level Select">
       <header class="screen-header">
         <div class="header-left">
-          <button class="icon-btn" id="btnLevelsBack" aria-label="Ana Menü">
+          <button class="icon-btn" id="btnLevelsBack" aria-label="Main Menu">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
-          <span class="screen-title">Bölüm Seçimi</span>
+          <span class="screen-title" data-i18n="levelSelectTitle">Level Select</span>
         </div>
         <div class="pill-stat">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -2368,25 +2398,25 @@
         </div>
       </header>
 
-      <div class="chapter-tabs" role="tablist" aria-label="Zorluk Bölümleri">
+      <div class="chapter-tabs" role="tablist" aria-label="Difficulty Chapters">
         <button class="chapter-tab active" data-chapter="0" role="tab">
-          <span class="chapter-tab-title">Başlangıç</span>
+          <span class="chapter-tab-title" data-i18n="ch0Name">Novice</span>
           <span class="chapter-tab-sub">6×6 · 1-10</span>
         </button>
         <button class="chapter-tab" data-chapter="1" role="tab">
-          <span class="chapter-tab-title">Usta</span>
+          <span class="chapter-tab-title" data-i18n="ch1Name">Master</span>
           <span class="chapter-tab-sub">7×7 · 11-20</span>
         </button>
         <button class="chapter-tab" data-chapter="2" role="tab">
-          <span class="chapter-tab-title">Efsane</span>
+          <span class="chapter-tab-title" data-i18n="ch2Name">Legend</span>
           <span class="chapter-tab-sub">8×8 · 21-30</span>
         </button>
       </div>
 
       <div class="chapter-banner">
         <div>
-          <div class="chapter-banner-title" id="chapterBannerTitle">Bölüm I · Başlangıç (6×6)</div>
-          <div class="chapter-banner-desc" id="chapterBannerDesc">Temel Nonogram ve Mayın Tarlası kombinasyonları</div>
+          <div class="chapter-banner-title" id="chapterBannerTitle">Chapter I · Novice (6×6)</div>
+          <div class="chapter-banner-desc" id="chapterBannerDesc">Core Nonogram &amp; Minesweeper logic combinations</div>
         </div>
         <div class="pill-stat" id="chapterStarPill" style="padding: 5px 10px;">★ 0/30</div>
       </div>
@@ -2399,16 +2429,16 @@
     <!-- =========================================================
          SCREEN 3: GAMEPLAY SCREEN
          ========================================================= -->
-    <section class="screen game-screen" id="screenGame" aria-label="Oyun Ekranı">
+    <section class="screen game-screen" id="screenGame" aria-label="Game Screen">
       <header class="screen-header">
         <div class="header-left">
-          <button class="icon-btn" id="btnGamePause" aria-label="Duraklat" title="Duraklat">
+          <button class="icon-btn" id="btnGamePause" aria-label="Pause" title="Pause">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <rect x="6" y="4" width="4" height="16" rx="1.2"/>
               <rect x="14" y="4" width="4" height="16" rx="1.2"/>
             </svg>
           </button>
-          <button class="icon-btn is-active" id="btnGameSound" aria-label="Ses Aç/Kapat" title="Ses Aç/Kapat">
+          <button class="icon-btn is-active" id="btnGameSound" aria-label="Toggle Sound" title="Toggle Sound">
             <svg id="gameSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
               <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
@@ -2423,12 +2453,12 @@
         </div>
 
         <div class="game-title-wrap">
-          <span class="game-mode-tag" id="gameModeTag">KAMPANYA</span>
-          <span class="game-level-name" id="gameLevelName">Bölüm 1 · 6×6</span>
+          <span class="game-mode-tag" id="gameModeTag">DUNGEON · ROGUELIKE</span>
+          <span class="game-level-name" id="gameLevelName">Floor 1 · 6×6</span>
         </div>
 
         <div class="header-right">
-          <button class="icon-btn" id="btnHint" aria-label="İpucu" title="Mantıksal İpucu">
+          <button class="icon-btn" id="btnHint" aria-label="Hint" title="Logical Hint">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 18h6"/>
               <path d="M10 22h4"/>
@@ -2436,7 +2466,7 @@
             </svg>
             <span class="icon-badge" id="hintBadge">2</span>
           </button>
-          <button class="icon-btn" id="btnGameSettings" aria-label="Ayarlar" title="Ayarlar">
+          <button class="icon-btn" id="btnGameSettings" aria-label="Settings" title="Settings">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"/>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -2446,11 +2476,11 @@
       </header>
 
       <!-- HUD -->
-      <section class="hud" id="gameHud" aria-label="Oyun Durumu">
-        <div class="hud-card" title="Kalan Can">
+      <section class="hud" id="gameHud" aria-label="Game Status">
+        <div class="hud-card" title="Lives">
           <div class="hearts" id="heartsContainer"></div>
         </div>
-        <div class="hud-card" title="Kalan Mayın">
+        <div class="hud-card" title="Mines Left">
           <span class="hud-icon" style="color: var(--accent-flag);">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="12" cy="12" r="6"/>
@@ -2459,7 +2489,7 @@
           </span>
           <span class="hud-value" id="minesLeft">0</span>
         </div>
-        <div class="hud-card" id="hudTimerCard" title="Süre">
+        <div class="hud-card" id="hudTimerCard" title="Time">
           <span class="hud-icon" style="color: var(--accent);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="13" r="8"/>
@@ -2471,17 +2501,17 @@
         </div>
       </section>
 
-      <!-- Roguelike Status Bar: Kat, Kalkan, Altın -->
-      <section class="rogue-bar" aria-label="Zindan Durumu">
-        <div class="rogue-pill" id="floorPill" title="Mevcut Kat">
+      <!-- Roguelike Status Bar: Floor, Shield, Gold -->
+      <section class="rogue-bar" aria-label="Dungeon Status">
+        <div class="rogue-pill" id="floorPill" title="Floor">
           <span class="hud-icon" style="color: var(--accent);">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 20h5v-5h5v-5h5V5h3"/>
             </svg>
           </span>
-          <span id="floorDisplay">Kat 1</span>
+          <span id="floorDisplay">Floor 1</span>
         </div>
-        <div class="rogue-pill" id="shieldPill" title="Kalkan">
+        <div class="rogue-pill" id="shieldPill" title="Shield">
           <span class="hud-icon" style="color: #38bdf8;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
@@ -2489,7 +2519,7 @@
           </span>
           <span id="shieldDisplay">0</span>
         </div>
-        <div class="rogue-pill" id="goldPill" title="Altın">
+        <div class="rogue-pill" id="goldPill" title="Gold">
           <span class="hud-icon" style="color: var(--gold);">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="12" cy="12" r="9"/>
@@ -2501,20 +2531,20 @@
         </div>
       </section>
 
-      <div class="game-toast" id="gameToast">İpucu uygulandı</div>
+      <div class="game-toast" id="gameToast"></div>
 
       <!-- Board -->
       <section class="board-stage" id="boardStage">
-        <div class="combo-badge" id="comboBadge">x2 KOMBO</div>
+        <div class="combo-badge" id="comboBadge">×2 COMBO</div>
         <div class="board-frame" id="boardFrame">
-          <div class="board-grid" id="boardGrid" role="grid" aria-label="Nonosweeper Tahtası"></div>
+          <div class="board-grid" id="boardGrid" role="grid" aria-label="MineGram Board"></div>
         </div>
       </section>
 
       <!-- Post-game inspect banner -->
       <div class="result-banner" id="resultBanner">
-        <span class="result-banner-text" id="resultBannerText">Bölüm bitti</span>
-        <button class="result-banner-btn" id="btnBannerAction">Sonraki</button>
+        <span class="result-banner-text" id="resultBannerText">Floor finished</span>
+        <button class="result-banner-btn" id="btnBannerAction">Next</button>
       </div>
 
       <!-- Bottom Thumb Controls -->
@@ -2528,8 +2558,8 @@
               <path d="M11 7l6 6"/>
             </svg>
             <span class="mode-copy">
-              <span class="mode-label">AÇ</span>
-              <span class="mode-sub">Kazma</span>
+              <span class="mode-label" data-i18n="modeDig">DIG</span>
+              <span class="mode-sub" data-i18n="modeDigSub">Pickaxe</span>
             </span>
           </button>
 
@@ -2539,8 +2569,8 @@
               <path d="M5 4h11l-2.5 4.5L16 13H5" fill="currentColor" fill-opacity="0.28"/>
             </svg>
             <span class="mode-copy">
-              <span class="mode-label">BAYRAK</span>
-              <span class="mode-sub">Mayın İşaretle</span>
+              <span class="mode-label" data-i18n="modeFlag">FLAG</span>
+              <span class="mode-sub" data-i18n="modeFlagSub">Mark Mine</span>
             </span>
           </button>
         </div>
@@ -2554,8 +2584,8 @@
       <div class="sheet">
         <div class="sheet-handle"></div>
         <div class="sheet-header">
-          <h2 class="sheet-title">Ayarlar</h2>
-          <button class="icon-btn" id="btnCloseSettings" aria-label="Kapat">
+          <h2 class="sheet-title" data-i18n="settingsTitle">Settings</h2>
+          <button class="icon-btn" id="btnCloseSettings" aria-label="Close">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
@@ -2563,15 +2593,28 @@
           <div class="setting-group">
             <div class="setting-row">
               <div class="setting-info">
-                <span class="setting-name">Ses Efektleri</span>
-                <span class="setting-desc">Dokunma, bayrak ve patlama sesleri</span>
+                <span class="setting-name" data-i18n="settingLang">Language / Dil</span>
+                <span class="setting-desc" data-i18n="settingLangDesc">Interface language</span>
+              </div>
+              <div class="lang-switch" role="group" aria-label="Language">
+                <button type="button" class="lang-btn active" data-lang-pick="en">EN</button>
+                <button type="button" class="lang-btn" data-lang-pick="tr">TR</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name" data-i18n="settingSound">Sound Effects</span>
+                <span class="setting-desc" data-i18n="settingSoundDesc">Tap, flag, combo &amp; explosion SFX</span>
               </div>
               <button class="toggle on" id="toggleSound" role="switch" aria-checked="true"></button>
             </div>
             <div class="setting-row">
               <div class="setting-info">
-                <span class="setting-name">Ses Seviyesi</span>
-                <span class="setting-desc">Efekt yüksekliği</span>
+                <span class="setting-name" data-i18n="settingVol">Volume</span>
+                <span class="setting-desc" data-i18n="settingVolDesc">Sound effects level</span>
               </div>
               <div class="volume-wrap">
                 <input type="range" class="range-slider" id="sliderVolume" min="10" max="100" step="5" value="80" />
@@ -2580,8 +2623,8 @@
             </div>
             <div class="setting-row">
               <div class="setting-info">
-                <span class="setting-name">Titreşim (Haptic)</span>
-                <span class="setting-desc">Mayın ve bayrak dokunsal tepkisi</span>
+                <span class="setting-name" data-i18n="settingHaptics">Haptic Feedback</span>
+                <span class="setting-desc" data-i18n="settingHapticsDesc">Vibration on dig, flag &amp; mine hit</span>
               </div>
               <button class="toggle on" id="toggleHaptics" role="switch" aria-checked="true"></button>
             </div>
@@ -2590,22 +2633,22 @@
           <div class="setting-group">
             <div class="setting-row">
               <div class="setting-info">
-                <span class="setting-name">Otomatik İpucu Durumu</span>
-                <span class="setting-desc">Tamamlanan Nonogram sayılarını soluklaştır</span>
+                <span class="setting-name" data-i18n="settingAutoClue">Auto Clue Dimming</span>
+                <span class="setting-desc" data-i18n="settingAutoClueDesc">Dim completed Nonogram numbers</span>
               </div>
               <button class="toggle on" id="toggleAutoClue" role="switch" aria-checked="true"></button>
             </div>
             <div class="setting-row">
               <div class="setting-info">
-                <span class="setting-name">Hızlı Komşu Açma (Chord)</span>
-                <span class="setting-desc">Açık sayıya dokunarak komşuları aç</span>
+                <span class="setting-name" data-i18n="settingChord">Quick Chord Open</span>
+                <span class="setting-desc" data-i18n="settingChordDesc">Tap an open number to reveal neighbors</span>
               </div>
               <button class="toggle on" id="toggleChord" role="switch" aria-checked="true"></button>
             </div>
             <div class="setting-row">
               <div class="setting-info">
-                <span class="setting-name">Süre Göstergesi</span>
-                <span class="setting-desc">Oyun üst çubuğunda kronometreyi göster</span>
+                <span class="setting-name" data-i18n="settingTimer">Timer Display</span>
+                <span class="setting-desc" data-i18n="settingTimerDesc">Show stopwatch in top HUD</span>
               </div>
               <button class="toggle on" id="toggleTimer" role="switch" aria-checked="true"></button>
             </div>
@@ -2614,27 +2657,27 @@
           <div class="setting-group">
             <div class="setting-row" style="padding-bottom: 4px; border-bottom: none;">
               <div class="setting-info">
-                <span class="setting-name">Tema Rengi</span>
-                <span class="setting-desc">Koyu arayüz aksan paleti</span>
+                <span class="setting-name" data-i18n="settingTheme">Theme Accent</span>
+                <span class="setting-desc" data-i18n="settingThemeDesc">Dark neon palette</span>
               </div>
             </div>
             <div class="theme-swatches">
               <button class="theme-swatch active" data-theme-pick="midnight">
                 <span class="swatch-dot" style="background: linear-gradient(135deg, #38bdf8, #2563eb);"></span>
-                <span>Gece Mavisi</span>
+                <span data-i18n="themeMidnight">Midnight</span>
               </button>
               <button class="theme-swatch" data-theme-pick="emerald">
                 <span class="swatch-dot" style="background: linear-gradient(135deg, #34d399, #059669);"></span>
-                <span>Zümrüt</span>
+                <span data-i18n="themeEmerald">Emerald</span>
               </button>
               <button class="theme-swatch" data-theme-pick="amethyst">
                 <span class="swatch-dot" style="background: linear-gradient(135deg, #c084fc, #7c3aed);"></span>
-                <span>Ametist</span>
+                <span data-i18n="themeAmethyst">Amethyst</span>
               </button>
             </div>
           </div>
 
-          <button class="danger-btn" id="btnResetProgress">Tüm İlerlemeyi Sıfırla</button>
+          <button class="danger-btn" id="btnResetProgress">Reset All Progress</button>
         </div>
       </div>
     </div>
@@ -2646,8 +2689,8 @@
       <div class="sheet">
         <div class="sheet-handle"></div>
         <div class="sheet-header">
-          <h2 class="sheet-title">İstatistikler</h2>
-          <button class="icon-btn" id="btnCloseStats" aria-label="Kapat">
+          <h2 class="sheet-title" data-i18n="statsTitle">Statistics</h2>
+          <button class="icon-btn" id="btnCloseStats" aria-label="Close">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
@@ -2655,37 +2698,37 @@
           <div class="stats-kpi-grid">
             <div class="kpi-card">
               <span class="kpi-val" id="stWon">0</span>
-              <span class="kpi-lbl">Çözülen Bulmaca</span>
+              <span class="kpi-lbl" data-i18n="stWonLbl">Puzzles Cleared</span>
             </div>
             <div class="kpi-card">
               <span class="kpi-val" id="stRate">0%</span>
-              <span class="kpi-lbl">Kazanma Oranı</span>
+              <span class="kpi-lbl" data-i18n="stRateLbl">Win Rate</span>
             </div>
             <div class="kpi-card">
               <span class="kpi-val" id="stBestStreak">0</span>
-              <span class="kpi-lbl">En İyi Seri</span>
+              <span class="kpi-lbl" data-i18n="stBestStreakLbl">Best Streak</span>
             </div>
             <div class="kpi-card">
               <span class="kpi-val" id="stPerfect">0</span>
-              <span class="kpi-lbl">Kusursuz (3/3 Can)</span>
+              <span class="kpi-lbl" data-i18n="stPerfectLbl">Flawless (3/3)</span>
             </div>
           </div>
 
           <div class="best-times-list">
             <div class="best-time-row">
-              <span style="color: var(--text-muted);">En İyi 6×6 Süresi</span>
+              <span style="color: var(--text-muted);" data-i18n="stBest6Lbl">Best 6×6 Time</span>
               <span id="stBest6" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
             </div>
             <div class="best-time-row">
-              <span style="color: var(--text-muted);">En İyi 7×7 Süresi</span>
+              <span style="color: var(--text-muted);" data-i18n="stBest7Lbl">Best 7×7 Time</span>
               <span id="stBest7" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
             </div>
             <div class="best-time-row">
-              <span style="color: var(--text-muted);">En İyi 8×8 Süresi</span>
+              <span style="color: var(--text-muted);" data-i18n="stBest8Lbl">Best 8×8 Time</span>
               <span id="stBest8" style="font-variant-numeric: tabular-nums; color: var(--accent);">—</span>
             </div>
             <div class="best-time-row">
-              <span style="color: var(--text-muted);">Günlük Bulmacalar</span>
+              <span style="color: var(--text-muted);" data-i18n="stDailyLbl">Daily Challenges</span>
               <span id="stDailyWon" style="font-variant-numeric: tabular-nums; color: var(--gold);">0</span>
             </div>
           </div>
@@ -2704,14 +2747,14 @@
             <rect x="14" y="4" width="4" height="16" rx="1.2"/>
           </svg>
         </div>
-        <h2 class="modal-title">Oyun Duraklatıldı</h2>
-        <p class="modal-desc" id="pauseSubDesc">Süre durduruldu. Hazır olduğunda devam edebilirsin.</p>
+        <h2 class="modal-title" data-i18n="pauseTitle">Game Paused</h2>
+        <p class="modal-desc" id="pauseSubDesc">Timer paused. Ready when you are.</p>
         <div class="stack-btns">
-          <button class="primary-btn" id="btnResume">Devam Et</button>
-          <button class="secondary-btn" id="btnPauseRestart">Yeni Oyun (Kat 1)</button>
+          <button class="primary-btn" id="btnResume" data-i18n="btnResume">Resume</button>
+          <button class="secondary-btn" id="btnPauseRestart" data-i18n="btnPauseRestart">New Game (Floor 1)</button>
           <div class="btn-row" style="margin-top: 0;">
-            <button class="secondary-btn" id="btnPauseLevels">Bölümler</button>
-            <button class="secondary-btn" id="btnPauseHome">Ana Menü</button>
+            <button class="secondary-btn" id="btnPauseLevels" data-i18n="btnPauseLevels">Levels</button>
+            <button class="secondary-btn" id="btnPauseHome" data-i18n="mainMenu">Main Menu</button>
           </div>
         </div>
       </div>
@@ -2728,27 +2771,27 @@
           <svg class="end-star" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           <svg class="end-star" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         </div>
-        <div class="record-pill" id="endRecordPill" style="display: none;">★ YENİ REKOR SÜRE!</div>
-        <h2 class="modal-title" id="endTitle">Bölüm Tamamlandı!</h2>
-        <p class="modal-desc" id="endDesc">Tüm güvenli kareleri mantıkla açtın.</p>
+        <div class="record-pill" id="endRecordPill" style="display: none;">★ NEW RECORD!</div>
+        <h2 class="modal-title" id="endTitle">Game Over!</h2>
+        <p class="modal-desc" id="endDesc">Dungeon run ended.</p>
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-val" id="statTime">00:00</div>
-            <div class="stat-lbl">Süre</div>
+            <div class="stat-lbl" data-i18n="statTime">Time</div>
           </div>
           <div class="stat-box">
-            <div class="stat-val" id="statLives">Kat 1</div>
-            <div class="stat-lbl">Kat</div>
+            <div class="stat-val" id="statLives">Floor 1</div>
+            <div class="stat-lbl" data-i18n="statFloor">Floor</div>
           </div>
           <div class="stat-box">
             <div class="stat-val" id="statMines">0</div>
-            <div class="stat-lbl">Altın</div>
+            <div class="stat-lbl" data-i18n="statGold">Gold</div>
           </div>
         </div>
-        <button class="primary-btn" id="btnEndPrimary">Sonraki Bölüm</button>
+        <button class="primary-btn" id="btnEndPrimary">New Run (Floor 1)</button>
         <div class="btn-row">
-          <button class="secondary-btn" id="btnInspectBoard">Tahtayı İncele</button>
-          <button class="secondary-btn" id="btnEndHome">Ana Menü</button>
+          <button class="secondary-btn" id="btnInspectBoard" data-i18n="inspectBoard">Inspect Board</button>
+          <button class="secondary-btn" id="btnEndHome" data-i18n="mainMenu">Main Menu</button>
         </div>
       </div>
     </div>
@@ -2761,12 +2804,12 @@
         <div class="modal-badge win" style="margin-bottom: 10px;">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
         </div>
-        <h2 class="modal-title" id="rewardTitle">Kat 1 Temizlendi!</h2>
-        <p class="modal-desc" id="rewardDesc" style="margin-bottom: 14px;">Bir sonraki kata geçmek için 3 karttan 1'ini seç.</p>
+        <h2 class="modal-title" id="rewardTitle">Floor 1 Cleared!</h2>
+        <p class="modal-desc" id="rewardDesc" style="margin-bottom: 14px;">Pick 1 of 3 cards for the next floor.</p>
         <div class="reward-cards" id="rewardCardsContainer"></div>
         <div class="btn-row" style="margin-top: 4px;">
-          <button class="secondary-btn" id="btnRewardInspect">Tahtayı İncele</button>
-          <button class="secondary-btn" id="btnRewardHome">Ana Menü</button>
+          <button class="secondary-btn" id="btnRewardInspect" data-i18n="inspectBoard">Inspect Board</button>
+          <button class="secondary-btn" id="btnRewardHome" data-i18n="mainMenu">Main Menu</button>
         </div>
       </div>
     </div>
@@ -2776,26 +2819,26 @@
          ========================================================= -->
     <div class="overlay" id="helpOverlay" aria-modal="true" role="dialog">
       <div class="modal">
-        <h2 class="modal-title" style="margin-bottom: 12px;">Nasıl Oynanır?</h2>
+        <h2 class="modal-title" style="margin-bottom: 12px;" data-i18n="helpTitle">How to Play</h2>
         <ul class="rules-list">
           <li>
             <span class="rule-num">1</span>
-            <span><strong>Nonogram İpuçları:</strong> Satır ve sütun başlarındaki sayılar, o çizgideki ardışık <strong>mayın</strong> bloklarının uzunluğunu gösterir.</span>
+            <span data-i18n-html="helpRule1"><strong>Nonogram Clues:</strong> Numbers on row &amp; column edges show consecutive <strong>mine</strong> block lengths in that line.</span>
           </li>
           <li>
             <span class="rule-num">2</span>
-            <span><strong>Mayın Tarlası Sayıları:</strong> Güvenli bir kare açıldığında etrafındaki 8 komşudaki toplam mayın sayısını verir.</span>
+            <span data-i18n-html="helpRule2"><strong>Minesweeper Numbers:</strong> Opening a safe cell reveals the total mines among its 8 surrounding neighbors.</span>
           </li>
           <li>
             <span class="rule-num">3</span>
-            <span><strong>3 Can &amp; Yıldızlar:</strong> Mayına basınca 1 can gider. Hiç hata yapmadan bitirerek <strong>3 yıldız</strong> kazan!</span>
+            <span data-i18n-html="helpRule3"><strong>Roguelike Floors &amp; Cards:</strong> Clear floors to draft 1 of 3 upgrade cards. Shields block mines before you lose a life!</span>
           </li>
           <li>
             <span class="rule-num">4</span>
-            <span><strong>Hızlı Açma &amp; İpucu:</strong> Açık sayının etrafında yeterli bayrak varsa sayıya dokunup kalan komşuları açabilir, sıkışırsan üstten <strong>İpucu</strong> kullanabilirsin.</span>
+            <span data-i18n-html="helpRule4"><strong>Quick Chord &amp; Hints:</strong> Tap an open number once its neighbor mines are flagged to reveal remaining cells, or use a logical <strong>Hint</strong>.</span>
           </li>
         </ul>
-        <button class="primary-btn" id="btnCloseHelp">Anladım</button>
+        <button class="primary-btn" id="btnCloseHelp" data-i18n="btnGotIt">Got It</button>
       </div>
     </div>
   </main>
@@ -2803,6 +2846,317 @@
   <script>
     (() => {
       "use strict";
+
+      /* =========================================================
+         INTERNATIONALIZATION (i18n — EN default, TR)
+         ========================================================= */
+      const I18N = {
+        en: {
+          pageTitle: "MineGram — Nonogram × Minesweeper",
+          tagline: "Nonogram Logic × Minesweeper",
+          streak: "{n} Streak",
+          campaignProgress: "Campaign Progress",
+          levelsCount: "{done} / {total} Levels",
+          enterDungeon: "ENTER DUNGEON",
+          enterDungeonSub: "Floor 1 · 6×6 Roguelike Run",
+          continueRun: "CONTINUE",
+          continueRunSub: "Floor {f} · {s}×{s} · ♥ {l}/{m} · 🛡 {sh} · {g}G",
+          newGameBtn: "New Game (Start Floor 1)",
+          selectLevel: "Select Level",
+          completedRatio: "{done}/{total} Completed",
+          dailyPuzzle: "Daily Puzzle",
+          badgeNew: "NEW",
+          endlessMode: "Free Play",
+          endlessSub: "Infinite solvable",
+          navStats: "Stats",
+          navHelp: "How to Play",
+          navSettings: "Settings",
+          levelSelectTitle: "Level Select",
+          ch0Name: "Novice",
+          ch0BannerTitle: "Chapter I · Novice (6×6)",
+          ch0BannerDesc: "Core Nonogram & Minesweeper logic combinations",
+          ch1Name: "Master",
+          ch1BannerTitle: "Chapter II · Master (7×7)",
+          ch1BannerDesc: "Denser mine clusters & cross-line deductions",
+          ch2Name: "Legend",
+          ch2BannerTitle: "Chapter III · Legend (8×8)",
+          ch2BannerDesc: "Wide boards & deep dual-mechanic puzzles",
+          levelNum: "Level {n}",
+          nextUp: "Next",
+          floorLabel: "Floor {n}",
+          tagDungeon: "DUNGEON · ROGUELIKE",
+          tagCampaign: "CAMPAIGN · {ch}",
+          tagDaily: "DAILY PUZZLE",
+          tagEndless: "FREE PLAY",
+          modeDig: "DIG",
+          modeDigSub: "Pickaxe",
+          modeFlag: "FLAG",
+          modeFlagSub: "Mark Mine",
+          comboBadge: "×{n} COMBO",
+          comboFloat: "×{n} Combo!",
+          floatShield: "-1 Shield",
+          floatLife: "-1 Life",
+          floatDodge: "Dodged!",
+          floatGold100: "+100 Gold!",
+          toastNoHints: "No hints left on this floor",
+          toastWrongFlag: "Hint: Removed wrong flag!",
+          toastHintMine: "Hint ({reason}): Flagged mine!",
+          toastHintSafe: "Hint ({reason}): Safe cell opened!",
+          reasonRow: "Row clue",
+          reasonCol: "Column clue",
+          reasonNeighbor: "Neighbor count",
+          reasonSafe: "Safe cell",
+          toastDodged: "Trap Disarmer! Avoided damage!",
+          toastShieldBreak: "Shield shattered! Life protected.",
+          toastFastDig: "Fast Dig: +10 Gold/cell",
+          toastScannerOpen: "Scanner: {n} safe corners opened",
+          toastScannerMines: "Scanner: All 4 corners are mines!",
+          toastObserver: "Observer: Row {rows} mines revealed",
+          toastRadar: "Radar: {n} safe cells opened",
+          toastMinesFlagged: "Mines Flagged: +{n}",
+          rewardTitle: "Floor {f} Cleared!",
+          rewardDesc: "Total {g} Gold · Pick 1 card for Floor {next}.",
+          rarityCommon: "Common",
+          rarityRare: "Rare",
+          rarityLegendary: "Legendary",
+          inspectBoard: "Inspect Board",
+          mainMenu: "Main Menu",
+          pickCard: "Pick Card",
+          newRun: "New Run",
+          newRunFloor1: "New Run (Floor 1)",
+          bannerCleared: "Floor {f} cleared · {g} Gold",
+          bannerGameOver: "Floor {f} · Game Over",
+          gameOverTitle: "Fell on Floor {f}!",
+          gameOverDesc: "Dungeon run ended. You collected {g} Gold.",
+          statTime: "Time",
+          statFloor: "Floor",
+          statGold: "Gold",
+          pauseTitle: "Game Paused",
+          pauseSub: "{title} · Time {time}",
+          btnResume: "Resume",
+          btnPauseRestart: "New Game (Floor 1)",
+          btnPauseLevels: "Levels",
+          settingsTitle: "Settings",
+          settingLang: "Language / Dil",
+          settingLangDesc: "Interface language",
+          settingSound: "Sound Effects",
+          settingSoundDesc: "Tap, flag, combo & explosion SFX",
+          settingVol: "Volume",
+          settingVolDesc: "Sound effects level",
+          settingHaptics: "Haptic Feedback",
+          settingHapticsDesc: "Vibration on dig, flag & mine hit",
+          settingAutoClue: "Auto Clue Dimming",
+          settingAutoClueDesc: "Dim completed Nonogram numbers",
+          settingChord: "Quick Chord Open",
+          settingChordDesc: "Tap an open number to reveal neighbors",
+          settingTimer: "Timer Display",
+          settingTimerDesc: "Show stopwatch in top HUD",
+          settingTheme: "Theme Accent",
+          settingThemeDesc: "Dark neon palette",
+          themeMidnight: "Midnight",
+          themeEmerald: "Emerald",
+          themeAmethyst: "Amethyst",
+          resetBtn: "Reset All Progress",
+          resetConfirm: "Are you sure? Tap again to confirm",
+          statsTitle: "Statistics",
+          stWonLbl: "Puzzles Cleared",
+          stRateLbl: "Win Rate",
+          stBestStreakLbl: "Best Streak",
+          stPerfectLbl: "Flawless (3/3)",
+          stBest6Lbl: "Best 6×6 Time",
+          stBest7Lbl: "Best 7×7 Time",
+          stBest8Lbl: "Best 8×8 Time",
+          stDailyLbl: "Daily Challenges",
+          helpTitle: "How to Play",
+          helpRule1: "<strong>Nonogram Clues:</strong> Numbers on row &amp; column edges show consecutive <strong>mine</strong> block lengths in that line.",
+          helpRule2: "<strong>Minesweeper Numbers:</strong> Opening a safe cell reveals the total mines among its 8 surrounding neighbors.",
+          helpRule3: "<strong>Roguelike Floors &amp; Cards:</strong> Clear floors to draft 1 of 3 upgrade cards. Shields block mines before you lose a life!",
+          helpRule4: "<strong>Quick Chord &amp; Hints:</strong> Tap an open number once its neighbor mines are flagged to reveal remaining cells, or use a logical <strong>Hint</strong>.",
+          btnGotIt: "Got It",
+          months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+          cards: {
+            iron_shield: { title: "Iron Shield", desc: "Grants +1 Shield (blocks a mine hit).", meta: (r) => `Shield: ${r.shields} → ${r.shields + 1}` },
+            steel_armor: { title: "Steel Armor", desc: "Grants +2 Shields (blocks mine hits).", meta: (r) => `Shield: ${r.shields} → ${r.shields + 2}` },
+            first_aid: { title: "First Aid", desc: "Restores +1 Life.", meta: () => game.lives < game.maxLives ? `Life: ${game.lives} → ${game.lives + 1}` : `Life: ${game.lives}/${game.maxLives}` },
+            monster_elixir: { title: "Monster Elixir", desc: "Increases Max Life +1 and restores 1 Life.", meta: () => `Max Life: ${game.maxLives} → ${game.maxLives + 1}` },
+            radar: { title: "Radar", desc: "Opens 2 random safe cells at the start of the next floor.", meta: () => "+2 Safe" },
+            scanner: { title: "Scanner", desc: "Opens all safe cells among the 4 corners next floor.", meta: () => "Scan 4 Corners" },
+            detector: { title: "Detector", desc: "Auto-flags 1 random mine at the start of the next floor.", meta: () => "+1 Flag" },
+            bomb_defusal: { title: "Bomb Defusal", desc: "Auto-flags 2 random mines at the start of the next floor.", meta: () => "+2 Flags" },
+            observer: { title: "Observer", desc: "Reveals all mines in 1 random row next floor.", meta: () => "1 Full Row" },
+            greedy: { title: "Greedy", desc: "Permanently boosts earned Gold by +50%.", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
+            fast_dig: { title: "Fast Dig", desc: "Safe cells grant +10 Gold each on the next floor.", meta: () => "+10G / Cell" },
+            lucky_dice: { title: "Lucky Dice", desc: "Instantly grants +100 Gold.", meta: () => "+100 Gold" },
+            trap_disarmer: { title: "Trap Disarmer", desc: "30% chance to avoid all damage when hitting a mine.", meta: (r) => `Dodge: ${Math.round(r.dodgeChance * 100)}% → ${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}%` }
+          }
+        },
+        tr: {
+          pageTitle: "MineGram — Nonogram × Mayın Tarlası",
+          tagline: "Nonogram Mantığı × Mayın Tarlası",
+          streak: "{n} Seri",
+          campaignProgress: "Kampanya İlerlemesi",
+          levelsCount: "{done} / {total} Bölüm",
+          enterDungeon: "ZİNDANA GİR",
+          enterDungeonSub: "Kat 1 · 6×6 Roguelike Başlangıç",
+          continueRun: "DEVAM ET",
+          continueRunSub: "Kat {f} · {s}×{s} · ♥ {l}/{m} · 🛡 {sh} · {g} Altın",
+          newGameBtn: "Yeni Oyun (Kat 1'den Başla)",
+          selectLevel: "Bölüm Seç",
+          completedRatio: "{done}/{total} Tamamlandı",
+          dailyPuzzle: "Günlük Bulmaca",
+          badgeNew: "YENİ",
+          endlessMode: "Serbest Mod",
+          endlessSub: "Sonsuz çözülebilir",
+          navStats: "İstatistik",
+          navHelp: "Nasıl Oynanır",
+          navSettings: "Ayarlar",
+          levelSelectTitle: "Bölüm Seçimi",
+          ch0Name: "Başlangıç",
+          ch0BannerTitle: "Bölüm I · Başlangıç (6×6)",
+          ch0BannerDesc: "Temel Nonogram ve Mayın Tarlası kombinasyonları",
+          ch1Name: "Usta",
+          ch1BannerTitle: "Bölüm II · Usta (7×7)",
+          ch1BannerDesc: "Daha yoğun mayın blokları ve çapraz mantık çıkarımları",
+          ch2Name: "Efsane",
+          ch2BannerTitle: "Bölüm III · Efsane (8×8)",
+          ch2BannerDesc: "Gerçek ustalar için geniş tahta ve derin bulmacalar",
+          levelNum: "Bölüm {n}",
+          nextUp: "Sırada",
+          floorLabel: "Kat {n}",
+          tagDungeon: "ZİNDAN · ROGUELIKE",
+          tagCampaign: "KAMPANYA · {ch}",
+          tagDaily: "GÜNLÜK BULMACA",
+          tagEndless: "SERBEST MOD",
+          modeDig: "AÇ",
+          modeDigSub: "Kazma",
+          modeFlag: "BAYRAK",
+          modeFlagSub: "Mayın İşaretle",
+          comboBadge: "×{n} KOMBO",
+          comboFloat: "×{n} Kombo!",
+          floatShield: "-1 Kalkan",
+          floatLife: "-1 Can",
+          floatDodge: "Kaçındı!",
+          floatGold100: "+100 Altın!",
+          toastNoHints: "Bu katta ipucu hakkın bitti",
+          toastWrongFlag: "İpucu: Hatalı bayrak kaldırıldı!",
+          toastHintMine: "İpucu ({reason}): Mayın işaretlendi!",
+          toastHintSafe: "İpucu ({reason}): Güvenli kare açıldı!",
+          reasonRow: "Satır ipucundan",
+          reasonCol: "Sütun ipucundan",
+          reasonNeighbor: "Komşu sayıdan",
+          reasonSafe: "Güvenli kare",
+          toastDodged: "Tuzak Çözücü! Hasar almadan kurtuldun!",
+          toastShieldBreak: "Kalkan kırıldı! Canın korundu.",
+          toastFastDig: "Hızlı Kazma: +10 Altın/kare",
+          toastScannerOpen: "Tarayıcı: {n} güvenli köşe açıldı",
+          toastScannerMines: "Tarayıcı: 4 köşe de mayın!",
+          toastObserver: "Gözlemci: Satır {rows} mayınları açığa çıktı",
+          toastRadar: "Radar: {n} güvenli kare açıldı",
+          toastMinesFlagged: "Mayın İşaretlendi: +{n}",
+          rewardTitle: "Kat {f} Temizlendi!",
+          rewardDesc: "Toplam {g} Altın · Kat {next} için 1 kart seç.",
+          rarityCommon: "Normal",
+          rarityRare: "Nadir",
+          rarityLegendary: "Efsanevi",
+          inspectBoard: "Tahtayı İncele",
+          mainMenu: "Ana Menü",
+          pickCard: "Kart Seç",
+          newRun: "Yeni Koşu",
+          newRunFloor1: "Yeni Koşu (Kat 1)",
+          bannerCleared: "Kat {f} temizlendi · {g} Altın",
+          bannerGameOver: "Kat {f} · Oyun bitti",
+          gameOverTitle: "Kat {f}'de Düştün!",
+          gameOverDesc: "Zindan koşusu sona erdi. Toplam {g} Altın topladın.",
+          statTime: "Süre",
+          statFloor: "Kat",
+          statGold: "Altın",
+          pauseTitle: "Oyun Duraklatıldı",
+          pauseSub: "{title} · Süre {time}",
+          btnResume: "Devam Et",
+          btnPauseRestart: "Yeni Oyun (Kat 1)",
+          btnPauseLevels: "Bölümler",
+          settingsTitle: "Ayarlar",
+          settingLang: "Dil / Language",
+          settingLangDesc: "Arayüz dili",
+          settingSound: "Ses Efektleri",
+          settingSoundDesc: "Dokunma, bayrak, kombo ve patlama sesleri",
+          settingVol: "Ses Seviyesi",
+          settingVolDesc: "Efekt yüksekliği",
+          settingHaptics: "Titreşim (Haptic)",
+          settingHapticsDesc: "Kazma, bayrak ve mayın dokunsal tepkisi",
+          settingAutoClue: "Otomatik İpucu Durumu",
+          settingAutoClueDesc: "Tamamlanan Nonogram sayılarını soluklaştır",
+          settingChord: "Hızlı Komşu Açma (Chord)",
+          settingChordDesc: "Açık sayıya dokunarak komşuları aç",
+          settingTimer: "Süre Göstergesi",
+          settingTimerDesc: "Oyun üst çubuğunda kronometreyi göster",
+          settingTheme: "Tema Rengi",
+          settingThemeDesc: "Koyu neon arayüz paleti",
+          themeMidnight: "Gece Mavisi",
+          themeEmerald: "Zümrüt",
+          themeAmethyst: "Ametist",
+          resetBtn: "Tüm İlerlemeyi Sıfırla",
+          resetConfirm: "Emin misin? Onaylamak için tekrar dokun",
+          statsTitle: "İstatistikler",
+          stWonLbl: "Çözülen Bulmaca",
+          stRateLbl: "Kazanma Oranı",
+          stBestStreakLbl: "En İyi Seri",
+          stPerfectLbl: "Kusursuz (3/3 Can)",
+          stBest6Lbl: "En İyi 6×6 Süresi",
+          stBest7Lbl: "En İyi 7×7 Süresi",
+          stBest8Lbl: "En İyi 8×8 Süresi",
+          stDailyLbl: "Günlük Bulmacalar",
+          helpTitle: "Nasıl Oynanır?",
+          helpRule1: "<strong>Nonogram İpuçları:</strong> Satır ve sütun başlarındaki sayılar, o çizgideki ardışık <strong>mayın</strong> bloklarının uzunluğunu gösterir.",
+          helpRule2: "<strong>Mayın Tarlası Sayıları:</strong> Güvenli bir kare açıldığında etrafındaki 8 komşudaki toplam mayın sayısını verir.",
+          helpRule3: "<strong>Roguelike Katlar &amp; Kartlar:</strong> Katları temizleyip 3 karttan 1 yükseltme seç. Kalkanlar can gitmeden mayını engeller!",
+          helpRule4: "<strong>Hızlı Açma &amp; İpucu:</strong> Açık sayının etrafında yeterli bayrak varsa sayıya dokunup kalan komşuları açabilir, sıkışırsan <strong>İpucu</strong> kullanabilirsin.",
+          btnGotIt: "Anladım",
+          months: ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
+          cards: {
+            iron_shield: { title: "Demir Kalkan", desc: "+1 Kalkan verir (mayından korur).", meta: (r) => `Kalkan: ${r.shields} → ${r.shields + 1}` },
+            steel_armor: { title: "Çelik Zırh", desc: "+2 Kalkan verir (mayından korur).", meta: (r) => `Kalkan: ${r.shields} → ${r.shields + 2}` },
+            first_aid: { title: "İlk Yardım", desc: "+1 Can yeniler.", meta: () => game.lives < game.maxLives ? `Can: ${game.lives} → ${game.lives + 1}` : `Can: ${game.lives}/${game.maxLives}` },
+            monster_elixir: { title: "Canavar İksiri", desc: "Max Can +1 artar ve 1 Can doldurur.", meta: () => `Max Can: ${game.maxLives} → ${game.maxLives + 1}` },
+            radar: { title: "Radar", desc: "Sonraki katta rastgele 2 güvenli kareyi baştan açar.", meta: () => "+2 Güvenli" },
+            scanner: { title: "Tarayıcı", desc: "Sonraki katta köşelerdeki 4 kareden güvenli olanları açar.", meta: () => "4 Köşe Tara" },
+            detector: { title: "Dedektör", desc: "Sonraki katta rastgele 1 mayını baştan bayraklar.", meta: () => "+1 Bayrak" },
+            bomb_defusal: { title: "Bomba İmha", desc: "Sonraki katta rastgele 2 mayını baştan bayraklar.", meta: () => "+2 Bayrak" },
+            observer: { title: "Gözlemci", desc: "Sonraki katta rastgele 1 satırın tüm mayınlarını gösterir.", meta: () => "1 Tam Satır" },
+            greedy: { title: "Açgözlü", desc: "Kazanılan altınları kalıcı olarak %50 artırır.", meta: (r) => `×${r.goldMultiplier.toFixed(1)} → ×${(r.goldMultiplier + 0.5).toFixed(1)}` },
+            fast_dig: { title: "Hızlı Kazma", desc: "Sonraki katta güvenli kareler +10 Altın verir.", meta: () => "+10G / Kare" },
+            lucky_dice: { title: "Şanslı Zar", desc: "Anında +100 Altın kazandırır.", meta: () => "+100 Altın" },
+            trap_disarmer: { title: "Tuzak Çözücü", desc: "Mayına basıldığında %30 ihtimalle hasar almaz.", meta: (r) => `Kaçınma: %${Math.round(r.dodgeChance * 100)} → %${Math.round(Math.min(0.75, r.dodgeChance + 0.30) * 100)}` }
+          }
+        }
+      };
+
+      function getLang() {
+        return (save && save.settings && save.settings.lang === "tr") ? "tr" : "en";
+      }
+
+      function t(key, vars = null) {
+        const dict = I18N[getLang()] || I18N.en;
+        let str = dict[key];
+        if (str === undefined) str = I18N.en[key] ?? key;
+        if (vars && typeof str === "string") {
+          for (const [k, v] of Object.entries(vars)) {
+            str = str.replaceAll(`{${k}}`, String(v));
+          }
+        }
+        return str;
+      }
+
+      function getRarityLabel(rarity) {
+        if (rarity === "legendary") return t("rarityLegendary");
+        if (rarity === "rare") return t("rarityRare");
+        return t("rarityCommon");
+      }
+
+      function getCardCopy(card) {
+        const dict = I18N[getLang()] || I18N.en;
+        return (dict.cards && dict.cards[card.id]) || I18N.en.cards[card.id];
+      }
 
       /* =========================================================
          ICONS & CHAPTER DEFINITIONS
@@ -3028,10 +3382,12 @@
          ========================================================= */
       const STORAGE_KEY = "nonosweeper_prod_v1";
       const RUN_SAVE_KEY = "nonosweeper_active_run_v1";
+      const LANG_SAVE_KEY = "minegram_lang_v1";
 
       function defaultSave() {
         return {
           settings: {
+            lang: "en",
             sound: true,
             volume: 80,
             haptics: true,
@@ -3057,11 +3413,18 @@
       function loadSave() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultSave();
-          const parsed = JSON.parse(raw);
+          const storedLang = localStorage.getItem(LANG_SAVE_KEY);
           const def = defaultSave();
+          if (!raw) {
+            if (storedLang === "en" || storedLang === "tr") def.settings.lang = storedLang;
+            return def;
+          }
+          const parsed = JSON.parse(raw);
+          const mergedSettings = { ...def.settings, ...(parsed.settings || {}) };
+          if (storedLang === "en" || storedLang === "tr") mergedSettings.lang = storedLang;
+          else if (mergedSettings.lang !== "en" && mergedSettings.lang !== "tr") mergedSettings.lang = "en";
           return {
-            settings: { ...def.settings, ...(parsed.settings || {}) },
+            settings: mergedSettings,
             campaign: parsed.campaign || {},
             daily: parsed.daily || {},
             stats: {
@@ -3080,6 +3443,7 @@
       function persistSave() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+          localStorage.setItem(LANG_SAVE_KEY, getLang());
         } catch {}
       }
 
@@ -3105,10 +3469,11 @@
         return `${y}-${m}-${day}`;
       }
 
-      function getTodayDisplayTR() {
-        const months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+      function getTodayDisplay() {
+        const lang = getLang();
+        const months = I18N[lang].months;
         const d = new Date();
-        return `${d.getDate()} ${months[d.getMonth()]}`;
+        return lang === "en" ? `${months[d.getMonth()]} ${d.getDate()}` : `${d.getDate()} ${months[d.getMonth()]}`;
       }
 
       function hashString(str) {
@@ -3780,7 +4145,7 @@
           if (res.valid && res.changed) {
             for (let c = 0; c < N; c++) {
               if (known[r][c] === -1 && copy[c] !== -1) {
-                return { r, c, type: copy[c] === 0 ? "safe" : "mine", reason: "Satır ipucundan" };
+                return { r, c, type: copy[c] === 0 ? "safe" : "mine", reasonKey: "reasonRow" };
               }
             }
           }
@@ -3793,7 +4158,7 @@
           if (res.valid && res.changed) {
             for (let r = 0; r < N; r++) {
               if (colBuf[r] === -1 && copy[r] !== -1) {
-                return { r, c, type: copy[r] === 0 ? "safe" : "mine", reason: "Sütun ipucundan" };
+                return { r, c, type: copy[r] === 0 ? "safe" : "mine", reasonKey: "reasonCol" };
               }
             }
           }
@@ -3817,10 +4182,10 @@
             if (!unknowns.length) continue;
             const rem = puzzle.adj[r][c] - knownMines;
             if (rem === 0) {
-              return { r: unknowns[0][0], c: unknowns[0][1], type: "safe", reason: "Komşu sayıdan" };
+              return { r: unknowns[0][0], c: unknowns[0][1], type: "safe", reasonKey: "reasonNeighbor" };
             }
             if (rem === unknowns.length) {
-              return { r: unknowns[0][0], c: unknowns[0][1], type: "mine", reason: "Komşu sayıdan" };
+              return { r: unknowns[0][0], c: unknowns[0][1], type: "mine", reasonKey: "reasonNeighbor" };
             }
           }
         }
@@ -3829,7 +4194,7 @@
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
             if (cellStates[r][c] === "hidden" && !puzzle.grid[r][c]) {
-              return { r, c, type: "safe", reason: "Güvenli kare" };
+              return { r, c, type: "safe", reasonKey: "reasonSafe" };
             }
           }
         }
@@ -3967,6 +4332,7 @@
         toggleAutoClue: document.getElementById("toggleAutoClue"),
         toggleChord: document.getElementById("toggleChord"),
         toggleTimer: document.getElementById("toggleTimer"),
+        langBtns: Array.from(document.querySelectorAll("[data-lang-pick]")),
         themeSwatches: Array.from(document.querySelectorAll("[data-theme-pick]")),
         btnResetProgress: document.getElementById("btnResetProgress"),
         // Stats
@@ -4191,8 +4557,7 @@
           ...(saved.run || {})
         };
 
-        el.gameModeTag.textContent = saved.headerTag || "ZİNDAN · ROGUELIKE";
-        el.gameLevelName.textContent = saved.headerTitle || `Kat ${game.run.floor} · ${N}×${N}`;
+        updateGameHeaderLabels();
         el.endOverlay.classList.remove("visible");
         el.rewardOverlay.classList.remove("visible");
         el.pauseOverlay.classList.remove("visible");
@@ -4221,13 +4586,84 @@
         updateClueStates(false);
 
         if (game.status === "won") {
-          el.resultBannerText.textContent = `Kat ${game.run.floor} temizlendi · ${game.run.gold} Altın`;
-          el.btnBannerAction.textContent = "Kart Seç";
+          el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.gold });
+          el.btnBannerAction.textContent = t("pickCard");
           showRewardDraftModal(game.pendingDraftCardIds);
         } else if (game.timerStarted) {
           resumeTimer();
         }
         return true;
+      }
+
+      function updateGameHeaderLabels() {
+        const floorText = t("floorLabel", { n: game.run.floor });
+        if (game.kind === "campaign") {
+          const meta = getCampaignMeta(game.campaignLevel);
+          const chName = t(`ch${meta.chapter.id}Name`).toUpperCase();
+          el.gameModeTag.textContent = t("tagCampaign", { ch: chName });
+          el.gameLevelName.textContent = `${floorText} · ${game.size}×${game.size}`;
+        } else if (game.kind === "daily") {
+          el.gameModeTag.textContent = t("tagDaily");
+          el.gameLevelName.textContent = `${floorText} · ${getTodayDisplay()} (${game.size}×${game.size})`;
+        } else if (game.kind === "endless") {
+          el.gameModeTag.textContent = t("tagEndless");
+          el.gameLevelName.textContent = `${floorText} · ${game.size}×${game.size}`;
+        } else {
+          el.gameModeTag.textContent = t("tagDungeon");
+          el.gameLevelName.textContent = `${floorText} · ${game.size}×${game.size}`;
+        }
+      }
+
+      function applyLanguage() {
+        const lang = getLang();
+        document.documentElement.lang = lang;
+        document.title = t("pageTitle");
+
+        // Update all static text & HTML elements bound via data-i18n
+        document.querySelectorAll("[data-i18n]").forEach(node => {
+          node.textContent = t(node.dataset.i18n);
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach(node => {
+          node.innerHTML = t(node.dataset.i18nHtml);
+        });
+
+        // Update active state on EN | TR language switcher
+        el.langBtns.forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.langPick === lang);
+        });
+
+        // Refresh all dynamic UI labels immediately without page reload
+        renderHome();
+        renderLevels();
+        renderStatsSheet();
+        resetResetBtn();
+
+        if (game.puzzle) {
+          updateGameHeaderLabels();
+          updateHUD();
+          updateComboUI(false);
+
+          if (el.pauseOverlay.classList.contains("visible")) {
+            el.pauseSubDesc.textContent = t("pauseSub", {
+              title: el.gameLevelName.textContent,
+              time: formatTime(game.seconds)
+            });
+          }
+          if (el.rewardOverlay.classList.contains("visible")) {
+            showRewardDraftModal(game.pendingDraftCardIds);
+          }
+          if (game.status === "won") {
+            el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.gold });
+            el.btnBannerAction.textContent = t("pickCard");
+          } else if (game.status === "lost") {
+            el.endTitle.textContent = t("gameOverTitle", { f: game.run.floor });
+            el.endDesc.textContent = t("gameOverDesc", { g: game.run.gold });
+            el.btnEndPrimary.textContent = t("newRunFloor1");
+            el.btnBannerAction.textContent = t("newRun");
+            el.statLives.textContent = t("floorLabel", { n: game.run.floor });
+            el.resultBannerText.textContent = t("bannerGameOver", { f: game.run.floor });
+          }
+        }
       }
 
       /* =========================================================
@@ -4236,11 +4672,10 @@
       function renderHome() {
         const sum = getCampaignSummary();
         const pct = Math.round((sum.completed / TOTAL_CAMPAIGN_LEVELS) * 100);
-        const nextMeta = getCampaignMeta(sum.nextLevel);
 
         el.homeTotalStars.textContent = `${sum.totalStars} / ${TOTAL_CAMPAIGN_LEVELS * 3}`;
-        el.homeStreakVal.textContent = `${save.stats.streak} Seri`;
-        el.homeProgressLabel.textContent = `${sum.completed} / ${TOTAL_CAMPAIGN_LEVELS} Bölüm`;
+        el.homeStreakVal.textContent = t("streak", { n: save.stats.streak });
+        el.homeProgressLabel.textContent = t("levelsCount", { done: sum.completed, total: TOTAL_CAMPAIGN_LEVELS });
         el.homeProgressBar.style.width = `${pct}%`;
 
         const savedRun = loadActiveRun();
@@ -4249,24 +4684,24 @@
           const rs = (savedRun.run && savedRun.run.shields) || 0;
           const rg = (savedRun.run && savedRun.run.gold) || 0;
           const rm = savedRun.maxLives || MAX_LIVES;
-          el.homePlayTitle.textContent = "DEVAM ET";
-          el.homePlaySub.textContent = `Kat ${rf} · ${savedRun.size}×${savedRun.size} · ♥ ${savedRun.lives}/${rm} · 🛡 ${rs} · ${rg} Altın`;
+          el.homePlayTitle.textContent = t("continueRun");
+          el.homePlaySub.textContent = t("continueRunSub", { f: rf, s: savedRun.size, l: savedRun.lives, m: rm, sh: rs, g: rg });
           el.btnHomeNewRun.style.display = "";
         } else {
-          el.homePlayTitle.textContent = "ZİNDANA GİR";
-          el.homePlaySub.textContent = "Kat 1 · 6×6 Roguelike Başlangıç";
+          el.homePlayTitle.textContent = t("enterDungeon");
+          el.homePlaySub.textContent = t("enterDungeonSub");
           el.btnHomeNewRun.style.display = "none";
         }
-        el.homeLevelsSub.textContent = `${sum.completed}/${TOTAL_CAMPAIGN_LEVELS} Tamamlandı`;
+        el.homeLevelsSub.textContent = t("completedRatio", { done: sum.completed, total: TOTAL_CAMPAIGN_LEVELS });
 
         const todayKey = getTodayKey();
         const dailyRec = save.daily[todayKey];
-        el.homeDailyDate.textContent = `${getTodayDisplayTR()} · 7×7`;
+        el.homeDailyDate.textContent = `${getTodayDisplay()} · 7×7`;
         if (dailyRec && dailyRec.won) {
           el.dailyStatusBadge.textContent = `✓ ${formatTime(dailyRec.time)}`;
           el.dailyStatusBadge.classList.remove("pending");
         } else {
-          el.dailyStatusBadge.textContent = "YENİ";
+          el.dailyStatusBadge.textContent = t("badgeNew");
           el.dailyStatusBadge.classList.add("pending");
         }
       }
@@ -4277,8 +4712,8 @@
 
         const ch = CHAPTERS[appState.selectedChapter];
         el.chapterTabs.forEach((tab, idx) => tab.classList.toggle("active", idx === appState.selectedChapter));
-        el.chapterBannerTitle.textContent = ch.bannerTitle;
-        el.chapterBannerDesc.textContent = ch.bannerDesc;
+        el.chapterBannerTitle.textContent = t(`ch${ch.id}BannerTitle`);
+        el.chapterBannerDesc.textContent = t(`ch${ch.id}BannerDesc`);
 
         let chStars = 0;
         let firstUncompletedInChapter = -1;
@@ -4315,8 +4750,8 @@
 
           tile.innerHTML = `
             <div class="level-tile-top">
-              <span class="level-num">Bölüm ${lv}</span>
-              <span class="level-time">${unlocked ? (completed ? formatTime(rec.bestTime) : (isCurrent ? "Sırada" : `${ch.size}×${ch.size}`)) : ICONS.lock}</span>
+              <span class="level-num">${t("levelNum", { n: lv })}</span>
+              <span class="level-time">${unlocked ? (completed ? formatTime(rec.bestTime) : (isCurrent ? t("nextUp") : `${ch.size}×${ch.size}`)) : ICONS.lock}</span>
             </div>
             <div class="level-stars">${starsHtml}</div>
           `;
@@ -4442,7 +4877,7 @@
         el.hintBadge.textContent = String(game.hintsLeft);
         el.hintBadge.style.opacity = game.hintsLeft > 0 ? "1" : "0.4";
 
-        el.floorDisplay.textContent = `Kat ${game.run.floor}`;
+        el.floorDisplay.textContent = t("floorLabel", { n: game.run.floor });
         el.shieldDisplay.textContent = String(game.run.shields);
         el.shieldPill.classList.toggle("has-shield", game.run.shields > 0);
         el.goldDisplay.textContent = String(game.run.gold);
@@ -4702,7 +5137,7 @@
           badge.classList.remove("visible", "tier-mid", "tier-hot", "bump");
           return;
         }
-        badge.textContent = `×${c} KOMBO`;
+        badge.textContent = t("comboBadge", { n: c });
         const scale = Math.min(1.24, 0.96 + (c - 2) * 0.035);
         badge.style.setProperty("--combo-scale", scale.toFixed(3));
         badge.classList.toggle("tier-mid", c >= 5 && c < 10);
@@ -4719,7 +5154,7 @@
         game.combo = (game.combo || 0) + 1;
         updateComboUI(true);
         if (game.combo >= 2 && (game.combo <= 5 || game.combo % 3 === 0)) {
-          spawnFloatOnCell(r, c, `×${game.combo} Kombo!`, "combo", -18, 90);
+          spawnFloatOnCell(r, c, t("comboFloat", { n: game.combo }), "combo", -18, 90);
         }
       }
 
@@ -5098,13 +5533,13 @@
           Sound.hint();
           vibrate(25);
           if (pos) FX.burst(pos.x, pos.y, "dodge");
-          spawnFloatOnCell(r, c, "Kaçındı!", "dodge");
+          spawnFloatOnCell(r, c, t("floatDodge"), "dodge");
 
           el.boardFrame.classList.remove("shake");
           void el.boardFrame.offsetWidth;
           el.boardFrame.classList.add("shake");
 
-          showToast("Tuzak Çözücü! Hasar almadan kurtuldun!");
+          showToast(t("toastDodged"));
           saveActiveRun();
           checkWin();
           return;
@@ -5123,7 +5558,7 @@
           vibrate([40, 30, 40]);
           triggerScreenShake();
           if (pos) FX.burst(pos.x, pos.y, "shield");
-          spawnFloatOnCell(r, c, "-1 Kalkan", "shield");
+          spawnFloatOnCell(r, c, t("floatShield"), "shield");
 
           el.shieldPill.classList.remove("shield-break");
           void el.shieldPill.offsetWidth;
@@ -5132,7 +5567,7 @@
           el.shieldFlash.classList.add("active");
           setTimeout(() => el.shieldFlash.classList.remove("active"), 260);
 
-          showToast("Kalkan kırıldı! Canın korundu.");
+          showToast(t("toastShieldBreak"));
           saveActiveRun();
           checkWin();
           return;
@@ -5147,7 +5582,7 @@
         vibrate([40, 30, 40]);
         triggerScreenShake();
         if (pos) FX.burst(pos.x, pos.y, "explosion");
-        spawnFloatOnCell(r, c, "-1 Can", "danger");
+        spawnFloatOnCell(r, c, t("floatLife"), "danger");
 
         el.damageFlash.classList.add("active");
         setTimeout(() => el.damageFlash.classList.remove("active"), 260);
@@ -5162,7 +5597,7 @@
       function useLogicalHint() {
         if (game.status !== "playing") return;
         if (game.hintsLeft <= 0) {
-          showToast("Bu bölümde ipucu hakkın bitti");
+          showToast(t("toastNoHints"));
           vibrate(25);
           return;
         }
@@ -5179,22 +5614,23 @@
           game.flaggedCount--;
           renderCell(hint.r, hint.c);
           cellEls[hint.r][hint.c].classList.add("hint-pulse");
-          showToast("İpucu: Hatalı bayrak kaldırıldı!");
+          showToast(t("toastWrongFlag"));
         } else if (hint.type === "mine") {
           game.cells[hint.r][hint.c] = "flagged";
           game.flaggedCount++;
           if (game.puzzle.grid[hint.r][hint.c] && !game.rewardedFlag[hint.r][hint.c]) {
             game.rewardedFlag[hint.r][hint.c] = true;
-            addGold(10);
+            const g = addGold(10);
+            spawnFloatOnCell(hint.r, hint.c, `+${g}`, "gold");
           }
           renderCell(hint.r, hint.c);
           cellEls[hint.r][hint.c].classList.add("hint-pulse");
-          showToast(`İpucu (${hint.reason}): Mayın işaretlendi!`);
+          showToast(t("toastHintMine", { reason: t(hint.reasonKey || "reasonSafe") }));
         } else {
           const res = revealSafeFlood(hint.r, hint.c, true);
           cellEls[hint.r][hint.c].classList.add("hint-pulse");
           if (res.goldGained > 0) spawnFloatOnCell(hint.r, hint.c, `+${res.goldGained}`, "gold");
-          showToast(`İpucu (${hint.reason}): Güvenli kare açıldı!`);
+          showToast(t("toastHintSafe", { reason: t(hint.reasonKey || "reasonSafe") }));
         }
 
         updateHUD();
@@ -5254,8 +5690,8 @@
       }
 
       function showRewardDraftModal(savedCardIds = null) {
-        el.rewardTitle.textContent = `Kat ${game.run.floor} Temizlendi!`;
-        el.rewardDesc.textContent = `Toplam ${game.run.gold} Altın · Kat ${game.run.floor + 1} için 1 kart seç.`;
+        el.rewardTitle.textContent = t("rewardTitle", { f: game.run.floor });
+        el.rewardDesc.textContent = t("rewardDesc", { g: game.run.gold, next: game.run.floor + 1 });
 
         let choices = null;
         if (Array.isArray(savedCardIds) && savedCardIds.length === 3) {
@@ -5273,7 +5709,8 @@
 
         choices.forEach(card => {
           const rarity = card.rarity || "common";
-          const rarityLabel = card.rarityLabel || "Normal";
+          const rarityLabel = getRarityLabel(rarity);
+          const copy = getCardCopy(card);
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = `reward-card rarity-${rarity}`;
@@ -5282,10 +5719,10 @@
             <div class="reward-card-body">
               <span class="reward-rarity-tag">${rarityLabel}</span>
               <div class="reward-card-head">
-                <span class="reward-card-title">${card.title}</span>
-                <span class="reward-card-meta">${card.meta(game.run)}</span>
+                <span class="reward-card-title">${copy.title}</span>
+                <span class="reward-card-meta">${copy.meta(game.run)}</span>
               </div>
-              <span class="reward-card-desc">${card.desc}</span>
+              <span class="reward-card-desc">${copy.desc}</span>
             </div>
           `;
           btn.addEventListener("click", () => {
@@ -5304,7 +5741,7 @@
             const cx = bRect.left - appRect.left + bRect.width / 2;
             const cy = bRect.top - appRect.top + bRect.height / 2;
             FX.burst(cx, cy, "card");
-            if (card.id === "lucky_dice") spawnFloatTextAt(cx, cy - 12, "+100 Altın!", "gold");
+            if (card.id === "lucky_dice") spawnFloatTextAt(cx, cy - 12, t("floatGold100"), "gold");
 
             card.apply(game.run);
             game.pendingDraftCardIds = null;
@@ -5381,13 +5818,13 @@
           updateClueStates();
           Sound.win();
 
-          el.resultBannerText.textContent = `Kat ${game.run.floor} temizlendi · ${game.run.gold} Altın`;
-          el.btnBannerAction.textContent = "Kart Seç";
+          el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.gold });
+          el.btnBannerAction.textContent = t("pickCard");
           setTimeout(() => showRewardDraftModal(), 300);
           return;
         }
 
-        // Lost (0 lives) -> clear saved run so next session starts fresh at Kat 1
+        // Lost (0 lives) -> clear saved run so next session starts fresh at Floor 1
         clearActiveRun();
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
@@ -5408,15 +5845,15 @@
         el.endBadge.innerHTML = ICONS.boom;
         el.endStarsRow.style.display = "none";
         el.endRecordPill.style.display = "none";
-        el.endTitle.textContent = `Kat ${game.run.floor}'de Düştün!`;
-        el.endDesc.textContent = `Zindan koşusu sona erdi. Toplam ${game.run.gold} Altın topladın.`;
-        el.btnEndPrimary.textContent = "Yeni Koşu (Kat 1)";
-        el.btnBannerAction.textContent = "Yeni Koşu";
+        el.endTitle.textContent = t("gameOverTitle", { f: game.run.floor });
+        el.endDesc.textContent = t("gameOverDesc", { g: game.run.gold });
+        el.btnEndPrimary.textContent = t("newRunFloor1");
+        el.btnBannerAction.textContent = t("newRun");
 
         el.statTime.textContent = formatTime(game.seconds);
-        el.statLives.textContent = `Kat ${game.run.floor}`;
+        el.statLives.textContent = t("floorLabel", { n: game.run.floor });
         el.statMines.textContent = `${game.run.gold}G`;
-        el.resultBannerText.textContent = `Kat ${game.run.floor} · Oyun bitti`;
+        el.resultBannerText.textContent = t("bannerGameOver", { f: game.run.floor });
 
         setTimeout(() => {
           el.endOverlay.classList.add("visible");
@@ -5460,7 +5897,7 @@
         if (game.run.pendingFastDig) {
           game.run.floorSafeGold = 10;
           game.run.pendingFastDig = false;
-          notes.push("Hızlı Kazma: +10 Altın/kare");
+          notes.push(t("toastFastDig"));
         } else {
           game.run.floorSafeGold = 5;
         }
@@ -5479,7 +5916,7 @@
               safeCorners++;
             }
           }
-          notes.push(safeCorners > 0 ? `Tarayıcı: ${safeCorners} güvenli köşe açıldı` : "Tarayıcı: 4 köşe de mayın!");
+          notes.push(safeCorners > 0 ? t("toastScannerOpen", { n: safeCorners }) : t("toastScannerMines"));
         }
 
         // Observer (Gözlemci): reveal/flag all mines in 1 random row
@@ -5516,7 +5953,7 @@
             revealedRows.push(rr + 1);
           }
           if (revealedRows.length > 0) {
-            notes.push(`Gözlemci: Satır ${revealedRows.join(", ")} mayınları açığa çıktı`);
+            notes.push(t("toastObserver", { rows: revealedRows.join(", ") }));
           }
         }
 
@@ -5540,7 +5977,7 @@
             cellEls[rr][rc].classList.add("hint-pulse");
             openedByRadar++;
           }
-          if (openedByRadar > 0) notes.push(`Radar: ${openedByRadar} güvenli kare açıldı`);
+          if (openedByRadar > 0) notes.push(t("toastRadar", { n: openedByRadar }));
         }
 
         // Detector / Bomb Defusal: flag random mines
@@ -5571,7 +6008,7 @@
             cellEls[mr][mc].classList.add("hint-pulse");
             flaggedByDet++;
           }
-          if (flaggedByDet > 0) notes.push(`Mayın İşaretlendi: +${flaggedByDet}`);
+          if (flaggedByDet > 0) notes.push(t("toastMinesFlagged", { n: flaggedByDet }));
         }
 
         updateHUD();
@@ -5608,8 +6045,7 @@
         game.rewardedSafe = Array.from({ length: puzzle.N }, () => Array(puzzle.N).fill(false));
         game.rewardedFlag = Array.from({ length: puzzle.N }, () => Array(puzzle.N).fill(false));
 
-        el.gameModeTag.textContent = tag;
-        el.gameLevelName.textContent = title;
+        updateGameHeaderLabels();
         el.endOverlay.classList.remove("visible");
         el.rewardOverlay.classList.remove("visible");
         el.pauseOverlay.classList.remove("visible");
@@ -5639,21 +6075,20 @@
         resetRoguelikeRun();
         const cfg = getFloorConfig(1);
         const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg.densityBias);
-        initGameSession(puzzle, "ZİNDAN · ROGUELIKE", `Kat 1 · ${cfg.size}×${cfg.size}`, true);
+        initGameSession(puzzle, "", "", true);
       }
 
       function advanceToNextFloor() {
         game.run.floor++;
         if (game.kind === "campaign" && game.campaignLevel < TOTAL_CAMPAIGN_LEVELS) {
           game.campaignLevel++;
-          const meta = getCampaignMeta(game.campaignLevel);
           const puzzle = generateCampaignPuzzle(game.campaignLevel);
-          initGameSession(puzzle, `KAMPANYA · KAT ${game.run.floor}`, `Kat ${game.run.floor} · ${meta.size}×${meta.size}`, true);
+          initGameSession(puzzle, "", "", true);
           return;
         }
         const cfg = getFloorConfig(game.run.floor);
         const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg.densityBias);
-        initGameSession(puzzle, "ZİNDAN · ROGUELIKE", `Kat ${game.run.floor} · ${cfg.size}×${cfg.size}`, true);
+        initGameSession(puzzle, "", "", true);
       }
 
       function launchCampaignLevel(levelNum) {
@@ -5661,9 +6096,8 @@
         game.campaignLevel = levelNum;
         resetRoguelikeRun();
         game.run.floor = levelNum;
-        const meta = getCampaignMeta(levelNum);
         const puzzle = generateCampaignPuzzle(levelNum);
-        initGameSession(puzzle, `KAMPANYA · ${meta.chapter.name.toUpperCase()}`, `Kat ${levelNum} · ${meta.size}×${meta.size}`, true);
+        initGameSession(puzzle, "", "", true);
       }
 
       function launchDailyChallenge() {
@@ -5671,7 +6105,7 @@
         game.dailyKey = getTodayKey();
         resetRoguelikeRun();
         const puzzle = generateDailyPuzzle(game.dailyKey);
-        initGameSession(puzzle, "GÜNLÜK BULMACA", `Kat 1 · ${getTodayDisplayTR()} (7×7)`, true);
+        initGameSession(puzzle, "", "", true);
       }
 
       function launchEndlessGame(size, increment = false) {
@@ -5680,7 +6114,7 @@
         if (increment) game.endlessCount++;
         else game.endlessCount = 1;
         const puzzle = generateSolvablePuzzle(size, Math.random, 0.5);
-        initGameSession(puzzle, "SERBEST MOD", `Kat ${game.run.floor} · ${size}×${size}`, true);
+        initGameSession(puzzle, "", "", true);
       }
 
       function restartCurrentGame() {
@@ -5708,7 +6142,10 @@
         game.status = "paused";
         stopTimer();
         el.boardFrame.classList.add("paused-blur");
-        el.pauseSubDesc.textContent = `${el.gameLevelName.textContent} · Süre ${formatTime(game.seconds)}`;
+        el.pauseSubDesc.textContent = t("pauseSub", {
+          title: el.gameLevelName.textContent,
+          time: formatTime(game.seconds)
+        });
         el.pauseOverlay.classList.add("visible");
       }
 
@@ -5738,7 +6175,7 @@
       function resetResetBtn() {
         clearTimeout(appState.resetConfirmTimer);
         el.btnResetProgress.classList.remove("confirming");
-        el.btnResetProgress.textContent = "Tüm İlerlemeyi Sıfırla";
+        el.btnResetProgress.textContent = t("resetBtn");
       }
 
       /* =========================================================
@@ -5927,6 +6364,18 @@
       });
       el.sliderVolume.addEventListener("change", () => Sound.uiTap());
 
+      el.langBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const nextLang = btn.dataset.langPick === "tr" ? "tr" : "en";
+          if (save.settings.lang === nextLang) return;
+          save.settings.lang = nextLang;
+          persistSave();
+          applyLanguage();
+          Sound.unlock();
+          Sound.uiTap();
+        });
+      });
+
       el.themeSwatches.forEach(btn => {
         btn.addEventListener("click", () => {
           save.settings.theme = btn.dataset.themePick;
@@ -5939,7 +6388,7 @@
       el.btnResetProgress.addEventListener("click", () => {
         if (!el.btnResetProgress.classList.contains("confirming")) {
           el.btnResetProgress.classList.add("confirming");
-          el.btnResetProgress.textContent = "Emin misin? Onaylamak için tekrar dokun";
+          el.btnResetProgress.textContent = t("resetConfirm");
           vibrate(30);
           clearTimeout(appState.resetConfirmTimer);
           appState.resetConfirmTimer = setTimeout(resetResetBtn, 4000);
@@ -6019,11 +6468,11 @@
         }
       });
 
-      // Boot App: start ambient particles, apply settings, auto-resume saved run if present
+      // Boot App: start ambient particles, apply settings & language, auto-resume saved run if present
       AmbientBG.start();
       FX.resize();
       applySettingsToDOM();
-      renderHome();
+      applyLanguage();
       const initialSavedRun = loadActiveRun();
       if (initialSavedRun) {
         resumeSavedRun(initialSavedRun);
