@@ -1321,30 +1321,32 @@
       100% { transform: scale(0.82) rotate(0); }
     }
 
-    /* Toast Notification */
+    /* Toast Notification (app-wide, works on Home & Game screens) */
     .game-toast {
       position: absolute;
-      top: 108px;
+      top: calc(18px + env(safe-area-inset-top));
       left: 50%;
-      transform: translateX(-50%) translateY(-8px);
-      background: rgba(15, 23, 42, 0.94);
+      transform: translate3d(-50%, -8px, 0);
+      background: rgba(15, 23, 42, 0.96);
       border: 1px solid var(--accent);
       color: var(--text-main);
       font-size: 12px;
       font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 999px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      padding: 9px 14px;
+      border-radius: 16px;
+      max-width: calc(100% - 28px);
+      text-align: center;
+      line-height: 1.35;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
       opacity: 0;
       pointer-events: none;
-      z-index: 30;
-      white-space: nowrap;
+      z-index: 46;
       transition: opacity 0.2s ease, transform 0.22s ease;
     }
 
     .game-toast.visible {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translate3d(-50%, 0, 0);
     }
 
     /* Board Stage */
@@ -2518,6 +2520,7 @@
     <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
     <div class="damage-flash" id="damageFlash"></div>
     <div class="shield-flash" id="shieldFlash"></div>
+    <div class="game-toast" id="gameToast"></div>
 
     <!-- =========================================================
          SCREEN 1: MAIN SCREEN (HOME)
@@ -2648,7 +2651,7 @@
 
       <button type="button" class="install-app-btn" id="btnInstallApp">
         <span aria-hidden="true">📲</span>
-        <span data-i18n="installAppBtn">Install App</span>
+        <span id="installAppLabel">Install App</span>
       </button>
     </section>
 
@@ -2767,8 +2770,6 @@
 
       <!-- Active Passives Badge Strip -->
       <section class="passive-bar" id="passiveBar" aria-label="Active Passives"></section>
-
-      <div class="game-toast" id="gameToast"></div>
 
       <!-- Board -->
       <section class="board-stage" id="boardStage">
@@ -3155,6 +3156,8 @@
           navHelp: "How to Play",
           navSettings: "Settings",
           installAppBtn: "Install App",
+          openAppBtn: "Open App",
+          toastAlreadyInstalled: "App is already installed — launch it from the MineGram icon on your home screen.",
           installModalTitle: "Install MineGram",
           installIosDesc: "Tap the Share icon (↑) in Safari and select 'Add to Home Screen'.",
           upgradesTitle: "Permanent Upgrades",
@@ -3364,6 +3367,8 @@
           navHelp: "Nasıl Oynanır",
           navSettings: "Ayarlar",
           installAppBtn: "Uygulamayı Yükle",
+          openAppBtn: "Uygulamayı Aç",
+          toastAlreadyInstalled: "Oyun zaten yüklü — ana ekrandaki MineGram ikonundan açabilirsin.",
           installModalTitle: "MineGram'ı Yükle",
           installIosDesc: "Safari'de alttaki Paylaş (↑) simgesine dokun ve 'Ana Ekrana Ekle'yi seç.",
           upgradesTitle: "Kalıcı Yükseltmeler",
@@ -4961,6 +4966,7 @@
         btnHomeHelp: document.getElementById("btnHomeHelp"),
         btnHomeSettings: document.getElementById("btnHomeSettings"),
         btnInstallApp: document.getElementById("btnInstallApp"),
+        installAppLabel: document.getElementById("installAppLabel"),
         endlessChips: Array.from(document.querySelectorAll("[data-endless]")),
         // Game
         btnGamePause: document.getElementById("btnGamePause"),
@@ -5079,11 +5085,11 @@
         return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
       }
 
-      function showToast(msg) {
+      function showToast(msg, durationMs = 2200) {
         el.gameToast.textContent = msg;
         el.gameToast.classList.add("visible");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.gameToast.classList.remove("visible"), 2200);
+        toastTimer = setTimeout(() => el.gameToast.classList.remove("visible"), durationMs);
       }
 
       function getFloorLore(targetFloor) {
@@ -5346,6 +5352,7 @@
         renderStatsSheet();
         renderUpgradesSheet();
         resetResetBtn();
+        updateInstallButton();
 
         if (game.puzzle) {
           if (game.run.floor > (save.stats.bestFloor || 0)) {
@@ -7617,9 +7624,9 @@
         if (e.target === el.helpOverlay) el.helpOverlay.classList.remove("visible");
       });
 
-      // PWA Install App Button (Android/Desktop native prompt + iOS Safari modal)
+      // PWA Install App Button (Smart isInstalled detection + native prompt + iOS Safari modal)
+      const INSTALLED_FLAG_KEY = "mg_installed";
       let deferredPrompt = null;
-      let pwaInstalled = false;
 
       function isRunningStandalone() {
         return Boolean(
@@ -7628,21 +7635,46 @@
         );
       }
 
+      function isInstalled() {
+        try {
+          return localStorage.getItem(INSTALLED_FLAG_KEY) === "1";
+        } catch {
+          return false;
+        }
+      }
+
+      function markInstalled(val) {
+        try {
+          if (val) localStorage.setItem(INSTALLED_FLAG_KEY, "1");
+          else localStorage.removeItem(INSTALLED_FLAG_KEY);
+        } catch {}
+      }
+
       function updateInstallButton() {
         if (!el.btnInstallApp) return;
-        const shouldHide = isRunningStandalone() || pwaInstalled;
-        el.btnInstallApp.classList.toggle("visible", !shouldHide);
+        if (isRunningStandalone()) {
+          el.btnInstallApp.style.display = "none";
+          el.btnInstallApp.classList.remove("visible");
+          return;
+        }
+        el.btnInstallApp.style.display = "";
+        el.btnInstallApp.classList.add("visible");
+        if (el.installAppLabel) {
+          el.installAppLabel.textContent = isInstalled() ? t("openAppBtn") : t("installAppBtn");
+        }
       }
 
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredPrompt = e;
+        // Browser reports app is installable (e.g. uninstalled), reset stale installed flag
+        if (isInstalled()) markInstalled(false);
         updateInstallButton();
       });
 
       window.addEventListener("appinstalled", () => {
         deferredPrompt = null;
-        pwaInstalled = true;
+        markInstalled(true);
         el.installOverlay.classList.remove("visible");
         updateInstallButton();
       });
@@ -7650,13 +7682,17 @@
       el.btnInstallApp.addEventListener("click", async () => {
         Sound.unlock();
         Sound.uiTap();
+        if (isInstalled() && !deferredPrompt) {
+          showToast(t("toastAlreadyInstalled"), 3400);
+          return;
+        }
         if (deferredPrompt) {
           try {
             deferredPrompt.prompt();
             const choice = await deferredPrompt.userChoice;
             deferredPrompt = null;
             if (choice && choice.outcome === "accepted") {
-              pwaInstalled = true;
+              markInstalled(true);
               updateInstallButton();
             }
           } catch {
