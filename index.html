@@ -368,21 +368,23 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .pill-stat {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: var(--bg-panel);
       border: 1px solid var(--bg-panel-border);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
+      padding: 6px 10px;
+      font-size: 11.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--text-main);
+      white-space: nowrap;
     }
 
     .home-hero {
@@ -391,7 +393,7 @@
       align-items: center;
       text-align: center;
       gap: 10px;
-      padding: 6px 0 2px;
+      padding: 12px 0 4px;
       flex-shrink: 0;
     }
 
@@ -461,46 +463,11 @@
       letter-spacing: 0.04em;
     }
 
-    /* Progress Strip */
-    .progress-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--bg-panel-border);
-      border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .progress-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .progress-track {
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-strong), var(--accent));
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
     /* Main Menu Action Stack */
     .home-actions {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
       flex: 1;
       justify-content: center;
       min-height: 0;
@@ -580,6 +547,11 @@
     .menu-card:active {
       transform: scale(0.96);
       background: var(--bg-panel-2);
+    }
+
+    .menu-card.upgrades-card {
+      border-color: rgba(251, 191, 36, 0.32);
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.08) 0%, var(--bg-panel) 62%);
     }
 
     .menu-card-icon {
@@ -666,11 +638,11 @@
       background: var(--accent-soft);
     }
 
-    /* Home Bottom Nav (4-column with Upgrades) */
+    /* Home Bottom Nav (3-column utility bar) */
     .home-footer {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -678,9 +650,9 @@
       background: var(--bg-panel);
       border: 1px solid var(--bg-panel-border);
       border-radius: 14px;
-      padding: 10px 4px;
+      padding: 10px 6px;
       color: var(--text-muted);
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
@@ -690,182 +662,10 @@
       transition: transform 0.08s ease, color 0.14s ease, background 0.14s ease;
     }
 
-    .nav-pill-btn.highlight-gold {
-      color: var(--gold);
-      border-color: rgba(251, 191, 36, 0.32);
-      background: linear-gradient(180deg, rgba(251, 191, 36, 0.08) 0%, var(--bg-panel) 100%);
-    }
-
     .nav-pill-btn:active {
       transform: scale(0.95);
       background: var(--bg-panel-2);
       color: var(--text-main);
-    }
-
-    /* =========================================================
-       LEVEL SELECT SCREEN
-       ========================================================= */
-    .levels-screen {
-      gap: 12px;
-    }
-
-    .chapter-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--bg-panel);
-      border: 1px solid var(--bg-panel-border);
-      border-radius: 14px;
-      padding: 4px;
-      flex-shrink: 0;
-    }
-
-    .chapter-tab {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      border-radius: 10px;
-      padding: 9px 4px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .chapter-tab.active {
-      background: var(--bg-panel-2);
-      color: var(--text-main);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-    }
-
-    .chapter-tab-title {
-      font-size: 12.5px;
-      font-weight: 800;
-    }
-
-    .chapter-tab-sub {
-      font-size: 10.5px;
-      font-weight: 600;
-      opacity: 0.72;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .chapter-banner {
-      background: linear-gradient(135deg, var(--bg-panel-2) 0%, var(--bg-panel) 100%);
-      border: 1px solid var(--bg-panel-border);
-      border-radius: 15px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-    }
-
-    .chapter-banner-title {
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .chapter-banner-desc {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .levels-scroll {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 10px;
-    }
-
-    .levels-scroll::-webkit-scrollbar {
-      width: 4px;
-    }
-
-    .levels-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.22);
-      border-radius: 999px;
-    }
-
-    .levels-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .level-tile {
-      background: var(--bg-panel);
-      border: 1.5px solid var(--bg-panel-border);
-      border-radius: 16px;
-      padding: 13px 12px;
-      color: var(--text-main);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      text-align: left;
-      position: relative;
-      transition: transform 0.09s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .level-tile:active:not(.locked) {
-      transform: scale(0.96);
-      background: var(--bg-panel-2);
-    }
-
-    .level-tile.completed {
-      border-color: rgba(16, 185, 129, 0.38);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.07) 0%, var(--bg-panel) 100%);
-    }
-
-    .level-tile.current {
-      border-color: var(--accent);
-      box-shadow: 0 0 18px var(--accent-glow);
-      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--bg-panel) 100%);
-    }
-
-    .level-tile.locked {
-      opacity: 0.48;
-      cursor: not-allowed;
-    }
-
-    .level-tile-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .level-num {
-      font-size: 16px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .level-time {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .level-stars {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .star-mini {
-      width: 15px;
-      height: 15px;
-      color: #334155;
-    }
-
-    .star-mini.earned {
-      color: var(--gold);
     }
 
     /* =========================================================
@@ -2372,18 +2172,17 @@
        ========================================================= */
     @media (max-height: 700px) {
       .home-screen { gap: 8px; }
-      .home-hero { gap: 6px; padding: 2px 0 0; }
-      .hero-emblem { width: 62px; height: 62px; padding: 9px; border-radius: 17px; gap: 4px; }
+      .home-hero { gap: 6px; padding: 4px 0 0; }
+      .hero-emblem { width: 64px; height: 64px; padding: 9px; border-radius: 17px; gap: 4px; }
       .hero-title { font-size: 24px; }
       .hero-tagline { font-size: 11.5px; }
-      .progress-card { padding: 9px 12px; gap: 6px; }
-      .home-actions { gap: 7px; }
-      .play-cta { min-height: 54px; padding: 10px 14px; border-radius: 15px; }
+      .home-actions { gap: 8px; }
+      .play-cta { min-height: 56px; padding: 10px 14px; border-radius: 15px; }
       .play-cta-label { font-size: 17px; }
       .play-cta-icon { width: 36px; height: 36px; }
-      .menu-card { padding: 10px 11px; gap: 6px; border-radius: 14px; }
+      .menu-card { padding: 11px 11px; gap: 6px; border-radius: 14px; }
       .menu-card-icon { width: 32px; height: 32px; }
-      .endless-card { padding: 9px 11px; }
+      .endless-card { padding: 10px 11px; }
       .nav-pill-btn { padding: 8px 4px; gap: 3px; font-size: 11px; }
 
       .screen-header { min-height: 36px; }
@@ -2402,9 +2201,8 @@
     }
 
     @media (max-height: 590px) {
-      .hero-emblem { width: 50px; height: 50px; padding: 7px; border-radius: 14px; }
+      .hero-emblem { width: 52px; height: 52px; padding: 7px; border-radius: 14px; }
       .hero-title { font-size: 21px; }
-      .progress-card { padding: 7px 10px; }
       .play-cta { min-height: 48px; }
       .hud { gap: 5px; }
       .rogue-bar { gap: 5px; }
@@ -2441,11 +2239,11 @@
     <!-- =========================================================
          SCREEN 1: MAIN SCREEN (HOME)
          ========================================================= -->
-    <section class="screen home-screen active" id="screenHome" aria-label="Ana Ekran">
+    <section class="screen home-screen active" id="screenHome" aria-label="Main Menu">
       <div class="home-top">
-        <div class="pill-stat" id="homeStarsPill" title="Total Stars">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span id="homeTotalStars">0 / 90</span>
+        <div class="pill-stat" id="homeBestFloorPill" title="Best Floor">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>
+          <span id="homeBestFloor">Best Floor 0</span>
         </div>
         <div class="pill-stat" id="homeGoldPill" title="Gold">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="none" stroke="#92400e" stroke-width="1.8"/></svg>
@@ -2473,18 +2271,8 @@
         <p class="hero-tagline" data-i18n="tagline">Nonogram Logic × Minesweeper</p>
       </div>
 
-      <div class="progress-card">
-        <div class="progress-row">
-          <span style="color: var(--text-muted);" data-i18n="campaignProgress">Campaign Progress</span>
-          <span id="homeProgressLabel" style="color: var(--accent); font-variant-numeric: tabular-nums;">0 / 30 Levels</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="homeProgressBar"></div>
-        </div>
-      </div>
-
       <div class="home-actions">
-        <!-- Primary Play / Resume CTA -->
+        <!-- 1. Primary Play / Resume CTA (Endless Roguelike Dungeon) -->
         <button class="play-cta" id="btnHomePlay">
           <div class="play-cta-left">
             <span class="play-cta-label" id="homePlayTitle">ENTER DUNGEON</span>
@@ -2496,20 +2284,18 @@
         </button>
         <button class="secondary-btn" id="btnHomeNewRun" data-i18n="newGameBtn" style="display:none; min-height: 40px;">New Game (Start Floor 1)</button>
 
-        <!-- Campaign Levels + Daily Challenge -->
+        <!-- 2. Upgrades + 3. Daily Challenge -->
         <div class="mode-cards-grid">
-          <button class="menu-card" id="btnOpenLevels">
-            <div class="menu-card-icon" style="background: var(--accent-soft); color: var(--accent);">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          <button class="menu-card upgrades-card" id="btnHomeUpgrades">
+            <div class="menu-card-icon" style="background: rgba(251, 191, 36, 0.16); color: var(--gold);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19V5"/>
+                <polyline points="5 12 12 5 19 12"/>
               </svg>
             </div>
             <div>
-              <div class="menu-card-title" data-i18n="selectLevel">Select Level</div>
-              <div class="menu-card-sub" id="homeLevelsSub">0/30 Completed</div>
+              <div class="menu-card-title" data-i18n="navUpgrades">Upgrades</div>
+              <div class="menu-card-sub" id="homeUpgradesSub">Lv 0/14 · Bonuses</div>
             </div>
           </button>
 
@@ -2530,7 +2316,7 @@
           </button>
         </div>
 
-        <!-- Free / Endless Quick Play -->
+        <!-- 4. Free / Endless Quick Play -->
         <div class="endless-card">
           <div class="endless-left">
             <div class="menu-card-icon" style="background: rgba(16, 185, 129, 0.15); color: #34d399; flex-shrink:0;">
@@ -2552,13 +2338,6 @@
       </div>
 
       <nav class="home-footer" aria-label="Bottom Navigation">
-        <button class="nav-pill-btn highlight-gold" id="btnHomeUpgrades">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 19V5"/>
-            <polyline points="5 12 12 5 19 12"/>
-          </svg>
-          <span data-i18n="navUpgrades">Upgrades</span>
-        </button>
         <button class="nav-pill-btn" id="btnHomeStats">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10"/>
@@ -2586,52 +2365,7 @@
     </section>
 
     <!-- =========================================================
-         SCREEN 2: LEVEL SELECT (CAMPAIGN)
-         ========================================================= -->
-    <section class="screen levels-screen" id="screenLevels" aria-label="Level Select">
-      <header class="screen-header">
-        <div class="header-left">
-          <button class="icon-btn" id="btnLevelsBack" aria-label="Main Menu">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          </button>
-          <span class="screen-title" data-i18n="levelSelectTitle">Level Select</span>
-        </div>
-        <div class="pill-stat">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span id="levelsStarCount">0 / 90</span>
-        </div>
-      </header>
-
-      <div class="chapter-tabs" role="tablist" aria-label="Difficulty Chapters">
-        <button class="chapter-tab active" data-chapter="0" role="tab">
-          <span class="chapter-tab-title" data-i18n="ch0Name">Novice</span>
-          <span class="chapter-tab-sub">6×6 · 1-10</span>
-        </button>
-        <button class="chapter-tab" data-chapter="1" role="tab">
-          <span class="chapter-tab-title" data-i18n="ch1Name">Master</span>
-          <span class="chapter-tab-sub">7×7 · 11-20</span>
-        </button>
-        <button class="chapter-tab" data-chapter="2" role="tab">
-          <span class="chapter-tab-title" data-i18n="ch2Name">Legend</span>
-          <span class="chapter-tab-sub">8×8 · 21-30</span>
-        </button>
-      </div>
-
-      <div class="chapter-banner">
-        <div>
-          <div class="chapter-banner-title" id="chapterBannerTitle">Chapter I · Novice (6×6)</div>
-          <div class="chapter-banner-desc" id="chapterBannerDesc">Core Nonogram &amp; Minesweeper logic combinations</div>
-        </div>
-        <div class="pill-stat" id="chapterStarPill" style="padding: 5px 10px;">★ 0/30</div>
-      </div>
-
-      <div class="levels-scroll">
-        <div class="levels-grid" id="levelsGrid"></div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         SCREEN 3: GAMEPLAY SCREEN
+         SCREEN 2: GAMEPLAY SCREEN
          ========================================================= -->
     <section class="screen game-screen" id="screenGame" aria-label="Game Screen">
       <header class="screen-header">
@@ -2990,10 +2724,7 @@
           <button class="primary-btn" id="btnResume" data-i18n="btnResume">Resume</button>
           <button class="secondary-btn" id="btnPauseCheckpoint" style="border-color: rgba(251, 191, 36, 0.45); color: #fde047;">Checkpoint (45G)</button>
           <button class="secondary-btn" id="btnPauseRestart" data-i18n="btnPauseRestart">New Game (Floor 1)</button>
-          <div class="btn-row" style="margin-top: 0;">
-            <button class="secondary-btn" id="btnPauseLevels" data-i18n="btnPauseLevels">Levels</button>
-            <button class="secondary-btn" id="btnPauseHome" data-i18n="mainMenu">Main Menu</button>
-          </div>
+          <button class="secondary-btn" id="btnPauseHome" data-i18n="mainMenu">Main Menu</button>
         </div>
       </div>
     </div>
@@ -3099,16 +2830,14 @@
         en: {
           pageTitle: "MineGram — Nonogram × Minesweeper",
           tagline: "Nonogram Logic × Minesweeper",
+          bestFloorPill: "Best Floor {n}",
           streak: "{n} Streak",
-          campaignProgress: "Campaign Progress",
-          levelsCount: "{done} / {total} Levels",
           enterDungeon: "ENTER DUNGEON",
           enterDungeonSub: "Floor 1 · 6×6 Roguelike Run",
           continueRun: "CONTINUE",
           continueRunSub: "Floor {f} · {s}×{s} · ♥ {l}/{m} · 🛡 {sh} · {g}G",
           newGameBtn: "New Game (Start Floor 1)",
-          selectLevel: "Select Level",
-          completedRatio: "{done}/{total} Completed",
+          upgradesCardSub: "Lv {cur}/{max} · Bonuses",
           dailyPuzzle: "Daily Puzzle",
           badgeNew: "NEW",
           endlessMode: "Free Play",
@@ -3145,21 +2874,8 @@
           cpRespawnBanner: "Checkpoint · Respawn Floor {cp}",
           toastHintBought: "Hint bought (-{cost}G) · {msg}",
           toastHintNoGold: "Not enough Gold for Hint! ({cost}G)",
-          levelSelectTitle: "Level Select",
-          ch0Name: "Novice",
-          ch0BannerTitle: "Chapter I · Novice (6×6)",
-          ch0BannerDesc: "Core Nonogram & Minesweeper logic combinations",
-          ch1Name: "Master",
-          ch1BannerTitle: "Chapter II · Master (7×7)",
-          ch1BannerDesc: "Denser mine clusters & cross-line deductions",
-          ch2Name: "Legend",
-          ch2BannerTitle: "Chapter III · Legend (8×8)",
-          ch2BannerDesc: "Wide boards & deep dual-mechanic puzzles",
-          levelNum: "Level {n}",
-          nextUp: "Next",
           floorLabel: "Floor {n}",
           tagDungeon: "DUNGEON · ROGUELIKE",
-          tagCampaign: "CAMPAIGN · {ch}",
           tagDaily: "DAILY PUZZLE",
           tagEndless: "FREE PLAY",
           modeDig: "DIG",
@@ -3225,7 +2941,6 @@
           pauseSub: "{title} · Time {time}",
           btnResume: "Resume",
           btnPauseRestart: "New Game (Floor 1)",
-          btnPauseLevels: "Levels",
           settingsTitle: "Settings",
           settingLang: "Language / Dil",
           settingLangDesc: "Interface language",
@@ -3299,21 +3014,19 @@
         tr: {
           pageTitle: "MineGram — Nonogram × Mayın Tarlası",
           tagline: "Nonogram Mantığı × Mayın Tarlası",
+          bestFloorPill: "En Yüksek Kat {n}",
           streak: "{n} Seri",
-          campaignProgress: "Kampanya İlerlemesi",
-          levelsCount: "{done} / {total} Bölüm",
           enterDungeon: "ZİNDANA GİR",
           enterDungeonSub: "Kat 1 · 6×6 Roguelike Başlangıç",
           continueRun: "DEVAM ET",
           continueRunSub: "Kat {f} · {s}×{s} · ♥ {l}/{m} · 🛡 {sh} · {g} Altın",
           newGameBtn: "Yeni Oyun (Kat 1'den Başla)",
-          selectLevel: "Bölüm Seç",
-          completedRatio: "{done}/{total} Tamamlandı",
+          upgradesCardSub: "Sv {cur}/{max} · Bonuslar",
           dailyPuzzle: "Günlük Bulmaca",
           badgeNew: "YENİ",
-          endlessMode: "Serbest Mod",
+          endlessMode: "Serbest Oyun",
           endlessSub: "Sonsuz çözülebilir",
-          navUpgrades: "Yükselt",
+          navUpgrades: "Yükseltmeler",
           navStats: "İstatistik",
           navHelp: "Nasıl Oynanır",
           navSettings: "Ayarlar",
@@ -3345,23 +3058,10 @@
           cpRespawnBanner: "Checkpoint · Kat {cp}'den Devam",
           toastHintBought: "İpucu alındı (-{cost}G) · {msg}",
           toastHintNoGold: "İpucu için yetersiz altın! ({cost} Altın)",
-          levelSelectTitle: "Bölüm Seçimi",
-          ch0Name: "Başlangıç",
-          ch0BannerTitle: "Bölüm I · Başlangıç (6×6)",
-          ch0BannerDesc: "Temel Nonogram ve Mayın Tarlası kombinasyonları",
-          ch1Name: "Usta",
-          ch1BannerTitle: "Bölüm II · Usta (7×7)",
-          ch1BannerDesc: "Daha yoğun mayın blokları ve çapraz mantık çıkarımları",
-          ch2Name: "Efsane",
-          ch2BannerTitle: "Bölüm III · Efsane (8×8)",
-          ch2BannerDesc: "Gerçek ustalar için geniş tahta ve derin bulmacalar",
-          levelNum: "Bölüm {n}",
-          nextUp: "Sırada",
           floorLabel: "Kat {n}",
           tagDungeon: "ZİNDAN · ROGUELIKE",
-          tagCampaign: "KAMPANYA · {ch}",
           tagDaily: "GÜNLÜK BULMACA",
-          tagEndless: "SERBEST MOD",
+          tagEndless: "SERBEST OYUN",
           modeDig: "AÇ",
           modeDigSub: "Kazma",
           modeFlag: "BAYRAK",
@@ -3425,7 +3125,6 @@
           pauseSub: "{title} · Süre {time}",
           btnResume: "Devam Et",
           btnPauseRestart: "Yeni Oyun (Kat 1)",
-          btnPauseLevels: "Bölümler",
           settingsTitle: "Ayarlar",
           settingLang: "Dil / Language",
           settingLangDesc: "Arayüz dili",
@@ -3526,7 +3225,7 @@
       }
 
       /* =========================================================
-         ICONS & CHAPTER DEFINITIONS
+         ICONS & CONSTANTS
          ========================================================= */
       const ICONS = {
         heart: `<svg class="heart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
@@ -3534,42 +3233,9 @@
         mine: `<svg class="cell-svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="10.2" cy="10.2" r="1.4" fill="#fff" opacity="0.65"/></svg>`,
         wrongFlag: `<svg class="cell-svg" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.6" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>`,
         trophy: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
-        boom: `<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/><path d="M12 2v3.2M12 18.8V22M2 12h3.2M18.8 12H22M4.9 4.9l2.3 2.3M16.8 16.8l2.3 2.3M19.1 4.9l-2.3 2.3M7.2 16.8l-2.3 2.3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`,
-        starMini: `<svg class="star-mini" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
-        lock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`
+        boom: `<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/><path d="M12 2v3.2M12 18.8V22M2 12h3.2M18.8 12H22M4.9 4.9l2.3 2.3M16.8 16.8l2.3 2.3M19.1 4.9l-2.3 2.3M7.2 16.8l-2.3 2.3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`
       };
 
-      const CHAPTERS = [
-        {
-          id: 0,
-          name: "Başlangıç",
-          bannerTitle: "Bölüm I · Başlangıç (6×6)",
-          bannerDesc: "Temel Nonogram ve Mayın Tarlası kombinasyonları",
-          size: 6,
-          startLevel: 1,
-          endLevel: 10
-        },
-        {
-          id: 1,
-          name: "Usta",
-          bannerTitle: "Bölüm II · Usta (7×7)",
-          bannerDesc: "Daha yoğun mayın blokları ve çapraz mantık çıkarımları",
-          size: 7,
-          startLevel: 11,
-          endLevel: 20
-        },
-        {
-          id: 2,
-          name: "Efsane",
-          bannerTitle: "Bölüm III · Efsane (8×8)",
-          bannerDesc: "Gerçek ustalar için geniş tahta ve derin bulmacalar",
-          size: 8,
-          startLevel: 21,
-          endLevel: 30
-        }
-      ];
-
-      const TOTAL_CAMPAIGN_LEVELS = 30;
       const MAX_LIVES = 3;
       const HINTS_PER_GAME = 2;
       const HINT_GOLD_COST = 25;
@@ -3962,7 +3628,6 @@
             showTimer: true,
             theme: "midnight"
           },
-          campaign: {}, // levelNum -> { stars: 1..3, bestTime: sec }
           daily: {},    // "YYYY-MM-DD" -> { won: true, time: sec, stars: 1..3 }
           stats: {
             played: 0,
@@ -3970,6 +3635,7 @@
             perfect: 0,
             streak: 0,
             bestStreak: 0,
+            bestFloor: 0,
             bestTimes: { 6: null, 7: null, 8: null },
             dailyWon: 0
           }
@@ -3993,7 +3659,6 @@
             gold: typeof parsed.gold === "number" && parsed.gold >= 0 ? Math.floor(parsed.gold) : 0,
             upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
             settings: mergedSettings,
-            campaign: parsed.campaign || {},
             daily: parsed.daily || {},
             stats: {
               ...def.stats,
@@ -4695,18 +4360,6 @@
         return buildPuzzleObject(fb.grid.map(row => row.map(Boolean)), N, fb.starter);
       }
 
-      function getCampaignMeta(levelNum) {
-        const chapter = CHAPTERS.find(ch => levelNum >= ch.startLevel && levelNum <= ch.endLevel) || CHAPTERS[0];
-        const posInChapter = (levelNum - chapter.startLevel) / 9; // 0.0 -> 1.0
-        const seed = (levelNum * 2654435761 + chapter.size * 97531) >>> 0;
-        return { chapter, size: chapter.size, seed, densityBias: posInChapter };
-      }
-
-      function generateCampaignPuzzle(levelNum) {
-        const meta = getCampaignMeta(levelNum);
-        return generateSolvablePuzzle(meta.size, mulberry32(meta.seed), meta.densityBias);
-      }
-
       function generateDailyPuzzle(dateKey) {
         const seed = hashString("NONOSWEEPER_DAILY_" + dateKey);
         return generateSolvablePuzzle(7, mulberry32(seed), 0.55);
@@ -4802,8 +4455,7 @@
          APP & GAME STATE
          ========================================================= */
       const appState = {
-        activeScreen: "home", // "home" | "levels" | "game"
-        selectedChapter: 0,
+        activeScreen: "home", // "home" | "game"
         resetConfirmTimer: null
       };
 
@@ -4857,8 +4509,7 @@
       }
 
       const game = {
-        kind: "roguelike", // "roguelike" | "campaign" | "daily" | "endless"
-        campaignLevel: 1,
+        kind: "roguelike", // "roguelike" | "daily" | "endless"
         dailyKey: getTodayKey(),
         endlessCount: 1,
         size: 6,
@@ -4895,36 +4546,24 @@
         shieldFlash: document.getElementById("shieldFlash"),
         // Screens
         screenHome: document.getElementById("screenHome"),
-        screenLevels: document.getElementById("screenLevels"),
         screenGame: document.getElementById("screenGame"),
         // Home
-        homeTotalStars: document.getElementById("homeTotalStars"),
+        homeBestFloor: document.getElementById("homeBestFloor"),
         homeGoldVal: document.getElementById("homeGoldVal"),
         homeStreakVal: document.getElementById("homeStreakVal"),
-        homeProgressLabel: document.getElementById("homeProgressLabel"),
-        homeProgressBar: document.getElementById("homeProgressBar"),
         homePlayTitle: document.getElementById("homePlayTitle"),
         homePlaySub: document.getElementById("homePlaySub"),
-        homeLevelsSub: document.getElementById("homeLevelsSub"),
+        homeUpgradesSub: document.getElementById("homeUpgradesSub"),
         homeDailyDate: document.getElementById("homeDailyDate"),
         dailyStatusBadge: document.getElementById("dailyStatusBadge"),
         btnHomePlay: document.getElementById("btnHomePlay"),
         btnHomeNewRun: document.getElementById("btnHomeNewRun"),
-        btnOpenLevels: document.getElementById("btnOpenLevels"),
         btnOpenDaily: document.getElementById("btnOpenDaily"),
         btnHomeUpgrades: document.getElementById("btnHomeUpgrades"),
         btnHomeStats: document.getElementById("btnHomeStats"),
         btnHomeHelp: document.getElementById("btnHomeHelp"),
         btnHomeSettings: document.getElementById("btnHomeSettings"),
         endlessChips: Array.from(document.querySelectorAll("[data-endless]")),
-        // Levels
-        btnLevelsBack: document.getElementById("btnLevelsBack"),
-        levelsStarCount: document.getElementById("levelsStarCount"),
-        chapterTabs: Array.from(document.querySelectorAll(".chapter-tab")),
-        chapterBannerTitle: document.getElementById("chapterBannerTitle"),
-        chapterBannerDesc: document.getElementById("chapterBannerDesc"),
-        chapterStarPill: document.getElementById("chapterStarPill"),
-        levelsGrid: document.getElementById("levelsGrid"),
         // Game
         btnGamePause: document.getElementById("btnGamePause"),
         btnGameSound: document.getElementById("btnGameSound"),
@@ -4994,7 +4633,6 @@
         btnResume: document.getElementById("btnResume"),
         btnPauseCheckpoint: document.getElementById("btnPauseCheckpoint"),
         btnPauseRestart: document.getElementById("btnPauseRestart"),
-        btnPauseLevels: document.getElementById("btnPauseLevels"),
         btnPauseHome: document.getElementById("btnPauseHome"),
         // End
         endOverlay: document.getElementById("endOverlay"),
@@ -5046,32 +4684,6 @@
         toastTimer = setTimeout(() => el.gameToast.classList.remove("visible"), 2200);
       }
 
-      function getCampaignSummary() {
-        let completed = 0;
-        let totalStars = 0;
-        let nextLevel = 1;
-        let foundNext = false;
-
-        for (let lv = 1; lv <= TOTAL_CAMPAIGN_LEVELS; lv++) {
-          const rec = save.campaign[lv];
-          if (rec && rec.stars > 0) {
-            completed++;
-            totalStars += rec.stars;
-          } else if (!foundNext) {
-            nextLevel = lv;
-            foundNext = true;
-          }
-        }
-        if (!foundNext) nextLevel = TOTAL_CAMPAIGN_LEVELS;
-        return { completed, totalStars, nextLevel };
-      }
-
-      function isLevelUnlocked(levelNum) {
-        // First level of each chapter (1, 11, 21) is unlocked so players can explore all sizes
-        if (levelNum === 1 || levelNum === 11 || levelNum === 21) return true;
-        return Boolean(save.campaign[levelNum - 1] && save.campaign[levelNum - 1].stars > 0);
-      }
-
       function navigateTo(screenName) {
         if (appState.activeScreen === "game" && screenName !== "game") {
           stopTimer();
@@ -5079,11 +4691,9 @@
         }
         appState.activeScreen = screenName;
         el.screenHome.classList.toggle("active", screenName === "home");
-        el.screenLevels.classList.toggle("active", screenName === "levels");
         el.screenGame.classList.toggle("active", screenName === "game");
 
         if (screenName === "home") renderHome();
-        else if (screenName === "levels") renderLevels();
         else if (screenName === "game") {
           requestAnimationFrame(() => updateBoardSizing());
         }
@@ -5109,7 +4719,6 @@
           const payload = {
             v: 2,
             kind: game.kind,
-            campaignLevel: game.campaignLevel,
             dailyKey: game.dailyKey,
             endlessCount: game.endlessCount,
             size: game.size,
@@ -5170,8 +4779,7 @@
         const grid = saved.puzzle.grid.map(row => row.map(Boolean));
         const puzzle = buildPuzzleObject(grid, N, saved.puzzle.starterCell || null);
 
-        game.kind = saved.kind || "roguelike";
-        game.campaignLevel = saved.campaignLevel || 1;
+        game.kind = saved.kind === "daily" || saved.kind === "endless" ? saved.kind : "roguelike";
         game.dailyKey = saved.dailyKey || getTodayKey();
         game.endlessCount = saved.endlessCount || 1;
         game.size = N;
@@ -5203,6 +4811,11 @@
           checkpointUsed: Boolean(saved.checkpointUsed),
           ...(saved.run || {})
         };
+
+        if (game.run.floor > (save.stats.bestFloor || 0)) {
+          save.stats.bestFloor = game.run.floor;
+          persistSave();
+        }
 
         updateGameHeaderLabels();
         el.endOverlay.classList.remove("visible");
@@ -5252,12 +4865,7 @@
 
       function updateGameHeaderLabels() {
         const floorText = t("floorLabel", { n: game.run.floor });
-        if (game.kind === "campaign") {
-          const meta = getCampaignMeta(game.campaignLevel);
-          const chName = t(`ch${meta.chapter.id}Name`).toUpperCase();
-          el.gameModeTag.textContent = t("tagCampaign", { ch: chName });
-          el.gameLevelName.textContent = `${floorText} · ${game.size}×${game.size}`;
-        } else if (game.kind === "daily") {
+        if (game.kind === "daily") {
           el.gameModeTag.textContent = t("tagDaily");
           el.gameLevelName.textContent = `${floorText} · ${getTodayDisplay()} (${game.size}×${game.size})`;
         } else if (game.kind === "endless") {
@@ -5289,13 +4897,17 @@
 
         // Refresh all dynamic UI labels immediately without page reload
         renderHome();
-        renderLevels();
         renderStatsSheet();
         renderUpgradesSheet();
         resetResetBtn();
 
         if (game.puzzle) {
-          updateGameHeaderLabels();
+          if (game.run.floor > (save.stats.bestFloor || 0)) {
+          save.stats.bestFloor = game.run.floor;
+          persistSave();
+        }
+
+        updateGameHeaderLabels();
           updateHUD();
           updateComboUI(false);
 
@@ -5337,17 +4949,12 @@
       }
 
       /* =========================================================
-         RENDER HOME & LEVEL SELECT
+         RENDER HOME
          ========================================================= */
       function renderHome() {
-        const sum = getCampaignSummary();
-        const pct = Math.round((sum.completed / TOTAL_CAMPAIGN_LEVELS) * 100);
-
-        el.homeTotalStars.textContent = `${sum.totalStars} / ${TOTAL_CAMPAIGN_LEVELS * 3}`;
+        el.homeBestFloor.textContent = t("bestFloorPill", { n: save.stats.bestFloor || 0 });
         el.homeGoldVal.textContent = String(save.gold || 0);
         el.homeStreakVal.textContent = t("streak", { n: save.stats.streak });
-        el.homeProgressLabel.textContent = t("levelsCount", { done: sum.completed, total: TOTAL_CAMPAIGN_LEVELS });
-        el.homeProgressBar.style.width = `${pct}%`;
 
         const savedRun = loadActiveRun();
         if (savedRun) {
@@ -5362,7 +4969,10 @@
           el.homePlaySub.textContent = t("enterDungeonSub");
           el.btnHomeNewRun.style.display = "none";
         }
-        el.homeLevelsSub.textContent = t("completedRatio", { done: sum.completed, total: TOTAL_CAMPAIGN_LEVELS });
+
+        const upgCur = META_UPGRADES.reduce((acc, u) => acc + ((save.upgrades && save.upgrades[u.id]) || 0), 0);
+        const upgMax = META_UPGRADES.reduce((acc, u) => acc + u.maxLevel, 0);
+        el.homeUpgradesSub.textContent = t("upgradesCardSub", { cur: upgCur, max: upgMax });
 
         const todayKey = getTodayKey();
         const dailyRec = save.daily[todayKey];
@@ -5373,72 +4983,6 @@
         } else {
           el.dailyStatusBadge.textContent = t("badgeNew");
           el.dailyStatusBadge.classList.add("pending");
-        }
-      }
-
-      function renderLevels() {
-        const sum = getCampaignSummary();
-        el.levelsStarCount.textContent = `${sum.totalStars} / ${TOTAL_CAMPAIGN_LEVELS * 3}`;
-
-        const ch = CHAPTERS[appState.selectedChapter];
-        el.chapterTabs.forEach((tab, idx) => tab.classList.toggle("active", idx === appState.selectedChapter));
-        el.chapterBannerTitle.textContent = t(`ch${ch.id}BannerTitle`);
-        el.chapterBannerDesc.textContent = t(`ch${ch.id}BannerDesc`);
-
-        let chStars = 0;
-        let firstUncompletedInChapter = -1;
-        for (let lv = ch.startLevel; lv <= ch.endLevel; lv++) {
-          const rec = save.campaign[lv];
-          if (rec && rec.stars) chStars += rec.stars;
-          else if (firstUncompletedInChapter === -1 && isLevelUnlocked(lv)) {
-            firstUncompletedInChapter = lv;
-          }
-        }
-        el.chapterStarPill.textContent = `★ ${chStars}/30`;
-
-        el.levelsGrid.innerHTML = "";
-        for (let lv = ch.startLevel; lv <= ch.endLevel; lv++) {
-          const rec = save.campaign[lv];
-          const unlocked = isLevelUnlocked(lv);
-          const completed = Boolean(rec && rec.stars > 0);
-          const isCurrent = lv === firstUncompletedInChapter;
-
-          const tile = document.createElement("button");
-          tile.type = "button";
-          tile.className = "level-tile";
-          if (completed) tile.classList.add("completed");
-          else if (isCurrent) tile.classList.add("current");
-          else if (!unlocked) tile.classList.add("locked");
-
-          let starsHtml = "";
-          for (let s = 1; s <= 3; s++) {
-            starsHtml += ICONS.starMini.replace(
-              'class="star-mini"',
-              `class="star-mini${completed && s <= rec.stars ? " earned" : ""}"`
-            );
-          }
-
-          tile.innerHTML = `
-            <div class="level-tile-top">
-              <span class="level-num">${t("levelNum", { n: lv })}</span>
-              <span class="level-time">${unlocked ? (completed ? formatTime(rec.bestTime) : (isCurrent ? t("nextUp") : `${ch.size}×${ch.size}`)) : ICONS.lock}</span>
-            </div>
-            <div class="level-stars">${starsHtml}</div>
-          `;
-
-          if (unlocked) {
-            tile.addEventListener("click", () => {
-              Sound.unlock();
-              Sound.uiTap();
-              launchCampaignLevel(lv);
-            });
-          } else {
-            tile.addEventListener("click", () => {
-              vibrate(25);
-            });
-          }
-
-          el.levelsGrid.appendChild(tile);
         }
       }
 
@@ -6718,16 +6262,11 @@
             if (game.kind === "endless") isNewRecord = true;
           }
 
-          if (game.kind === "campaign") {
-            const prev = save.campaign[game.campaignLevel];
-            if (!prev || game.seconds < prev.bestTime) {
-              if (prev) isNewRecord = true;
-            }
-            save.campaign[game.campaignLevel] = {
-              stars: Math.max(prev ? prev.stars : 0, starsEarned),
-              bestTime: prev ? Math.min(prev.bestTime, game.seconds) : game.seconds
-            };
-          } else if (game.kind === "daily") {
+          if (game.run.floor > (save.stats.bestFloor || 0)) {
+            save.stats.bestFloor = game.run.floor;
+          }
+
+          if (game.kind === "daily") {
             const prev = save.daily[game.dailyKey];
             if (!prev || !prev.won) save.stats.dailyWon++;
             if (prev && game.seconds < prev.time) isNewRecord = true;
@@ -6842,12 +6381,6 @@
         game.run.shields += 1;
         game.combo = 0;
 
-        if (game.kind === "campaign" && game.run.floor >= 1 && game.run.floor <= TOTAL_CAMPAIGN_LEVELS) {
-          game.campaignLevel = game.run.floor;
-          const puzzle = generateCampaignPuzzle(game.run.floor);
-          initGameSession(puzzle, "", "", true);
-          return;
-        }
         const cfg = getFloorConfig(game.run.floor);
         const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg.densityBias, (game.run.safeZoneFloors || 0) > 0);
         initGameSession(puzzle, "", "", true);
@@ -6866,12 +6399,6 @@
         game.lives = game.maxLives;
         game.combo = 0;
 
-        if (game.kind === "campaign" && spawnFloor >= 1 && spawnFloor <= TOTAL_CAMPAIGN_LEVELS) {
-          game.campaignLevel = spawnFloor;
-          const puzzle = generateCampaignPuzzle(spawnFloor);
-          initGameSession(puzzle, "", "", true);
-          return;
-        }
         const cfg = getFloorConfig(spawnFloor);
         const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg.densityBias, (game.run.safeZoneFloors || 0) > 0);
         initGameSession(puzzle, "", "", true);
@@ -7149,6 +6676,11 @@
         game.rewardedSafe = Array.from({ length: puzzle.N }, () => Array(puzzle.N).fill(false));
         game.rewardedFlag = Array.from({ length: puzzle.N }, () => Array(puzzle.N).fill(false));
 
+        if (game.run.floor > (save.stats.bestFloor || 0)) {
+          save.stats.bestFloor = game.run.floor;
+          persistSave();
+        }
+
         updateGameHeaderLabels();
         el.endOverlay.classList.remove("visible");
         el.rewardOverlay.classList.remove("visible");
@@ -7184,23 +6716,8 @@
 
       function advanceToNextFloor() {
         game.run.floor++;
-        if (game.kind === "campaign" && game.campaignLevel < TOTAL_CAMPAIGN_LEVELS) {
-          game.campaignLevel++;
-          const puzzle = generateCampaignPuzzle(game.campaignLevel);
-          initGameSession(puzzle, "", "", true);
-          return;
-        }
         const cfg = getFloorConfig(game.run.floor);
         const puzzle = generateSolvablePuzzle(cfg.size, Math.random, cfg.densityBias, (game.run.safeZoneFloors || 0) > 0);
-        initGameSession(puzzle, "", "", true);
-      }
-
-      function launchCampaignLevel(levelNum) {
-        game.kind = "campaign";
-        game.campaignLevel = levelNum;
-        resetRoguelikeRun();
-        game.run.floor = levelNum;
-        const puzzle = generateCampaignPuzzle(levelNum);
         initGameSession(puzzle, "", "", true);
       }
 
@@ -7312,14 +6829,6 @@
         startRoguelikeRun();
       });
 
-      el.btnOpenLevels.addEventListener("click", () => {
-        Sound.unlock();
-        Sound.uiTap();
-        const sum = getCampaignSummary();
-        appState.selectedChapter = getCampaignMeta(sum.nextLevel).chapter.id;
-        navigateTo("levels");
-      });
-
       el.btnOpenDaily.addEventListener("click", () => {
         Sound.unlock();
         Sound.uiTap();
@@ -7367,20 +6876,6 @@
         Sound.unlock();
         Sound.uiTap();
         openSettings();
-      });
-
-      // Levels Screen
-      el.btnLevelsBack.addEventListener("click", () => {
-        Sound.uiTap();
-        navigateTo("home");
-      });
-
-      el.chapterTabs.forEach((tab, idx) => {
-        tab.addEventListener("click", () => {
-          Sound.uiTap();
-          appState.selectedChapter = idx;
-          renderLevels();
-        });
       });
 
       // Game Screen
@@ -7434,11 +6929,6 @@
       // Pause Modal
       el.btnResume.addEventListener("click", () => { Sound.uiTap(); closePause(); });
       el.btnPauseRestart.addEventListener("click", () => { Sound.uiTap(); restartCurrentGame(); });
-      el.btnPauseLevels.addEventListener("click", () => {
-        Sound.uiTap();
-        el.pauseOverlay.classList.remove("visible");
-        navigateTo("levels");
-      });
       el.btnPauseHome.addEventListener("click", () => {
         Sound.uiTap();
         el.pauseOverlay.classList.remove("visible");
