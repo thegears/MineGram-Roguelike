@@ -2185,25 +2185,7 @@
       opacity: 0.66;
     }
 
-    .clue-col.is-done .clue-num, .clue-row.is-done .clue-num {
-      text-decoration: line-through;
-      text-decoration-thickness: 1.8px;
-    }
-
-    .clue-col.is-zero-clue, .clue-row.is-zero-clue {
-      background: var(--clue-done-bg);
-      color: var(--clue-done-text);
-      border-color: rgba(16, 185, 129, 0.24);
-      opacity: 0.72;
-    }
-
-    .clue-col.is-zero-clue .clue-num, .clue-row.is-zero-clue .clue-num {
-      text-decoration: line-through;
-      text-decoration-thickness: 1.8px;
-    }
-
-    .clue-col.is-done::before, .clue-row.is-done::before,
-    .clue-col.is-zero-clue::before, .clue-row.is-zero-clue::before {
+    .clue-col.is-done::before, .clue-row.is-done::before {
       content: "✓";
       position: absolute;
       top: 2px;
@@ -2216,7 +2198,7 @@
       pointer-events: none;
     }
 
-    .clue-row.is-done::before, .clue-row.is-zero-clue::before {
+    .clue-row.is-done::before {
       right: auto;
       left: 3px;
     }
@@ -9358,26 +9340,23 @@
         for (let r = 0; r < rows; r++) {
           const clue = game.puzzle.rowClues[r];
           const clueSum = clue[0] === 0 ? 0 : clue.reduce((a, b) => a + b, 0);
-          const marked = [];
           let markedCount = 0;
           let allResolved = true;
           let allSafeOpened = true;
+          let allMinesFlagged = true;
           for (let c = 0; c < cols; c++) {
             const st = game.cells[r][c];
             const isMine = game.puzzle.grid[r][c];
             const isMineMark = st === "flagged" || st === "exploded";
-            marked.push(isMineMark);
             if (isMineMark) markedCount++;
+            if (isMine && st !== "flagged") allMinesFlagged = false;
             if (st === "hidden") allResolved = false;
             if (!isMine && st !== "open") allSafeOpened = false;
           }
           const isOver = markedCount > clueSum;
-          let isDone = false;
-          if (clueSum === 0) isDone = allResolved && markedCount === 0;
-          else {
-            const runs = computeRuns(marked);
-            isDone = runs.length === clue.length && runs.every((v, i) => v === clue[i]);
-          }
+          const isDone = clueSum === 0
+            ? allResolved && markedCount === 0
+            : allMinesFlagged;
 
           // Line completion reward triggers ONLY when all safe cells in the row are opened
           if (allSafeOpened && !game.completedRows[r]) {
@@ -9390,7 +9369,7 @@
           if (!auto) {
             rowClueEls[r].classList.remove("is-done", "is-over");
           } else {
-            rowClueEls[r].classList.toggle("is-done", (isDone || allSafeOpened) && !isOver);
+            rowClueEls[r].classList.toggle("is-done", isDone && !isOver);
             rowClueEls[r].classList.toggle("is-over", isOver);
           }
         }
@@ -9398,26 +9377,23 @@
         for (let c = 0; c < cols; c++) {
           const clue = game.puzzle.colClues[c];
           const clueSum = clue[0] === 0 ? 0 : clue.reduce((a, b) => a + b, 0);
-          const marked = [];
           let markedCount = 0;
           let allResolved = true;
           let allSafeOpened = true;
+          let allMinesFlagged = true;
           for (let r = 0; r < rows; r++) {
             const st = game.cells[r][c];
             const isMine = game.puzzle.grid[r][c];
             const isMineMark = st === "flagged" || st === "exploded";
-            marked.push(isMineMark);
             if (isMineMark) markedCount++;
+            if (isMine && st !== "flagged") allMinesFlagged = false;
             if (st === "hidden") allResolved = false;
             if (!isMine && st !== "open") allSafeOpened = false;
           }
           const isOver = markedCount > clueSum;
-          let isDone = false;
-          if (clueSum === 0) isDone = allResolved && markedCount === 0;
-          else {
-            const runs = computeRuns(marked);
-            isDone = runs.length === clue.length && runs.every((v, i) => v === clue[i]);
-          }
+          const isDone = clueSum === 0
+            ? allResolved && markedCount === 0
+            : allMinesFlagged;
 
           // Line completion reward triggers ONLY when all safe cells in the column are opened
           if (allSafeOpened && !game.completedCols[c]) {
@@ -9430,7 +9406,7 @@
           if (!auto) {
             colClueEls[c].classList.remove("is-done", "is-over");
           } else {
-            colClueEls[c].classList.toggle("is-done", (isDone || allSafeOpened) && !isOver);
+            colClueEls[c].classList.toggle("is-done", isDone && !isOver);
             colClueEls[c].classList.toggle("is-over", isOver);
           }
         }
@@ -9643,7 +9619,6 @@
         for (let c = 0; c < cols; c++) {
           const colHeader = document.createElement("div");
           colHeader.className = "clue-col";
-          colHeader.classList.toggle("is-zero-clue", game.puzzle.colClues[c][0] === 0);
           colHeader.innerHTML = game.puzzle.colClues[c].map(n => `<span class="clue-num">${n}</span>`).join("");
           attachPrismLensAction(colHeader, false, c);
           colClueEls[c] = colHeader;
@@ -9653,7 +9628,6 @@
         for (let r = 0; r < rows; r++) {
           const rowHeader = document.createElement("div");
           rowHeader.className = "clue-row";
-          rowHeader.classList.toggle("is-zero-clue", game.puzzle.rowClues[r][0] === 0);
           rowHeader.innerHTML = game.puzzle.rowClues[r].map(n => `<span class="clue-num">${n}</span>`).join("");
           attachPrismLensAction(rowHeader, true, r);
           rowClueEls[r] = rowHeader;
