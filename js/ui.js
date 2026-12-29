@@ -305,6 +305,7 @@
         toggleHaptics: document.getElementById("toggleHaptics"),
         toggleAutoClue: document.getElementById("toggleAutoClue"),
         toggleChord: document.getElementById("toggleChord"),
+        toggleFloodFill: document.getElementById("toggleFloodFill"),
         toggleTimer: document.getElementById("toggleTimer"),
         toggleBgEffects: document.getElementById("toggleBgEffects"),
         langBtns: Array.from(document.querySelectorAll("[data-lang-pick]")),
@@ -530,6 +531,11 @@
         el.toggleAutoClue.setAttribute("aria-checked", String(s.autoClue));
         el.toggleChord.classList.toggle("on", s.chord);
         el.toggleChord.setAttribute("aria-checked", String(s.chord));
+        if (el.toggleFloodFill) {
+          const ff = s.floodFill !== false;
+          el.toggleFloodFill.classList.toggle("on", ff);
+          el.toggleFloodFill.setAttribute("aria-checked", String(ff));
+        }
         el.toggleTimer.classList.toggle("on", s.showTimer);
         el.toggleTimer.setAttribute("aria-checked", String(s.showTimer));
         el.toggleBgEffects.classList.toggle("on", s.bgEffects !== false);
@@ -2396,7 +2402,7 @@
           }
           renderCell(r, c);
 
-          if (game.puzzle.adj[r][c] === 0) {
+          if (game.puzzle.adj[r][c] === 0 && (game.kind === "tutorial" || save.settings.floodFill !== false)) {
             for (let dr = -1; dr <= 1; dr++) {
               for (let dc = -1; dc <= 1; dc++) {
                 if (dr === 0 && dc === 0) continue;
@@ -3915,6 +3921,7 @@
       bindToggle(el.toggleHaptics, "haptics");
       bindToggle(el.toggleAutoClue, "autoClue");
       bindToggle(el.toggleChord, "chord");
+      if (el.toggleFloodFill) bindToggle(el.toggleFloodFill, "floodFill");
       bindToggle(el.toggleTimer, "showTimer");
       bindToggle(el.toggleBgEffects, "bgEffects");
 

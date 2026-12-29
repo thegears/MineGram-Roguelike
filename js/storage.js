@@ -29,6 +29,7 @@
             haptics: true,
             autoClue: true,
             chord: true,
+            floodFill: true,
             showTimer: true,
             bgEffects: true,
             theme: "midnight"
