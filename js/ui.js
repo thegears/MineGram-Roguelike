@@ -4906,6 +4906,51 @@
           devBox.append(devTitle, planetRow, testElevBtn);
           pauseHost.appendChild(devBox);
         }
+
+        // Home screen quick DEV test bar (strictly 10.* local dev hosts only)
+        const homeScreen = document.getElementById("screenHome");
+        if (homeScreen && !document.getElementById("homeDevBar")) {
+          const homeDev = document.createElement("div");
+          homeDev.id = "homeDevBar";
+          homeDev.style.cssText = "width:100%; margin-top:6px; padding:8px 10px; border-radius:12px; border:1px dashed rgba(34,211,238,0.45); background:rgba(8,20,34,0.8); display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; box-sizing:border-box; flex-shrink:0;";
+
+          const lbl = document.createElement("span");
+          lbl.style.cssText = "font-size:10px; font-weight:900; letter-spacing:0.1em; color:#22d3ee;";
+          lbl.textContent = "DEV:";
+          homeDev.appendChild(lbl);
+
+          const makeDevBtn = (text, onClick) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "dev-planet-preview-btn";
+            b.textContent = text;
+            b.addEventListener("click", () => { Sound.uiTap(); onClick(); });
+            return b;
+          };
+
+          homeDev.append(
+            makeDevBtn(getLang() === "tr" ? "Hızlı Run (+500G)" : "Quick Run (+500G)", () => {
+              startRoguelikeRun();
+              game.run.runGold += 500;
+              game.hintsLeft = Math.max(game.hintsLeft, 3);
+              addShield(1);
+              updateHUD();
+              showToast("DEV: +500G · 3 Hint · 1/1 Shield");
+            }),
+            makeDevBtn(getLang() === "tr" ? "Kart Seçimi Test" : "Test Draft", () => {
+              if (appState.activeScreen !== "game" || game.kind !== "roguelike") startRoguelikeRun();
+              game.run.floor = 10;
+              updateHUD();
+              showRewardDraftModal();
+            }),
+            makeDevBtn(getLang() === "tr" ? "Sonsuz Rekor Aç" : "Unlock Endless", () => {
+              markCampaignCompleted();
+              renderHome();
+              showToast("DEV: Endless Record unlocked!");
+            })
+          );
+          homeScreen.appendChild(homeDev);
+        }
       }
       BgSwirl.resize();
       BgSwirl.start();
