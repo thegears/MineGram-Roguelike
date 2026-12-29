@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MineGram — Reels / TikTok (12s)</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #020408;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      flex: 0 0 auto;
+      transform-origin: center center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 48%, #0d1629 0%, #050811 62%, #020307 100%);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.14);
+    }
+
+    /* Moving subtle background grid */
+    .bg-grid {
+      position: absolute;
+      inset: -120px;
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.055) 1px, transparent 1px);
+      background-size: 90px 90px;
+      opacity: 0.5;
+      animation: gridDrift 8s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+    @keyframes gridDrift {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(90px, 90px, 0); }
+    }
+
+    .promo-crt {
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 2px,
+        transparent 2px,
+        transparent 6px
+      );
+      opacity: 0.65;
+    }
+
+    /* Middle 70% Reels safe zone overlay (vertical 288px..1632px) */
+    .safe-caption-top {
+      position: absolute;
+      top: 320px;
+      left: 70px;
+      right: 70px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .safe-caption-mid {
+      position: absolute;
+      top: 50%;
+      left: 60px;
+      right: 60px;
+      transform: translateY(-50%);
+      z-index: 62;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .safe-caption-bot {
+      position: absolute;
+      bottom: 340px;
+      left: 70px;
+      right: 70px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .slam-text {
+      font-family: var(--font-mono);
+      font-size: 76px;
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f8fafc;
+      padding: 16px 32px;
+      border-radius: 22px;
+      background: rgba(4, 7, 15, 0.92);
+      border: 4px solid rgba(34, 211, 238, 0.72);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      transform: scale(1.6);
+      display: inline-block;
+    }
+    .slam-text.xl {
+      font-size: 112px;
+      padding: 20px 44px;
+      border-width: 6px;
+    }
+    .slam-text.crimson {
+      color: #fda4af;
+      border-color: #f43f5e;
+      background: rgba(48, 9, 18, 0.94);
+      box-shadow: 0 0 50px rgba(244, 63, 94, 0.45);
+    }
+    .slam-text.emerald {
+      color: #6ee7b7;
+      border-color: #10b981;
+      background: rgba(4, 34, 24, 0.94);
+      box-shadow: 0 0 46px rgba(16, 185, 129, 0.42);
+    }
+    .slam-text.gold {
+      color: #fde68a;
+      border-color: #fbbf24;
+      background: rgba(38, 25, 4, 0.94);
+      box-shadow: 0 0 46px rgba(251, 191, 36, 0.42);
+    }
+    .slam-text.in {
+      animation: slamIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .slam-text.out {
+      animation: slamOut 0.2s ease forwards;
+    }
+    @keyframes slamIn {
+      0% { opacity: 0; transform: scale(1.55) translateY(-18px); }
+      65% { opacity: 1; transform: scale(0.95) translateY(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes slamOut {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.86); }
+    }
+
+    /* Full-screen effects */
+    .tension-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 16%, rgba(0, 0, 0, 0.92) 74%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .siren-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 42;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 32%, rgba(244, 63, 94, 0.55) 100%);
+      opacity: 0;
+    }
+    .siren-veil.active {
+      animation: sirenBlink 0.36s ease-in-out infinite alternate;
+    }
+    @keyframes sirenBlink {
+      from { opacity: 0.12; }
+      to { opacity: 0.92; }
+    }
+
+    .relief-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 68;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(110, 231, 183, 0.72), rgba(34, 211, 238, 0.35) 55%, transparent 100%);
+      opacity: 0;
+    }
+    .relief-flash.go {
+      animation: flashFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .impact-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 72;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.96), rgba(34,211,238,0.52) 38%, rgba(244,63,94,0.45) 70%, transparent 100%);
+      opacity: 0;
+    }
+    .impact-flash.go {
+      animation: flashFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes flashFade {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .shockwave {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 150px;
+      height: 150px;
+      margin: -75px 0 0 -75px;
+      border-radius: 50%;
+      border: 16px solid #22d3ee;
+      z-index: 66;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .shockwave.crimson { border-color: #f43f5e; border-width: 12px; }
+    .shockwave.go-c { animation: waveOut 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .shockwave.go-r { animation: waveOut 0.74s 0.06s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes waveOut {
+      0% { opacity: 1; transform: scale(0.2); }
+      100% { opacity: 0; transform: scale(11.5); }
+    }
+
+    /* Camera rig */
+    .camera-rig {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      transform-origin: center center;
+    }
+    .camera-rig.shake {
+      animation: camShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes camShake {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      12% { transform: translate3d(-28px, 18px, 0) scale(1.04); }
+      26% { transform: translate3d(26px, -22px, 0) scale(1.03); }
+      42% { transform: translate3d(-20px, -12px, 0) scale(1.02); }
+      58% { transform: translate3d(18px, 14px, 0) scale(1.01); }
+      74% { transform: translate3d(-10px, 8px, 0) scale(1); }
+      88% { transform: translate3d(6px, -4px, 0) scale(1); }
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* BOARD */
+    .board-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: 50% 50%;
+    }
+    .board-frame {
+      position: relative;
+      padding: 28px;
+      border-radius: 34px;
+      background: linear-gradient(180deg, #10192b 0%, #090e1a 100%);
+      border: 4px solid rgba(34, 211, 238, 0.36);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.78), inset 0 2px 0 rgba(34, 211, 238, 0.45);
+    }
+    .rivet {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid rgba(148, 163, 184, 0.45);
+    }
+    .rivet.tl { top: 14px; left: 14px; }
+    .rivet.tr { top: 14px; right: 14px; }
+    .rivet.bl { bottom: 14px; left: 14px; }
+    .rivet.br { bottom: 14px; right: 14px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 94px repeat(5, 118px);
+      grid-template-rows: 94px repeat(5, 118px);
+      gap: 12px;
+    }
+    .corner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      background: rgba(14, 21, 37, 0.6);
+      border: 2px solid rgba(148, 163, 184, 0.14);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .clue {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 16px;
+      background: var(--clue-bg);
+      border: 2px solid rgba(148, 163, 184, 0.16);
+      color: var(--clue-text);
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 900;
+      transition: all 0.2s ease;
+    }
+    .clue.col { flex-direction: column; line-height: 1.05; }
+    .clue.lit {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(34, 211, 238, 0.18);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    }
+    .clue.done {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+    }
+    .clue.danger {
+      border-color: var(--danger);
+      background: rgba(244, 63, 94, 0.24);
+      color: #fda4af;
+    }
+
+    .cell {
+      position: relative;
+      border-radius: 20px;
+      background: linear-gradient(180deg, var(--cell-hidden-top) 0%, var(--cell-hidden) 100%);
+      border: 3px solid var(--cell-hidden-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 54px;
+      font-weight: 900;
+      color: transparent;
+      box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, border-color 0.14s ease, color 0.12s ease;
+    }
+    .cell.open {
+      background: var(--cell-open);
+      border-color: rgba(56, 189, 248, 0.28);
+      transform: scale(0.94);
+    }
+    .cell.open.zero { background: var(--cell-open-zero); border-color: rgba(56, 189, 248, 0.12); }
+    .cell.n1 { color: var(--num-1); text-shadow: 0 0 18px rgba(34, 211, 238, 0.6); }
+    .cell.n2 { color: var(--num-2); text-shadow: 0 0 18px rgba(52, 211, 153, 0.6); }
+    .cell.n3 { color: var(--num-3); text-shadow: 0 0 18px rgba(251, 191, 36, 0.6); }
+    .cell.combo-wave {
+      background: rgba(34, 211, 238, 0.22);
+      border-color: #22d3ee;
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.55);
+      transform: scale(1.04);
+    }
+    .cell.flagged {
+      background: var(--cell-flag-bg);
+      border-color: #10b981;
+      color: #fbbf24;
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.58);
+      transform: scale(1.04);
+    }
+    .cell.mine-hot {
+      background: var(--cell-mine-bg);
+      border-color: #f43f5e;
+      color: #fda4af;
+      box-shadow: 0 0 42px rgba(244, 63, 94, 0.78);
+      animation: mineBeat 0.3s ease-in-out infinite alternate;
+    }
+    @keyframes mineBeat {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    /* Crack on center hook cell */
+    .crack-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .crack-svg.show { opacity: 0.95; }
+
+    /* Virtual cursor */
+    .cursor {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 112px;
+      height: 112px;
+      z-index: 64;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(180px, 220px);
+    }
+    .cursor.go {
+      opacity: 1;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      transform: translate(-12px, -12px);
+    }
+    .cursor.tap {
+      transition: transform 0.08s ease;
+      transform: translate(-12px, -12px) scale(0.76);
+    }
+    .cursor.hide { opacity: 0; transition: opacity 0.16s ease; }
+
+    /* SCENE 4: PLANETS + FAST SLIDING CARDS */
+    .prog-scene {
+      gap: 44px;
+      padding: 310px 64px 310px;
+      background: radial-gradient(circle at 50% 42%, rgba(34, 211, 238, 0.16) 0%, #050811 70%);
+    }
+    .planet-row {
+      position: relative;
+      width: 920px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 10px;
+    }
+    .planet-rail {
+      position: absolute;
+      left: 70px;
+      right: 70px;
+      top: 50%;
+      height: 6px;
+      margin-top: -16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #06b6d4, #f97316, #60a5fa, #34d399, #c084fc);
+    }
+    .p-node {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: scale(0.45);
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .p-node.in { opacity: 1; transform: scale(1); }
+    .p-orb {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 0 28px currentColor;
+    }
+    .p-name {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .card-deck {
+      width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .relic-strip {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 28px 34px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(22, 33, 54, 0.96), rgba(10, 15, 28, 0.98));
+      border: 4px solid #22d3ee;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateX(180px) scale(0.92);
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .relic-strip.left { transform: translateX(-180px) scale(0.92); }
+    .relic-strip.in { opacity: 1; transform: translateX(0) scale(1); }
+    .relic-ico {
+      width: 84px;
+      height: 84px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .relic-title {
+      font-size: 42px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+    .relic-tag {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 900;
+      margin-left: auto;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .spark-pills {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+    }
+    .spark-pill {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 900;
+      padding: 14px 28px;
+      border-radius: 999px;
+      border: 3px solid currentColor;
+      background: rgba(4, 7, 15, 0.94);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .spark-pill.in { opacity: 1; transform: scale(1); }
+
+    /* SCENE 6: CTA & LOOP */
+    .final-scene {
+      gap: 44px;
+      background: radial-gradient(circle at 50% 48%, rgba(34, 211, 238, 0.26) 0%, rgba(244, 63, 94, 0.12) 40%, #04070f 75%);
+    }
+    .final-emblem {
+      display: grid;
+      grid-template-columns: repeat(3, 88px);
+      grid-template-rows: repeat(3, 88px);
+      gap: 14px;
+      padding: 28px;
+      border-radius: 36px;
+      background: linear-gradient(180deg, #121c30, #080d18);
+      border: 4px solid rgba(34, 211, 238, 0.72);
+      box-shadow: 0 0 84px rgba(34, 211, 238, 0.42);
+      opacity: 0;
+      transform: scale(0.65);
+      transition: all 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .final-emblem.in { opacity: 1; transform: scale(1); }
+    .f-sq {
+      border-radius: 16px;
+      background: #172338;
+      border: 3px solid rgba(100, 136, 196, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 42px;
+      font-weight: 900;
+    }
+    .f-sq.filled {
+      background: linear-gradient(135deg, #22d3ee, #0284c7);
+      border-color: #67e8f9;
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.45);
+    }
+    .f-sq.num { background: #0a101d; color: #22d3ee; border-color: rgba(34, 211, 238, 0.48); }
+    .f-sq.mine { background: #3b0f18; color: #fb7185; border-color: #f43f5e; box-shadow: 0 0 24px rgba(244, 63, 94, 0.5); }
+
+    .final-logo {
+      font-size: 136px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      margin: -14px 0 -16px;
+      background: linear-gradient(180deg, #ffffff 0%, #67e8f9 65%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.38s 0.06s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .final-logo.in { opacity: 1; transform: translateY(0); }
+
+    /* Single clean play button (hidden completely during playback) */
+    .play-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 200;
+      appearance: none;
+      border: 1.5px solid #67e8f9;
+      background: linear-gradient(180deg, #06b6d4, #0284c7);
+      color: #03131e;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 900;
+      padding: 11px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.58);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    body.is-playing .play-btn {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap" id="stageWrap">
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <div class="camera-rig" id="cameraRig">
+      <!-- SCENES 1, 2, 3, 5: REAL MINEGRAM BOARD -->
+      <section class="scene" id="sceneBoard">
+        <div class="board-stage" id="boardStage">
+          <div class="board-frame">
+            <span class="rivet tl"></span>
+            <span class="rivet tr"></span>
+            <span class="rivet bl"></span>
+            <span class="rivet br"></span>
+            <div class="grid" id="grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: PLANETS + FAST RELIC CARDS -->
+      <section class="scene prog-scene" id="sceneProg">
+        <div class="planet-row">
+          <div class="planet-rail"></div>
+          <div class="p-node" id="pn0"><div class="p-orb" style="background:radial-gradient(circle at 35% 30%,#67e8f9,#0e7490);color:#22d3ee;">01</div><span class="p-name">AQUA</span></div>
+          <div class="p-node" id="pn1"><div class="p-orb" style="background:radial-gradient(circle at 35% 30%,#fdba74,#b91c1c);color:#f97316;">02</div><span class="p-name">VOLC</span></div>
+          <div class="p-node" id="pn2"><div class="p-orb" style="background:radial-gradient(circle at 35% 30%,#bfdbfe,#1d4ed8);color:#60a5fa;">03</div><span class="p-name">ICE</span></div>
+          <div class="p-node" id="pn3"><div class="p-orb" style="background:radial-gradient(circle at 35% 30%,#6ee7b7,#047857);color:#34d399;">04</div><span class="p-name">BIO</span></div>
+          <div class="p-node" id="pn4"><div class="p-orb" style="background:radial-gradient(circle at 35% 30%,#e879f9,#6b21a8);color:#c084fc;">05</div><span class="p-name">CYBR</span></div>
+        </div>
+
+        <div class="card-deck">
+          <div class="relic-strip" id="rc0" style="border-color:#38bdf8;">
+            <div class="relic-ico" style="background:rgba(56,189,248,0.2);color:#38bdf8;">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+            </div>
+            <span class="relic-title">Çelik Zırh</span>
+            <span class="relic-tag" style="color:#c084fc;">DESTANSI</span>
+          </div>
+          <div class="relic-strip left" id="rc1" style="border-color:#fbbf24;">
+            <div class="relic-ico" style="background:rgba(251,191,36,0.2);color:#fbbf24;">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/></svg>
+            </div>
+            <span class="relic-title">Şanslı Zar</span>
+            <span class="relic-tag" style="color:#fbbf24;">+20G</span>
+          </div>
+          <div class="relic-strip" id="rc2" style="border-color:#f43f5e;">
+            <div class="relic-ico" style="background:rgba(244,63,94,0.2);color:#fb7185;">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+            <span class="relic-title">+1 Can</span>
+            <span class="relic-tag" style="color:#fb7185;">KALICI</span>
+          </div>
+        </div>
+
+        <div class="spark-pills">
+          <span class="spark-pill" id="sp0" style="color:#38bdf8;">+1 KALKAN</span>
+          <span class="spark-pill" id="sp1" style="color:#fbbf24;">ŞANSLI ZAR</span>
+        </div>
+      </section>
+
+      <!-- SCENE 6: CTA & LOOP -->
+      <section class="scene final-scene" id="sceneFinal">
+        <div class="final-emblem" id="finalEmblem" aria-hidden="true">
+          <div class="f-sq filled"></div>
+          <div class="f-sq num">2</div>
+          <div class="f-sq mine">●</div>
+          <div class="f-sq num">1</div>
+          <div class="f-sq filled"></div>
+          <div class="f-sq num">2</div>
+          <div class="f-sq"></div>
+          <div class="f-sq filled"></div>
+          <div class="f-sq filled"></div>
+        </div>
+        <h1 class="final-logo" id="finalLogo">MineGram</h1>
+      </section>
+    </div>
+
+    <!-- Safe-zone kinetic captions -->
+    <div class="safe-caption-top" id="capTopSlot">
+      <div class="slam-text" id="capTop"></div>
+    </div>
+    <div class="safe-caption-mid" id="capMidSlot">
+      <div class="slam-text xl" id="capMid1"></div>
+      <div class="slam-text xl crimson" id="capMid2"></div>
+    </div>
+    <div class="safe-caption-bot" id="capBotSlot">
+      <div class="slam-text" id="capBot"></div>
+    </div>
+
+    <!-- Virtual pointer -->
+    <div class="cursor" id="cursor" aria-hidden="true">
+      <svg width="112" height="112" viewBox="0 0 64 64" fill="none">
+        <circle cx="24" cy="24" r="14" fill="rgba(255,255,255,0.95)" stroke="#22d3ee" stroke-width="4.5"/>
+        <circle cx="24" cy="24" r="5" fill="#070b14"/>
+      </svg>
+    </div>
+
+    <!-- Screen FX -->
+    <div class="tension-veil" id="tensionVeil"></div>
+    <div class="siren-veil" id="sirenVeil"></div>
+    <div class="shockwave" id="waveC"></div>
+    <div class="shockwave crimson" id="waveR"></div>
+    <div class="impact-flash" id="impactFlash"></div>
+    <div class="relief-flash" id="reliefFlash"></div>
+    <div class="promo-crt" aria-hidden="true"></div>
+  </div>
+
+  <button type="button" class="play-btn" id="btnPlay">▶ Oynat / Tekrarla (Space)</button>
+
+  <script>
+    (function () {
+      const stageWrap = document.getElementById("stageWrap");
+      const cameraRig = document.getElementById("cameraRig");
+      const sceneBoard = document.getElementById("sceneBoard");
+      const sceneProg = document.getElementById("sceneProg");
+      const sceneFinal = document.getElementById("sceneFinal");
+      const boardStage = document.getElementById("boardStage");
+      const gridEl = document.getElementById("grid");
+      const cursor = document.getElementById("cursor");
+      const tensionVeil = document.getElementById("tensionVeil");
+      const sirenVeil = document.getElementById("sirenVeil");
+      const waveC = document.getElementById("waveC");
+      const waveR = document.getElementById("waveR");
+      const impactFlash = document.getElementById("impactFlash");
+      const reliefFlash = document.getElementById("reliefFlash");
+      const capTop = document.getElementById("capTop");
+      const capMid1 = document.getElementById("capMid1");
+      const capMid2 = document.getElementById("capMid2");
+      const capBot = document.getElementById("capBot");
+      const btnPlay = document.getElementById("btnPlay");
+
+      function fitStage() {
+        const s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+        stageWrap.style.transform = `scale(${s})`;
+      }
+      window.addEventListener("resize", fitStage);
+      fitStage();
+
+      // Web Audio API punchy minimal synth
+      let ac = null;
+      function audio() {
+        if (!ac) {
+          const C = window.AudioContext || window.webkitAudioContext;
+          if (C) ac = new C();
+        }
+        if (ac && ac.state === "suspended") ac.resume().catch(() => {});
+        return ac;
+      }
+
+      function sfxHit(freq = 120, dur = 0.14, vol = 0.28) {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(freq, t);
+        o.frequency.exponentialRampToValueAtTime(42, t + dur);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur + 0.02);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + dur + 0.03);
+      }
+
+      function sfxDrop() {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(175, t);
+        o.frequency.exponentialRampToValueAtTime(34, t + 0.52);
+        g.gain.setValueAtTime(0.5, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.56);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.58);
+
+        const g2 = ctx.createGain(), o2 = ctx.createOscillator();
+        o2.type = "sawtooth";
+        o2.frequency.setValueAtTime(860, t);
+        o2.frequency.exponentialRampToValueAtTime(95, t + 0.09);
+        g2.gain.setValueAtTime(0.22, t);
+        g2.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+        o2.connect(g2); g2.connect(ctx.destination);
+        o2.start(t); o2.stop(t + 0.11);
+      }
+
+      function sfxTick(freq = 680, dur = 0.055, vol = 0.14) {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(freq, t);
+        o.frequency.exponentialRampToValueAtTime(freq * 0.55, t + dur);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + dur + 0.01);
+      }
+
+      function sfxSiren() {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "square";
+        o.frequency.setValueAtTime(240, t);
+        o.frequency.linearRampToValueAtTime(175, t + 0.16);
+        o.frequency.linearRampToValueAtTime(240, t + 0.32);
+        g.gain.setValueAtTime(0.09, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.38);
+      }
+
+      function sfxRelief() {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(f, t + i * 0.045);
+          g.gain.setValueAtTime(0.11, t + i * 0.045);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.045 + 0.35);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t + i * 0.045); o.stop(t + i * 0.045 + 0.38);
+        });
+      }
+
+      function sfxLogo() {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        [220, 329.63, 440, 659.25].forEach((f) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.09, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 1.0);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 1.05);
+        });
+      }
+
+      // Caption helpers
+      function showCap(el, text, cls = "") {
+        el.className = `slam-text ${cls}`.trim();
+        el.textContent = text;
+        void el.offsetWidth;
+        el.classList.add("in");
+      }
+      function hideCap(el) {
+        if (!el.textContent) return;
+        el.classList.remove("in");
+        el.classList.add("out");
+      }
+
+      // Build 5×5 grid
+      const colClues = [["1"], ["1"], ["1"], ["2"], ["1"]];
+      const rowClues = [["1"], ["1", "1"], ["1"], ["1"], ["1"]];
+      const cellsData = [
+        [0, 1, 2, 1, 0],
+        [1, 2, "M", 2, 1],
+        [1, 2, 2, "M", 1],
+        [0, 1, "M", 2, 1],
+        [1, 1, 1, 1, "M"]
+      ];
+      const cellEls = [], rowCluesEl = [], colCluesEl = [];
+
+      function buildGrid() {
+        gridEl.innerHTML = "";
+        cellEls.length = 0; rowCluesEl.length = 0; colCluesEl.length = 0;
+        const corner = document.createElement("div");
+        corner.className = "corner";
+        corner.textContent = "5×5";
+        gridEl.appendChild(corner);
+
+        for (let c = 0; c < 5; c++) {
+          const cl = document.createElement("div");
+          cl.className = "clue col";
+          cl.innerHTML = colClues[c].map(n => `<span>${n}</span>`).join("");
+          gridEl.appendChild(cl);
+          colCluesEl.push(cl);
+        }
+        for (let r = 0; r < 5; r++) {
+          const rcl = document.createElement("div");
+          rcl.className = "clue";
+          rcl.innerHTML = rowClues[r].map(n => `<span>${n}</span>`).join("");
+          gridEl.appendChild(rcl);
+          rowCluesEl.push(rcl);
+          const row = [];
+          for (let c = 0; c < 5; c++) {
+            const cell = document.createElement("div");
+            cell.className = "cell";
+            if (r === 2 && c === 2) {
+              cell.innerHTML = `
+                <svg class="crack-svg" id="hookCrack" viewBox="0 0 100 100" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="3.2" stroke-linecap="round">
+                  <path d="M50 0 L45 28 L57 44 L44 68 L52 100"/>
+                  <path d="M45 28 L22 39"/>
+                  <path d="M57 44 L82 32"/>
+                </svg>
+              `;
+            }
+            gridEl.appendChild(cell);
+            row.push(cell);
+          }
+          cellEls.push(row);
+        }
+      }
+
+      function reveal(r, c) {
+        const v = cellsData[r][c];
+        const el = cellEls[r][c];
+        if (!el) return;
+        if (v === "M") {
+          el.classList.add("mine-hot");
+          el.textContent = "●";
+        } else if (v === 0) {
+          el.classList.add("open", "zero");
+          el.textContent = "";
+        } else {
+          el.classList.add("open", `n${v}`);
+          el.textContent = String(v);
+        }
+      }
+
+      let timers = [];
+      const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+      const stopAll = () => { timers.forEach(clearTimeout); timers = []; };
+
+      function reset() {
+        buildGrid();
+        sceneBoard.style.transition = "none";
+        sceneProg.style.transition = "none";
+        sceneFinal.style.transition = "none";
+        sceneBoard.style.opacity = "0";
+        sceneProg.style.opacity = "0";
+        sceneFinal.style.opacity = "0";
+
+        boardStage.style.transition = "none";
+        boardStage.style.transform = "scale(3.0)";
+        boardStage.style.filter = "grayscale(1) contrast(1.22) brightness(0.72)";
+
+        cameraRig.classList.remove("shake");
+        cameraRig.style.transform = "scale(1)";
+
+        tensionVeil.style.opacity = "1";
+        sirenVeil.classList.remove("active");
+        waveC.classList.remove("go-c");
+        waveR.classList.remove("go-r");
+        impactFlash.classList.remove("go");
+        reliefFlash.classList.remove("go");
+
+        cursor.className = "cursor";
+        [capTop, capMid1, capMid2, capBot].forEach(c => { c.className = "slam-text"; c.textContent = ""; });
+        for (let i = 0; i < 5; i++) document.getElementById(`pn${i}`).classList.remove("in");
+        for (let i = 0; i < 3; i++) document.getElementById(`rc${i}`).classList.remove("in");
+        document.getElementById("sp0").classList.remove("in");
+        document.getElementById("sp1").classList.remove("in");
+        document.getElementById("finalEmblem").classList.remove("in");
+        document.getElementById("finalLogo").classList.remove("in");
+      }
+
+      function play() {
+        stopAll();
+        reset();
+        document.body.classList.add("is-playing");
+        void stageWrap.offsetWidth;
+
+        // ---------------------------------------------------------
+        // 1) 0.0s – 1.4s: HOOK (monochrome, extreme zoom, TEK HATA. / BİTTER.)
+        // ---------------------------------------------------------
+        sceneBoard.style.opacity = "1";
+        const crack = document.getElementById("hookCrack");
+        at(80, () => {
+          showCap(capMid1, "TEK HATA.", "xl");
+          if (crack) crack.classList.add("show");
+          cursor.classList.add("go");
+          sfxHit(95, 0.14, 0.2);
+        });
+        at(700, () => {
+          showCap(capMid2, "BİTTER.", "xl crimson");
+          sfxHit(72, 0.18, 0.3);
+        });
+        at(1260, () => cursor.classList.add("tap"));
+
+        // Pattern interrupt + bass drop at 1.4s
+        at(1400, () => {
+          sfxDrop();
+          hideCap(capMid1);
+          hideCap(capMid2);
+          cursor.classList.add("hide");
+          if (crack) crack.classList.remove("show");
+          tensionVeil.style.opacity = "0";
+          cameraRig.classList.add("shake");
+          impactFlash.classList.add("go");
+          waveC.classList.add("go-c");
+          waveR.classList.add("go-r");
+          boardStage.style.transition = "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease";
+          boardStage.style.transform = "scale(1)";
+          boardStage.style.filter = "none";
+          reveal(2, 2);
+          colCluesEl[2].classList.add("lit");
+          rowCluesEl[2].classList.add("lit");
+        });
+
+        // ---------------------------------------------------------
+        // 2) 1.4s – 3.5s: OYUN NE? (NONOGRAM + MAYIN TARLASI)
+        // ---------------------------------------------------------
+        at(1580, () => {
+          showCap(capTop, "NONOGRAM + MAYIN TARLASI", "");
+          sfxHit(150, 0.1, 0.16);
+        });
+        at(2000, () => { reveal(0, 0); reveal(0, 1); sfxTick(560); });
+        at(2380, () => { reveal(1, 0); reveal(1, 1); sfxTick(680); });
+        at(2760, () => {
+          reveal(0, 2); reveal(0, 3);
+          rowCluesEl[0].classList.add("done");
+          rowCluesEl[0].textContent = "✓";
+          sfxTick(820);
+        });
+
+        // ---------------------------------------------------------
+        // 3) 3.5s – 6.0s: RİSK & GERİLİM (MAYINI İŞARETLE. PATLAMA.)
+        // ---------------------------------------------------------
+        at(3500, () => {
+          hideCap(capTop);
+          showCap(capTop, "MAYINI İŞARETLE. PATLAMA.", "crimson");
+          sirenVeil.classList.add("active");
+          boardStage.style.transition = "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)";
+          boardStage.style.transform = "scale(1.16)";
+          reveal(1, 2);
+          colCluesEl[2].classList.remove("lit");
+          colCluesEl[2].classList.add("danger");
+          rowCluesEl[1].classList.add("danger");
+          sfxSiren();
+        });
+        at(4150, () => sfxSiren());
+        at(4800, () => {
+          sirenVeil.classList.remove("active");
+          const m = cellEls[1][2];
+          m.classList.remove("mine-hot");
+          m.classList.add("flagged");
+          m.textContent = "⚑";
+          colCluesEl[2].classList.remove("danger");
+          colCluesEl[2].classList.add("done");
+          colCluesEl[2].textContent = "✓";
+          rowCluesEl[1].classList.remove("danger");
+          rowCluesEl[1].classList.add("done");
+          rowCluesEl[1].textContent = "✓";
+          reliefFlash.classList.add("go");
+          boardStage.style.transform = "scale(1)";
+          showCap(capBot, "GÜVENLİ! ✓", "emerald");
+          sfxRelief();
+        });
+
+        // ---------------------------------------------------------
+        // 4) 6.0s – 8.5s: ROGUELIKE / İLERLEME (fast cut cards)
+        // ---------------------------------------------------------
+        at(6000, () => {
+          hideCap(capBot);
+          sceneBoard.style.transition = "opacity 0.25s ease";
+          sceneBoard.style.opacity = "0";
+          sceneProg.style.transition = "opacity 0.25s ease";
+          sceneProg.style.opacity = "1";
+          showCap(capTop, "YADİGAR TOPLA. GEZEGEN KURTAR.", "gold");
+          sfxHit(135, 0.14, 0.22);
+        });
+        for (let i = 0; i < 5; i++) {
+          at(6140 + i * 95, () => {
+            document.getElementById(`pn${i}`).classList.add("in");
+            sfxTick(420 + i * 65, 0.045, 0.1);
+          });
+        }
+        at(6600, () => { document.getElementById("rc0").classList.add("in"); sfxHit(180, 0.08, 0.16); });
+        at(7050, () => { document.getElementById("rc1").classList.add("in"); sfxHit(210, 0.08, 0.16); });
+        at(7500, () => { document.getElementById("rc2").classList.add("in"); sfxHit(240, 0.08, 0.16); });
+        at(7750, () => { document.getElementById("sp0").classList.add("in"); sfxTick(760); });
+        at(7950, () => { document.getElementById("sp1").classList.add("in"); sfxTick(920); });
+
+        // ---------------------------------------------------------
+        // 5) 8.5s – 10.5s: BAĞIMLILIK / SERİ (COMBO x5 wave)
+        // ---------------------------------------------------------
+        at(8500, () => {
+          sceneProg.style.transition = "opacity 0.2s ease";
+          sceneProg.style.opacity = "0";
+          sceneBoard.style.transition = "opacity 0.2s ease";
+          sceneBoard.style.opacity = "1";
+          showCap(capTop, "1 DAKİKA. SINIRSIZ STRES.", "crimson");
+          showCap(capBot, "COMBO ×5", "");
+          sfxDrop();
+        });
+        const waveCells = [
+          [2, 0], [2, 1], [3, 0], [3, 1], [4, 0], [4, 1], [4, 2], [4, 3], [3, 3], [2, 4]
+        ];
+        waveCells.forEach(([r, c], idx) => {
+          at(8620 + idx * 115, () => {
+            reveal(r, c);
+            cellEls[r][c].classList.add("combo-wave");
+            sfxTick(540 + idx * 58, 0.05, 0.12);
+          });
+        });
+
+        // ---------------------------------------------------------
+        // 6) 10.5s – 12.0s: CTA & SEAMLESS LOOP
+        // ---------------------------------------------------------
+        at(10500, () => {
+          hideCap(capTop);
+          hideCap(capBot);
+          sceneBoard.style.transition = "opacity 0.22s ease";
+          sceneBoard.style.opacity = "0";
+          sceneFinal.style.transition = "opacity 0.26s ease";
+          sceneFinal.style.opacity = "1";
+          document.getElementById("finalEmblem").classList.add("in");
+          document.getElementById("finalLogo").classList.add("in");
+          showCap(capBot, "DENEMEYE CESARETİN VAR MI?", "");
+          sfxLogo();
+        });
+        at(11620, () => {
+          hideCap(capBot);
+          sceneFinal.style.transition = "opacity 0.36s ease";
+          sceneFinal.style.opacity = "0";
+          tensionVeil.style.opacity = "1";
+        });
+        at(12000, play);
+      }
+
+      btnPlay.addEventListener("click", () => { audio(); play(); });
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault();
+          audio();
+          play();
+        }
+      });
+
+      // Idle frame
+      reset();
+      sceneBoard.style.opacity = "1";
+      const crack0 = document.getElementById("hookCrack");
+      if (crack0) crack0.classList.add("show");
+      showCap(capMid1, "TEK HATA.", "xl");
+
+      if (new URLSearchParams(window.location.search).get("autoplay") === "1") {
+        play();
+      }
+    })();
+  </script>
+</body>
+</html>
