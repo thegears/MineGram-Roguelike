@@ -3996,11 +3996,20 @@
         el.btnPauseInventory.addEventListener("click", () => {
           Sound.uiTap();
           renderInventorySheet();
+          if (el.pauseOverlay) el.pauseOverlay.classList.remove("visible");
           el.inventoryOverlay.classList.add("visible");
         });
       }
-      if (el.btnCloseInv) el.btnCloseInv.addEventListener("click", () => { Sound.uiTap(); el.inventoryOverlay.classList.remove("visible"); });
-      if (el.inventoryOverlay) el.inventoryOverlay.addEventListener("click", (e) => { if (e.target === el.inventoryOverlay) el.inventoryOverlay.classList.remove("visible"); });
+      const closeInventoryModal = () => {
+        Sound.uiTap();
+        el.inventoryOverlay.classList.remove("visible");
+        if (appState.activeScreen === "game" && game.status === "paused" && el.pauseOverlay) {
+          el.pauseOverlay.classList.add("visible");
+          if (el.boardFrame) el.boardFrame.classList.add("paused-blur");
+        }
+      };
+      if (el.btnCloseInv) el.btnCloseInv.addEventListener("click", closeInventoryModal);
+      if (el.inventoryOverlay) el.inventoryOverlay.addEventListener("click", (e) => { if (e.target === el.inventoryOverlay) closeInventoryModal(); });
 
       if (el.btnDailyCalendar) {
         el.btnDailyCalendar.addEventListener("click", (e) => {

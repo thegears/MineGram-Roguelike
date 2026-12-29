@@ -5053,6 +5053,9 @@
     }
 
     /* Active Run Relic Inventory & Summary */
+    #inventoryOverlay {
+      z-index: 120;
+    }
     .inv-scroll, .daily-cal-scroll, .pt-scroll {
       padding: 10px 14px 16px;
     }
