@@ -2065,8 +2065,10 @@
 
         if (st === "open") {
           div.classList.add("open");
-          if (adjCount === 0) div.classList.add("safe-zero");
-          else {
+          if (adjCount === 0) {
+            div.classList.add("safe-zero");
+            div.textContent = "0";
+          } else {
             div.classList.add(`n${adjCount}`, "chordable");
             div.textContent = String(adjCount);
           }

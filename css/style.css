@@ -2503,6 +2503,8 @@
       background: #060b14;
       border-color: rgba(56, 189, 248, 0.06);
       box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+      color: rgba(148, 163, 184, 0.42);
+      font-weight: 700;
     }
 
     .cell.open.chordable {
@@ -4453,6 +4455,7 @@
     html[data-theme="light"] .cell.open.safe-zero {
       background: #CBC5B9;
       box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.1);
+      color: rgba(71, 85, 105, 0.52);
     }
     html[data-theme="light"] .cell.flagged {
       background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
