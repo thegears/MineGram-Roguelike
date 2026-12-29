@@ -2226,6 +2226,7 @@
       }
 
       function exitTutorial(completed = false) {
+        markTutorialSeen();
         if (!tutorialState.active) {
           clearTutorialSpots();
           hideOperatorBubble();
@@ -4563,8 +4564,8 @@
       applySettingsToDOM();
       applyLanguage();
       navigateTo("home");
-      if (!hasSeenTutorial() && el.helpOverlay) {
-        el.helpOverlay.classList.add("visible");
+      if (!hasSeenTutorial()) {
+        startInteractiveTutorial();
       }
 
       // PWA Service Worker registration (relative path for GitHub Pages compatibility)
