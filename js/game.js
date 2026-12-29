@@ -1392,24 +1392,22 @@
 
       let sectorTransitioning = false;
       let sectorTransitionFailsafe = null;
-      const devElevatorConfig = { scale: 0.46, slideMs: 550 };
+      const devElevatorConfig = { scale: 0.84, slideMs: 550 };
 
       function runWithSectorTransition(onSwap, forcePreview = false) {
         const frame = el && el.boardFrame;
-        const stage = frame && frame.parentElement;
         const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!frame || !stage || (!forcePreview && game.kind !== "roguelike") || reduced || sectorTransitioning) {
+        if (!frame || (!forcePreview && game.kind !== "roguelike") || reduced || sectorTransitioning) {
           if (typeof onSwap === "function") onSwap();
           return;
         }
         sectorTransitioning = true;
-        const elevScale = Math.max(0.38, Math.min(0.65, Number(devElevatorConfig.scale) || 0.46));
+        const elevScale = Math.max(0.7, Math.min(0.95, Number(devElevatorConfig.scale) || 0.84));
         const slideMs = Math.max(250, Math.min(900, Number(devElevatorConfig.slideMs) || 550));
-        const gapPx = 160;
         frame.style.setProperty("--elev-scale", String(elevScale));
         if (sectorTransitionFailsafe) clearTimeout(sectorTransitionFailsafe);
         sectorTransitionFailsafe = setTimeout(() => {
-          stage.querySelectorAll(".elevator-viewport").forEach(n => n.remove());
+          document.querySelectorAll(".elevator-viewport").forEach(n => n.remove());
           frame.classList.remove("elev-phase1", "elev-phase3");
           frame.style.visibility = "";
           frame.style.pointerEvents = "";
@@ -1417,58 +1415,48 @@
           sectorTransitionFailsafe = null;
         }, 200 + slideMs + 360);
 
-        // Stage 1 (0–200ms): pull outgoing board back to scale(0.46)
+        // Stage 1 (0–200ms): pull outgoing board back to scale(0.84)
         frame.classList.remove("elev-phase1", "elev-phase3");
         void frame.offsetWidth;
         frame.classList.add("elev-phase1");
 
         setTimeout(() => {
           if (!sectorTransitioning) return;
-          const w = frame.offsetWidth;
-          const h = frame.offsetHeight;
-          const top = frame.offsetTop;
+          const rect = frame.getBoundingClientRect();
+          const outW = frame.offsetWidth;
+          const outH = frame.offsetHeight;
 
-          const outCar = frame.cloneNode(true);
-          outCar.removeAttribute("id");
-          outCar.classList.remove("elev-phase1", "elev-phase3");
-          outCar.classList.add("elevator-rail-car");
-          outCar.setAttribute("aria-hidden", "true");
-          outCar.style.width = `${w}px`;
-          outCar.style.height = `${h}px`;
-          outCar.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+          const makeCar = (cls) => {
+            const car = frame.cloneNode(true);
+            car.removeAttribute("id");
+            car.classList.remove("elev-phase1", "elev-phase3");
+            car.classList.add(cls);
+            car.setAttribute("aria-hidden", "true");
+            car.style.left = `${rect.left + (rect.width - outW) * 0.5}px`;
+            car.style.top = `${rect.top + (rect.height - outH) * 0.5}px`;
+            car.style.width = `${outW}px`;
+            car.style.height = `${outH}px`;
+            car.style.setProperty("--elev-scale", String(elevScale));
+            car.style.setProperty("--elev-slide-ms", `${slideMs}ms`);
+            car.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+            return car;
+          };
+
+          const outCar = makeCar("elevator-car-out");
 
           if (typeof onSwap === "function") onSwap();
 
-          const inCar = frame.cloneNode(true);
-          inCar.removeAttribute("id");
-          inCar.classList.remove("elev-phase1", "elev-phase3");
-          inCar.classList.add("elevator-rail-car");
-          inCar.setAttribute("aria-hidden", "true");
-          inCar.style.width = `${w}px`;
-          inCar.style.height = `${h}px`;
-          inCar.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+          const inCar = makeCar("elevator-car-in");
 
-          // Stage 2 (200–750ms): full-stage overflow-hidden viewport showing BOTH scaled boards
+          // Stage 2 (200–750ms): outgoing exits -100vh, incoming enters from +100vh below
           const viewport = document.createElement("div");
           viewport.className = "elevator-viewport";
-
-          const rail = document.createElement("div");
-          rail.className = "elevator-rail";
-          rail.style.setProperty("--elev-scale", String(elevScale));
-          const startY = top + (h * (1 - elevScale)) * 0.5;
-          const endY = startY - (h + gapPx) * elevScale;
-          rail.style.setProperty("--elev-start-y", `${startY}px`);
-          rail.style.setProperty("--elev-end-y", `${endY}px`);
-          rail.append(outCar, inCar);
-          viewport.appendChild(rail);
+          viewport.append(outCar, inCar);
 
           const prevVis = frame.style.visibility;
           frame.style.visibility = "hidden";
           frame.style.pointerEvents = "none";
-          stage.appendChild(viewport);
-
-          void rail.offsetWidth;
-          rail.style.animation = `elevatorDualSlide ${slideMs}ms cubic-bezier(0.22, 1, 0.36, 1) forwards`;
+          document.body.appendChild(viewport);
 
           setTimeout(() => {
             if (!sectorTransitioning) return;
