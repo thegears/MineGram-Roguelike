@@ -1214,10 +1214,25 @@
         const maxColClueLen = Math.max(...game.puzzle.colClues.map(c => c.length));
 
         const compact = rect.height < 300 || rect.width < 320;
-        const gap = Math.max(rows, cols) >= 8 || compact ? 3 : 4;
-        const framePad = compact ? 14 : 20;
-        const availW = Math.max(120, rect.width - framePad);
-        const availH = Math.max(120, rect.height - framePad);
+        const isLarge = Math.max(rows, cols) >= 10;
+        const gap = Math.max(rows, cols) >= 8 || compact ? (isLarge ? 2 : 3) : 4;
+
+        // Measure actual stage + frame chrome so tall boards (e.g. 9×15) never clip into bottom controls
+        const stageCS = window.getComputedStyle(el.boardStage);
+        const stagePadX = (parseFloat(stageCS.paddingLeft) || 0) + (parseFloat(stageCS.paddingRight) || 0);
+        const stagePadY = (parseFloat(stageCS.paddingTop) || 0) + (parseFloat(stageCS.paddingBottom) || 0);
+        const frameCS = el.boardFrame ? window.getComputedStyle(el.boardFrame) : null;
+        const frameChromeX = frameCS
+          ? (parseFloat(frameCS.paddingLeft) || 0) + (parseFloat(frameCS.paddingRight) || 0) +
+            (parseFloat(frameCS.borderLeftWidth) || 0) + (parseFloat(frameCS.borderRightWidth) || 0)
+          : (compact ? 16 : 26);
+        const frameChromeY = frameCS
+          ? (parseFloat(frameCS.paddingTop) || 0) + (parseFloat(frameCS.paddingBottom) || 0) +
+            (parseFloat(frameCS.borderTopWidth) || 0) + (parseFloat(frameCS.borderBottomWidth) || 0)
+          : (compact ? 16 : 26);
+
+        const availW = Math.max(100, Math.floor(rect.width - stagePadX - frameChromeX - 4));
+        const availH = Math.max(100, Math.floor(rect.height - stagePadY - frameChromeY - 6));
 
         const clueWRatio = Math.max(1.12, 0.48 + maxRowClueLen * 0.34);
         const clueHRatio = Math.max(1.08, 0.42 + maxColClueLen * 0.34);
@@ -1228,16 +1243,16 @@
         let cellSize = Math.max(10, Math.min(maxCellPx, Math.floor(Math.min(cellFromW, cellFromH))));
 
         const getClueDimensions = (size) => {
-          const fontSize = Math.max(12, Math.min(17, size * 0.37));
+          const fontSize = Math.max(isLarge ? 9 : 12, Math.min(17, size * (isLarge ? 0.42 : 0.37)));
           return {
-            width: Math.max(22, Math.ceil(size * clueWRatio), Math.ceil(maxRowClueLen * fontSize * 0.68 + (maxRowClueLen - 1) * 5 + 11)),
-            height: Math.max(22, Math.ceil(size * clueHRatio), Math.ceil(maxColClueLen * fontSize * 1.2 + (maxColClueLen - 1) + 9))
+            width: Math.max(20, Math.ceil(size * clueWRatio), Math.ceil(maxRowClueLen * fontSize * 0.68 + (maxRowClueLen - 1) * 4 + 9)),
+            height: Math.max(20, Math.ceil(size * clueHRatio), Math.ceil(maxColClueLen * fontSize * 1.15 + (maxColClueLen - 1) + 7))
           };
         };
         let { width: clueW, height: clueH } = getClueDimensions(cellSize);
 
-        // Guarantee grid never exceeds board-stage bounds on extra-small screens
-        while (cellSize > 10 && (clueW + cols * cellSize + gap * cols > availW || clueH + rows * cellSize + gap * rows > availH)) {
+        // Guarantee grid never exceeds board-stage bounds on tall or extra-small screens
+        while (cellSize > 8 && (clueW + cols * cellSize + gap * cols > availW || clueH + rows * cellSize + gap * rows > availH)) {
           cellSize--;
           ({ width: clueW, height: clueH } = getClueDimensions(cellSize));
         }
