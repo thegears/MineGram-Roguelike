@@ -170,31 +170,7 @@
       pointer-events: none;
     }
 
-    /* Brief 1.7s scroll-stopper hook pill (stays out of the way of gameplay) */
-    .hook-pill {
-      position: absolute;
-      top: 176px;
-      left: 50%;
-      transform: translateX(-50%) scale(0.86);
-      z-index: 62;
-      padding: 16px 36px;
-      border-radius: 999px;
-      background: rgba(5, 9, 18, 0.94);
-      border: 3px solid #f43f5e;
-      color: #fff;
-      font-family: var(--font-mono);
-      font-size: 38px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      white-space: nowrap;
-      box-shadow: 0 0 36px rgba(244, 63, 94, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .hook-pill.show { opacity: 1; transform: translateX(-50%) scale(1); }
-
-    /* Live mini combo pill (top-right, only pops on 3+ swipes) */
+    /* Minimal single-word corner tag + live combo pill */
     .combo-pill {
       position: absolute;
       top: 90px;
@@ -336,10 +312,9 @@
     <!-- Thin top retention progress bar -->
     <div class="reel-progress" id="reelProgress" aria-hidden="true"></div>
 
-    <!-- Minimal single-word corner tag + live combo pill + brief hook -->
+    <!-- Minimal single-word corner tag + live combo pill -->
     <div class="corner-tag" id="cornerTag">AQUA-01</div>
     <div class="combo-pill" id="comboPill">×3</div>
-    <div class="hook-pill" id="hookPill">TEK HATA = SIFIR.</div>
 
     <!-- Visual tap pulse & swipe indicator synced to bot moves -->
     <div class="tap-dot" id="tapDot"></div>
@@ -354,7 +329,7 @@
         <div class="f-sq"></div><div class="f-sq filled"></div><div class="f-sq filled"></div>
       </div>
       <h1 class="final-logo">MineGram</h1>
-      <div class="final-cta-pill">Kaçıncı kata çıkarsın? ↓</div>
+      <div class="final-cta-pill">Gezegen CYBER'a ulaşabilir misin?</div>
     </div>
   </div>
 
@@ -367,7 +342,6 @@
       const gameFrame = document.getElementById("gameFrame");
       const cornerTag = document.getElementById("cornerTag");
       const comboPill = document.getElementById("comboPill");
-      const hookPill = document.getElementById("hookPill");
       const reelProgress = document.getElementById("reelProgress");
       const tapDot = document.getElementById("tapDot");
       const swipeCursor = document.getElementById("swipeCursor");
@@ -831,7 +805,6 @@
         cameraRig.style.transform = "scale(1)";
         finalOverlay.classList.remove("show");
         swipeCursor.className = "swipe-cursor";
-        hookPill.classList.remove("show");
         comboPill.classList.remove("show");
         reelProgress.style.transition = "none";
         reelProgress.style.width = "0%";
@@ -848,12 +821,10 @@
         resetAll();
         document.body.classList.add("is-playing");
 
-        // Start 14s retention progress bar & 1.6s scroll-stopper hook
+        // Start 14s retention progress bar
         void reelProgress.offsetWidth;
         reelProgress.style.transition = "width 14s linear";
         reelProgress.style.width = "100%";
-        hookPill.classList.add("show");
-        at(1650, () => hookPill.classList.remove("show"));
 
         // =========================================================
         // 1) 0.0s – 5.0s: HYBRID GAMEPLAY (AQUA-01, Swipe + Logical Solve)
