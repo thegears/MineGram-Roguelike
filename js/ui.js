@@ -424,7 +424,8 @@
 
         const list = loreBank[zone] || loreBank.core || loreBank.surface;
         if (!list || !list.length) return null;
-        const idx = Math.floor((f - 1) / 2) % list.length;
+        const slot = ({ 1: 0, 3: 1, 6: 2, 8: 3 })[mod10] ?? (Math.floor((f - 1) / 2) % list.length);
+        const idx = slot % list.length;
         return String(list[idx]).replaceAll("{f}", String(f).padStart(2, "0"));
       }
 

@@ -337,85 +337,115 @@
               surface: [
                 "Sonar ping returns clean — surface mines are thin here.",
                 "Saltwater fog clings to the hatch. Stay methodical.",
-                "Old buoy logs drift past Sector {f}."
+                "Old buoy logs drift past Sector {f}.",
+                "Sunlight still reaches the upper hull plating.",
+                "Gentle swells sway the submerged cable lines."
               ],
               mid: [
                 "Hull groans under mid-depth pressure. Read every clue.",
                 "Distant metallic clicks echo from beneath the trench.",
-                "Currents shift the dust over older mine grids."
+                "Currents shift the dust over older mine grids.",
+                "Biolight flickers past the reinforced viewport.",
+                "Pressure seals hold at Sector {f} — stay sharp."
               ],
               core: [
                 "AQUA-01's core seal hums beneath this grid.",
                 "No rescue beacon reaches this deep. Trust the numbers.",
-                "Final ocean layer — every flag counts."
+                "Final ocean layer — every flag counts.",
+                "Black water presses tight against every bulkhead.",
+                "The abyssal generator wakes beneath your boots."
               ]
             },
             desert_02: {
               surface: [
                 "Sand grains sweep across the terminal.",
                 "Dunes bury the old markers; scan slowly.",
-                "Dry static crackles through the radio relay."
+                "Dry static crackles through the radio relay.",
+                "Sun-bleached plates reflect harsh glare on Sector {f}.",
+                "Wind carves fresh ridges over the minefield."
               ],
               mid: [
                 "The desert wind tears at the grid.",
                 "Heat ripples hide the far dunes.",
-                "Half-buried conduits still hum beneath the sand."
+                "Half-buried conduits still hum beneath the sand.",
+                "Dust storms rattle the steel antenna above.",
+                "Ancient survey stakes lean toward the buried core."
               ],
               core: [
                 "The last dune hides its mines.",
                 "No signal escapes the sandstorm.",
-                "Beneath the glassed sand lies the bunker core."
+                "Beneath the glassed sand lies the bunker core.",
+                "Cooling fans choke on fine copper grit.",
+                "One clean sector unlocks the oasis relay."
               ]
             },
             bio_03: {
               surface: [
                 "Toxic spores drift above the grid.",
                 "Emerald growth coils around the terminal.",
-                "Roots split the concrete floor between sectors."
+                "Roots split the concrete floor between sectors.",
+                "Damp moss softens the metallic chime of Sector {f}.",
+                "Green mist settles along the lower airlock."
               ],
               mid: [
                 "The biosphere pulses with poison.",
                 "Green tendrils cross the signal lines.",
-                "Bio-luminescence flares when a line locks in."
+                "Bio-luminescence flares when a line locks in.",
+                "Glass domes groan beneath heavy canopy vines.",
+                "Spores cluster densely near the hidden vents."
               ],
               core: [
                 "The venomous core is awake.",
                 "Every spore carries a warning.",
-                "The canopy closes overhead — clear the last nodes."
+                "The canopy closes overhead — clear the last nodes.",
+                "Deep roots wrap the reactor casing tight.",
+                "Only pure logic cuts through the overgrowth."
               ]
             },
             volkan_04: {
               surface: [
                 "Ash drifts over warm metal.",
                 "The ground hums with heat.",
-                "Orange glow seeps through the blast doors."
+                "Orange glow seeps through the blast doors.",
+                "Basalt dust coats the keypad at Sector {f}.",
+                "Thermal alarms chime once, then fall silent."
               ],
               mid: [
                 "Magma glows beyond the walls.",
                 "Every vent could erupt.",
-                "Thermals spike — keep your combo steady."
+                "Thermals spike — keep your combo steady.",
+                "Sulfur haze curls around the floor rivets.",
+                "Floor grates vibrate above the magma river."
               ],
               core: [
                 "The caldera heart is near.",
                 "Molten mines wait below.",
-                "One clean sector between you and the surface lift."
+                "One clean sector between you and the surface lift.",
+                "White-hot veins pulse behind the armor plates.",
+                "Steady hands beat the rising heat."
               ]
             },
             cyber_05: {
               surface: [
                 "A violet scan sweeps the cyber grid.",
                 "Neon glyphs blink across the terminal.",
-                "Encryption layers thicken with every row."
+                "Encryption layers thicken with every row.",
+                "Firewall handshake verified at Sector {f}.",
+                "Static rain slides quietly down the glass."
               ],
               mid: [
                 "The network pulses beneath the tiles.",
                 "Ghost signals multiply in the dark.",
-                "Packet loss spikes — verify before you click."
+                "Packet loss spikes — verify before you click.",
+                "Sub-routines fork across the shadowed sectors.",
+                "Cipher keys cycle faster in the mid-net."
               ],
               core: [
                 "The final firewall is breached.",
                 "One last mine guards the core.",
-                "ROOT_ACCESS: pending final sector clear."
+                "ROOT_ACCESS: pending final sector clear.",
+                "Core nodes blink in cold cyan silence.",
+                "Disconnect cleanly — zero errors left."
               ]
             }
           },
@@ -806,85 +836,115 @@
               surface: [
                 "Sonar sinyali temiz — yüzey mayınları burada seyrek.",
                 "Tuzlu sis kapağa yapışıyor. Sakin ve düzenli ilerle.",
-                "Eski şamandıra kayıtları Sektör {f} yakınından geçiyor."
+                "Eski şamandıra kayıtları Sektör {f} yakınından geçiyor.",
+                "Güneş ışığı hâlâ üst gövde plakalarına ulaşıyor.",
+                "Yavaş akıntılar su altı kablolarını sallıyor."
               ],
               mid: [
                 "Gövde orta derinlik basıncıyla inliyor. İpuçlarını dikkatle oku.",
                 "Uçurumun altından metalik tıklamalar yankılanıyor.",
-                "Akıntılar eski mayın ızgaralarının tozunu savuruyor."
+                "Akıntılar eski mayın ızgaralarının tozunu savuruyor.",
+                "Güçlendirilmiş camın ardında zayıf bir ışık parlıyor.",
+                "Sektör {f} basınç contaları sağlam — dikkatli ol."
               ],
               core: [
                 "AQUA-01'in çekirdek mührü bu ızgaranın altında uğulduyor.",
                 "Bu derinliğe kurtarma sinyali ulaşmaz. Sayılara güven.",
-                "Son okyanus katmanı — her bayrak hayati."
+                "Son okyanus katmanı — her bayrak hayati.",
+                "Karanlık su tüm bölmelere sertçe baskı yapıyor.",
+                "Derinlik jeneratörü ayaklarının altında uyanıyor."
               ]
             },
             desert_02: {
               surface: [
                 "Kum taneleri terminalin üzerinden geçiyor.",
                 "Kumullar eski işaretleri gömüyor; yavaşça tara.",
-                "Telsiz rölesinden kuru bir parazit cızırdıyor."
+                "Telsiz rölesinden kuru bir parazit cızırdıyor.",
+                "Güneşten solmuş plakalar Sektör {f}'te parlıyor.",
+                "Rüzgar mayın tarlasının üzerinde yeni sırtlar çiziyor."
               ],
               mid: [
                 "Çöl rüzgarı ızgarayı aşındırıyor.",
                 "Sıcak hava uzak kumulları dalgalandırıyor.",
-                "Yarı gömülü kablolar hâlâ kumun altında uğulduyor."
+                "Yarı gömülü kablolar hâlâ kumun altında uğulduyor.",
+                "Toz fırtınası yukarıdaki çelik anteni sarsıyor.",
+                "Eski ölçüm kazıkları gömülü çekirdeği işaret ediyor."
               ],
               core: [
                 "Son kumul mayınları saklıyor.",
                 "Kum fırtınasından sinyal çıkmıyor.",
-                "Camlaşmış kumun altında sığınak çekirdeği yatıyor."
+                "Camlaşmış kumun altında sığınak çekirdeği yatıyor.",
+                "Soğutma fanları ince bakır kumuyla zorlanıyor.",
+                "Tek bir temiz sektör vaha rölesini açacak."
               ]
             },
             bio_03: {
               surface: [
                 "Zehirli sporlar ızgaranın üzerinde süzülüyor.",
                 "Zümrüt sarmaşıklar terminali sarıyor.",
-                "Kökler sektörler arasındaki beton zemini yarıyor."
+                "Kökler sektörler arasındaki beton zemini yarıyor.",
+                "Nemli yosun Sektör {f}'in metalik sesini yumuşatıyor.",
+                "Yeşil sis alt hava kilidinin önüne çöküyor."
               ],
               mid: [
                 "Biyosfer zehirle nabız atıyor.",
                 "Yeşil filizler sinyal hatlarına uzanıyor.",
-                "Bir satır tamamlandıkça biyolüminesans parlıyor."
+                "Bir satır tamamlandıkça biyolüminesans parlıyor.",
+                "Cam kubbeler kalın sarmaşıkların altında inliyor.",
+                "Sporlar gizli havalandırmaların çevresinde toplanıyor."
               ],
               core: [
                 "Zehirli çekirdek uyandı.",
                 "Her spor bir uyarı taşıyor.",
-                "Kubbeler üzerimize kapanıyor — son düğümleri temizle."
+                "Kubbeler üzerimize kapanıyor — son düğümleri temizle.",
+                "Derin kökler reaktör gövdesini sıkıca sarmış.",
+                "Bu yoğun büyümeyi yalnızca saf mantık yarar."
               ]
             },
             volkan_04: {
               surface: [
                 "Küller sıcak metalin üstünde süzülüyor.",
                 "Zemin ısıdan uğulduyor.",
-                "Patlama kapılarından turuncu bir ışık sızıyor."
+                "Patlama kapılarından turuncu bir ışık sızıyor.",
+                "Bazalt tozu Sektör {f}'in tuş takımını kaplıyor.",
+                "Isı alarmları bir kez çalıp sessizliğe gömülüyor."
               ],
               mid: [
                 "Duvarların ardında magma parlıyor.",
                 "Her havalandırma patlayabilir.",
-                "Isı yükseliyor — kombonu bozmadan ilerle."
+                "Isı yükseliyor — kombonu bozmadan ilerle.",
+                "Kükürt dumanı perçinlerin çevresinde kıvrılıyor.",
+                "Izgaralar magma nehrinin üzerinde titreşiyor."
               ],
               core: [
                 "Kalderanın kalbi yakın.",
                 "Erimiş mayınlar aşağıda bekliyor.",
-                "Yüzey asansörüne ulaşmadan önceki son sıcak sektör."
+                "Yüzey asansörüne ulaşmadan önceki son sıcak sektör.",
+                "Korlaşmış damarlar zırh plakalarının ardında atıyor.",
+                "Sakin eller yükselen ısıyı yener."
               ]
             },
             cyber_05: {
               surface: [
                 "Mor bir tarama siber ızgaradan geçiyor.",
                 "Neon glifler terminalde yanıp sönüyor.",
-                "Şifreleme katmanları her satırda kalınlaşıyor."
+                "Şifreleme katmanları her satırda kalınlaşıyor.",
+                "Sektör {f} güvenlik duvarı doğrulandı.",
+                "Dijital yağmur camın üzerinden sessizce süzülüyor."
               ],
               mid: [
                 "Ağ karoların altında nabız atıyor.",
                 "Hayalet sinyaller karanlıkta çoğalıyor.",
-                "Paket kaybı arttı — tıklamadan önce doğrula."
+                "Paket kaybı arttı — tıklamadan önce doğrula.",
+                "Alt yordamlar gölgeli sektörlere dağılıyor.",
+                "Orta ağda şifre anahtarları hızla değişiyor."
               ],
               core: [
                 "Son güvenlik duvarı aşıldı.",
                 "Çekirdeği son bir mayın koruyor.",
-                "ROOT_ERİŞİMİ: son sektörün temizlenmesi bekleniyor."
+                "ROOT_ERİŞİMİ: son sektörün temizlenmesi bekleniyor.",
+                "Çekirdek düğümleri soğuk cyan sessizliğinde yanıp sönüyor.",
+                "Temiz bağlantı kesiliyor — sıfır hata kaldı."
               ]
             }
           },
