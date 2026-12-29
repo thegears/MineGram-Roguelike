@@ -1424,22 +1424,25 @@
 
         setTimeout(() => {
           if (!sectorTransitioning) return;
-          const outW = frame.offsetWidth;
-          const outH = frame.offsetHeight;
-          const outLeft = frame.offsetLeft;
-          const outTop = frame.offsetTop;
-          const distPx = Math.round(stage.clientHeight * 1.1);
+          const stageH = Math.max(stage.clientHeight || 0, 360);
+          const distPx = Math.round(stageH * 1.1);
 
-          const makeCar = (cls) => {
-            const car = frame.cloneNode(true);
+          const makeCar = (cls, sourceFrame) => {
+            const w = sourceFrame.offsetWidth;
+            const h = sourceFrame.offsetHeight;
+            const left = sourceFrame.offsetLeft;
+            const top = sourceFrame.offsetTop;
+            const car = sourceFrame.cloneNode(true);
             car.removeAttribute("id");
             car.classList.remove("elev-phase1", "elev-phase3");
             car.classList.add(cls);
             car.setAttribute("aria-hidden", "true");
-            car.style.left = `${outLeft}px`;
-            car.style.top = `${outTop}px`;
-            car.style.width = `${outW}px`;
-            car.style.height = `${outH}px`;
+            car.style.margin = "0";
+            car.style.visibility = "visible";
+            car.style.left = `${left}px`;
+            car.style.top = `${top}px`;
+            car.style.width = `${w}px`;
+            car.style.height = `${h}px`;
             car.style.setProperty("--elev-scale", String(elevScale));
             car.style.setProperty("--elev-dist", `${distPx}px`);
             car.style.setProperty("--elev-slide-ms", `${slideMs}ms`);
@@ -1447,11 +1450,12 @@
             return car;
           };
 
-          const outCar = makeCar("elevator-car-out");
+          const outCar = makeCar("elevator-car-out", frame);
 
           if (typeof onSwap === "function") onSwap();
+          void frame.offsetWidth;
 
-          const inCar = makeCar("elevator-car-in");
+          const inCar = makeCar("elevator-car-in", frame);
 
           // Stage 2 (200–750ms): clipped strictly inside #boardStage so HUD is never covered
           const viewport = document.createElement("div");
