@@ -411,20 +411,21 @@
       }
 
       function getFloorLore(targetFloor, planet = getActivePlanet()) {
-        // Show on ocean depth tier transitions (1, 11, 21, 31) or every 3rd sector
-        const isDepthEntry = targetFloor === 1 || targetFloor === 11 || targetFloor === 21 || targetFloor === 31;
-        if (!isDepthEntry && targetFloor % 3 !== 0) return null;
+        // Show on depth tier entries (1, 11, 21, 31) and every 2-3 sectors
+        const f = Math.max(1, Number(targetFloor) || 1);
+        const mod10 = f % 10;
+        const isScheduled = mod10 === 1 || mod10 === 3 || mod10 === 6 || mod10 === 8;
+        if (!isScheduled) return null;
 
         const dict = I18N[getLang()] || I18N.en;
         const planetLore = (dict.loreBy && dict.loreBy[planet.id]) || (I18N.en.loreBy && I18N.en.loreBy[planet.id]) || null;
         const loreBank = planetLore || dict.lore || I18N.en.lore;
-        const zone = getRegionForFloor(targetFloor);
+        const zone = getRegionForFloor(f);
 
         const list = loreBank[zone] || loreBank.core || loreBank.surface;
         if (!list || !list.length) return null;
-        if (isDepthEntry) return list[0];
-        const idx = Math.floor(targetFloor / 3) % list.length;
-        return list[idx];
+        const idx = Math.floor((f - 1) / 2) % list.length;
+        return String(list[idx]).replaceAll("{f}", String(f).padStart(2, "0"));
       }
 
       function updateLowHpVignette() {
