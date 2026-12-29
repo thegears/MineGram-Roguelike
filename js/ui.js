@@ -3809,6 +3809,7 @@
         // Start drag-to-fill only when beginning on an actionable cell
         if (actionMode === "flag") {
           if (st !== "hidden" && st !== "flagged") return;
+          e.preventDefault();
           drag.active = true;
           drag.pointerId = e.pointerId;
           drag.actionMode = "flag";
@@ -3831,6 +3832,7 @@
 
       window.addEventListener("pointermove", (e) => {
         if (!drag.active || e.pointerId !== drag.pointerId) return;
+        if (e.cancelable) e.preventDefault();
         if (game.status !== "playing") {
           cancelDrag();
           return;

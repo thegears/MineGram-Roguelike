@@ -2383,7 +2383,6 @@
     @media (hover: hover) {
       .cell:hover:not(.open):not(.exploded) {
         border-color: var(--accent, #22d3ee);
-        transform: translateY(-1px);
       }
     }
 
