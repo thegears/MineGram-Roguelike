@@ -4518,6 +4518,22 @@
 
       // Boot App: always start on Main Menu (never auto-launch into gameplay)
       applyColorMode(getSavedColorMode(), true);
+      if (window.location && window.location.hostname && window.location.hostname.startsWith("10.")) {
+        const pauseBtns = document.querySelector("#pauseOverlay .stack-btns");
+        if (pauseBtns && !document.getElementById("btnPauseTestElevator")) {
+          const testElevBtn = document.createElement("button");
+          testElevBtn.type = "button";
+          testElevBtn.id = "btnPauseTestElevator";
+          testElevBtn.className = "secondary-btn";
+          testElevBtn.style.cssText = "border-color: rgba(34, 211, 238, 0.45); color: #67e8f9; font-size: 12px; padding: 8px 10px;";
+          testElevBtn.textContent = getLang() === "tr" ? "Asansör Efekti Test Et" : "Test Elevator FX";
+          testElevBtn.addEventListener("click", () => {
+            Sound.uiTap();
+            if (typeof testElevatorTransition === "function") testElevatorTransition();
+          });
+          pauseBtns.appendChild(testElevBtn);
+        }
+      }
       BgSwirl.resize();
       BgSwirl.start();
       FX.resize();
