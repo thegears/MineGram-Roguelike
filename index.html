@@ -105,7 +105,7 @@
         </div>
 
         <!-- 3. Daily Defusal Mission -->
-        <button class="daily-row-card" id="btnOpenDaily">
+        <div class="daily-row-card" id="btnOpenDaily" role="button" tabindex="0">
           <div class="endless-left">
             <div class="menu-card-icon" style="background: rgba(245, 158, 11, 0.16); color: var(--accent-flag); flex-shrink:0;">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -120,8 +120,11 @@
               <div class="menu-card-sub" id="homeDailyDate" style="font-size: 11px;">Today · 7×7</div>
             </div>
           </div>
-          <span class="card-badge pending" id="dailyStatusBadge" style="position: static;">NEW</span>
-        </button>
+          <div class="daily-row-actions">
+            <button type="button" class="chip-play daily-cal-btn" id="btnDailyCalendar" data-i18n="dailyCalViewBtn">Log</button>
+            <span class="card-badge pending" id="dailyStatusBadge" style="position: static;">NEW</span>
+          </div>
+        </div>
 
         <!-- 4. Free / Endless Quick Play -->
         <div class="endless-card">
@@ -146,6 +149,22 @@
             <button class="chip-play" data-endless="9x15">9×15</button>
           </div>
         </div>
+
+        <!-- 5. Endless Record Mode (Prestige high-score climb) -->
+        <button class="daily-row-card endless-record-card" id="btnEndlessRecord" type="button">
+          <div class="endless-left">
+            <div class="menu-card-icon" style="background: rgba(232, 121, 249, 0.16); color: #e879f9; flex-shrink:0;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="menu-card-title" style="font-size: 13.5px;" data-i18n="endlessRecTitle">Endless Record</div>
+              <div class="menu-card-sub" id="homeEndlessRecSub" style="font-size: 11px;" data-i18n="endlessRecSub">Scaling challenge · Prestige only</div>
+            </div>
+          </div>
+          <span class="card-badge" id="endlessRecBadge" style="position: static;">REC 0</span>
+        </button>
       </div>
 
       <nav class="home-footer" aria-label="Bottom Navigation">
@@ -156,6 +175,13 @@
             <line x1="6" y1="20" x2="6" y2="14"/>
           </svg>
           <span data-i18n="navStats">Stats</span>
+        </button>
+        <button class="nav-pill-btn" id="btnHomeAchievements">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="6"/>
+            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+          </svg>
+          <span data-i18n="navAchievements">Badges</span>
         </button>
         <button class="nav-pill-btn" id="btnHomeHelp">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -534,6 +560,100 @@
     <!-- =========================================================
          OVERLAY 2: STATS SHEET
          ========================================================= -->
+    <!-- =========================================================
+         OVERLAY: ACHIEVEMENTS / BADGES
+         ========================================================= -->
+    <div class="overlay" id="achievementsOverlay" aria-modal="true" role="dialog" aria-labelledby="achTitleText">
+      <div class="modal help-modal terminal-panel">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="help-head">
+          <div class="help-head-text">
+            <h2 class="help-title" id="achTitleText" data-i18n="achTitle">Achievements</h2>
+            <p class="help-sub" id="achProgressSub">0/12 Unlocked</p>
+          </div>
+          <button class="help-close-btn" id="btnCloseAch" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="help-scroll ach-grid" id="achGrid"></div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         OVERLAY: ACTIVE RUN RELIC INVENTORY
+         ========================================================= -->
+    <div class="overlay" id="inventoryOverlay" aria-modal="true" role="dialog" aria-labelledby="invTitleText">
+      <div class="modal help-modal terminal-panel">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="help-head">
+          <div class="help-head-text">
+            <h2 class="help-title" id="invTitleText" data-i18n="invTitle">Active Relics</h2>
+            <p class="help-sub" data-i18n="invPanelSub">TERMINAL · CURRENT RUN LOADOUT</p>
+          </div>
+          <button class="help-close-btn" id="btnCloseInv" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="help-scroll inv-scroll">
+          <div class="inv-summary-row" id="invSummaryRow"></div>
+          <div class="inv-list" id="invList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         OVERLAY: DAILY PUZZLE 14-DAY CALENDAR LOG
+         ========================================================= -->
+    <div class="overlay" id="dailyCalendarOverlay" aria-modal="true" role="dialog" aria-labelledby="dailyCalTitleText">
+      <div class="modal help-modal terminal-panel">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="help-head">
+          <div class="help-head-text">
+            <h2 class="help-title" id="dailyCalTitleText" data-i18n="dailyCalTitle">Daily Log</h2>
+            <p class="help-sub" data-i18n="dailyCalSub">TERMINAL · 14-DAY HISTORY</p>
+          </div>
+          <button class="help-close-btn" id="btnCloseDailyCal" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="help-scroll daily-cal-scroll">
+          <div class="inv-summary-row" id="dailyCalSummary"></div>
+          <div class="daily-cal-grid" id="dailyCalGrid"></div>
+          <div class="help-foot" style="padding: 10px 0 0;">
+            <button class="primary-btn" id="btnDailyCalPlay" type="button" data-i18n="dailyCalPlayBtn">Play Today</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         OVERLAY: PLANET TRANSITION CINEMATIC CARD
+         ========================================================= -->
+    <div class="overlay" id="planetTransitionOverlay" aria-modal="true" role="dialog" aria-labelledby="ptTitleText">
+      <div class="modal help-modal terminal-panel planet-transit-modal">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="help-head">
+          <div class="help-head-text">
+            <p class="help-sub" data-i18n="ptSub">TRANSIT · SECTOR 30 CLEARED</p>
+            <h2 class="help-title" id="ptTitleText">AQUA-01 → DESERT-02</h2>
+          </div>
+          <button class="help-close-btn" id="btnClosePt" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="help-scroll pt-scroll">
+          <div class="pt-stats-grid" id="ptStatsGrid"></div>
+          <div class="help-foot" style="padding: 12px 0 0;">
+            <button class="primary-btn" id="btnPtContinue" type="button" data-i18n="ptContinue">Continue</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="overlay" id="statsOverlay" aria-modal="true" role="dialog" aria-labelledby="statsTitleText">
       <div class="modal help-modal terminal-panel">
         <span class="help-bolt b-tl" aria-hidden="true"></span>
@@ -692,9 +812,10 @@
               <button class="secondary-btn" id="btnPauseCheckpoint" style="border-color: rgba(251, 191, 36, 0.45); color: #fde047;">Checkpoint (120G)</button>
               <button class="secondary-btn" id="btnPauseRestart" data-i18n="btnPauseRestart">New Game (Floor 1)</button>
               <div class="btn-row">
+                <button class="secondary-btn" id="btnPauseInventory" data-i18n="navInventory">Relics</button>
                 <button class="secondary-btn" id="btnPauseHelp" data-i18n="navHelp">How to Play</button>
-                <button class="secondary-btn" id="btnPauseHome" data-i18n="mainMenu">Main Menu</button>
               </div>
+              <button class="secondary-btn" id="btnPauseHome" data-i18n="mainMenu">Main Menu</button>
             </div>
           </section>
         </div>

@@ -836,7 +836,12 @@
           mirageBuffer: false,
           floorMirageUsed: false,
           comboMint: false,
-          cascadeChip: false
+          cascadeChip: false,
+          runMaxCombo: 0,
+          runHintsUsed: 0,
+          runDamageTaken: 0,
+          runRelicCount: 0,
+          endlessRecordFloor: 1
         };
       }
 
@@ -939,8 +944,8 @@
 
       const CARD_BY_ID = new Map(ROGUELIKE_CARDS.map(c => [c.id, c]));
 
-      function renderPassiveBadges() {
-        if (!el.passiveBar || !game.run) return;
+      function getActiveRelicEntries() {
+        if (!game.run) return [];
         const r = game.run;
         const items = [];
         const addItem = (id, stack = 1, badgeText = null) => {
@@ -988,6 +993,12 @@
         const safeZoneLeft = (r.safeZoneFloors || 0) + (r.floorSafeZoneReady ? 1 : 0);
         if (safeZoneLeft > 0) addItem("safe_zone", safeZoneLeft, `${safeZoneLeft}`);
         if (r.floorFirstSafeBonus > 0) addItem("copper_charm", 1, `+${r.floorFirstSafeBonus}G`);
+        return items;
+      }
+
+      function renderPassiveBadges() {
+        if (!el.passiveBar || !game.run) return;
+        const items = getActiveRelicEntries();
 
         if (items.length === 0) {
           el.passiveBar.classList.remove("has-items");
@@ -1111,7 +1122,7 @@
         el.shieldDisplay.textContent = `${Math.min(MAX_SHIELDS, Math.max(0, game.run.shields || 0))}/${MAX_SHIELDS}`;
         el.shieldPill.classList.toggle("has-shield", game.run.shields > 0);
         el.goldDisplay.textContent = String(game.run.runGold || 0);
-        el.goldPill.style.display = (game.kind === "endless" || game.kind === "tutorial") ? "none" : "";
+        el.goldPill.style.display = (game.kind === "endless" || game.kind === "tutorial" || game.kind === "endless_record") ? "none" : "";
         el.goldPill.title = t("runGoldLabel");
         el.homeGoldVal.textContent = String(save.bankGold || 0);
         el.homeGoldPill.title = t("bankGoldLabel");
@@ -1130,7 +1141,7 @@
 
       function addGold(baseAmount) {
         if (!(baseAmount > 0)) return 0;
-        if (game.kind === "endless" || game.kind === "tutorial") return 0; // Free Play & Tutorial grant no gold
+        if (game.kind === "endless" || game.kind === "tutorial" || game.kind === "endless_record") return 0; // Free Play, Tutorial & Endless Record grant no gold
         const scaledBase = Math.max(1, Math.round(baseAmount * getTotalGoldMultiplier()));
         const gained = scaledBase;
         game.run.runGold = Math.max(0, Math.floor(game.run.runGold || 0)) + gained;
@@ -1143,7 +1154,7 @@
       function addSafeCellGold(safeCellCount) {
         const cells = Math.max(0, Math.floor(Number(safeCellCount) || 0));
         if (cells === 0) return 0;
-        if (game.kind === "endless" || game.kind === "tutorial") return 0; // Free Play & Tutorial grant no gold
+        if (game.kind === "endless" || game.kind === "tutorial" || game.kind === "endless_record") return 0; // Free Play, Tutorial & Endless Record grant no gold
 
         const earned = Math.max(0, Math.floor(game.run.floorSafeGoldEarned || 0));
         const remaining = MAX_SAFE_CELL_GOLD_PER_SECTOR - earned;
@@ -1385,26 +1396,50 @@
         game.run.pendingPlanetAdvance = false;
         if (nextPlanet) {
           // Expedition step: keep the run (gold, hints, cards, upgrades) and move to the next planet's Sector 01
-          const prevPlanetId = game.run.planetId;
-          game.run.planetId = nextPlanet.id;
-          game.run.floor = 1;
-          // An unused checkpoint belongs to the cleared planet and is retired (the 1-per-run right stays untouched)
-          game.run.checkpointFloor = null;
-          updatePlanetRecord(prevPlanetId, { checkpointFloor: null });
-          enteredPlanet = nextPlanet;
-        } else {
-          game.run.floor++;
+          const prevPlanet = getActivePlanet();
+          const prevPlanetId = prevPlanet.id;
+          const doAdvance = () => {
+            game.run.planetId = nextPlanet.id;
+            game.run.floor = 1;
+            game.run.checkpointFloor = null;
+            updatePlanetRecord(prevPlanetId, { checkpointFloor: null });
+            const cfg = getFloorConfig(game.run.floor, getActivePlanet());
+            const puzzle = generateSolvablePuzzle(cfg.rows, cfg.cols, Math.random, cfg, (game.run.safeZoneFloors || 0) > 0);
+            initGameSession(puzzle, "", "", true);
+            setTimeout(() => {
+              if (game.run && game.run.planetId === nextPlanet.id && appState.activeScreen === "game") {
+                showToast(t("planetToastEntered", { code: getPlanetCode(nextPlanet), name: t(nextPlanet.nameKey) }), 2600);
+              }
+            }, 1200);
+          };
+          if (typeof showPlanetTransitionCard === "function") {
+            showPlanetTransitionCard(prevPlanet, nextPlanet, doAdvance);
+          } else {
+            doAdvance();
+          }
+          return;
         }
+        game.run.floor++;
         const cfg = getFloorConfig(game.run.floor, getActivePlanet());
         const puzzle = generateSolvablePuzzle(cfg.rows, cfg.cols, Math.random, cfg, (game.run.safeZoneFloors || 0) > 0);
         initGameSession(puzzle, "", "", true);
-        if (enteredPlanet) {
-          setTimeout(() => {
-            if (game.run && game.run.planetId === enteredPlanet.id && appState.activeScreen === "game") {
-              showToast(t("planetToastEntered", { code: getPlanetCode(enteredPlanet), name: t(enteredPlanet.nameKey) }), 2600);
-            }
-          }, 1900);
-        }
+      }
+
+      function launchEndlessRecordGame(floor = 1) {
+        settleRunGold();
+        const f = Math.max(1, Math.floor(floor || 1));
+        game.kind = "endless_record";
+        resetRoguelikeRun();
+        game.run.endlessRecordFloor = f;
+        game.run.floor = f;
+        const rows = Math.min(13, 6 + Math.floor((f - 1) / 2));
+        const cols = Math.min(9, 6 + Math.floor((f - 1) / 3));
+        const ratio = Math.min(0.48, 0.22 + (f - 1) * 0.025);
+        const puzzle = generateSolvablePuzzle(rows, cols, Math.random, {
+          rows, cols, mineRatioMin: Math.max(0.15, ratio - 0.02), mineRatioMax: Math.min(0.5, ratio + 0.02)
+        });
+        initGameSession(puzzle, t("endlessRecBadge", { n: f }), `${cols}×${rows}`, f > 1);
+        updateHUD();
       }
 
       function getPlanetModifierText(planetId) {

@@ -7,6 +7,7 @@
       const RUN_SAVE_KEY = "nonosweeper_active_run_v1";
       const FREE_PLAY_SAVE_KEY = "nonosweeper_free_play_v1";
       const DAILY_SAVE_KEY = "nonosweeper_daily_v1";
+      const ENDLESS_RECORD_SAVE_KEY = "nonosweeper_endless_record_v1";
       const LANG_SAVE_KEY = "minegram_lang_v1";
       const GOLD_ECONOMY_VERSION = 2;
 
@@ -34,6 +35,7 @@
             theme: "midnight"
           },
           daily: {},    // "YYYY-MM-DD" -> { won: true, time: sec, stars: 1..3 }
+          achievements: {}, // id -> timestamp
           planets: {
             aqua_01: { bestSector: 0, clearedSectors: 0, rescued: false, checkpointFloor: null, checkpointUsed: false }
           },
@@ -44,6 +46,8 @@
             streak: 0,
             bestStreak: 0,
             bestFloor: 0,
+            bestEndlessRecord: 0,
+            bestEndlessCombo: 0,
             bestTimes: {
               "5x5": null,
               "6x6": null,
@@ -164,6 +168,7 @@
         if (kind === "roguelike") return RUN_SAVE_KEY;
         if (kind === "endless") return FREE_PLAY_SAVE_KEY;
         if (kind === "daily") return DAILY_SAVE_KEY;
+        if (kind === "endless_record") return ENDLESS_RECORD_SAVE_KEY;
         return null;
       }
 
@@ -176,7 +181,7 @@
       }
 
       function clearAllModeSaves() {
-        [RUN_SAVE_KEY, FREE_PLAY_SAVE_KEY, DAILY_SAVE_KEY].forEach((key) => {
+        [RUN_SAVE_KEY, FREE_PLAY_SAVE_KEY, DAILY_SAVE_KEY, ENDLESS_RECORD_SAVE_KEY].forEach((key) => {
           try {
             localStorage.removeItem(key);
           } catch {}

@@ -242,6 +242,30 @@
         btnModeNewGame: document.getElementById("btnModeNewGame"),
         btnHomeUpgrades: document.getElementById("btnHomeUpgrades"),
         btnHomeStats: document.getElementById("btnHomeStats"),
+        btnHomeAchievements: document.getElementById("btnHomeAchievements"),
+        btnDailyCalendar: document.getElementById("btnDailyCalendar"),
+        btnEndlessRecord: document.getElementById("btnEndlessRecord"),
+        homeEndlessRecSub: document.getElementById("homeEndlessRecSub"),
+        endlessRecBadge: document.getElementById("endlessRecBadge"),
+        btnPauseInventory: document.getElementById("btnPauseInventory"),
+        achievementsOverlay: document.getElementById("achievementsOverlay"),
+        btnCloseAch: document.getElementById("btnCloseAch"),
+        achProgressSub: document.getElementById("achProgressSub"),
+        achGrid: document.getElementById("achGrid"),
+        inventoryOverlay: document.getElementById("inventoryOverlay"),
+        btnCloseInv: document.getElementById("btnCloseInv"),
+        invSummaryRow: document.getElementById("invSummaryRow"),
+        invList: document.getElementById("invList"),
+        dailyCalendarOverlay: document.getElementById("dailyCalendarOverlay"),
+        btnCloseDailyCal: document.getElementById("btnCloseDailyCal"),
+        dailyCalSummary: document.getElementById("dailyCalSummary"),
+        dailyCalGrid: document.getElementById("dailyCalGrid"),
+        btnDailyCalPlay: document.getElementById("btnDailyCalPlay"),
+        planetTransitionOverlay: document.getElementById("planetTransitionOverlay"),
+        btnClosePt: document.getElementById("btnClosePt"),
+        ptTitleText: document.getElementById("ptTitleText"),
+        ptStatsGrid: document.getElementById("ptStatsGrid"),
+        btnPtContinue: document.getElementById("btnPtContinue"),
         btnHomeHelp: document.getElementById("btnHomeHelp"),
         btnHomeSettings: document.getElementById("btnHomeSettings"),
         btnInstallApp: document.getElementById("btnInstallApp"),
@@ -531,6 +555,14 @@
         const upgCur = META_UPGRADES.reduce((acc, u) => acc + ((save.upgrades && save.upgrades[u.id]) || 0), 0);
         const upgMax = META_UPGRADES.reduce((acc, u) => acc + u.maxLevel, 0);
         el.homeUpgradesSub.textContent = t("upgradesCardSub", { cur: upgCur, max: upgMax });
+        if (el.endlessRecBadge) {
+          const rec = (save.stats && save.stats.bestEndlessRecord) || 0;
+          el.endlessRecBadge.textContent = t("endlessRecBadge", { n: rec });
+        }
+        if (el.homeEndlessRecSub) {
+          const rec = (save.stats && save.stats.bestEndlessRecord) || 0;
+          el.homeEndlessRecSub.textContent = rec > 0 ? t("endlessRecBest", { n: rec }) : t("endlessRecSub");
+        }
 
         if (el.homePlanetsSub) {
           const road = getExpeditionRoadmap();
@@ -741,6 +773,146 @@
 
           el.upgradesList.appendChild(card);
         });
+      }
+
+      function unlockAchievement(id) {
+        if (!id || typeof ACHIEVEMENTS === "undefined") return;
+        if (!save.achievements) save.achievements = {};
+        if (save.achievements[id]) return;
+        const ach = ACHIEVEMENTS.find(a => a.id === id);
+        if (!ach) return;
+        save.achievements[id] = Date.now();
+        persistSave();
+        const title = getLang() === "tr" ? ach.titleTr : ach.titleEn;
+        setTimeout(() => showToast(t("achUnlockedToast", { name: title }), 2600), 120);
+      }
+
+      function renderAchievementsSheet() {
+        if (!el.achGrid || typeof ACHIEVEMENTS === "undefined") return;
+        if (!save.achievements) save.achievements = {};
+        const unlockedCount = ACHIEVEMENTS.filter(a => Boolean(save.achievements[a.id])).length;
+        if (el.achProgressSub) {
+          el.achProgressSub.textContent = t("achProgress", { cur: unlockedCount, max: ACHIEVEMENTS.length });
+        }
+        el.achGrid.innerHTML = "";
+        ACHIEVEMENTS.forEach(ach => {
+          const unlocked = Boolean(save.achievements[ach.id]);
+          const card = document.createElement("div");
+          card.className = "ach-card " + (unlocked ? "is-unlocked" : "is-locked");
+          card.style.setProperty("--ach-color", ach.color);
+          const title = getLang() === "tr" ? ach.titleTr : ach.titleEn;
+          const desc = getLang() === "tr" ? ach.descTr : ach.descEn;
+          card.innerHTML = `
+            <div class="ach-card-top">
+              <div class="ach-icon" style="background:${ach.bg}; color:${ach.color};">${ach.icon}</div>
+              <span class="ach-title">${title}</span>
+            </div>
+            <span class="ach-desc">${desc}</span>
+          `;
+          el.achGrid.appendChild(card);
+        });
+      }
+
+      function renderInventorySheet() {
+        if (!el.invList || !el.invSummaryRow) return;
+        const r = game.run || {};
+        const planet = getActivePlanet();
+        el.invSummaryRow.innerHTML = `
+          <div class="inv-stat"><span class="inv-stat-val">${getPlanetCode(planet)}</span><span class="inv-stat-lbl">${t("invStatPlanet")}</span></div>
+          <div class="inv-stat"><span class="inv-stat-val">${r.floor || 1}</span><span class="inv-stat-lbl">${t("invStatSector")}</span></div>
+          <div class="inv-stat"><span class="inv-stat-val">×${r.runMaxCombo || game.combo || 0}</span><span class="inv-stat-lbl">${t("invStatCombo")}</span></div>
+          <div class="inv-stat"><span class="inv-stat-val">${r.runHintsUsed || 0}</span><span class="inv-stat-lbl">${t("invStatHints")}</span></div>
+          <div class="inv-stat"><span class="inv-stat-val">${r.runDamageTaken || 0}</span><span class="inv-stat-lbl">${t("invStatDamage")}</span></div>
+        `;
+        const items = getActiveRelicEntries();
+        el.invList.innerHTML = "";
+        if (!items.length) {
+          el.invList.innerHTML = `<p class="inv-empty">${t("invEmpty")}</p>`;
+          return;
+        }
+        items.forEach(item => {
+          const copy = getCardCopy(item.card);
+          const rarity = item.card.rarity || "common";
+          const stackTxt = item.badgeText ? item.badgeText : (item.stack > 1 ? `×${item.stack}` : "");
+          const row = document.createElement("div");
+          row.className = `inv-item rarity-${rarity}`;
+          row.innerHTML = `
+            <div class="reward-card-icon" style="background:${item.card.bg}; color:${item.card.color}; width:36px; height:36px;">${item.card.icon}</div>
+            <div class="reward-card-body">
+              <div class="reward-card-head">
+                <span class="reward-card-title">${copy.title}</span>
+                <span class="reward-rarity-tag">${getRarityLabel(rarity)}${stackTxt ? ` · ${stackTxt}` : ""}</span>
+              </div>
+              <span class="reward-card-desc">${copy.desc}</span>
+            </div>
+          `;
+          el.invList.appendChild(row);
+        });
+      }
+
+      function renderDailyCalendarSheet() {
+        if (!el.dailyCalGrid || !el.dailyCalSummary) return;
+        const daily = save.daily || {};
+        const wonKeys = Object.keys(daily).filter(k => daily[k] && daily[k].won);
+        let bestTime = null;
+        wonKeys.forEach(k => {
+          const tm = Number(daily[k].time);
+          if (Number.isFinite(tm) && tm >= 0 && (bestTime === null || tm < bestTime)) bestTime = tm;
+        });
+        el.dailyCalSummary.innerHTML = `
+          <div class="inv-stat"><span class="inv-stat-val">${save.stats.streak || 0}</span><span class="inv-stat-lbl">${t("dailyCalStreak")}</span></div>
+          <div class="inv-stat"><span class="inv-stat-val">${save.stats.dailyWon || wonKeys.length}</span><span class="inv-stat-lbl">${t("dailyCalWins")}</span></div>
+          <div class="inv-stat"><span class="inv-stat-val">${bestTime === null ? "—" : formatTime(bestTime)}</span><span class="inv-stat-lbl">${t("dailyCalBest")}</span></div>
+        `;
+        el.dailyCalGrid.innerHTML = "";
+        const today = new Date();
+        const todayKey = getTodayKey();
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          const rec = daily[key];
+          const isWon = Boolean(rec && rec.won);
+          const cell = document.createElement("div");
+          cell.className = "daily-day-cell" + (isWon ? " is-won" : "") + (key === todayKey ? " is-today" : "");
+          const stars = isWon ? "★".repeat(Math.max(1, Math.min(3, rec.stars || 1))) : "";
+          cell.innerHTML = `
+            <span class="daily-day-num">${d.getDate()}</span>
+            <span class="daily-day-stars">${stars}</span>
+            <span class="daily-day-time">${isWon ? formatTime(rec.time || 0) : "·"}</span>
+          `;
+          el.dailyCalGrid.appendChild(cell);
+        }
+      }
+
+      let planetTransitionTimer = null;
+      let planetTransitionCb = null;
+
+      function closePlanetTransition() {
+        if (planetTransitionTimer) { clearTimeout(planetTransitionTimer); planetTransitionTimer = null; }
+        if (el.planetTransitionOverlay) el.planetTransitionOverlay.classList.remove("visible");
+        const cb = planetTransitionCb;
+        planetTransitionCb = null;
+        if (typeof cb === "function") cb();
+      }
+
+      function showPlanetTransitionCard(fromPlanet, toPlanet, onContinue) {
+        if (!el.planetTransitionOverlay || !el.ptTitleText || !el.ptStatsGrid) {
+          if (typeof onContinue === "function") onContinue();
+          return;
+        }
+        planetTransitionCb = onContinue;
+        el.ptTitleText.textContent = t("ptTitle", { from: getPlanetCode(fromPlanet), to: getPlanetCode(toPlanet) });
+        const r = game.run || {};
+        el.ptStatsGrid.innerHTML = `
+          <div class="inv-stat"><span class="inv-stat-val">${formatTime(game.seconds || 0)}</span><span class="inv-stat-lbl">${t("ptTime")}</span></div>
+          <div class="inv-stat"><span class="inv-stat-val">×${r.runMaxCombo || game.combo || 0}</span><span class="inv-stat-lbl">${t("ptCombo")}</span></div>
+          <div class="inv-stat"><span class="inv-stat-val">${r.runRelicCount || 0}</span><span class="inv-stat-lbl">${t("ptRelics")}</span></div>
+          <div class="inv-stat"><span class="inv-stat-val">${r.runDamageTaken || 0}</span><span class="inv-stat-lbl">${t("ptDamage")}</span></div>
+        `;
+        el.planetTransitionOverlay.classList.add("visible");
+        if (planetTransitionTimer) clearTimeout(planetTransitionTimer);
+        planetTransitionTimer = setTimeout(closePlanetTransition, 3600);
       }
 
       function renderStatsSheet() {
@@ -1531,6 +1703,14 @@
 
       function bumpCombo(r, c) {
         game.combo = (game.combo || 0) + 1;
+        if (game.run && game.combo > (game.run.runMaxCombo || 0)) {
+          game.run.runMaxCombo = game.combo;
+        }
+        if (game.kind === "endless_record" && game.combo > ((save.stats && save.stats.bestEndlessCombo) || 0)) {
+          save.stats.bestEndlessCombo = game.combo;
+        }
+        if (game.combo >= 10) unlockAchievement("combo_10");
+        if (game.combo >= 20) unlockAchievement("combo_20");
         updateComboUI(true);
         if (game.combo >= 2 && (game.combo <= 5 || game.combo % 3 === 0 || game.combo % 5 === 0)) {
           const tier = game.combo >= 10 ? "combo-t3" : game.combo >= 5 ? "combo-t2" : "combo";
@@ -1919,12 +2099,17 @@
 
       function updatePlanetModifierBadge() {
         if (!el.planetModBar || !el.planetModPill) return;
-        const show = game.kind === "roguelike" && appState.activeScreen === "game";
+        const show = (game.kind === "roguelike" || game.kind === "endless_record") && appState.activeScreen === "game";
         el.planetModBar.classList.toggle("visible", show);
         if (show) {
-          const pid = (game.run && game.run.planetId) || "aqua_01";
-          el.planetModPill.classList.remove("is-miniboss");
-          el.planetModPill.textContent = getPlanetModifierText(pid);
+          if (game.kind === "endless_record") {
+            el.planetModPill.classList.remove("is-miniboss");
+            el.planetModPill.textContent = t("endlessRecTag", { f: game.run.endlessRecordFloor || 1 });
+          } else {
+            const pid = (game.run && game.run.planetId) || "aqua_01";
+            el.planetModPill.classList.remove("is-miniboss");
+            el.planetModPill.textContent = getPlanetModifierText(pid);
+          }
         }
       }
 
@@ -2644,6 +2829,7 @@
           resetCombo();
         }
         game.run.tookDamageThisFloor = true;
+        game.run.runDamageTaken = (game.run.runDamageTaken || 0) + 1;
         game.run.noDamageStreak = 0;
         game.lives = Math.max(0, game.lives - 1);
         grantScavenger();
@@ -2791,6 +2977,7 @@
         }
 
         game.run.floorHintUsed = true;
+        game.run.runHintsUsed = (game.run.runHintsUsed || 0) + 1;
         const basePrice = Number(game.run.hintPrice) || HINT_GOLD_COST;
         const hintScale = game.run.coolRegulator ? 1.25 : HINT_COST_MULTIPLIER;
         game.run.hintPrice = Math.round(basePrice * hintScale);
@@ -3022,6 +3209,8 @@
             if (card.id === "lucky_dice") spawnFloatTextAt(cx, cy - 12, t("floatGold50"), "gold");
 
             card.apply(game.run);
+            game.run.runRelicCount = (game.run.runRelicCount || 0) + 1;
+            if (card.rarity === "mythic") unlockAchievement("find_mythic");
             game.pendingDraftCardIds = null;
 
             setTimeout(() => {
@@ -3131,6 +3320,23 @@
         }
         persistSave();
 
+        // Endless Record Mode: scaling prestige climb, zero gold payout
+        if (won && game.kind === "endless_record") {
+          const curFloor = Math.max(1, (game.run && game.run.endlessRecordFloor) || 1);
+          if (curFloor > ((save.stats && save.stats.bestEndlessRecord) || 0)) {
+            save.stats.bestEndlessRecord = curFloor;
+            persistSave();
+          }
+          if (curFloor >= 5) unlockAchievement("endless_5");
+          showToast(t("endlessRecTag", { f: curFloor }) + " ✓", 1100);
+          setTimeout(() => {
+            if (game.kind === "endless_record" && game.status === "won" && appState.activeScreen === "game") {
+              launchEndlessRecordGame(curFloor + 1);
+            }
+          }, 1100);
+          return;
+        }
+
         // Free Play: no rewards/gold/progress screens; short toast then auto-start a fresh board of the same size
         if (won && game.kind === "endless") {
           clearModeSave("endless");
@@ -3146,6 +3352,16 @@
         }
 
         if (won) {
+          if (game.kind === "daily" && (save.stats.dailyWon || 0) >= 3) unlockAchievement("daily_3");
+          if (game.kind === "roguelike") {
+            unlockAchievement("first_sector");
+            if (!game.run.tookDamageThisFloor) unlockAchievement("flawless_sector");
+            if (!game.run.floorHintUsed) unlockAchievement("no_hint_sector");
+            if (game.run.floor >= 10) unlockAchievement("floor_10");
+            if (game.run.floor >= 20) unlockAchievement("floor_20");
+            if (game.run.floor >= 30 || game.run.pendingPlanetAdvance || game.run.expeditionComplete) unlockAchievement("planet_clear");
+            if (game.run.expeditionComplete) unlockAchievement("all_planets");
+          }
           if (game.kind !== "roguelike") clearModeSave(game.kind);
           if (game.kind === "roguelike" && game.run.goldVein && !game.run.tookDamageThisFloor) {
             const bonus = addGold(3);
@@ -3744,6 +3960,57 @@
         renderStatsSheet();
         el.statsOverlay.classList.add("visible");
       });
+
+      if (el.btnHomeAchievements) {
+        el.btnHomeAchievements.addEventListener("click", () => {
+          Sound.unlock();
+          Sound.uiTap();
+          renderAchievementsSheet();
+          el.achievementsOverlay.classList.add("visible");
+        });
+      }
+      if (el.btnCloseAch) el.btnCloseAch.addEventListener("click", () => { Sound.uiTap(); el.achievementsOverlay.classList.remove("visible"); });
+      if (el.achievementsOverlay) el.achievementsOverlay.addEventListener("click", (e) => { if (e.target === el.achievementsOverlay) el.achievementsOverlay.classList.remove("visible"); });
+
+      if (el.btnPauseInventory) {
+        el.btnPauseInventory.addEventListener("click", () => {
+          Sound.uiTap();
+          renderInventorySheet();
+          el.inventoryOverlay.classList.add("visible");
+        });
+      }
+      if (el.btnCloseInv) el.btnCloseInv.addEventListener("click", () => { Sound.uiTap(); el.inventoryOverlay.classList.remove("visible"); });
+      if (el.inventoryOverlay) el.inventoryOverlay.addEventListener("click", (e) => { if (e.target === el.inventoryOverlay) el.inventoryOverlay.classList.remove("visible"); });
+
+      if (el.btnDailyCalendar) {
+        el.btnDailyCalendar.addEventListener("click", (e) => {
+          e.stopPropagation();
+          Sound.unlock();
+          Sound.uiTap();
+          renderDailyCalendarSheet();
+          el.dailyCalendarOverlay.classList.add("visible");
+        });
+      }
+      if (el.btnCloseDailyCal) el.btnCloseDailyCal.addEventListener("click", () => { Sound.uiTap(); el.dailyCalendarOverlay.classList.remove("visible"); });
+      if (el.dailyCalendarOverlay) el.dailyCalendarOverlay.addEventListener("click", (e) => { if (e.target === el.dailyCalendarOverlay) el.dailyCalendarOverlay.classList.remove("visible"); });
+      if (el.btnDailyCalPlay) {
+        el.btnDailyCalPlay.addEventListener("click", () => {
+          Sound.uiTap();
+          el.dailyCalendarOverlay.classList.remove("visible");
+          requestModeLaunch("daily");
+        });
+      }
+
+      if (el.btnEndlessRecord) {
+        el.btnEndlessRecord.addEventListener("click", () => {
+          Sound.unlock();
+          Sound.uiTap();
+          launchEndlessRecordGame(1);
+        });
+      }
+
+      if (el.btnPtContinue) el.btnPtContinue.addEventListener("click", () => { Sound.uiTap(); closePlanetTransition(); });
+      if (el.btnClosePt) el.btnClosePt.addEventListener("click", () => { Sound.uiTap(); closePlanetTransition(); });
 
       el.btnHomeHelp.addEventListener("click", () => {
         startInteractiveTutorial();
