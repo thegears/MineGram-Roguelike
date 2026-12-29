@@ -1160,7 +1160,10 @@
           frameTick += 0.016;
           const th = (save && save.settings && save.settings.theme) || "auto";
           const planet = getVisualPlanet();
-          const effect = th === "cyber" ? "cyber_scan" : (th === "slate" || th === "paper") ? "none" : planet.bgEffect;
+          const inPlanetRun = typeof appState !== "undefined" && appState.activeScreen === "game" && typeof game !== "undefined" && game.kind === "roguelike";
+          const effect = inPlanetRun
+            ? planet.bgEffect
+            : th === "cyber" ? "cyber_scan" : (th === "slate" || th === "paper") ? "none" : planet.bgEffect;
           if (effect !== "none" && effect !== seededEffect) seedParticles(effect);
           const bank = lightMode ? planet.paletteLight : planet.paletteDark;
           const pal = (bank && bank[activeDepth]) || planet.paletteDark.surface;
