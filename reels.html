@@ -611,7 +611,7 @@
         `);
       }
 
-      function startPlanetBoard(useLastPlanet = false, floorNum = 1) {
+      function startPlanetBoard(useLastPlanet = false, floorNum = 1, force5x5 = false) {
         const doc = gDoc();
         if (!doc) return;
         try {
@@ -627,7 +627,7 @@
             game.run.planetId = PLANETS[0].id;
             game.run.floor = ${floorNum};
             const _cfg = getFloorConfig(${floorNum}, PLANETS[0]);
-            const _puz = generateSolvablePuzzle(_cfg.rows, _cfg.cols, Math.random, _cfg);
+            const _puz = generateSolvablePuzzle(${force5x5 ? 5 : "_cfg.rows"}, ${force5x5 ? 5 : "_cfg.cols"}, Math.random, _cfg);
             initGameSession(_puz, "", "", true);
           `);
         } else {
@@ -637,7 +637,9 @@
             game.run.planetId = _last.id;
             game.run.floor = ${floorNum};
             const _cfg = getFloorConfig(${floorNum}, _last);
-            const _puz = generateSolvablePuzzle(_cfg.rows, _cfg.cols, Math.random, _cfg);
+            const _r = ${force5x5 ? 5 : "_cfg.rows"};
+            const _c = ${force5x5 ? 5 : "_cfg.cols"};
+            const _puz = generateSolvablePuzzle(_r, _c, Math.random, Object.assign({}, _cfg, { rows: _r, cols: _c, mines: ${force5x5 ? 6 : "_cfg.mines"} }));
             initGameSession(_puz, "", "", true);
           `);
         }
@@ -1083,7 +1085,7 @@
         const cyberDone = new Set();
         at(10500, () => {
           swipeCombo = 4;
-          startPlanetBoard(true, 5);
+          startPlanetBoard(true, 5, true);
           gEval(`
             if (typeof game !== "undefined" && game.run) {
               game.run.shields = 1;
