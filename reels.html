@@ -133,7 +133,7 @@
       opacity: 0;
       pointer-events: none;
       transform: scale(1.12);
-      transition: left 0.04s linear, top 0.04s linear, opacity 0.12s ease, transform 0.1s ease;
+      transition: left 0.1s linear, top 0.1s linear, opacity 0.14s ease, transform 0.12s ease;
     }
     .swipe-cursor.show { opacity: 1; transform: scale(1); }
     .swipe-cursor.pressing { opacity: 1; transform: scale(0.76); border-color: #ffffff; background: rgba(34, 211, 238, 0.48); }
@@ -783,14 +783,14 @@
         // Reset combo pitch counter
         swipeCombo = 0;
 
-        // Phase A (0.18s – 2.2s): Rapid chained safe swipes (36ms step, 85ms gap)
-        at(180, () => chainSwipes(false, aquaDone, 1850, 36, 85));
+        // Phase A (0.2s – 2.25s): Smooth human-readable safe swipes (105ms step, 300ms gap)
+        at(200, () => chainSwipes(false, aquaDone, 1850, 105, 300));
 
-        // Phase B (2.25s – 3.55s): Rapid mine flag sweeps
-        at(2250, () => chainSwipes(true, aquaDone, 1150, 42, 95));
+        // Phase B (2.3s – 3.65s): Satisfying mine flag sweeps (115ms step, 310ms gap)
+        at(2300, () => chainSwipes(true, aquaDone, 1150, 115, 310));
 
-        // Phase C (3.6s – 4.85s): Final rapid safe sweep to clear the board!
-        at(3600, () => chainSwipes(false, aquaDone, 1150, 34, 75));
+        // Phase C (3.7s – 4.9s): Clean final safe sweep (100ms step, 290ms gap)
+        at(3700, () => chainSwipes(false, aquaDone, 1100, 100, 290));
 
         // =========================================================
         // 2) 5.0s – 8.0s: REAL REWARD DRAFT (Mythic + Legendary + Epic)
@@ -871,9 +871,9 @@
           cameraRig.style.transform = "scale(1.06)";
           sfxWhoosh();
         });
-        at(10720, () => chainSwipes(false, cyberDone, 880, 36, 80));
-        at(11680, () => chainSwipes(true, cyberDone, 520, 42, 90));
-        at(12260, () => chainSwipes(false, cyberDone, 620, 34, 75));
+        at(10720, () => chainSwipes(false, cyberDone, 880, 105, 300));
+        at(11680, () => chainSwipes(true, cyberDone, 520, 115, 300));
+        at(12260, () => chainSwipes(false, cyberDone, 620, 100, 290));
 
         // Clean MineGram logo outro (no slogan)
         at(13000, () => {
