@@ -117,15 +117,40 @@
         return {
           unlock() { ensureCtx(); },
           uiTap() {
+            const th = (typeof save !== "undefined" && save.settings && save.settings.theme) || "auto";
+            if (th === "cyber") { playTone({ type: "square", freq: 720, endFreq: 980, duration: 0.028, gain: 0.04, depthAware: false }); return; }
+            if (th === "amber") { playTone({ type: "triangle", freq: 420, endFreq: 510, duration: 0.042, gain: 0.07, depthAware: false }); return; }
+            if (th === "slate") { playTone({ type: "sine", freq: 380, endFreq: 430, duration: 0.04, gain: 0.045, depthAware: false }); return; }
+            if (th === "bunker") { playTone({ type: "sawtooth", freq: 190, endFreq: 130, duration: 0.038, gain: 0.05, depthAware: false }); return; }
+            if (th === "paper") { playNoise({ duration: 0.022, gain: 0.06, filterType: "bandpass", filterFreq: 2400, endFreq: 1600, q: 1.8 }); return; }
             playTone({ type: "sine", freq: 520, endFreq: 640, duration: 0.036, gain: 0.065, depthAware: false });
           },
           dig(comboStep = 1) {
             const idx = Math.max(0, Math.min(PENTATONIC.length - 1, comboStep - 1));
             const base = PENTATONIC[idx];
-            const isCyber = typeof game !== "undefined" && game.kind === "roguelike" && game.run && game.run.planetId === "cyber_05";
+            const th = (typeof save !== "undefined" && save.settings && save.settings.theme) || "auto";
+            const isCyber = th === "cyber" || (th === "auto" && typeof game !== "undefined" && game.kind === "roguelike" && game.run && game.run.planetId === "cyber_05");
             if (isCyber) {
               playTone({ type: "square", freq: base * 1.15, endFreq: base * 1.4, duration: 0.045, gain: 0.075, depthAware: false });
               playTone({ type: "sine", freq: base * 2.2, endFreq: base * 2.5, duration: 0.035, gain: 0.04, delay: 0.01, depthAware: false });
+              return;
+            }
+            if (th === "amber") {
+              playTone({ type: "triangle", freq: base * 0.72, endFreq: base * 0.88, duration: 0.07, gain: 0.13, depthAware: false });
+              return;
+            }
+            if (th === "slate") {
+              playTone({ type: "sine", freq: base * 0.8, endFreq: base * 0.92, duration: 0.06, gain: 0.09, depthAware: false });
+              return;
+            }
+            if (th === "bunker") {
+              playTone({ type: "triangle", freq: base * 0.6, endFreq: base * 0.45, duration: 0.065, gain: 0.13, depthAware: false });
+              playNoise({ duration: 0.03, gain: 0.07, filterType: "lowpass", filterFreq: 900, endFreq: 300, q: 1.4 });
+              return;
+            }
+            if (th === "paper") {
+              playNoise({ duration: 0.025, gain: 0.08, filterType: "bandpass", filterFreq: 2100, endFreq: 1100, q: 1.6 });
+              playTone({ type: "sine", freq: base * 1.05, endFreq: base * 1.18, duration: 0.04, gain: 0.06, depthAware: false });
               return;
             }
             playTone({ type: "sine", freq: base * 0.85, endFreq: base, duration: 0.065, gain: 0.14, subRes: true });
@@ -1133,11 +1158,17 @@
             return;
           }
           frameTick += 0.016;
+          const th = (save && save.settings && save.settings.theme) || "auto";
           const planet = getVisualPlanet();
-          const effect = planet.bgEffect;
-          if (effect !== seededEffect) seedParticles(effect);
+          const effect = th === "cyber" ? "cyber_scan" : (th === "slate" || th === "paper") ? "none" : planet.bgEffect;
+          if (effect !== "none" && effect !== seededEffect) seedParticles(effect);
           const bank = lightMode ? planet.paletteLight : planet.paletteDark;
           const pal = (bank && bank[activeDepth]) || planet.paletteDark.surface;
+          if (effect === "none") {
+            ctx.clearRect(0, 0, vw, vh);
+            rafId = requestAnimationFrame(drawFrame);
+            return;
+          }
           drawBackdrop(pal);
 
           if (effect === "spores") drawSpores(pal);
