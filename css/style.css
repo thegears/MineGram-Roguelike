@@ -1974,6 +1974,8 @@
       min-width: 0;
       width: 100%;
       overflow: hidden;
+      clip-path: inset(0);
+      isolation: isolate;
       display: flex;
       align-items: flex-start;
       justify-content: center;
@@ -5204,6 +5206,9 @@
       position: absolute;
       inset: 0;
       overflow: hidden;
+      clip-path: inset(0);
+      contain: paint;
+      isolation: isolate;
       pointer-events: none;
       z-index: 6;
     }
