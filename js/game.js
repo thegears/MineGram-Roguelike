@@ -1396,8 +1396,9 @@
 
       function runWithSectorTransition(onSwap, forcePreview = false) {
         const frame = el && el.boardFrame;
+        const stage = frame && frame.parentElement;
         const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!frame || (!forcePreview && game.kind !== "roguelike") || reduced || sectorTransitioning) {
+        if (!frame || !stage || (!forcePreview && game.kind !== "roguelike") || reduced || sectorTransitioning) {
           if (typeof onSwap === "function") onSwap();
           return;
         }
@@ -1407,7 +1408,7 @@
         frame.style.setProperty("--elev-scale", String(elevScale));
         if (sectorTransitionFailsafe) clearTimeout(sectorTransitionFailsafe);
         sectorTransitionFailsafe = setTimeout(() => {
-          document.querySelectorAll(".elevator-viewport").forEach(n => n.remove());
+          stage.querySelectorAll(".elevator-viewport").forEach(n => n.remove());
           frame.classList.remove("elev-phase1", "elev-phase3");
           frame.style.visibility = "";
           frame.style.pointerEvents = "";
@@ -1422,9 +1423,11 @@
 
         setTimeout(() => {
           if (!sectorTransitioning) return;
-          const rect = frame.getBoundingClientRect();
           const outW = frame.offsetWidth;
           const outH = frame.offsetHeight;
+          const outLeft = frame.offsetLeft;
+          const outTop = frame.offsetTop;
+          const distPx = Math.round(stage.clientHeight * 1.1);
 
           const makeCar = (cls) => {
             const car = frame.cloneNode(true);
@@ -1432,11 +1435,12 @@
             car.classList.remove("elev-phase1", "elev-phase3");
             car.classList.add(cls);
             car.setAttribute("aria-hidden", "true");
-            car.style.left = `${rect.left + (rect.width - outW) * 0.5}px`;
-            car.style.top = `${rect.top + (rect.height - outH) * 0.5}px`;
+            car.style.left = `${outLeft}px`;
+            car.style.top = `${outTop}px`;
             car.style.width = `${outW}px`;
             car.style.height = `${outH}px`;
             car.style.setProperty("--elev-scale", String(elevScale));
+            car.style.setProperty("--elev-dist", `${distPx}px`);
             car.style.setProperty("--elev-slide-ms", `${slideMs}ms`);
             car.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
             return car;
@@ -1448,7 +1452,7 @@
 
           const inCar = makeCar("elevator-car-in");
 
-          // Stage 2 (200–750ms): outgoing exits -100vh, incoming enters from +100vh below
+          // Stage 2 (200–750ms): clipped strictly inside #boardStage so HUD is never covered
           const viewport = document.createElement("div");
           viewport.className = "elevator-viewport";
           viewport.append(outCar, inCar);
@@ -1456,7 +1460,7 @@
           const prevVis = frame.style.visibility;
           frame.style.visibility = "hidden";
           frame.style.pointerEvents = "none";
-          document.body.appendChild(viewport);
+          stage.appendChild(viewport);
 
           setTimeout(() => {
             if (!sectorTransitioning) return;
