@@ -1029,6 +1029,18 @@
         `);
       }
 
+      function waitForBoardReady(cb, tries = 20) {
+        if (getHiddenCells(false).length > 0 && tries >= 0) {
+          cb();
+          return;
+        }
+        if (tries <= 0) {
+          cb();
+          return;
+        }
+        at(40, () => waitForBoardReady(cb, tries - 1));
+      }
+
       function play() {
         if (!frameReady) {
           setTimeout(play, 120);
@@ -1044,9 +1056,9 @@
         reelProgress.style.width = "100%";
 
         // =========================================================
-        // STAGE 1: AQUA-01 (played continuously, no jumpscene)
+        // STAGE 1: AQUA-01 (5x5 Floor 3 = real relic draft floor, ZERO elevator flash!)
         // =========================================================
-        startPlanetBoard(false, 1);
+        startPlanetBoard(false, 3, true);
         setTag("AQUA-01");
         swipeCombo = 0;
         const aquaDone = new Set();
@@ -1055,6 +1067,7 @@
           comboPill.classList.remove("show");
           setTag("YADİGAR", "gold");
           gEval(`
+            if (typeof sectorTransitioning !== "undefined") sectorTransitioning = false;
             if (typeof showRewardDraftModal === "function" && Array.isArray(ROGUELIKE_CARDS)) {
               const _mythic = ROGUELIKE_CARDS.find(c => c.id === "oracle_lens") || ROGUELIKE_CARDS.find(c => c.rarity === "mythic");
               const _legend = ROGUELIKE_CARDS.find(c => c.id === "cascade_chip") || ROGUELIKE_CARDS.find(c => c.rarity === "legendary");
@@ -1077,7 +1090,7 @@
               swipeCursor.className = "swipe-cursor show";
             }
           });
-          // Pick Mythic card
+          // Pick Mythic card and go directly to Planets (no flash board in between!)
           at(1750, () => {
             const doc = gDoc();
             const pick = doc ? (
@@ -1092,7 +1105,7 @@
               sfxMythicPick();
               at(220, () => { swipeCursor.className = "swipe-cursor"; });
             }
-            at(820, runStage3Planets);
+            at(360, runStage3Planets);
           });
         };
 
@@ -1166,14 +1179,16 @@
           });
         };
 
-        // Start AQUA-01 continuously: safe swipes -> flag all mines -> final safe sweep -> brief breath -> Draft
-        at(50, () => {
-          chainSwipesUntilDone(false, aquaDone, 105, 300, () => {
-            at(280, () => {
-              flagAllMines(aquaDone, 200, () => {
-                at(280, () => {
-                  chainSwipesUntilDone(false, aquaDone, 100, 290, () => {
-                    at(450, runStage2Draft);
+        // Start AQUA-01 once board DOM is ready: safe swipes -> flag all mines -> final safe sweep -> Draft directly
+        waitForBoardReady(() => {
+          at(120, () => {
+            chainSwipesUntilDone(false, aquaDone, 105, 300, () => {
+              at(280, () => {
+                flagAllMines(aquaDone, 200, () => {
+                  at(280, () => {
+                    chainSwipesUntilDone(false, aquaDone, 100, 290, () => {
+                      at(320, runStage2Draft);
+                    });
                   });
                 });
               });
