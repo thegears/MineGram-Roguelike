@@ -2128,18 +2128,23 @@
       function updateDragZoom(r, c, count) {
         if (!el.boardFrame || sectorTransitioning || count < 2) return;
         if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const rows = Math.max(1, game.rows || 5);
-        const cols = Math.max(1, game.cols || 5);
-        // 2 -> 1.02, 3 -> 1.04, 4 -> 1.06, 5 -> 1.08, 6 -> 1.10, 7+ -> 1.12 max
-        const scale = Math.min(1.12, 1 + (count - 1) * 0.02);
-        const rawX = ((c + 0.5) / cols) * 100;
-        const rawY = ((r + 0.5) / rows) * 100;
-        const ox = 50 + (rawX - 50) * 0.42;
-        const oy = 50 + (rawY - 50) * 0.42;
+        const bw = el.boardFrame.offsetWidth || 1;
+        const bh = el.boardFrame.offsetHeight || 1;
+        const host = (el.boardFrame.parentElement && el.boardFrame.parentElement.clientWidth > 0)
+          ? el.boardFrame.parentElement
+          : (el.app || document.documentElement);
+        const pad = 16; // keep safe breathing margin on both sides
+        const availW = Math.max(bw, (host.clientWidth || window.innerWidth) - pad);
+        const availH = Math.max(bh, (host.clientHeight || window.innerHeight) - pad);
+        const maxSafeScale = Math.max(1, Math.min(availW / bw, availH / bh));
+        const targetMax = Math.min(1.06, maxSafeScale);
+        // Gentle step: 2 -> 1.01, 3 -> 1.02, 4 -> 1.03, 5 -> 1.04, 6 -> 1.05, 7+ -> max 1.06 (clamped by maxSafeScale)
+        const scale = Math.min(targetMax, 1 + (count - 1) * 0.01);
+        if (scale <= 1.001) return;
         el.boardFrame.classList.remove("is-drag-zoom-settle");
         el.boardFrame.classList.add("is-drag-zoom");
         el.boardFrame.dataset.dragScale = scale.toFixed(3);
-        el.boardFrame.style.transformOrigin = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
+        el.boardFrame.style.transformOrigin = "center center";
         el.boardFrame.style.transform = `scale(${scale.toFixed(3)})`;
       }
 
