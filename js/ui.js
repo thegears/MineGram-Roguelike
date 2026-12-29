@@ -4146,16 +4146,15 @@
 
       if (el.btnOpenCodex) {
         el.btnOpenCodex.addEventListener("click", () => {
+          Sound.unlock();
           Sound.uiTap();
           renderCodexSheet();
-          if (el.achievementsOverlay) el.achievementsOverlay.classList.remove("visible");
           if (el.codexOverlay) el.codexOverlay.classList.add("visible");
         });
       }
       const closeCodex = () => {
         Sound.uiTap();
         if (el.codexOverlay) el.codexOverlay.classList.remove("visible");
-        if (el.achievementsOverlay) el.achievementsOverlay.classList.add("visible");
       };
       if (el.btnCloseCodex) el.btnCloseCodex.addEventListener("click", closeCodex);
       if (el.codexOverlay) el.codexOverlay.addEventListener("click", (e) => { if (e.target === el.codexOverlay) closeCodex(); });

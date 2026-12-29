@@ -1074,11 +1074,11 @@
       background: var(--accent-soft);
     }
 
-    /* Home Bottom Nav (4-column responsive utility bar) */
+    /* Home Bottom Nav (5-column responsive utility bar) */
     .home-footer {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
       width: 100%;
       max-width: 100%;
       box-sizing: border-box;
