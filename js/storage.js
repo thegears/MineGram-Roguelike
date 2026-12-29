@@ -8,6 +8,7 @@
       const FREE_PLAY_SAVE_KEY = "nonosweeper_free_play_v1";
       const DAILY_SAVE_KEY = "nonosweeper_daily_v1";
       const ENDLESS_RECORD_SAVE_KEY = "nonosweeper_endless_record_v1";
+      const TUTORIAL_SEEN_KEY = "minegram_tutorial_seen_v1";
       const LANG_SAVE_KEY = "minegram_lang_v1";
       const GOLD_ECONOMY_VERSION = 2;
 
@@ -170,6 +171,20 @@
         if (kind === "daily") return DAILY_SAVE_KEY;
         if (kind === "endless_record") return ENDLESS_RECORD_SAVE_KEY;
         return null;
+      }
+
+      function hasSeenTutorial() {
+        try {
+          return localStorage.getItem(TUTORIAL_SEEN_KEY) === "true";
+        } catch {
+          return true;
+        }
+      }
+
+      function markTutorialSeen() {
+        try {
+          localStorage.setItem(TUTORIAL_SEEN_KEY, "true");
+        } catch {}
       }
 
       function clearModeSave(kind) {

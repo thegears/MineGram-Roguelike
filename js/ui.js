@@ -4309,10 +4309,18 @@
           startInteractiveTutorial();
         });
       }
-      el.btnCloseHelp.addEventListener("click", () => { Sound.uiTap(); el.helpOverlay.classList.remove("visible"); });
-      el.btnHelpX.addEventListener("click", () => { Sound.uiTap(); el.helpOverlay.classList.remove("visible"); });
+      const closeHelpModal = () => {
+        Sound.uiTap();
+        el.helpOverlay.classList.remove("visible");
+        markTutorialSeen();
+      };
+      el.btnCloseHelp.addEventListener("click", closeHelpModal);
+      el.btnHelpX.addEventListener("click", closeHelpModal);
       el.helpOverlay.addEventListener("click", (e) => {
-        if (e.target === el.helpOverlay) el.helpOverlay.classList.remove("visible");
+        if (e.target === el.helpOverlay) {
+          el.helpOverlay.classList.remove("visible");
+          markTutorialSeen();
+        }
       });
 
       // PWA Install App Button (Smart isInstalled detection + native prompt + iOS Safari modal)
@@ -4500,6 +4508,9 @@
       applySettingsToDOM();
       applyLanguage();
       navigateTo("home");
+      if (!hasSeenTutorial() && el.helpOverlay) {
+        el.helpOverlay.classList.add("visible");
+      }
 
       // PWA Service Worker registration (relative path for GitHub Pages compatibility)
       if ("serviceWorker" in navigator) {
