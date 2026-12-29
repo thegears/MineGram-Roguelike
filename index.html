@@ -8888,9 +8888,26 @@
         if (game.lives === 1 && game.status === "playing") {
           syncStatus = "HULL_CRIT: 01HP";
         }
-        el.consoleHudTop.textContent = `${getPlanetCode(planet)} // -${depthM}m`;
+        if (game.kind === "daily") {
+          el.consoleHudTop.textContent = `${getLang() === "en" ? "DAILY" : "GÜNLÜK"} // ${game.cols}×${game.rows}`;
+        } else if (game.kind === "endless") {
+          el.consoleHudTop.textContent = `${getLang() === "en" ? "FREE PLAY" : "SERBEST"} // ${game.cols}×${game.rows}`;
+        } else {
+          el.consoleHudTop.textContent = `${getPlanetCode(planet)} // -${depthM}m`;
+        }
         el.consoleHudBotL.textContent = syncStatus;
         el.consoleHudBotR.textContent = `${tel.term || "TERM"}::0${game.cols}×0${game.rows}`;
+      }
+
+      function applyModeHudVisibility() {
+        const isRun = game.kind !== "daily" && game.kind !== "endless";
+        const d = isRun ? "" : "none";
+        const wrap = document.getElementById("planetProgressWrap");
+        if (wrap) wrap.style.display = d;
+        const floorPill = document.getElementById("floorPill");
+        if (floorPill) floorPill.style.display = d;
+        if (el.btnCheckpoint) el.btnCheckpoint.style.display = d;
+        if (el.btnPauseCheckpoint) el.btnPauseCheckpoint.style.display = d;
       }
 
       function updatePlanetProgressBar() {
@@ -8928,6 +8945,7 @@
         if (typeof BgSwirl !== "undefined") BgSwirl.setFloor(floor);
         updatePlanetProgressBar();
         updateConsoleTelemetry();
+        applyModeHudVisibility();
       }
 
       function updateGameHeaderLabels() {
@@ -9425,6 +9443,7 @@
       }
 
       function updateCheckpointUI() {
+        applyModeHudVisibility();
         const cost = getCheckpointCost();
         const btn = el.btnCheckpoint;
         const pauseBtn = el.btnPauseCheckpoint;
