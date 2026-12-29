@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MineGram — Reels / TikTok (12s · Real Game)</title>
+  <title>MineGram — Reels (14s · Pure Gameplay)</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="stylesheet" href="./css/style.css" />
   <style>
@@ -39,20 +39,9 @@
       inset: 0;
       z-index: 10;
       transform-origin: 50% 48%;
-      will-change: transform, filter;
+      will-change: transform;
       background: #050811;
-    }
-    .camera-rig.shake {
-      animation: camShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-    @keyframes camShake {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      12% { transform: translate3d(-28px, 18px, 0) scale(1.04); }
-      26% { transform: translate3d(26px, -22px, 0) scale(1.03); }
-      42% { transform: translate3d(-20px, -12px, 0) scale(1.02); }
-      58% { transform: translate3d(18px, 14px, 0) scale(1.01); }
-      74% { transform: translate3d(-10px, 8px, 0) scale(1); }
-      88% { transform: translate3d(6px, -4px, 0) scale(1); }
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Real MineGram game rendered at 430×764 mobile size, scaled cleanly to 1080×1920 */
@@ -76,253 +65,100 @@
       pointer-events: none;
     }
 
-    .promo-crt {
+    /* Minimal single-word corner badge (ultra-clean, zero clutter) */
+    .corner-tag {
       position: absolute;
-      inset: 0;
-      z-index: 90;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(255, 255, 255, 0.015) 0px,
-        rgba(255, 255, 255, 0.015) 2px,
-        transparent 2px,
-        transparent 6px
-      );
-      opacity: 0.55;
-    }
-
-    /* Middle 70% Reels safe zone overlay */
-    .safe-caption-top {
-      position: absolute;
-      top: 300px;
-      left: 60px;
-      right: 60px;
+      top: 90px;
+      left: 64px;
       z-index: 60;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      pointer-events: none;
-    }
-    .safe-caption-mid {
-      position: absolute;
-      top: 50%;
-      left: 60px;
-      right: 60px;
-      transform: translateY(-50%);
-      z-index: 62;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-      text-align: center;
-      pointer-events: none;
-    }
-    .safe-caption-bot {
-      position: absolute;
-      bottom: 330px;
-      left: 60px;
-      right: 60px;
-      z-index: 60;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      pointer-events: none;
-    }
-
-    .slam-text {
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: rgba(5, 9, 18, 0.86);
+      border: 2px solid rgba(34, 211, 238, 0.65);
+      color: #67e8f9;
       font-family: var(--font-mono);
-      font-size: 72px;
+      font-size: 26px;
       font-weight: 900;
-      line-height: 1.06;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: #f8fafc;
-      padding: 16px 32px;
-      border-radius: 22px;
-      background: rgba(4, 7, 15, 0.92);
-      border: 4px solid rgba(34, 211, 238, 0.78);
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78);
       opacity: 0;
-      transform: scale(1.6);
-      display: inline-block;
+      transform: translateY(-10px);
+      transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+      pointer-events: none;
     }
-    .slam-text.xl { font-size: 112px; padding: 20px 44px; border-width: 6px; }
-    .slam-text.crimson {
-      color: #fda4af;
-      border-color: #f43f5e;
-      background: rgba(48, 9, 18, 0.94);
-      box-shadow: 0 0 50px rgba(244, 63, 94, 0.45);
+    .corner-tag.show { opacity: 1; transform: translateY(0); }
+    .corner-tag.cyber { border-color: rgba(192, 132, 252, 0.82); color: #e879f9; }
+    .corner-tag.gold { border-color: rgba(251, 191, 36, 0.82); color: #fde68a; }
+
+    /* Virtual subtle tap indicator */
+    .tap-dot {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      margin: -28px 0 0 -28px;
+      border-radius: 50%;
+      border: 5px solid rgba(34, 211, 238, 0.9);
+      background: rgba(34, 211, 238, 0.22);
+      z-index: 55;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.4);
     }
-    .slam-text.emerald {
-      color: #6ee7b7;
-      border-color: #10b981;
-      background: rgba(4, 34, 24, 0.94);
-      box-shadow: 0 0 46px rgba(16, 185, 129, 0.42);
+    .tap-dot.flag {
+      border-color: rgba(245, 158, 11, 0.95);
+      background: rgba(245, 158, 11, 0.26);
     }
-    .slam-text.gold {
-      color: #fde68a;
-      border-color: #fbbf24;
-      background: rgba(38, 25, 4, 0.94);
-      box-shadow: 0 0 46px rgba(251, 191, 36, 0.42);
+    .tap-dot.pop {
+      animation: tapPop 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .slam-text.in { animation: slamIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .slam-text.out { animation: slamOut 0.2s ease forwards; }
-    @keyframes slamIn {
-      0% { opacity: 0; transform: scale(1.55) translateY(-18px); }
-      65% { opacity: 1; transform: scale(0.95) translateY(0); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes slamOut {
-      0% { opacity: 1; transform: scale(1); }
-      100% { opacity: 0; transform: scale(0.86); }
+    @keyframes tapPop {
+      0% { opacity: 0.95; transform: scale(0.45); }
+      100% { opacity: 0; transform: scale(1.9); }
     }
 
-    /* Full-screen FX layers */
-    .tension-veil {
+    /* Clean subtle flash on reward pick & planet jump */
+    .pick-flash {
       position: absolute;
       inset: 0;
-      z-index: 40;
+      z-index: 65;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, transparent 16%, rgba(0, 0, 0, 0.9) 74%);
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-    .siren-veil {
-      position: absolute;
-      inset: 0;
-      z-index: 42;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, transparent 32%, rgba(244, 63, 94, 0.56) 100%);
+      background: radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.45), rgba(34, 211, 238, 0.22) 55%, transparent 100%);
       opacity: 0;
     }
-    .siren-veil.active {
-      animation: sirenBlink 0.36s ease-in-out infinite alternate;
-    }
-    @keyframes sirenBlink {
-      from { opacity: 0.14; }
-      to { opacity: 0.9; }
-    }
-    .mine-target-ring {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 120px;
-      height: 120px;
-      margin: -60px 0 0 -60px;
-      border-radius: 20px;
-      border: 6px solid #f43f5e;
-      box-shadow: 0 0 36px rgba(244, 63, 94, 0.85);
-      z-index: 48;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .mine-target-ring.show {
-      opacity: 1;
-      animation: targetPulse 0.36s ease-in-out infinite alternate;
-    }
-    @keyframes targetPulse {
-      from { transform: scale(0.96); }
-      to { transform: scale(1.1); }
-    }
-
-    .relief-flash {
-      position: absolute;
-      inset: 0;
-      z-index: 68;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, rgba(110, 231, 183, 0.7), rgba(34, 211, 238, 0.32) 55%, transparent 100%);
-      opacity: 0;
-    }
-    .relief-flash.go { animation: flashFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-
-    .impact-flash {
-      position: absolute;
-      inset: 0;
-      z-index: 72;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.94), rgba(34,211,238,0.5) 38%, rgba(244,63,94,0.42) 70%, transparent 100%);
-      opacity: 0;
-    }
-    .impact-flash.go { animation: flashFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    @keyframes flashFade {
+    .pick-flash.go { animation: fadeOut 0.42s ease forwards; }
+    @keyframes fadeOut {
       0% { opacity: 1; }
       100% { opacity: 0; }
     }
 
-    .shockwave {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 150px;
-      height: 150px;
-      margin: -75px 0 0 -75px;
-      border-radius: 50%;
-      border: 16px solid #22d3ee;
-      z-index: 66;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .shockwave.crimson { border-color: #f43f5e; border-width: 12px; }
-    .shockwave.go-c { animation: waveOut 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .shockwave.go-r { animation: waveOut 0.74s 0.06s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    @keyframes waveOut {
-      0% { opacity: 1; transform: scale(0.2); }
-      100% { opacity: 0; transform: scale(11.5); }
-    }
-
-    /* Virtual pointer */
-    .cursor {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 96px;
-      height: 96px;
-      z-index: 64;
-      pointer-events: none;
-      opacity: 0;
-      transform: translate(160px, 200px);
-    }
-    .cursor.go {
-      opacity: 1;
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-      transform: translate(-18px, -18px);
-    }
-    .cursor.tap {
-      transition: transform 0.08s ease;
-      transform: translate(-18px, -18px) scale(0.76);
-    }
-    .cursor.hide { opacity: 0; transition: opacity 0.16s ease; }
-
-    /* Final CTA overlay (only shown at 10.5s – 12.0s) */
+    /* Clean final logo (no slogan) */
     .final-overlay {
       position: absolute;
       inset: 0;
-      z-index: 58;
+      z-index: 70;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 40px;
-      background: radial-gradient(circle at 50% 48%, rgba(34, 211, 238, 0.26) 0%, rgba(5, 8, 17, 0.94) 68%);
+      gap: 36px;
+      background: radial-gradient(circle at 50% 48%, rgba(34, 211, 238, 0.24) 0%, rgba(5, 8, 17, 0.95) 68%);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.32s ease;
     }
     .final-overlay.show { opacity: 1; }
     .final-emblem {
       display: grid;
-      grid-template-columns: repeat(3, 88px);
-      grid-template-rows: repeat(3, 88px);
+      grid-template-columns: repeat(3, 86px);
+      grid-template-rows: repeat(3, 86px);
       gap: 14px;
       padding: 28px;
       border-radius: 36px;
       background: linear-gradient(180deg, #121c30, #080d18);
-      border: 4px solid rgba(34, 211, 238, 0.75);
-      box-shadow: 0 0 84px rgba(34, 211, 238, 0.42);
-      transform: scale(0.7);
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 4px solid rgba(34, 211, 238, 0.72);
+      box-shadow: 0 0 80px rgba(34, 211, 238, 0.38);
+      transform: scale(0.8);
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .final-overlay.show .final-emblem { transform: scale(1); }
     .f-sq {
@@ -336,43 +172,21 @@
       font-size: 42px;
       font-weight: 900;
     }
-    .f-sq.filled { background: linear-gradient(135deg, #22d3ee, #0284c7); border-color: #67e8f9; box-shadow: 0 0 24px rgba(34, 211, 238, 0.45); }
+    .f-sq.filled { background: linear-gradient(135deg, #22d3ee, #0284c7); border-color: #67e8f9; }
     .f-sq.num { background: #0a101d; color: #22d3ee; border-color: rgba(34, 211, 238, 0.48); }
-    .f-sq.mine { background: #3b0f18; color: #fb7185; border-color: #f43f5e; box-shadow: 0 0 24px rgba(244, 63, 94, 0.5); }
+    .f-sq.mine { background: #3b0f18; color: #fb7185; border-color: #f43f5e; }
     .final-logo {
-      font-size: 136px;
+      font-size: 132px;
       font-weight: 900;
       letter-spacing: -0.04em;
-      margin: -10px 0 0;
+      margin: -8px 0 0;
       background: linear-gradient(180deg, #ffffff 0%, #67e8f9 65%, #22d3ee 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
-    .final-summary {
-      font-family: var(--font-mono);
-      font-size: 46px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      text-align: center;
-      color: #f8fafc;
-      line-height: 1.3;
-      padding: 18px 34px;
-      border-radius: 22px;
-      background: rgba(4, 7, 15, 0.92);
-      border: 4px solid rgba(34, 211, 238, 0.72);
-      box-shadow: 0 0 42px rgba(34, 211, 238, 0.35);
-      max-width: 920px;
-    }
-    .final-summary span.plus { color: #22d3ee; }
-    .final-summary span.gold { color: #fbbf24; }
-    .slam-text.stack { font-size: 74px; padding: 14px 34px; border-width: 5px; }
-    .slam-text.glow-cyan { text-shadow: 0 0 26px rgba(34, 211, 238, 0.65); }
-    .slam-text.glow-red { text-shadow: 0 0 26px rgba(244, 63, 94, 0.72); }
-    .slam-text.glow-gold { text-shadow: 0 0 26px rgba(251, 191, 36, 0.65); }
 
-    /* Single clean play button (hidden completely during playback) */
+    /* Single clean play button (completely hidden during playback) */
     .play-btn {
       position: fixed;
       right: 18px;
@@ -400,23 +214,21 @@
 </head>
 <body>
   <div class="stage-wrap" id="stageWrap">
-    <!-- REAL MINEGRAM GAME LAYER -->
+    <!-- REAL MINEGRAM GAME -->
     <div class="camera-rig" id="cameraRig">
       <div class="game-frame-scaler">
         <iframe id="gameFrame" class="real-game-iframe" src="./index.html" title="MineGram"></iframe>
       </div>
     </div>
 
-    <!-- Safe-zone kinetic captions (pointer-events: none) -->
-    <div class="safe-caption-top"><div class="slam-text" id="capTop"></div></div>
-    <div class="safe-caption-mid">
-      <div class="slam-text xl" id="capMid1"></div>
-      <div class="slam-text xl crimson" id="capMid2"></div>
-      <div class="slam-text stack" id="capStack3"></div>
-    </div>
-    <div class="safe-caption-bot"><div class="slam-text" id="capBot"></div></div>
+    <!-- Minimal single-word corner tag -->
+    <div class="corner-tag" id="cornerTag">AQUA-01</div>
 
-    <!-- Final CTA overlay -->
+    <!-- Visual tap pulse synced to bot clicks -->
+    <div class="tap-dot" id="tapDot"></div>
+    <div class="pick-flash" id="pickFlash"></div>
+
+    <!-- Clean MineGram logo outro (no slogan) -->
     <div class="final-overlay" id="finalOverlay">
       <div class="final-emblem" aria-hidden="true">
         <div class="f-sq filled"></div><div class="f-sq num">2</div><div class="f-sq mine">●</div>
@@ -424,26 +236,7 @@
         <div class="f-sq"></div><div class="f-sq filled"></div><div class="f-sq filled"></div>
       </div>
       <h1 class="final-logo">MineGram</h1>
-      <div class="final-summary">Mayın Tarlası <span class="plus">+</span> Nonogram <span class="plus">+</span> <span class="gold">Roguelike</span></div>
     </div>
-
-    <!-- Virtual pointer -->
-    <div class="cursor" id="cursor" aria-hidden="true">
-      <svg width="96" height="96" viewBox="0 0 64 64" fill="none">
-        <circle cx="24" cy="24" r="14" fill="rgba(255,255,255,0.95)" stroke="#22d3ee" stroke-width="4.5"/>
-        <circle cx="24" cy="24" r="5" fill="#070b14"/>
-      </svg>
-    </div>
-
-    <!-- Screen FX -->
-    <div class="tension-veil" id="tensionVeil"></div>
-    <div class="siren-veil" id="sirenVeil"></div>
-    <div class="mine-target-ring" id="mineTargetRing"></div>
-    <div class="shockwave" id="waveC"></div>
-    <div class="shockwave crimson" id="waveR"></div>
-    <div class="impact-flash" id="impactFlash"></div>
-    <div class="relief-flash" id="reliefFlash"></div>
-    <div class="promo-crt" aria-hidden="true"></div>
   </div>
 
   <button type="button" class="play-btn" id="btnPlay">▶ Oynat / Tekrarla (Space)</button>
@@ -453,21 +246,13 @@
       const stageWrap = document.getElementById("stageWrap");
       const cameraRig = document.getElementById("cameraRig");
       const gameFrame = document.getElementById("gameFrame");
-      const cursor = document.getElementById("cursor");
-      const tensionVeil = document.getElementById("tensionVeil");
-      const sirenVeil = document.getElementById("sirenVeil");
-      const mineTargetRing = document.getElementById("mineTargetRing");
-      const waveC = document.getElementById("waveC");
-      const waveR = document.getElementById("waveR");
-      const impactFlash = document.getElementById("impactFlash");
-      const reliefFlash = document.getElementById("reliefFlash");
+      const cornerTag = document.getElementById("cornerTag");
+      const tapDot = document.getElementById("tapDot");
+      const pickFlash = document.getElementById("pickFlash");
       const finalOverlay = document.getElementById("finalOverlay");
-      const capTop = document.getElementById("capTop");
-      const capMid1 = document.getElementById("capMid1");
-      const capMid2 = document.getElementById("capMid2");
-      const capStack3 = document.getElementById("capStack3");
-      const capBot = document.getElementById("capBot");
       const btnPlay = document.getElementById("btnPlay");
+
+      const SCALE = 2.512;
 
       function fitStage() {
         const s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
@@ -476,7 +261,7 @@
       window.addEventListener("resize", fitStage);
       fitStage();
 
-      // Web Audio API punchy minimal synth
+      // Web Audio API synced SFX
       let ac = null;
       function audio() {
         if (!ac) {
@@ -486,54 +271,40 @@
         if (ac && ac.state === "suspended") ac.resume().catch(() => {});
         return ac;
       }
-      function sfxHit(freq = 120, dur = 0.14, vol = 0.28) {
+      function sfxDig(freq = 620) {
         const ctx = audio(); if (!ctx) return;
         const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
         o.type = "triangle"; o.frequency.setValueAtTime(freq, t);
-        o.frequency.exponentialRampToValueAtTime(42, t + dur);
-        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur + 0.02);
-        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.03);
+        o.frequency.exponentialRampToValueAtTime(freq * 0.52, t + 0.055);
+        g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.065);
       }
-      function sfxDrop() {
+      function sfxFlag() {
         const ctx = audio(); if (!ctx) return;
         const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sine"; o.frequency.setValueAtTime(175, t);
-        o.frequency.exponentialRampToValueAtTime(34, t + 0.52);
-        g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.56);
-        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.58);
-        const o2 = ctx.createOscillator(), g2 = ctx.createGain();
-        o2.type = "sawtooth"; o2.frequency.setValueAtTime(860, t);
-        o2.frequency.exponentialRampToValueAtTime(95, t + 0.09);
-        g2.gain.setValueAtTime(0.22, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-        o2.connect(g2); g2.connect(ctx.destination); o2.start(t); o2.stop(t + 0.11);
+        o.type = "sine"; o.frequency.setValueAtTime(420, t);
+        o.frequency.exponentialRampToValueAtTime(760, t + 0.075);
+        g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.095);
       }
-      function sfxTick(freq = 680, dur = 0.055, vol = 0.14) {
-        const ctx = audio(); if (!ctx) return;
-        const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "triangle"; o.frequency.setValueAtTime(freq, t);
-        o.frequency.exponentialRampToValueAtTime(freq * 0.55, t + dur);
-        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.01);
-      }
-      function sfxSiren() {
-        const ctx = audio(); if (!ctx) return;
-        const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "square"; o.frequency.setValueAtTime(240, t);
-        o.frequency.linearRampToValueAtTime(175, t + 0.16);
-        o.frequency.linearRampToValueAtTime(240, t + 0.32);
-        g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
-        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.38);
-      }
-      function sfxRelief() {
+      function sfxReward() {
         const ctx = audio(); if (!ctx) return;
         const t = ctx.currentTime;
-        [523.25, 659.25, 783.99].forEach((f, i) => {
+        [440, 554.37, 659.25, 880].forEach((f, i) => {
           const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = "sine"; o.frequency.setValueAtTime(f, t + i * 0.045);
-          g.gain.setValueAtTime(0.11, t + i * 0.045);
-          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.045 + 0.35);
-          o.connect(g); g.connect(ctx.destination); o.start(t + i * 0.045); o.stop(t + i * 0.045 + 0.38);
+          o.type = "triangle"; o.frequency.setValueAtTime(f, t + i * 0.05);
+          g.gain.setValueAtTime(0.11, t + i * 0.05); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.05 + 0.3);
+          o.connect(g); g.connect(ctx.destination); o.start(t + i * 0.05); o.stop(t + i * 0.05 + 0.32);
         });
+      }
+      function sfxWhoosh() {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(160, t);
+        o.frequency.exponentialRampToValueAtTime(520, t + 0.22);
+        o.frequency.exponentialRampToValueAtTime(120, t + 0.45);
+        g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.5);
       }
       function sfxLogo() {
         const ctx = audio(); if (!ctx) return;
@@ -541,26 +312,40 @@
         [220, 329.63, 440, 659.25].forEach((f) => {
           const o = ctx.createOscillator(), g = ctx.createGain();
           o.type = "triangle"; o.frequency.setValueAtTime(f, t);
-          g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.0);
-          o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 1.05);
+          g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+          o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.9);
         });
       }
 
-      // Caption helpers
-      function showCap(el, text, cls = "") {
-        el.className = `slam-text ${cls}`.trim();
-        el.textContent = text;
-        void el.offsetWidth;
-        el.classList.add("in");
+      function setTag(text, cls = "") {
+        if (!text) {
+          cornerTag.classList.remove("show");
+          return;
+        }
+        cornerTag.textContent = text;
+        cornerTag.className = `corner-tag show ${cls}`.trim();
       }
-      function hideCap(el) {
-        if (!el.textContent) return;
-        el.classList.remove("in");
-        el.classList.add("out");
+
+      function flashPick() {
+        pickFlash.classList.remove("go");
+        void pickFlash.offsetWidth;
+        pickFlash.classList.add("go");
+      }
+
+      function pulseAtEl(el, isFlag = false) {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const x = (r.left + r.width / 2) * SCALE;
+        const y = (r.top + r.height / 2) * SCALE;
+        tapDot.style.left = `${x}px`;
+        tapDot.style.top = `${y}px`;
+        tapDot.className = `tap-dot${isFlag ? " flag" : ""}`;
+        void tapDot.offsetWidth;
+        tapDot.classList.add("pop");
       }
 
       // =========================================================
-      // DIRECTOR / BOT HELPERS (drives real ./index.html iframe)
+      // DIRECTOR / BOT (drives 100% real ./index.html iframe)
       // =========================================================
       let frameReady = false;
       gameFrame.addEventListener("load", () => {
@@ -570,11 +355,12 @@
         } catch (_) {}
       });
 
-      function gWin() { return gameFrame.contentWindow; }
-      function gDoc() { return gameFrame.contentDocument; }
+      const gWin = () => gameFrame.contentWindow;
+      const gDoc = () => gameFrame.contentDocument;
 
-      function realClick(el) {
+      function realClick(el, showPulse = false, isFlag = false) {
         if (!el) return;
+        if (showPulse) pulseAtEl(el, isFlag);
         const win = gWin();
         const rect = el.getBoundingClientRect();
         const x = rect.left + rect.width / 2;
@@ -586,8 +372,8 @@
         el.click();
       }
 
-      function getGameState() {
-        try { return gWin().eval("game"); } catch (_) { return null; }
+      function gEval(code) {
+        try { return gWin().eval(code); } catch (_) { return null; }
       }
 
       function getCellEl(r, c) {
@@ -595,11 +381,11 @@
         return doc ? doc.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`) : null;
       }
 
-      function findCells(wantMine, count = 1) {
-        const st = getGameState();
+      function getUnrevealedCells(wantMine) {
+        const st = gEval("game");
         if (!st || !st.puzzle) return [];
         const p = st.puzzle;
-        const out = [];
+        const list = [];
         for (let r = 0; r < p.rows; r++) {
           for (let c = 0; c < p.cols; c++) {
             const cell = p.board ? p.board[r][c] : null;
@@ -607,84 +393,66 @@
             const isOpen = (st.revealed && st.revealed[r] && st.revealed[r][c]) || (cell && cell.revealed);
             const isFlag = (st.flagged && st.flagged[r] && st.flagged[r][c]) || (cell && cell.flagged);
             if (!isOpen && !isFlag && isMine === wantMine) {
-              out.push({ r, c, el: getCellEl(r, c) });
+              list.push({ r, c, el: getCellEl(r, c) });
             }
           }
         }
-        return out.slice(0, count);
+        return list;
       }
 
-      function showScreen(name) {
-        const doc = gDoc();
-        if (!doc) return;
-        const home = doc.getElementById("screenHome");
-        const scrGame = doc.getElementById("screenGame");
-        const planets = doc.getElementById("planetsOverlay");
-        const upgrades = doc.getElementById("upgradesOverlay");
-        const tut = doc.getElementById("btnTutorialSkip");
-        if (tut && doc.getElementById("tutorialOverlay")?.classList.contains("visible")) tut.click();
-        if (planets) planets.classList.remove("visible");
-        if (upgrades) upgrades.classList.remove("visible");
-        if (name === "home") {
-          if (scrGame) scrGame.classList.remove("active");
-          if (home) home.classList.add("active");
-        } else if (name === "game") {
-          if (home) home.classList.remove("active");
-          if (scrGame) scrGame.classList.add("active");
-        }
-      }
-
-      function positionRingOnCell(cellEl) {
-        if (!cellEl) return;
-        const r = cellEl.getBoundingClientRect();
-        // Map 430×764 iframe coords to 1080×1920 stage coords (scale 2.512)
-        const s = 2.512;
-        const cx = r.left * s + (r.width * s) / 2;
-        const cy = r.top * s + (r.height * s) / 2;
-        mineTargetRing.style.left = `${cx}px`;
-        mineTargetRing.style.top = `${cy}px`;
-        mineTargetRing.style.width = `${r.width * s + 14}px`;
-        mineTargetRing.style.height = `${r.height * s + 14}px`;
-        mineTargetRing.style.marginLeft = `${-(r.width * s + 14) / 2}px`;
-        mineTargetRing.style.marginTop = `${-(r.height * s + 14) / 2}px`;
-      }
-
-      function ensureFreshRun() {
+      function startPlanetBoard(useLastPlanet = false, floorNum = 1) {
         const doc = gDoc();
         if (!doc) return;
         try { gWin().localStorage.setItem("minegram_tutorial_seen_v1", "1"); } catch (_) {}
-        const tutSkip = doc.getElementById("btnTutorialSkip");
-        if (tutSkip) tutSkip.click();
-        // Close any open overlays
         doc.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
-        showScreen("home");
-        const newRunBtn = doc.getElementById("btnHomeNewRun");
-        if (newRunBtn && newRunBtn.style.display !== "none") {
-          realClick(newRunBtn);
+        if (!useLastPlanet) {
+          gEval(`
+            game.kind = "roguelike";
+            resetRoguelikeRun();
+            game.run.planetId = PLANETS[0].id;
+            game.run.floor = ${floorNum};
+            const _cfg = getFloorConfig(${floorNum}, PLANETS[0]);
+            const _puz = generateSolvablePuzzle(_cfg.rows, _cfg.cols, Math.random, _cfg);
+            initGameSession(_puz, "", "", true);
+          `);
         } else {
-          realClick(doc.getElementById("btnHomePlay"));
+          gEval(`
+            const _last = PLANETS[PLANETS.length - 1];
+            game.kind = "roguelike";
+            game.run.planetId = _last.id;
+            game.run.floor = ${floorNum};
+            const _cfg = getFloorConfig(${floorNum}, _last);
+            const _puz = generateSolvablePuzzle(_cfg.rows, _cfg.cols, Math.random, _cfg);
+            initGameSession(_puz, "", "", true);
+          `);
         }
+      }
+
+      function smoothScrollPlanetsToEnd(durationMs = 1700) {
+        const doc = gDoc();
+        const scroller = doc && doc.getElementById("planetsList");
+        if (!scroller) return;
+        scroller.scrollTop = 0;
+        const target = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        const start = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - start) / durationMs);
+          // easeInOutCubic
+          const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          scroller.scrollTop = target * e;
+          if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
       }
 
       let timers = [];
       const at = (ms, fn) => timers.push(setTimeout(fn, ms));
       const stopAll = () => { timers.forEach(clearTimeout); timers = []; };
 
-      function resetFX() {
-        cameraRig.classList.remove("shake");
-        cameraRig.style.transition = "none";
-        cameraRig.style.transform = "scale(2.55)";
-        cameraRig.style.filter = "grayscale(1) contrast(1.22) brightness(0.75)";
-        tensionVeil.style.opacity = "1";
-        sirenVeil.classList.remove("active");
-        mineTargetRing.classList.remove("show");
-        waveC.classList.remove("go-c");
-        waveR.classList.remove("go-r");
-        impactFlash.classList.remove("go");
-        reliefFlash.classList.remove("go");
+      function resetAll() {
+        cameraRig.style.transform = "scale(1)";
         finalOverlay.classList.remove("show");
-        cursor.className = "cursor";
-        [capTop, capMid1, capMid2, capStack3, capBot].forEach(c => { c.className = "slam-text"; c.textContent = ""; });
+        setTag("");
       }
 
       function play() {
@@ -693,164 +461,151 @@
           return;
         }
         stopAll();
-        ensureFreshRun();
-        resetFX();
+        resetAll();
         document.body.classList.add("is-playing");
-        void stageWrap.offsetWidth;
 
-        // ---------------------------------------------------------
-        // 1) 0.0s – 1.8s: "Mayın Tarlası?" → (vuruşla) "VAR."
-        // ---------------------------------------------------------
-        at(80, () => {
-          showCap(capMid1, "Mayın Tarlası?", "stack glow-cyan");
-          cursor.classList.add("go");
-          sfxHit(110, 0.12, 0.22);
-        });
-        at(820, () => cursor.classList.add("tap"));
-        at(900, () => {
-          sfxDrop();
-          showCap(capMid2, "VAR.", "xl emerald glow-cyan");
-          cursor.classList.add("hide");
-          tensionVeil.style.opacity = "0";
-          cameraRig.classList.add("shake");
-          impactFlash.classList.add("go");
-          waveC.classList.add("go-c");
-          waveR.classList.add("go-r");
-          cameraRig.style.transition = "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease";
-          cameraRig.style.transform = "scale(1)";
-          cameraRig.style.filter = "none";
+        // =========================================================
+        // 1) 0.0s – 5.0s: HYBRID GAMEPLAY (AQUA-01, Nonogram + Mines)
+        // =========================================================
+        startPlanetBoard(false, 1);
+        setTag("AQUA-01");
 
-          const digBtn = gDoc()?.getElementById("btnModeDig");
-          if (digBtn) realClick(digBtn);
-          const firstSafe = findCells(false, 1)[0];
-          if (firstSafe && firstSafe.el) realClick(firstSafe.el);
-        });
-        at(1520, () => {
-          const safe = findCells(false, 1)[0];
-          if (safe && safe.el) realClick(safe.el);
-          sfxTick(620);
-        });
+        const digBtn = () => gDoc()?.getElementById("btnModeDig");
+        const flagBtn = () => gDoc()?.getElementById("btnModeFlag");
 
-        // ---------------------------------------------------------
-        // 2) 1.8s – 3.6s: "Nonogram?" → (vuruşla) "VAR."
-        // ---------------------------------------------------------
-        at(1800, () => {
-          hideCap(capMid1);
-          hideCap(capMid2);
-          showCap(capMid1, "Nonogram?", "stack glow-cyan");
-          sfxHit(135, 0.11, 0.2);
-          const safe = findCells(false, 1)[0];
-          if (safe && safe.el) realClick(safe.el);
-        });
-        at(2650, () => {
-          showCap(capMid2, "VAR.", "xl emerald glow-cyan");
-          sfxHit(92, 0.18, 0.3);
-          const safe = findCells(false, 1)[0];
-          if (safe && safe.el) realClick(safe.el);
-        });
-        at(3150, () => {
-          const safe = findCells(false, 1)[0];
-          if (safe && safe.el) realClick(safe.el);
-          sfxTick(760);
-        });
+        // Phase A (0.25s – 2.2s): Fast Nonogram-style safe line openings
+        for (let i = 0; i < 10; i++) {
+          at(250 + i * 185, () => {
+            if (i === 0) realClick(digBtn(), false);
+            const safe = getUnrevealedCells(false)[0];
+            if (safe && safe.el) {
+              realClick(safe.el, true, false);
+              sfxDig(520 + (i % 6) * 65);
+            }
+          });
+        }
 
-        // ---------------------------------------------------------
-        // 3) 3.6s – 5.6s: "Roguelike?" → (sert vuruş + shake) "BU DA VAR!"
-        // ---------------------------------------------------------
-        let targetMine = null;
-        at(3600, () => {
-          hideCap(capMid1);
-          hideCap(capMid2);
-          showCap(capMid1, "Roguelike?", "stack gold glow-gold");
-          sirenVeil.classList.add("active");
-          cameraRig.style.transition = "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)";
-          cameraRig.style.transform = "scale(1.14)";
-          targetMine = findCells(true, 1)[0] || null;
-          if (targetMine && targetMine.el) {
-            positionRingOnCell(targetMine.el);
-            mineTargetRing.classList.add("show");
+        // Phase B (2.2s – 3.4s): Minesweeper logic — flag suspected mines!
+        for (let i = 0; i < 4; i++) {
+          at(2250 + i * 260, () => {
+            if (i === 0) realClick(flagBtn(), false);
+            const mine = getUnrevealedCells(true)[0];
+            if (mine && mine.el) {
+              realClick(mine.el, true, true);
+              sfxFlag();
+            }
+          });
+        }
+
+        // Phase C (3.4s – 4.9s): Rapid sweep clearing remaining safe cells
+        for (let i = 0; i < 12; i++) {
+          at(3380 + i * 115, () => {
+            if (i === 0) realClick(digBtn(), false);
+            const safes = getUnrevealedCells(false);
+            if (safes.length > 0 && safes[0].el) {
+              realClick(safes[0].el, i % 2 === 0, false);
+              sfxDig(640 + (i % 5) * 80);
+            }
+          });
+        }
+
+        // =========================================================
+        // 2) 5.0s – 8.0s: REAL REWARD / RELIC DRAFT MODAL
+        // =========================================================
+        at(5000, () => {
+          setTag("YADİGAR", "gold");
+          gEval("if (typeof showRewardDraftModal === 'function') showRewardDraftModal();");
+          sfxReward();
+        });
+        // Bot clicks a real relic card at 6.9s
+        at(6900, () => {
+          const doc = gDoc();
+          const cards = doc ? Array.from(doc.querySelectorAll("#rewardOverlay .reward-card")) : [];
+          const pick = cards[1] || cards[0];
+          if (pick) {
+            realClick(pick, true, false);
+            flashPick();
+            sfxReward();
           }
-          sfxSiren();
-        });
-        at(4500, () => {
-          sirenVeil.classList.remove("active");
-          mineTargetRing.classList.remove("show");
-          cameraRig.classList.remove("shake");
-          void cameraRig.offsetWidth;
-          cameraRig.classList.add("shake");
-          impactFlash.classList.remove("go");
-          void impactFlash.offsetWidth;
-          impactFlash.classList.add("go");
-          showCap(capMid2, "BU DA VAR!", "xl crimson glow-red");
-          sfxDrop();
-
-          const flagBtn = gDoc()?.getElementById("btnModeFlag");
-          if (flagBtn) realClick(flagBtn);
-          if (targetMine && targetMine.el) realClick(targetMine.el);
-          reliefFlash.classList.add("go");
-          cameraRig.style.transform = "scale(1)";
         });
 
-        // ---------------------------------------------------------
-        // 4) 5.6s – 8.5s: 3 parça ritmik alt alta ekrana çarpsın
-        // ---------------------------------------------------------
-        at(5600, () => {
-          hideCap(capMid1);
-          hideCap(capMid2);
-          showScreen("home");
-          const pBtn = gDoc()?.getElementById("btnHomePlanets");
-          if (pBtn) realClick(pBtn);
-          showCap(capMid1, "Mayın Tarlası", "stack glow-cyan");
-          sfxHit(150, 0.12, 0.24);
-        });
-        at(6250, () => {
-          showCap(capMid2, "+ Nonogram", "stack emerald glow-cyan");
-          sfxHit(190, 0.12, 0.24);
-        });
-        at(6850, () => {
+        // =========================================================
+        // 3) 8.0s – 10.5s: REAL PLANETS MAP (scroll to last planet)
+        // =========================================================
+        at(8000, () => {
+          setTag("ROTALAR");
           const doc = gDoc();
           if (doc) {
-            doc.getElementById("planetsOverlay")?.classList.remove("visible");
-            const uBtn = doc.getElementById("btnHomeUpgrades");
-            if (uBtn) realClick(uBtn);
+            doc.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
+            doc.getElementById("screenGame")?.classList.remove("active");
+            doc.getElementById("screenHome")?.classList.add("active");
+            const pBtn = doc.getElementById("btnHomePlanets");
+            if (pBtn) realClick(pBtn, false);
           }
-          showCap(capStack3, "+ Roguelike", "stack gold glow-gold");
-          sfxDrop();
+          sfxWhoosh();
         });
-        at(7850, () => {
-          showScreen("game");
-          const digBtn = gDoc()?.getElementById("btnModeDig");
-          if (digBtn) realClick(digBtn);
-          const safe = findCells(false, 1)[0];
-          if (safe && safe.el) realClick(safe.el);
-          sfxTick(880);
+        at(8250, () => {
+          smoothScrollPlanetsToEnd(1750);
+        });
+        at(9950, () => {
+          setTag("CYBER-05", "cyber");
+          flashPick();
+          sfxDig(920);
         });
 
-        // ---------------------------------------------------------
-        // 5) 8.5s – 12.0s: Gerçek MineGram logosu + özet satır
-        // ---------------------------------------------------------
-        at(8500, () => {
-          hideCap(capMid1);
-          hideCap(capMid2);
-          hideCap(capStack3);
+        // =========================================================
+        // 4) 10.5s – 14.0s: LAST PLANET (CYBER-05) GAMEPLAY + CLEAN LOGO
+        // =========================================================
+        at(10500, () => {
+          startPlanetBoard(true, 3);
+          cameraRig.style.transform = "scale(1.06)";
+          sfxWhoosh();
+        });
+        for (let i = 0; i < 6; i++) {
+          at(10800 + i * 170, () => {
+            if (i === 0) realClick(digBtn(), false);
+            const safe = getUnrevealedCells(false)[0];
+            if (safe && safe.el) {
+              realClick(safe.el, true, false);
+              sfxDig(700 + i * 65);
+            }
+          });
+        }
+        for (let i = 0; i < 2; i++) {
+          at(11880 + i * 240, () => {
+            if (i === 0) realClick(flagBtn(), false);
+            const mine = getUnrevealedCells(true)[0];
+            if (mine && mine.el) {
+              realClick(mine.el, true, true);
+              sfxFlag();
+            }
+          });
+        }
+        for (let i = 0; i < 3; i++) {
+          at(12400 + i * 170, () => {
+            if (i === 0) realClick(digBtn(), false);
+            const safe = getUnrevealedCells(false)[0];
+            if (safe && safe.el) {
+              realClick(safe.el, true, false);
+              sfxDig(880 + i * 70);
+            }
+          });
+        }
+
+        // Clean MineGram logo outro (no slogan)
+        at(13000, () => {
+          setTag("");
+          cameraRig.style.transform = "scale(1)";
           finalOverlay.classList.add("show");
           sfxLogo();
         });
-        at(11640, () => {
-          finalOverlay.classList.remove("show");
-          tensionVeil.style.opacity = "1";
-        });
-        at(12000, play);
+        at(14000, play);
       }
 
       btnPlay.addEventListener("click", () => { audio(); play(); });
       window.addEventListener("keydown", (e) => {
         if (e.code === "Space") { e.preventDefault(); audio(); play(); }
       });
-
-      // Idle hook frame
-      resetFX();
-      showCap(capMid1, "Mayın Tarlası?", "stack glow-cyan");
 
       if (new URLSearchParams(window.location.search).get("autoplay") === "1") {
         play();
