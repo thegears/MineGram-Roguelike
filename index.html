@@ -10372,22 +10372,15 @@
           const clue = game.puzzle.rowClues[r];
           const clueSum = clue[0] === 0 ? 0 : clue.reduce((a, b) => a + b, 0);
           let markedCount = 0;
-          let allResolved = true;
           let allSafeOpened = true;
-          let allMinesFlagged = true;
           for (let c = 0; c < cols; c++) {
             const st = game.cells[r][c];
-            const isMine = game.puzzle.grid[r][c];
-            const isMineMark = st === "flagged" || st === "exploded";
-            if (isMineMark) markedCount++;
-            if (isMine && st !== "flagged") allMinesFlagged = false;
-            if (st === "hidden") allResolved = false;
-            if (!isMine && st !== "open") allSafeOpened = false;
+            if (st === "flagged") markedCount++;
+            if (!game.puzzle.grid[r][c] && st !== "open") allSafeOpened = false;
           }
+          const flagRuns = computeRuns(game.cells[r].map((st) => st === "flagged"));
           const isOver = markedCount > clueSum;
-          const isDone = clueSum === 0
-            ? allResolved && markedCount === 0
-            : allMinesFlagged;
+          const isDone = flagRuns.length === clue.length && flagRuns.every((run, i) => run === clue[i]);
 
           // Line completion reward triggers ONLY when all safe cells in the row are opened
           if (allSafeOpened && !game.completedRows[r]) {
@@ -10409,22 +10402,17 @@
           const clue = game.puzzle.colClues[c];
           const clueSum = clue[0] === 0 ? 0 : clue.reduce((a, b) => a + b, 0);
           let markedCount = 0;
-          let allResolved = true;
           let allSafeOpened = true;
-          let allMinesFlagged = true;
+          const flagLine = [];
           for (let r = 0; r < rows; r++) {
             const st = game.cells[r][c];
-            const isMine = game.puzzle.grid[r][c];
-            const isMineMark = st === "flagged" || st === "exploded";
-            if (isMineMark) markedCount++;
-            if (isMine && st !== "flagged") allMinesFlagged = false;
-            if (st === "hidden") allResolved = false;
-            if (!isMine && st !== "open") allSafeOpened = false;
+            if (st === "flagged") markedCount++;
+            if (!game.puzzle.grid[r][c] && st !== "open") allSafeOpened = false;
+            flagLine.push(st === "flagged");
           }
+          const flagRuns = computeRuns(flagLine);
           const isOver = markedCount > clueSum;
-          const isDone = clueSum === 0
-            ? allResolved && markedCount === 0
-            : allMinesFlagged;
+          const isDone = flagRuns.length === clue.length && flagRuns.every((run, i) => run === clue[i]);
 
           // Line completion reward triggers ONLY when all safe cells in the column are opened
           if (allSafeOpened && !game.completedCols[c]) {
