@@ -1056,25 +1056,49 @@
         reelProgress.style.width = "100%";
 
         // =========================================================
-        // STAGE 1: AQUA-01 (5x5 Floor 3 = real relic draft floor, ZERO elevator flash!)
+        // STAGE 1: AQUA-01 (5x5 Floor 3, reserve lastSafe so ALL mines are flagged first!)
         // =========================================================
         startPlanetBoard(false, 3, true);
         setTag("AQUA-01");
         swipeCombo = 0;
         const aquaDone = new Set();
+        let draftShownOnce = false;
+
+        // Intercept real game's auto showRewardDraftModal so draft opens EXACTLY ONCE (zero double-trigger!)
+        gEval(`
+          if (typeof showRewardDraftModal === "function" && !window.__reelsOrigDraft) {
+            window.__reelsOrigDraft = showRewardDraftModal;
+          }
+          window.__reelsDraftLock = false;
+          window.showRewardDraftModal = function (ids, isReroll) {
+            if (window.__reelsDraftLock) return;
+            window.__reelsDraftLock = true;
+            return window.__reelsOrigDraft.call(this, ids, isReroll);
+          };
+          // Suppress supply choice popups during Reels recording
+          if (typeof showSupplyChoiceModal === "function" && !window.__reelsOrigSupply) {
+            window.__reelsOrigSupply = showSupplyChoiceModal;
+            window.showSupplyChoiceModal = function () {};
+          }
+        `);
 
         const runStage2Draft = () => {
+          if (draftShownOnce) return;
+          draftShownOnce = true;
           comboPill.classList.remove("show");
           setTag("YADİGAR", "gold");
           gEval(`
             if (typeof sectorTransitioning !== "undefined") sectorTransitioning = false;
-            if (typeof showRewardDraftModal === "function" && Array.isArray(ROGUELIKE_CARDS)) {
+            window.__reelsDraftLock = false;
+            const _orig = window.__reelsOrigDraft || showRewardDraftModal;
+            if (typeof _orig === "function" && Array.isArray(ROGUELIKE_CARDS)) {
               const _mythic = ROGUELIKE_CARDS.find(c => c.id === "oracle_lens") || ROGUELIKE_CARDS.find(c => c.rarity === "mythic");
               const _legend = ROGUELIKE_CARDS.find(c => c.id === "cascade_chip") || ROGUELIKE_CARDS.find(c => c.rarity === "legendary");
               const _epic = ROGUELIKE_CARDS.find(c => c.id === "lucky_dice") || ROGUELIKE_CARDS.find(c => c.rarity === "epic");
               const _ids = [_epic, _mythic, _legend].filter(Boolean).map(c => c.id);
-              if (_ids.length === 3) showRewardDraftModal(_ids);
-              else showRewardDraftModal();
+              window.__reelsDraftLock = true;
+              if (_ids.length === 3) _orig(_ids);
+              else _orig();
             }
           `);
           sfxReward();
@@ -1090,7 +1114,7 @@
               swipeCursor.className = "swipe-cursor show";
             }
           });
-          // Pick Mythic card and go directly to Planets (no flash board in between!)
+          // Pick Mythic card and go directly to Planets (zero second draft, zero flash board!)
           at(1750, () => {
             const doc = gDoc();
             const pick = doc ? (
@@ -1131,13 +1155,15 @@
 
         const runStage4CyberFinal = () => {
           swipeCombo = 0;
-          startPlanetBoard(true, 5, true);
+          // Use Floor 4 (NOT Floor 5!) so no Supply Choice / bonus popup interrupts the clean 5x5 finale
+          startPlanetBoard(true, 4, true);
           gEval(`
             if (typeof game !== "undefined" && game.run) {
               game.run.shields = 1;
               game.combo = 4;
               if (typeof updateHUD === "function") updateHUD();
             }
+            document.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
           `);
           cameraRig.style.transform = "scale(1)";
           sfxWhoosh();
@@ -1152,15 +1178,16 @@
           const finishDilemma = () => {
             comboPill.classList.remove("show");
             swipeCursor.className = "swipe-cursor";
-            // Let boardSettle finish naturally, then highlight the exact 2 remaining unrevealed cells
             at(280, () => {
+              // Ensure zero lingering overlays/popups on top of the final 5x5 puzzle
+              const doc = gDoc();
+              if (doc) doc.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
               if (pair) {
                 positionPulseBox(finalBox1, getCellEl(pair.keepSafe[0], pair.keepSafe[1]));
                 positionPulseBox(finalBox2, getCellEl(pair.keepMine[0], pair.keepMine[1]));
               }
               finalQuestion.classList.add("show");
               sfxTension();
-              // Hold ~3.8s so viewer can solve it, then loop cleanly
               at(3800, play);
             });
           };
@@ -1179,15 +1206,25 @@
           });
         };
 
-        // Start AQUA-01 once board DOM is ready: safe swipes -> flag all mines -> final safe sweep -> Draft directly
+        // Start AQUA-01 once board DOM is ready:
+        // 1) Reserve 1 safe cell so board CANNOT prematurely win
+        // 2) Swipe all other safe cells
+        // 3) Flag EVERY real mine one by one (200ms)
+        // 4) Un-reserve & open final safe cell -> single clean Reward Draft!
         waitForBoardReady(() => {
+          const allSafes = getHiddenCells(false);
+          const reservedSafe = allSafes.length > 1 ? allSafes[allSafes.length - 1] : null;
+          const reservedKey = reservedSafe ? `${reservedSafe.r},${reservedSafe.c}` : null;
+          if (reservedKey) aquaDone.add(reservedKey);
+
           at(120, () => {
             chainSwipesUntilDone(false, aquaDone, 105, 300, () => {
               at(280, () => {
                 flagAllMines(aquaDone, 200, () => {
                   at(280, () => {
+                    if (reservedKey) aquaDone.delete(reservedKey);
                     chainSwipesUntilDone(false, aquaDone, 100, 290, () => {
-                      at(320, runStage2Draft);
+                      at(340, runStage2Draft);
                     });
                   });
                 });
