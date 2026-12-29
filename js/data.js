@@ -1986,6 +1986,86 @@
           titleEn: "Endless Explorer", titleTr: "Sonsuz Kaşif",
           descEn: "Reach Floor 5 in Endless Record Mode.", descTr: "Sonsuz Rekor Modu'nda Kat 5'e ulaş.",
           icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>`
+        },
+        {
+          id: "sweep_4",
+          color: "#38bdf8",
+          bg: "rgba(56, 189, 248, 0.18)",
+          titleEn: "Swift Sweep", titleTr: "Hızlı Süpürge",
+          descEn: "Open 4+ safe cells in a single drag Sweep.", descTr: "Tek kaydırmada (Sweep) 4+ güvenli kare aç.",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`
+        },
+        {
+          id: "sweep_7",
+          color: "#0ea5e9",
+          bg: "rgba(14, 165, 233, 0.22)",
+          titleEn: "Storm Hand", titleTr: "Fırtına Eli",
+          descEn: "Open 7+ safe cells in a single drag Sweep.", descTr: "Tek kaydırmada (Sweep) 7+ güvenli kare aç.",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h13l-3-3M3 16h18l-3 3M3 12h16"/></svg>`
+        },
+        {
+          id: "fast_clear",
+          color: "#fde047",
+          bg: "rgba(253, 224, 71, 0.18)",
+          titleEn: "Speedrunner", titleTr: "Yıldırım",
+          descEn: "Beat the Par Time on any Run sector.", descTr: "Bir sektörü hedef (Par) sürenin altında bitir.",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>`
+        },
+        {
+          id: "combo_30",
+          color: "#fb7185",
+          bg: "rgba(251, 113, 133, 0.22)",
+          titleEn: "Godlike Streak", titleTr: "Efsanevi Seri",
+          descEn: "Reach a 30 combo streak.", descTr: "30 kombo serisine ulaş.",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>`
+        },
+        {
+          id: "find_legendary",
+          color: "#fbbf24",
+          bg: "rgba(251, 191, 36, 0.2)",
+          titleEn: "Golden Touch", titleTr: "Altın Dokunuş",
+          descEn: "Draft a Legendary rarity relic.", descTr: "Efsanevi kademe bir eklenti seç.",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-4.5 4L12 5l-3.5 7L4 8l-2 10z"/></svg>`
+        },
+        {
+          id: "codex_15",
+          color: "#34d399",
+          bg: "rgba(52, 211, 153, 0.18)",
+          titleEn: "Collector", titleTr: "Koleksiyoncu",
+          descEn: "Discover 15 unique relics in the Codex.", descTr: "Katalogda 15 farklı eklenti keşfet.",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`
+        },
+        {
+          id: "codex_30",
+          color: "#10b981",
+          bg: "rgba(16, 185, 129, 0.22)",
+          titleEn: "Archivist", titleTr: "Arşivci",
+          descEn: "Discover 30 unique relics in the Codex.", descTr: "Katalogda 30 farklı eklenti keşfet.",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/></svg>`
+        },
+        {
+          id: "event_choice",
+          color: "#c084fc",
+          bg: "rgba(192, 132, 252, 0.18)",
+          titleEn: "Field Decision", titleTr: "Saha Kararı",
+          descEn: "Complete a Supply Choice event.", descTr: "Bir İkmal Seçimi olayını tamamla.",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>`
+        },
+        {
+          id: "daily_7",
+          color: "#d97706",
+          bg: "rgba(217, 119, 6, 0.2)",
+          titleEn: "Weekly Regular", titleTr: "Haftalık Usta",
+          descEn: "Win 7 Daily Puzzles.", descTr: "7 Günlük Bulmaca kazan.",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><path d="M9 14l2 2 4-4"/></svg>`
+        },
+        {
+          id: "endless_10",
+          color: "#a855f7",
+          bg: "rgba(168, 85, 247, 0.22)",
+          titleEn: "Endless Legend", titleTr: "Sonsuz Efsane",
+          descEn: "Reach Floor 10 in Endless Record Mode.", descTr: "Sonsuz Rekor Modu'nda Kat 10'a ulaş.",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>`
         }
       ];
 

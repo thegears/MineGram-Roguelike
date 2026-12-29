@@ -947,6 +947,8 @@
         if (!save.discoveredRelics.includes(id)) {
           save.discoveredRelics.push(id);
           persistSave();
+          if (save.discoveredRelics.length >= 15) unlockAchievement("codex_15");
+          if (save.discoveredRelics.length >= 30) unlockAchievement("codex_30");
         }
       }
 
@@ -1787,6 +1789,7 @@
         }
         if (game.combo >= 10) unlockAchievement("combo_10");
         if (game.combo >= 20) unlockAchievement("combo_20");
+        if (game.combo >= 30) unlockAchievement("combo_30");
         if (el.boardFrame) el.boardFrame.classList.toggle("combo-hot", game.combo >= 10);
         updateComboUI(true);
         if (game.combo >= 2 && (game.combo <= 5 || game.combo % 3 === 0 || game.combo % 5 === 0)) {
@@ -2065,6 +2068,10 @@
           }
         }
         if (awardSweep && drag.active && drag.actionMode === "dig" && drag.digCount >= 4 && game.status === "playing") {
+          if (game.kind !== "tutorial") {
+            unlockAchievement("sweep_4");
+            if (drag.digCount >= 7) unlockAchievement("sweep_7");
+          }
           const base = drag.digCount >= 7 ? 2 : 1;
           const bonusG = game.kind === "roguelike" ? addGold(base) : 0;
           const label = bonusG > 0
@@ -3371,6 +3378,7 @@
             card.apply(game.run);
             recordDiscoveredRelic(card.id);
             game.run.runRelicCount = (game.run.runRelicCount || 0) + 1;
+            if (card.rarity === "legendary") unlockAchievement("find_legendary");
             if (card.rarity === "mythic") unlockAchievement("find_mythic");
             game.pendingDraftCardIds = null;
 
@@ -3489,6 +3497,7 @@
             persistSave();
           }
           if (curFloor >= 5) unlockAchievement("endless_5");
+          if (curFloor >= 10) unlockAchievement("endless_10");
           showToast(t("endlessRecTag", { f: curFloor }) + " ✓", 1100);
           setTimeout(() => {
             if (game.kind === "endless_record" && game.status === "won" && appState.activeScreen === "game") {
@@ -3514,6 +3523,7 @@
 
         if (won) {
           if (game.kind === "daily" && (save.stats.dailyWon || 0) >= 3) unlockAchievement("daily_3");
+          if (game.kind === "daily" && (save.stats.dailyWon || 0) >= 7) unlockAchievement("daily_7");
           if (game.kind === "roguelike") {
             unlockAchievement("first_sector");
             if (!game.run.tookDamageThisFloor) unlockAchievement("flawless_sector");
@@ -3544,6 +3554,7 @@
           if (game.kind === "roguelike") {
             const parSec = rows * cols + 10;
             if ((game.seconds || 0) > 0 && game.seconds <= parSec) {
+              unlockAchievement("fast_clear");
               const parBonus = addGold(2);
               floorGoldEarned += parBonus;
               if (parBonus > 0) showToast(t("parTimeBonus", { s: parSec, g: parBonus }), 2000);
@@ -4214,6 +4225,7 @@
       if (el.btnEventSafe) {
         el.btnEventSafe.addEventListener("click", () => {
           Sound.cardPick();
+          unlockAchievement("event_choice");
           if (el.eventOverlay) el.eventOverlay.classList.remove("visible");
           if (game.run && game.run.shields < MAX_SHIELDS) {
             addShield(1);
@@ -4229,6 +4241,7 @@
       if (el.btnEventGold) {
         el.btnEventGold.addEventListener("click", () => {
           Sound.cardPick();
+          unlockAchievement("event_choice");
           if (el.eventOverlay) el.eventOverlay.classList.remove("visible");
           const gained = addGold(5);
           showToast(t("eventDoneGold", { g: gained }));
