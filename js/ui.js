@@ -2232,11 +2232,23 @@
           tutorialState.savedGame = null;
           Object.assign(game, s);
           if (tutorialState.returnScreen === "game") {
+            const wasPaused = game.status === "paused";
             navigateTo("game");
             buildBoardDOM();
             updateHUD();
             renderHearts();
             updateClueStates(false);
+            if (el.helpOverlay) el.helpOverlay.classList.remove("visible");
+            if (wasPaused) {
+              // Return cleanly to the Pause menu so the player is never stuck invisibly paused
+              stopTimer();
+              if (el.boardFrame) el.boardFrame.classList.add("paused-blur");
+              if (el.pauseOverlay) el.pauseOverlay.classList.add("visible");
+            } else {
+              if (el.pauseOverlay) el.pauseOverlay.classList.remove("visible");
+              if (el.boardFrame) el.boardFrame.classList.remove("paused-blur");
+              resumeTimer();
+            }
           } else {
             navigateTo("home");
           }
@@ -4313,6 +4325,10 @@
         Sound.uiTap();
         el.helpOverlay.classList.remove("visible");
         markTutorialSeen();
+        if (appState.activeScreen === "game" && game.status === "paused" && el.pauseOverlay && !el.pauseOverlay.classList.contains("visible")) {
+          el.pauseOverlay.classList.add("visible");
+          if (el.boardFrame) el.boardFrame.classList.add("paused-blur");
+        }
       };
       el.btnCloseHelp.addEventListener("click", closeHelpModal);
       el.btnHelpX.addEventListener("click", closeHelpModal);
