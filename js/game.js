@@ -1405,7 +1405,7 @@
         sectorTransitioning = true;
         const elevScale = Math.max(0.38, Math.min(0.65, Number(devElevatorConfig.scale) || 0.46));
         const slideMs = Math.max(250, Math.min(900, Number(devElevatorConfig.slideMs) || 550));
-        const gapPx = 22;
+        const gapPx = 160;
         frame.style.setProperty("--elev-scale", String(elevScale));
         if (sectorTransitionFailsafe) clearTimeout(sectorTransitionFailsafe);
         sectorTransitionFailsafe = setTimeout(() => {
