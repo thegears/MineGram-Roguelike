@@ -4783,6 +4783,11 @@
       color: var(--accent, #22d3ee);
       white-space: nowrap;
     }
+    .planet-mod-pill.is-miniboss {
+      color: #fde047;
+      border-color: rgba(244, 63, 94, 0.78);
+      background: linear-gradient(90deg, rgba(127, 29, 29, 0.92), rgba(69, 10, 10, 0.92));
+    }
     html[data-theme="light"] .planet-mod-pill {
       background: rgba(255, 255, 255, 0.92);
     }

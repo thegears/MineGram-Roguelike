@@ -193,6 +193,8 @@
           planetModBio: "BIO · Bioluminescent Sector",
           planetModVolkan: "VOLCANO · High-Stakes Combo",
           planetModCyber: "CYBER · Symmetric Grid & Digital SFX",
+          miniBossTag: "⚠ MINI-BOSS · SECTOR {f}",
+          miniBossClear: "Mini-Boss cleared! +{g}G & upgraded draft!",
           tutSkip: "Skip / Exit",
           tutNext: "Next",
           tutDone: "Finish",
@@ -767,6 +769,8 @@
           planetModBio: "BİYO · Biyolüminesans Sektörü",
           planetModVolkan: "VOLKAN · Yüksek Tempo Kombo",
           planetModCyber: "SİBER · Simetrik Ağ & Dijital Ses",
+          miniBossTag: "⚠ MİNİ-BOSS · SEKTÖR {f}",
+          miniBossClear: "Mini-Boss geçildi! +{g}G ve gelişmiş kart seçimi!",
           tutSkip: "Atla / Çık",
           tutNext: "İleri",
           tutDone: "Bitir",
@@ -2108,7 +2112,9 @@
         const cols = Math.max(1, Math.min(9, Math.min(maxCols, baseCols + Math.floor(progress * (maxCols - baseCols + 0.999)))));
 
         const endlessBoost = f > total ? Math.min(0.05, (f - total) * 0.006) : 0;
-        const targetRatio = diff.mineRatioMin + (diff.mineRatioMax - diff.mineRatioMin) * progress + endlessBoost;
+        const isMiniBoss = (f === 10 || f === 20);
+        const bossBoost = isMiniBoss ? 0.04 : 0;
+        const targetRatio = diff.mineRatioMin + (diff.mineRatioMax - diff.mineRatioMin) * progress + endlessBoost + bossBoost;
         const mineRatioMin = Math.max(0.12, targetRatio - 0.02);
         const mineRatioMax = Math.min(0.52, targetRatio + 0.02);
 

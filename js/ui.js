@@ -1923,7 +1923,11 @@
         el.planetModBar.classList.toggle("visible", show);
         if (show) {
           const pid = (game.run && game.run.planetId) || "aqua_01";
-          el.planetModPill.textContent = getPlanetModifierText(pid);
+          const isMiniBoss = Boolean(game.run && (game.run.floor === 10 || game.run.floor === 20));
+          el.planetModPill.classList.toggle("is-miniboss", isMiniBoss);
+          el.planetModPill.textContent = isMiniBoss
+            ? t("miniBossTag", { f: game.run.floor })
+            : getPlanetModifierText(pid);
         }
       }
 
@@ -2885,13 +2889,22 @@
         if (pool.length < 3) pool = ROGUELIKE_CARDS.filter(card => isEligible(card));
         if (pool.length < 3) pool = ROGUELIKE_CARDS.slice();
 
-        const rarityWeights = [
-          { rarity: "common", weight: 64.5 },
-          { rarity: "rare", weight: 23 },
-          { rarity: "epic", weight: 8 },
-          { rarity: "legendary", weight: 4 },
-          { rarity: "mythic", weight: 0.5 }
-        ];
+        const isMiniBossDraft = Boolean(game.run && (game.run.floor === 10 || game.run.floor === 20));
+        const rarityWeights = isMiniBossDraft
+          ? [
+              { rarity: "common", weight: 30 },
+              { rarity: "rare", weight: 40 },
+              { rarity: "epic", weight: 19 },
+              { rarity: "legendary", weight: 10 },
+              { rarity: "mythic", weight: 1 }
+            ]
+          : [
+              { rarity: "common", weight: 64.5 },
+              { rarity: "rare", weight: 23 },
+              { rarity: "epic", weight: 8 },
+              { rarity: "legendary", weight: 4 },
+              { rarity: "mythic", weight: 0.5 }
+            ];
         const picked = [];
         const pickedIds = new Set();
         let legendaryPicked = false;
@@ -3201,7 +3214,13 @@
             return;
           }
 
-          const isRewardFloor = (game.run.floor % 3 === 0) || Boolean(game.run.pendingPlanetAdvance);
+          const isMiniBossFloor = (game.run.floor === 10 || game.run.floor === 20);
+          if (isMiniBossFloor) {
+            const bossGold = addGold(5);
+            floorGoldEarned += bossGold;
+            showToast(t("miniBossClear", { g: bossGold }), 2400);
+          }
+          const isRewardFloor = (game.run.floor % 3 === 0) || isMiniBossFloor || Boolean(game.run.pendingPlanetAdvance);
           const sweepTotalMs = Math.max(660, (maxDimension * 2 - 2) * 25 + 280);
           if (isRewardFloor) {
             el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.runGold || 0 });
