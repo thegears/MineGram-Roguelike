@@ -1874,91 +1874,6 @@
         return true;
       }
 
-      function hasAutoFlagChip() {
-        return Boolean(game.run && game.run.autoFlagChip);
-      }
-
-      function flagHiddenMine(r, c, useAssistBudget = true) {
-        if (!hasAutoFlagChip() || game.cells[r][c] !== "hidden" || !game.puzzle.grid[r][c]) return false;
-        if (useAssistBudget && !registerFloorAssistCell(r, c)) return false;
-        game.cells[r][c] = "flagged";
-        game.rewardedFlag[r][c] = true;
-        game.flaggedCount++;
-        renderCell(r, c);
-        cellEls[r][c].classList.add("flag-stamp", "hint-pulse");
-        return true;
-      }
-
-      function autoFlagCertainMines() {
-        if (game.status !== "playing" || !hasAutoFlagChip()) return false;
-        const rows = game.rows;
-        const cols = game.cols;
-        // Gather deductions from one board snapshot so automatic flags cannot chain in repeated passes.
-        const candidates = new Set();
-        const inspectLine = (isRow, index) => {
-          const clues = isRow ? game.puzzle.rowClues[index] : game.puzzle.colClues[index];
-          const mineCount = clues[0] === 0 ? 0 : clues.reduce((sum, value) => sum + value, 0);
-          const hidden = [];
-          let markedMines = 0;
-          let marksAreCorrect = true;
-
-          const lineLength = isRow ? cols : rows;
-          for (let i = 0; i < lineLength; i++) {
-            const r = isRow ? index : i;
-            const c = isRow ? i : index;
-            const state = game.cells[r][c];
-            if (state === "hidden") hidden.push(r * cols + c);
-            else if (state === "flagged" || state === "exploded") {
-              markedMines++;
-              if (!game.puzzle.grid[r][c]) marksAreCorrect = false;
-            }
-          }
-
-          const remainingMines = mineCount - markedMines;
-          if (!marksAreCorrect || remainingMines <= 0 || hidden.length !== remainingMines) return;
-          for (const id of hidden) {
-            const r = Math.floor(id / cols);
-            const c = id % cols;
-            if (!game.puzzle.grid[r][c]) return;
-          }
-          hidden.forEach(id => candidates.add(id));
-        };
-
-        for (let r = 0; r < rows; r++) inspectLine(true, r);
-        for (let c = 0; c < cols; c++) inspectLine(false, c);
-
-        const hidden = [];
-        let markedMines = 0;
-        let marksAreCorrect = true;
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const state = game.cells[r][c];
-            if (state === "hidden") hidden.push(r * cols + c);
-            else if (state === "flagged" || state === "exploded") {
-              markedMines++;
-              if (!game.puzzle.grid[r][c]) marksAreCorrect = false;
-            }
-          }
-        }
-        const remainingBoardMines = game.puzzle.totalMines - markedMines;
-        if (marksAreCorrect && remainingBoardMines > 0 && hidden.length === remainingBoardMines &&
-            hidden.every(id => game.puzzle.grid[Math.floor(id / cols)][id % cols])) {
-          hidden.forEach(id => candidates.add(id));
-        }
-
-        let changed = false;
-        const remainingAutoFlags = Math.max(0, MAX_AUTO_FLAGS_PER_FLOOR - (game.run.floorAutoFlagsUsed || 0));
-        if (remainingAutoFlags === 0) return false;
-        for (const id of candidates) {
-          if (flagHiddenMine(Math.floor(id / cols), id % cols)) {
-            changed = true;
-            game.run.floorAutoFlagsUsed = (game.run.floorAutoFlagsUsed || 0) + 1;
-            if (game.run.floorAutoFlagsUsed >= MAX_AUTO_FLAGS_PER_FLOOR) break;
-          }
-        }
-        return changed;
-      }
-
       function handleCellAction(r, c, actionMode, opts = null) {
         if (game.status !== "playing") return;
         if (activeHintGuide && activeHintGuide.targets.some(target => target.r === r && target.c === c)) {
@@ -1990,7 +1905,6 @@
           if (placedFlag && cellEls[r] && cellEls[r][c]) {
             cellEls[r][c].classList.add("flag-stamp");
           }
-          autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
           saveActiveRun();
@@ -2067,7 +1981,6 @@
             spawnCoinFly(r, c, goldGained);
           }
         }
-        autoFlagCertainMines();
         updateHUD();
         updateClueStates(true);
         saveActiveRun();
@@ -2139,7 +2052,7 @@
           if (game.status !== "playing") break;
           if (game.cells[nr][nc] !== "hidden") continue;
           if (game.puzzle.grid[nr][nc]) {
-            triggerMineHit(nr, nc, true);
+            triggerMineHit(nr, nc);
             hitMine = true;
           } else {
             const res = revealSafeFlood(nr, nc, true);
@@ -2166,7 +2079,6 @@
             }
           }
         }
-        autoFlagCertainMines();
         updateHUD();
         updateClueStates(true);
         if (game.status === "playing") {
@@ -2175,7 +2087,7 @@
         }
       }
 
-      function triggerMineHit(r, c, deferAutoFlag = false) {
+      function triggerMineHit(r, c) {
         // Safety: immediately abort any active drag-to-fill so a single swipe never drains multiple shields/lives
         cancelDrag();
         const pos = getCellCenterInApp(r, c);
@@ -2198,7 +2110,6 @@
         if (game.run.shields > 0) {
           game.run.shields = 0;
           grantScavenger();
-          if (!deferAutoFlag) autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
 
@@ -2225,7 +2136,6 @@
 
         // Trap Disarmer can avoid an unshielded hit; an active Shield always absorbs first.
         if (game.run.dodgeChance > 0 && Math.random() < game.run.dodgeChance) {
-          if (!deferAutoFlag) autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
           Sound.hint();
@@ -2259,7 +2169,6 @@
         }
 
         renderHearts(game.lives);
-        if (!deferAutoFlag) autoFlagCertainMines();
         updateHUD();
         updateClueStates(false);
 
@@ -2412,7 +2321,7 @@
           if (card.id === "monster_elixir" && game.run.survivalHealUsed) return false;
           if (card.id === "kevlar_vest" && (game.run.kevlarActive || game.run.kevlarUsed)) return false;
           if (card.id === "phoenix_feather" && (game.run.phoenixCharges > 0 || game.run.phoenixUsed)) return false;
-          if (card.id === "auto_flag_chip" && game.run.autoFlagChip) return false;
+          if (card.id === "auto_flag_chip") return false;
           if (card.id === "line_scout" && game.run.lineScout) return false;
           if (card.id === "prism_lens" && game.run.prismLens) return false;
           if (card.id === "gold_vein" && game.run.goldVein) return false;
@@ -3056,7 +2965,6 @@
           if (highlightedByDet > 0) notes.push(t("toastMinesHighlighted", { n: highlightedByDet }));
         }
 
-        autoFlagCertainMines();
         updateHUD();
         updateClueStates();
         if (notes.length > 0) {
@@ -3323,12 +3231,7 @@
             return;
           }
           if (st !== "hidden") return;
-          drag.active = true;
-          drag.pointerId = e.pointerId;
-          drag.actionMode = "dig";
-          drag.flagIntent = null;
-          drag.lastCellKey = `${r},${c}`;
-          setDragHighlight(r, c);
+          // Dig is tap-only: no drag state, so finger drift can never open neighbouring cells
           handleCellAction(r, c, "dig", { isDrag: false });
         }
       });
@@ -3349,10 +3252,6 @@
 
         if (drag.actionMode === "flag") {
           handleCellAction(hit.r, hit.c, "flag", { flagIntent: drag.flagIntent, isDrag: true });
-        } else {
-          if (game.cells[hit.r][hit.c] === "hidden") {
-            handleCellAction(hit.r, hit.c, "dig", { isDrag: true });
-          }
         }
       });
 
