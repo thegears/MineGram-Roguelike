@@ -815,7 +815,27 @@
           prismLens: false,
           prismUsedSectorKey: null,
           prismUsedThisFloor: false,
-          goldVein: false
+          goldVein: false,
+          discountCouponReady: false,
+          discountCouponUsed: false,
+          amberChipStacks: 0,
+          comboAnchor: false,
+          floorComboAnchorUsed: false,
+          riskMeter: false,
+          salvageLedger: false,
+          floorHintUsed: false,
+          echoPing: false,
+          floorFirstHintDone: false,
+          shatterSignal: false,
+          floorShatterUsed: false,
+          coolRegulator: false,
+          momentumCoil: false,
+          halvingBrace: false,
+          pulseScanner: false,
+          floorSafeOpenedForPulse: 0,
+          mirageBuffer: false,
+          floorMirageUsed: false,
+          comboMint: false
         };
       }
 
@@ -912,7 +932,8 @@
         const bastionExtra = (game.run && game.run.bastionStacks > 0)
           ? Math.min(0.10, Math.min(MAX_SHIELDS, game.run.shields || 0) * 0.05 * Math.min(2, game.run.bastionStacks))
           : 0;
-        return Number((GOLD_REWARD_SCALE * (metaMult + runExtra + bastionExtra) * planetMult).toFixed(2));
+        const mintMult = (game.kind === "roguelike" && game.run && game.run.comboMint && (game.combo || 0) >= 10) ? 1.35 : 1.0;
+        return Number((GOLD_REWARD_SCALE * (metaMult + runExtra + bastionExtra) * planetMult * mintMult).toFixed(2));
       }
 
       const CARD_BY_ID = new Map(ROGUELIKE_CARDS.map(c => [c.id, c]));
@@ -937,6 +958,19 @@
         if (r.lineScout) addItem("line_scout");
         if (r.prismLens) addItem("prism_lens", 1, r.prismUsedThisFloor ? "0/1" : "1/1");
         if (r.goldVein) addItem("gold_vein");
+        if (r.discountCouponReady && !r.discountCouponUsed) addItem("margin_coupon", 1, "-20%");
+        if (r.amberChipStacks > 0) addItem("amber_chip", r.amberChipStacks);
+        if (r.comboAnchor) addItem("combo_anchor", 1, r.floorComboAnchorUsed ? "0/1" : "1/1");
+        if (r.riskMeter) addItem("risk_meter");
+        if (r.salvageLedger) addItem("salvage_ledger");
+        if (r.echoPing) addItem("echo_ping", 1, r.floorFirstHintDone ? "0/1" : "1/1");
+        if (r.shatterSignal) addItem("shatter_signal", 1, r.floorShatterUsed ? "0/1" : "1/1");
+        if (r.coolRegulator) addItem("cool_regulator");
+        if (r.momentumCoil) addItem("momentum_coil");
+        if (r.halvingBrace) addItem("halving_brace");
+        if (r.pulseScanner) addItem("pulse_scanner");
+        if (r.mirageBuffer) addItem("mirage_buffer", 1, r.floorMirageUsed ? "0/1" : "1/1");
+        if (r.comboMint) addItem("combo_mint");
         if (r.xrayStacks > 0) addItem("xray_lens", r.xrayStacks);
         if (r.trapStacks > 0) addItem("trap_disarmer", r.trapStacks);
         if (r.overdriveStacks > 0) addItem("overdrive", r.overdriveStacks);
@@ -1039,8 +1073,15 @@
       }
 
       function getHintCost() {
-        const price = Number(game.run && game.run.hintPrice);
-        return Number.isFinite(price) && price >= 1 ? Math.floor(price) : HINT_GOLD_COST;
+        const raw = Number(game.run && game.run.hintPrice);
+        let cost = Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : HINT_GOLD_COST;
+        if (game.run && game.run.echoPing && !game.run.floorFirstHintDone) {
+          cost = Math.max(20, cost - 15);
+        }
+        if (game.run && game.run.discountCouponReady && !game.run.discountCouponUsed) {
+          cost = Math.max(15, Math.round(cost * 0.8));
+        }
+        return cost;
       }
 
       function updateHUD() {
@@ -1228,6 +1269,12 @@
         game.run.floorOverdriveUsed = false;
         game.run.floorComboBountyUsed = false;
         game.run.floorSteadyUsed = false;
+        game.run.floorComboAnchorUsed = false;
+        game.run.floorHintUsed = false;
+        game.run.floorFirstHintDone = false;
+        game.run.floorShatterUsed = false;
+        game.run.floorSafeOpenedForPulse = 0;
+        game.run.floorMirageUsed = false;
         game.run.floorMagnifierUsed = false;
         game.run.floorXrayLeft = Math.min(1, game.run.xrayStacks || 0);
         if (game.run.prismUsedSectorKey !== sectorKey) {

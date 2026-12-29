@@ -1515,9 +1515,36 @@
         updateComboUI(false);
       }
 
+      function triggerPulseScannerCheck() {
+        if (!game.run || !game.run.pulseScanner) return;
+        if ((game.run.floorSafeOpenedForPulse || 0) < 10) return;
+        game.run.floorSafeOpenedForPulse -= 10;
+        const safeHidden = [];
+        for (let rr = 0; rr < game.rows; rr++) {
+          for (let cc = 0; cc < game.cols; cc++) {
+            const id = rr * game.cols + cc;
+            if (!game.puzzle.grid[rr][cc] && game.cells[rr][cc] === "hidden" &&
+                !game.run.floorAssistCells.includes(id)) {
+              safeHidden.push([rr, cc]);
+            }
+          }
+        }
+        if (safeHidden.length > 0) {
+          const [pr, pc] = safeHidden[Math.floor(Math.random() * safeHidden.length)];
+          if (highlightHiddenSafeCell(pr, pc)) {
+            showToast(t("toastPulseScanner"));
+          }
+        }
+      }
+
       function celebrateLineCompletion(isRow, index) {
         const rows = game.rows;
         const cols = game.cols;
+        if (game.kind === "roguelike" && game.status === "playing" && game.run && game.run.momentumCoil) {
+          game.combo = (game.combo || 0) + 2;
+          updateComboUI(true);
+          showToast(t("toastMomentumCoil"));
+        }
         const header = isRow ? rowClueEls[index] : colClueEls[index];
         if (header) {
           header.classList.remove("clue-complete-flash");
@@ -2058,6 +2085,15 @@
         const res = revealSafeFlood(r, c, true);
         if (res.opened > 0) {
           bumpCombo(r, c);
+          if (game.kind === "roguelike" && game.run.riskMeter && game.puzzle.adj[r][c] >= 3) {
+            game.combo = (game.combo || 0) + 1;
+            updateComboUI(true);
+            showToast(t("toastRiskMeter"));
+          }
+          if (game.kind === "roguelike" && game.run.pulseScanner) {
+            game.run.floorSafeOpenedForPulse = (game.run.floorSafeOpenedForPulse || 0) + res.opened;
+            triggerPulseScannerCheck();
+          }
           Sound.dig(game.combo);
           vibrate(15);
           const pos = getCellCenterInApp(r, c);
@@ -2158,6 +2194,10 @@
         }
         if (totalOpened > 0 && !hitMine) {
           bumpCombo(r, c);
+          if (game.kind === "roguelike" && game.run.pulseScanner) {
+            game.run.floorSafeOpenedForPulse = (game.run.floorSafeOpenedForPulse || 0) + totalOpened;
+            triggerPulseScannerCheck();
+          }
           Sound.dig(game.combo);
           vibrate(15);
           const pos = getCellCenterInApp(r, c);
@@ -2203,10 +2243,32 @@
           }
         };
 
+        // Mirage Buffer (Mythic): once per sector, absorbs the first mine hit with no Shield, Life, or combo loss.
+        if (game.run.mirageBuffer && !game.run.floorMirageUsed) {
+          game.run.floorMirageUsed = true;
+          if (!deferAutoFlag) autoFlagCertainMines();
+          updateHUD();
+          updateClueStates(false);
+          Sound.hint();
+          vibrate(25);
+          if (pos) FX.burst(pos.x, pos.y, "shield");
+          spawnFloatOnCell(r, c, t("floatDodge"), "shield");
+          showToast(t("toastMirageBuffer"));
+          saveActiveRun();
+          checkWin();
+          return;
+        }
+
         // Shield absorbs mine damage before losing a heart
         if (game.run.shields > 0) {
           game.run.shields = 0;
           grantScavenger();
+          let shatterTriggered = false;
+          if (game.run.shatterSignal && !game.run.floorShatterUsed) {
+            game.run.floorShatterUsed = true;
+            game.hintsLeft++;
+            shatterTriggered = true;
+          }
           if (!deferAutoFlag) autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
@@ -2226,7 +2288,7 @@
           el.shieldFlash.classList.add("active");
           setTimeout(() => el.shieldFlash.classList.remove("active"), 260);
 
-          showToast(t("toastShieldBreak"));
+          showToast(shatterTriggered ? t("toastShatterSignal") : t("toastShieldBreak"));
           saveActiveRun();
           checkWin();
           return;
@@ -2270,7 +2332,24 @@
         }
 
         // Only an unshielded hit breaks combo and the no-damage streak.
-        resetCombo();
+        const prevCombo = game.combo || 0;
+        if (prevCombo >= 4 && game.run.halvingBrace) {
+          let kept = Math.floor(prevCombo / 2);
+          if (game.run.comboAnchor && !game.run.floorComboAnchorUsed && kept < 2) {
+            kept = 2;
+            game.run.floorComboAnchorUsed = true;
+          }
+          game.combo = kept;
+          updateComboUI(false);
+          showToast(t("toastHalvingBrace", { n: kept }));
+        } else if (prevCombo >= 4 && game.run.comboAnchor && !game.run.floorComboAnchorUsed) {
+          game.run.floorComboAnchorUsed = true;
+          game.combo = 2;
+          updateComboUI(false);
+          showToast(t("toastComboAnchor", { n: 2 }));
+        } else {
+          resetCombo();
+        }
         game.run.tookDamageThisFloor = true;
         game.run.noDamageStreak = 0;
         game.lives = Math.max(0, game.lives - 1);
@@ -2377,6 +2456,8 @@
 
         let boughtWithGold = false;
         const cost = getHintCost();
+        const usedEchoPing = Boolean(game.run.echoPing && !game.run.floorFirstHintDone);
+        const usedCoupon = Boolean(game.run.discountCouponReady && !game.run.discountCouponUsed);
         if (game.hintsLeft <= 0) {
           if ((game.run.runGold || 0) < cost) {
             el.btnHint.classList.remove("shake-btn");
@@ -2388,11 +2469,21 @@
           }
           game.run.runGold -= cost;
           boughtWithGold = true;
+          if (usedEchoPing) {
+            game.run.floorFirstHintDone = true;
+          }
+          if (usedCoupon) {
+            game.run.discountCouponReady = false;
+            game.run.discountCouponUsed = true;
+          }
         } else {
           game.hintsLeft--;
         }
 
-        game.run.hintPrice = Math.round(cost * HINT_COST_MULTIPLIER);
+        game.run.floorHintUsed = true;
+        const basePrice = Number(game.run.hintPrice) || HINT_GOLD_COST;
+        const hintScale = game.run.coolRegulator ? 1.25 : HINT_COST_MULTIPLIER;
+        game.run.hintPrice = Math.round(basePrice * hintScale);
         startTimerIfNeeded();
         Sound.hint();
         vibrate(18);
@@ -2448,6 +2539,19 @@
           if (card.id === "aegis_core" && game.run.aegisCore) return false;
           if (card.id === "prism_lens" && game.run.prismLens) return false;
           if (card.id === "gold_vein" && game.run.goldVein) return false;
+          if (card.id === "margin_coupon" && (game.run.discountCouponReady || game.run.discountCouponUsed)) return false;
+          if (card.id === "amber_chip" && (game.run.amberChipStacks || 0) > 0) return false;
+          if (card.id === "combo_anchor" && game.run.comboAnchor) return false;
+          if (card.id === "risk_meter" && game.run.riskMeter) return false;
+          if (card.id === "salvage_ledger" && game.run.salvageLedger) return false;
+          if (card.id === "echo_ping" && game.run.echoPing) return false;
+          if (card.id === "shatter_signal" && game.run.shatterSignal) return false;
+          if (card.id === "cool_regulator" && game.run.coolRegulator) return false;
+          if (card.id === "momentum_coil" && game.run.momentumCoil) return false;
+          if (card.id === "halving_brace" && game.run.halvingBrace) return false;
+          if (card.id === "pulse_scanner" && game.run.pulseScanner) return false;
+          if (card.id === "mirage_buffer" && game.run.mirageBuffer) return false;
+          if (card.id === "combo_mint" && game.run.comboMint) return false;
           if (card.id === "greedy" && ((game.run.greedyStacks || 0) >= 2 || game.run.goldMultiplier >= 1.5)) return false;
           if (card.id === "bastion" && (game.run.bastionStacks || 0) >= 2) return false;
           if (card.id === "eagle_eye" && (game.run.eagleEyeStacks || 0) > 0) return false;
@@ -2468,8 +2572,9 @@
         if (pool.length < 3) pool = ROGUELIKE_CARDS.slice();
 
         const rarityWeights = [
-          { rarity: "common", weight: 72.5 },
+          { rarity: "common", weight: 64.5 },
           { rarity: "rare", weight: 23 },
+          { rarity: "epic", weight: 8 },
           { rarity: "legendary", weight: 4 },
           { rarity: "mythic", weight: 0.5 }
         ];
@@ -2721,6 +2826,16 @@
           if (game.kind === "roguelike" && game.run.goldVein && !game.run.tookDamageThisFloor) {
             const bonus = addGold(3);
             floorGoldEarned += bonus;
+          }
+          if (game.kind === "roguelike" && game.run.amberChipStacks > 0) {
+            const bonus = addGold(2);
+            floorGoldEarned += bonus;
+            if (bonus > 0) showToast(t("toastAmberChip", { g: bonus }));
+          }
+          if (game.kind === "roguelike" && game.run.salvageLedger && !game.run.floorHintUsed) {
+            const bonus = addGold(4);
+            floorGoldEarned += bonus;
+            if (bonus > 0) showToast(t("toastSalvageLedger", { g: bonus }));
           }
 
           // Shieldsmith (Kalkan Dökümcüsü): 2 consecutive no-damage floors grant +1 Shield per stack

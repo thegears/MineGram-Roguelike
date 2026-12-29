@@ -177,6 +177,17 @@
           toastOracle: "Oracle Lens: a safe cell and a mine highlighted.",
           toastAegis: "Aegis Core: Shield restored.",
           toastSteadyHand: "Steady Hand: mine hit absorbed.",
+          toastComboAnchor: "Combo Anchor: kept {n} combo!",
+          toastHalvingBrace: "Halving Brace: kept {n} combo!",
+          toastShatterSignal: "Shatter Signal: +1 free Hint!",
+          toastMirageBuffer: "Mirage Buffer: first mine hit absorbed!",
+          toastPulseScanner: "Pulse Scanner: safe cell highlighted.",
+          toastCouponUsed: "Discount Coupon: -20% applied!",
+          toastEchoPing: "Echo Ping: -15G first Hint discount!",
+          toastSalvageLedger: "Salvage Ledger: +{g}G (no hints used)!",
+          toastAmberChip: "Amber Chip: +{g}G sector bonus!",
+          toastRiskMeter: "Risk Meter: +1 bonus combo!",
+          toastMomentumCoil: "Momentum Coil: +2 bonus combo!",
           toastPrismScan: "Prism Lens: {n} confirmed mine(s) highlighted",
           toastPrismNoCertain: "Prism Lens: this clue does not confirm hidden mines",
           toastPrismNoRoom: "Prism Lens: no assist capacity remains on this floor",
@@ -192,6 +203,7 @@
           rewardDesc: "Run balance: {g}G · Pick 1 card for Floor {next}.",
           rarityCommon: "Common",
           rarityRare: "Rare",
+          rarityEpic: "Epic",
           rarityLegendary: "Legendary",
           rarityMythic: "Mythic",
           inspectBoard: "Inspect Board",
@@ -360,7 +372,20 @@
             auto_flag_chip: { title: "Auto-Flag Chip", desc: "Automatically flags only mines proven by a completed row or column. Never opens safe cells.", meta: () => "0.5% · MYTHIC" },
             line_scout: { title: "Line Scout", desc: "At each new sector, pulses the clue line with the fewest hidden cells. Visual guidance only; never opens or flags.", meta: () => "1 Scan / Sector" },
             prism_lens: { title: "Prism Lens", desc: "Tap a clue once per sector to highlight up to 2 mathematically confirmed hidden mines. Never opens or flags.", meta: () => "1 Scan · Up to 2" },
-            gold_vein: { title: "Gold Vein", desc: "Clear a sector without damage to earn +3 base Run Gold, multiplied by Gold bonuses.", meta: () => "+3 base G / Flawless Sector" }
+            gold_vein: { title: "Gold Vein", desc: "Clear a sector without damage to earn +3 base Run Gold, multiplied by Gold bonuses.", meta: () => "+3 base G / Flawless Sector" },
+            margin_coupon: { title: "Discount Coupon", desc: "Once per run, reduces your next Hint Gold purchase by 20%.", meta: () => "-20% Next Hint · 1×" },
+            amber_chip: { title: "Amber Chip", desc: "Grants +2 base Run Gold whenever you clear a sector (multiplied by Gold bonuses).", meta: () => "+2 base G / Sector" },
+            combo_anchor: { title: "Combo Anchor", desc: "Once per sector, an unshielded mine hit at 4+ combo keeps 2 combo instead of resetting to 0.", meta: () => "Keep 2 Combo · 1×/Sector" },
+            risk_meter: { title: "Risk Meter", desc: "Opening a safe cell with 3 or more adjacent mines grants +1 bonus combo.", meta: () => "3+ Mines → +1 Combo" },
+            salvage_ledger: { title: "Salvage Ledger", desc: "Clearing a sector without using any Hints grants +4 base Run Gold.", meta: () => "+4 base G · No Hints" },
+            echo_ping: { title: "Echo Ping", desc: "Your first Hint purchase on every sector costs -15G (minimum 20G).", meta: () => "-15G First Hint / Sector" },
+            shatter_signal: { title: "Shatter Signal", desc: "Once per sector, when your Shield breaks on a mine hit, gain +1 free Hint charge.", meta: () => "Shield Break → +1 Hint" },
+            cool_regulator: { title: "Cool Regulator", desc: "Slows dynamic Hint cost scaling from 1.5× down to 1.25× per use.", meta: () => "Hint Scaling: 1.5× → 1.25×" },
+            momentum_coil: { title: "Momentum Coil", desc: "Completing a row or column cleanly (all safe cells opened) grants +2 bonus combo.", meta: () => "Line Clear → +2 Combo" },
+            halving_brace: { title: "Halving Brace", desc: "When an unshielded mine hit breaks your combo (4+), lose only half instead of resetting to 0.", meta: () => "Keep 50% Combo" },
+            pulse_scanner: { title: "Pulse Scanner", desc: "Every 10 safe cells opened in a sector, highlights 1 hidden safe cell (within assist limit).", meta: () => "10 Safe → 1 Visual Hint" },
+            mirage_buffer: { title: "Mirage Buffer", desc: "Once per sector, absorbs your first mine hit without losing Shield, Life, or combo.", meta: () => "1st Hit / Sector · MYTHIC" },
+            combo_mint: { title: "Combo Mint", desc: "While your combo is 10 or higher, all earned Run Gold is multiplied by ×1.35.", meta: () => "10+ Combo → ×1.35G" }
           }
         },
         tr: {
@@ -536,6 +561,17 @@
           toastOracle: "Kahin Merceği: bir güvenli kare ve bir mayın vurgulandı.",
           toastAegis: "Aegis Çekirdeği: Kalkan yenilendi.",
           toastSteadyHand: "Sabit El: mayın vuruşu emildi.",
+          toastComboAnchor: "Kombo Çapası: {n} kombo korundu!",
+          toastHalvingBrace: "Sönümleyici Zırh: {n} kombo korundu!",
+          toastShatterSignal: "Kırılma Sinyali: +1 ücretsiz İpucu!",
+          toastMirageBuffer: "Serap Tamponu: ilk mayın vuruşu emildi!",
+          toastPulseScanner: "Nabız Tarayıcı: güvenli kare vurgulandı.",
+          toastCouponUsed: "İndirim Kuponu: %20 indirim uygulandı!",
+          toastEchoPing: "Yankı Sinyali: ilk İpucu -15G indirimli!",
+          toastSalvageLedger: "Kayıt Defteri: +{g}G (ipucusuz sektör)!",
+          toastAmberChip: "Kehribar Çip: +{g}G sektör bonusu!",
+          toastRiskMeter: "Risk Ölçer: +1 ekstra kombo!",
+          toastMomentumCoil: "Momentum Bobini: +2 ekstra kombo!",
           toastPrismScan: "Prizma Merceği: {n} kesin mayın vurgulandı",
           toastPrismNoCertain: "Prizma Merceği: Bu ipucunda kesinleşmiş mayın yok",
           toastPrismNoRoom: "Prizma Merceği: Bu katta ipucu kapasitesi dolu",
@@ -551,6 +587,7 @@
           rewardDesc: "Koşu bakiyesi: {g}G · Kat {next} için 1 kart seç.",
           rarityCommon: "Normal",
           rarityRare: "Nadir",
+          rarityEpic: "Destansı",
           rarityLegendary: "Efsanevi",
           rarityMythic: "MİTİK",
           inspectBoard: "Tahtayı İncele",
@@ -719,7 +756,20 @@
             auto_flag_chip: { title: "Oto-Bayrak Çipi", desc: "Yalnızca tamamlanan satır veya sütunun kesinleştirdiği mayınları otomatik bayraklar. Güvenli kare açmaz.", meta: () => "%0,5 · MİTİK" },
             line_scout: { title: "İz Sürücü", desc: "Her yeni sektörde en az kapalı kare kalan ipucu çizgisini vurgular. Görsel yönlendirme yapar; kare açmaz veya bayraklamaz.", meta: () => "Sektör başına 1 tarama" },
             prism_lens: { title: "Prizma Merceği", desc: "Bir ipucuna dokunarak matematiksel olarak kesinleşmiş en fazla 2 kapalı mayını vurgula. Sektör başına 1 kez; kare açmaz veya bayraklamaz.", meta: () => "1 Tarama · En fazla 2" },
-            gold_vein: { title: "Altın Damarı", desc: "Hasar almadan tamamlanan sektörde altın bonuslarıyla çarpılan +3 temel Koşu Altını kazan.", meta: () => "+3 temel G / Kusursuz Sektör" }
+            gold_vein: { title: "Altın Damarı", desc: "Hasar almadan tamamlanan sektörde altın bonuslarıyla çarpılan +3 temel Koşu Altını kazan.", meta: () => "+3 temel G / Kusursuz Sektör" },
+            margin_coupon: { title: "İndirim Kuponu", desc: "Koşuda bir kez, sonraki Altın ile İpucu alımını %20 ucuzlatır.", meta: () => "-%20 Sonraki İpucu · 1×" },
+            amber_chip: { title: "Kehribar Çip", desc: "Her sektör tamamlandığında altın bonuslarıyla çarpılan +2 temel Koşu Altını verir.", meta: () => "+2 temel G / Sektör" },
+            combo_anchor: { title: "Kombo Çapası", desc: "Sektör başına bir kez, 4+ komboda kalkansız mayına basınca 0 yerine 2 kombo korur.", meta: () => "2 Kombo Koru · 1×/Sektör" },
+            risk_meter: { title: "Risk Ölçer", desc: "Komşu mayın sayısı 3 veya daha yüksek bir güvenli kare açtığında +1 ekstra kombo verir.", meta: () => "3+ Mayın → +1 Kombo" },
+            salvage_ledger: { title: "Kayıt Defteri", desc: "Bir sektörü hiç İpucu kullanmadan tamamlarsan +4 temel Koşu Altını kazanırsın.", meta: () => "+4 temel G · İpucusuz" },
+            echo_ping: { title: "Yankı Sinyali", desc: "Her sektördeki ilk Altınlı İpucu alımı -15G indirimli olur (en az 20G).", meta: () => "-15G İlk İpucu / Sektör" },
+            shatter_signal: { title: "Kırılma Sinyali", desc: "Sektör başına bir kez, Kalkanın mayınla kırıldığında anında +1 ücretsiz İpucu hakkı kazanırsın.", meta: () => "Kalkan Kırılması → +1 İpucu" },
+            cool_regulator: { title: "Soğutucu Regülatör", desc: "Dinamik İpucu fiyat artış çarpanını 1.5× yerine 1.25× değerine düşürür.", meta: () => "İpucu Çarpanı: 1.5× → 1.25×" },
+            momentum_coil: { title: "Momentum Bobini", desc: "Bir satır veya sütunun tüm güvenli kareleri açıldığında +2 ekstra kombo verir.", meta: () => "Çizgi Tamamlama → +2 Kombo" },
+            halving_brace: { title: "Sönümleyici Zırh", desc: "4+ komboda kalkansız mayına basıldığında kombonun sıfırlanmak yerine yarısı korunur.", meta: () => "Kombonun %50'sini Koru" },
+            pulse_scanner: { title: "Nabız Tarayıcı", desc: "Bir sektörde her 10 güvenli kare açılışında 1 kapalı güvenli kareyi vurgular (yardım sınırı içinde).", meta: () => "10 Güvenli → 1 Görsel İpucu" },
+            mirage_buffer: { title: "Serap Tamponu", desc: "Sektör başına bir kez, ilk mayın vuruşunu Kalkan, Can ve kombo harcamadan soğurur.", meta: () => "İlk Vuruş / Sektör · MİTİK" },
+            combo_mint: { title: "Kombo Darphanesi", desc: "Kombon 10 veya üzerindeyken kazanılan tüm Koşu Altınları ×1.35 ile çarpılır.", meta: () => "10+ Kombo → ×1.35G" }
           }
         }
       };
@@ -743,6 +793,7 @@
       function getRarityLabel(rarity) {
         if (rarity === "mythic") return t("rarityMythic");
         if (rarity === "legendary") return t("rarityLegendary");
+        if (rarity === "epic") return t("rarityEpic");
         if (rarity === "rare") return t("rarityRare");
         return t("rarityCommon");
       }
@@ -1225,6 +1276,115 @@
           meta: () => "0.5% DROP",
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="currentColor" fill-opacity="0.2"/><path d="M12 8v6M9 11h6"/></svg>`,
           apply: (r) => { r.aegisCore = true; }
+        },
+        // Expanded Relic Pool (Common: 3, Rare: 3, Epic: 3, Legendary: 2, Mythic: 2)
+        {
+          id: "margin_coupon",
+          rarity: "common",
+          color: "#86efac",
+          bg: "rgba(134, 239, 172, 0.16)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>`,
+          apply: (r) => {
+            if (!r.discountCouponUsed) r.discountCouponReady = true;
+          }
+        },
+        {
+          id: "amber_chip",
+          rarity: "common",
+          color: "#f59e0b",
+          bg: "rgba(245, 158, 11, 0.16)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="12" r="3"/></svg>`,
+          apply: (r) => { r.amberChipStacks = Math.min(1, (r.amberChipStacks || 0) + 1); }
+        },
+        {
+          id: "combo_anchor",
+          rarity: "common",
+          color: "#93c5fd",
+          bg: "rgba(147, 197, 253, 0.16)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>`,
+          apply: (r) => { r.comboAnchor = true; }
+        },
+        {
+          id: "risk_meter",
+          rarity: "rare",
+          color: "#fb7185",
+          bg: "rgba(251, 113, 133, 0.18)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>`,
+          apply: (r) => { r.riskMeter = true; }
+        },
+        {
+          id: "salvage_ledger",
+          rarity: "rare",
+          color: "#fcd34d",
+          bg: "rgba(252, 211, 77, 0.18)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+          apply: (r) => { r.salvageLedger = true; }
+        },
+        {
+          id: "echo_ping",
+          rarity: "rare",
+          color: "#22d3ee",
+          bg: "rgba(34, 211, 238, 0.18)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>`,
+          apply: (r) => { r.echoPing = true; }
+        },
+        {
+          id: "shatter_signal",
+          rarity: "epic",
+          color: "#c084fc",
+          bg: "rgba(192, 132, 252, 0.22)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6c0 5.2 3.4 9.9 8 11 4.6-1.1 8-5.8 8-11V5l-8-3z" fill="currentColor" fill-opacity="0.16"/><path d="M12 2l-2 7 4 3-2 10"/></svg>`,
+          apply: (r) => { r.shatterSignal = true; }
+        },
+        {
+          id: "cool_regulator",
+          rarity: "epic",
+          color: "#a855f7",
+          bg: "rgba(168, 85, 247, 0.22)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.14"/><path d="M12 7v5l3 3"/></svg>`,
+          apply: (r) => { r.coolRegulator = true; }
+        },
+        {
+          id: "momentum_coil",
+          rarity: "epic",
+          color: "#e879f9",
+          bg: "rgba(232, 121, 249, 0.22)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c0-4 3-7 7-7 3 0 5 2 5 5 0 2-1.5 4-4 4s-4-2-4-4"/><path d="M21 12c0 4-3 7-7 7-3 0-5-2-5-5"/></svg>`,
+          apply: (r) => { r.momentumCoil = true; }
+        },
+        {
+          id: "halving_brace",
+          rarity: "legendary",
+          color: "#fbbf24",
+          bg: "rgba(251, 191, 36, 0.24)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v18"/><path d="M12 12h9" stroke-dasharray="2 2"/></svg>`,
+          apply: (r) => { r.halvingBrace = true; }
+        },
+        {
+          id: "pulse_scanner",
+          rarity: "legendary",
+          color: "#38bdf8",
+          bg: "rgba(56, 189, 248, 0.24)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+          apply: (r) => { r.pulseScanner = true; }
+        },
+        {
+          id: "mirage_buffer",
+          rarity: "mythic",
+          color: "#e0f2fe",
+          bg: "rgba(186, 230, 253, 0.22)",
+          meta: () => "0.5% DROP",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="12" r="4" stroke-dasharray="3 2"/></svg>`,
+          apply: (r) => { r.mirageBuffer = true; }
+        },
+        {
+          id: "combo_mint",
+          rarity: "mythic",
+          color: "#fde68a",
+          bg: "rgba(253, 230, 138, 0.22)",
+          meta: () => "0.5% DROP",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6" fill="currentColor" fill-opacity="0.16"/><circle cx="15" cy="12" r="6" fill="currentColor" fill-opacity="0.16"/></svg>`,
+          apply: (r) => { r.comboMint = true; }
         }
       ];
 
