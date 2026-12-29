@@ -174,6 +174,9 @@
           toastOverdrive: "Overdrive! {n} safe cell highlighted",
           toastGoldenAge: "Golden Age: +{g}G",
           toastXray: "X-Ray Lens: one mine location highlighted.",
+          toastOracle: "Oracle Lens: a safe cell and a mine highlighted.",
+          toastAegis: "Aegis Core: Shield restored.",
+          toastSteadyHand: "Steady Hand: mine hit absorbed.",
           toastPrismScan: "Prism Lens: {n} confirmed mine(s) highlighted",
           toastPrismNoCertain: "Prism Lens: this clue does not confirm hidden mines",
           toastPrismNoRoom: "Prism Lens: no assist capacity remains on this floor",
@@ -350,6 +353,10 @@
             golden_age: { title: "Golden Age", desc: "At each floor start, adds 5% of current Run Gold (max 25 base G per copy, up to 2 copies).", meta: (r) => `Max +${Math.min(2, (r.goldenAgeStacks || 0) + 1) * 25} base G/Floor` },
             bastion: { title: "Bastion", desc: "Each active Shield adds +5% Gold earned, capped at +10%. Maximum 2 copies.", meta: () => "+5% / Shield · Cap 10%" },
             xray_lens: { title: "X-Ray Lens", desc: "Highlights 1 random mine at floor start; it never flags or defuses it.", meta: () => "1 Visual Mark / Floor" },
+            combo_bounty: { title: "Combo Bounty", desc: "Once per floor, reaching a 8-combo grants +3 base Gold.", meta: () => "+3 base G · 8 Combo" },
+            steady_hand: { title: "Steady Hand", desc: "Once per floor, a mine hit at 6+ combo costs no Shield or Life, but the combo is lost.", meta: () => "1 Free Hit / Floor · 6+ Combo" },
+            oracle_lens: { title: "Oracle Lens", desc: "At each floor start, highlights 1 safe cell and 1 mine (visual only, within the floor assist limit).", meta: () => "0.5% · MYTHIC" },
+            aegis_core: { title: "Aegis Core", desc: "Every 5th floor start, restores your Shield if it is empty (max 1/1).", meta: () => "0.5% · MYTHIC" },
             auto_flag_chip: { title: "Auto-Flag Chip", desc: "Automatically flags only mines proven by a completed row or column. Never opens safe cells.", meta: () => "0.5% · MYTHIC" },
             line_scout: { title: "Line Scout", desc: "At each new sector, pulses the clue line with the fewest hidden cells. Visual guidance only; never opens or flags.", meta: () => "1 Scan / Sector" },
             prism_lens: { title: "Prism Lens", desc: "Tap a clue once per sector to highlight up to 2 mathematically confirmed hidden mines. Never opens or flags.", meta: () => "1 Scan · Up to 2" },
@@ -526,6 +533,9 @@
           toastOverdrive: "Kombo Makinesi! {n} güvenli kare vurgulandı",
           toastGoldenAge: "Altın Çağ: +{g} Altın",
           toastXray: "X-Ray Gözlüğü: bir mayının konumu vurgulandı.",
+          toastOracle: "Kahin Merceği: bir güvenli kare ve bir mayın vurgulandı.",
+          toastAegis: "Aegis Çekirdeği: Kalkan yenilendi.",
+          toastSteadyHand: "Sabit El: mayın vuruşu emildi.",
           toastPrismScan: "Prizma Merceği: {n} kesin mayın vurgulandı",
           toastPrismNoCertain: "Prizma Merceği: Bu ipucunda kesinleşmiş mayın yok",
           toastPrismNoRoom: "Prizma Merceği: Bu katta ipucu kapasitesi dolu",
@@ -702,6 +712,10 @@
             golden_age: { title: "Altın Çağ", desc: "Her kat başında mevcut Koşu Altınının %5'ini verir (kopya başına en fazla +25, en fazla 2 kopya).", meta: (r) => `Max +${Math.min(2, (r.goldenAgeStacks || 0) + 1) * 25} temel G/Kat` },
             bastion: { title: "Kalkan Ustası", desc: "Her aktif Kalkan kazanılan altını %5 artırır; artış en fazla %10. En fazla 2 kopya.", meta: () => "+%5 / Kalkan · Üst sınır %10" },
             xray_lens: { title: "X-Ray Gözlüğü", desc: "Kat başında 1 rastgele mayının konumunu vurgular; bayraklamaz.", meta: () => "Kat başına 1 görsel işaret" },
+            combo_bounty: { title: "Kombo Ödülü", desc: "Kat başına bir kez, 8 komboya ulaşınca +3 temel Altın verir.", meta: () => "+3 temel G · 8 Kombo" },
+            steady_hand: { title: "Sabit El", desc: "Kat başına bir kez, 6+ kombodayken mayına basmak Kalkan veya Can harcamaz; ancak kombo sıfırlanır.", meta: () => "Kat başına 1 ücretsiz vuruş · 6+ Kombo" },
+            oracle_lens: { title: "Kahin Merceği", desc: "Her kat başında 1 güvenli kareyi ve 1 mayını vurgular (yalnızca görsel; kat yardım sınırı içinde).", meta: () => "%0,5 · MİTİK" },
+            aegis_core: { title: "Aegis Çekirdeği", desc: "Her 5. kat başında Kalkanın boşsa yeniler (en fazla 1/1).", meta: () => "%0,5 · MİTİK" },
             auto_flag_chip: { title: "Oto-Bayrak Çipi", desc: "Yalnızca tamamlanan satır veya sütunun kesinleştirdiği mayınları otomatik bayraklar. Güvenli kare açmaz.", meta: () => "%0,5 · MİTİK" },
             line_scout: { title: "İz Sürücü", desc: "Her yeni sektörde en az kapalı kare kalan ipucu çizgisini vurgular. Görsel yönlendirme yapar; kare açmaz veya bayraklamaz.", meta: () => "Sektör başına 1 tarama" },
             prism_lens: { title: "Prizma Merceği", desc: "Bir ipucuna dokunarak matematiksel olarak kesinleşmiş en fazla 2 kapalı mayını vurgula. Sektör başına 1 kez; kare açmaz veya bayraklamaz.", meta: () => "1 Tarama · En fazla 2" },
@@ -1014,7 +1028,7 @@
         },
         {
           id: "kevlar_vest",
-          rarity: "common",
+          rarity: "rare",
           color: "#94a3b8",
           bg: "rgba(148, 163, 184, 0.2)",
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h3l2 3 2-3h3l2 4-2 2v10H7V10L5 8l2-4z" fill="currentColor" fill-opacity="0.2"/><path d="M12 10v6M9.5 13h5"/></svg>`,
@@ -1041,7 +1055,7 @@
         },
         {
           id: "scavenger",
-          rarity: "common",
+          rarity: "rare",
           color: "#eab308",
           bg: "rgba(234, 179, 8, 0.18)",
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
@@ -1102,7 +1116,7 @@
         },
         {
           id: "phoenix_feather",
-          rarity: "legendary",
+          rarity: "mythic",
           color: "#fb923c",
           bg: "rgba(251, 146, 60, 0.22)",
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" fill="currentColor" fill-opacity="0.24"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>`,
@@ -1177,6 +1191,40 @@
           bg: "rgba(251, 191, 36, 0.19)",
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.17"/><path d="M14.8 8.5c-.6-.7-1.5-1-2.7-1-1.6 0-2.7.8-2.7 2s1 1.8 2.7 2.2 2.7 1 2.7 2.3-1.1 2.2-2.9 2.2c-1.2 0-2.3-.4-3-1.2M12 6v12"/></svg>`,
           apply: (r) => { r.goldVein = true; }
+        },
+        {
+          id: "combo_bounty",
+          rarity: "rare",
+          color: "#f97316",
+          bg: "rgba(249, 115, 22, 0.19)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="currentColor" fill-opacity="0.2"/></svg>`,
+          apply: (r) => { r.comboBountyStacks = Math.min(1, (r.comboBountyStacks || 0) + 1); }
+        },
+        {
+          id: "steady_hand",
+          rarity: "legendary",
+          color: "#f472b6",
+          bg: "rgba(244, 114, 182, 0.22)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 11V4a2 2 0 0 0-4 0v7M10 11V6a2 2 0 0 0-4 0v8c0 4 3 7 7 7s7-3 7-7v-3a2 2 0 0 0-4 0" fill="currentColor" fill-opacity="0.16"/></svg>`,
+          apply: (r) => { r.steadyHand = true; }
+        },
+        {
+          id: "oracle_lens",
+          rarity: "mythic",
+          color: "#c4b5fd",
+          bg: "rgba(196, 181, 253, 0.2)",
+          meta: () => "0.5% DROP",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="12" r="3"/></svg>`,
+          apply: (r) => { r.oracleLens = true; }
+        },
+        {
+          id: "aegis_core",
+          rarity: "mythic",
+          color: "#67e8f9",
+          bg: "rgba(103, 232, 249, 0.2)",
+          meta: () => "0.5% DROP",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="currentColor" fill-opacity="0.2"/><path d="M12 8v6M9 11h6"/></svg>`,
+          apply: (r) => { r.aegisCore = true; }
         }
       ];
 

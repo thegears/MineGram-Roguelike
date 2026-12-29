@@ -802,6 +802,12 @@
           goldenAgeStacks: 0,
           bastionStacks: 0,
           autoFlagChip: false,
+          comboBountyStacks: 0,
+          floorComboBountyUsed: false,
+          steadyHand: false,
+          floorSteadyUsed: false,
+          oracleLens: false,
+          aegisCore: false,
           xrayStacks: 0,
           floorXrayLeft: 0,
           lineScout: false,
@@ -924,6 +930,10 @@
         if (r.phoenixCharges > 0) addItem("phoenix_feather", r.phoenixCharges);
         if (r.kevlarActive && !r.kevlarUsed) addItem("kevlar_vest", 1);
         if (r.autoFlagChip) addItem("auto_flag_chip");
+        if (r.oracleLens) addItem("oracle_lens");
+        if (r.aegisCore) addItem("aegis_core");
+        if (r.steadyHand) addItem("steady_hand");
+        if (r.comboBountyStacks > 0) addItem("combo_bounty", r.comboBountyStacks);
         if (r.lineScout) addItem("line_scout");
         if (r.prismLens) addItem("prism_lens", 1, r.prismUsedThisFloor ? "0/1" : "1/1");
         if (r.goldVein) addItem("gold_vein");
@@ -1216,6 +1226,8 @@
         game.run.floorAutoFlagsUsed = 0;
         game.run.floorMineHintsUsed = 0;
         game.run.floorOverdriveUsed = false;
+        game.run.floorComboBountyUsed = false;
+        game.run.floorSteadyUsed = false;
         game.run.floorMagnifierUsed = false;
         game.run.floorXrayLeft = Math.min(1, game.run.xrayStacks || 0);
         if (game.run.prismUsedSectorKey !== sectorKey) {

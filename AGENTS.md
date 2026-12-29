@@ -28,7 +28,7 @@
 
 ## Core Mechanics & Fairness
 - `maxShield = 1`.
-- No auto-flag, auto-reveal, or auto-fill mechanics. Keep only classic 0-mine flood-fill. Chord works only when enabled in Settings.
+- No auto-reveal or auto-fill mechanics. Auto-flag exists **only** while the player owns the Auto-Flag Chip relic (never part of default gameplay). Keep only classic 0-mine flood-fill. Chord works only when enabled in Settings.
 - Nonogram clue completion (dim + `✓`) must check `flagRuns === clues` **only** — never leak real `isMine` positions.
 
 ## Save-State Isolation (`localStorage`)

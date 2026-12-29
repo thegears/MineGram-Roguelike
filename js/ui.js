@@ -1475,6 +1475,15 @@
         if (game.combo >= 5 && game.combo % 5 === 0) {
           triggerBoardPunch();
         }
+        // Combo Bounty: once per floor, an 8-combo grants a small base Gold bonus
+        if (game.combo >= 8 && game.run.comboBountyStacks > 0 && !game.run.floorComboBountyUsed) {
+          game.run.floorComboBountyUsed = true;
+          const bountyGold = addGold(3);
+          if (bountyGold > 0) {
+            spawnFloatOnCell(r, c, `+${bountyGold} G`, "gold", -34, 90);
+            spawnCoinFly(r, c, bountyGold);
+          }
+        }
         // Overdrive (Kombo Makinesi): every 5-combo streak highlights at most 1 safe cell
         if (game.combo > 0 && game.combo % 5 === 0 && game.run.overdriveStacks > 0 && !game.run.floorOverdriveUsed) {
           const rows = game.rows;
@@ -1874,6 +1883,91 @@
         return true;
       }
 
+      function hasAutoFlagChip() {
+        return Boolean(game.run && game.run.autoFlagChip);
+      }
+
+      function flagHiddenMine(r, c, useAssistBudget = true) {
+        if (!hasAutoFlagChip() || game.cells[r][c] !== "hidden" || !game.puzzle.grid[r][c]) return false;
+        if (useAssistBudget && !registerFloorAssistCell(r, c)) return false;
+        game.cells[r][c] = "flagged";
+        game.rewardedFlag[r][c] = true;
+        game.flaggedCount++;
+        renderCell(r, c);
+        cellEls[r][c].classList.add("flag-stamp", "hint-pulse");
+        return true;
+      }
+
+      function autoFlagCertainMines() {
+        if (game.status !== "playing" || !hasAutoFlagChip()) return false;
+        const rows = game.rows;
+        const cols = game.cols;
+        // Gather deductions from one board snapshot so automatic flags cannot chain in repeated passes.
+        const candidates = new Set();
+        const inspectLine = (isRow, index) => {
+          const clues = isRow ? game.puzzle.rowClues[index] : game.puzzle.colClues[index];
+          const mineCount = clues[0] === 0 ? 0 : clues.reduce((sum, value) => sum + value, 0);
+          const hidden = [];
+          let markedMines = 0;
+          let marksAreCorrect = true;
+
+          const lineLength = isRow ? cols : rows;
+          for (let i = 0; i < lineLength; i++) {
+            const r = isRow ? index : i;
+            const c = isRow ? i : index;
+            const state = game.cells[r][c];
+            if (state === "hidden") hidden.push(r * cols + c);
+            else if (state === "flagged" || state === "exploded") {
+              markedMines++;
+              if (!game.puzzle.grid[r][c]) marksAreCorrect = false;
+            }
+          }
+
+          const remainingMines = mineCount - markedMines;
+          if (!marksAreCorrect || remainingMines <= 0 || hidden.length !== remainingMines) return;
+          for (const id of hidden) {
+            const r = Math.floor(id / cols);
+            const c = id % cols;
+            if (!game.puzzle.grid[r][c]) return;
+          }
+          hidden.forEach(id => candidates.add(id));
+        };
+
+        for (let r = 0; r < rows; r++) inspectLine(true, r);
+        for (let c = 0; c < cols; c++) inspectLine(false, c);
+
+        const hidden = [];
+        let markedMines = 0;
+        let marksAreCorrect = true;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const state = game.cells[r][c];
+            if (state === "hidden") hidden.push(r * cols + c);
+            else if (state === "flagged" || state === "exploded") {
+              markedMines++;
+              if (!game.puzzle.grid[r][c]) marksAreCorrect = false;
+            }
+          }
+        }
+        const remainingBoardMines = game.puzzle.totalMines - markedMines;
+        if (marksAreCorrect && remainingBoardMines > 0 && hidden.length === remainingBoardMines &&
+            hidden.every(id => game.puzzle.grid[Math.floor(id / cols)][id % cols])) {
+          hidden.forEach(id => candidates.add(id));
+        }
+
+        let changed = false;
+        const remainingAutoFlags = Math.max(0, MAX_AUTO_FLAGS_PER_FLOOR - (game.run.floorAutoFlagsUsed || 0));
+        if (remainingAutoFlags === 0) return false;
+        for (const id of candidates) {
+          if (flagHiddenMine(Math.floor(id / cols), id % cols)) {
+            changed = true;
+            game.run.floorAutoFlagsUsed = (game.run.floorAutoFlagsUsed || 0) + 1;
+            if (game.run.floorAutoFlagsUsed >= MAX_AUTO_FLAGS_PER_FLOOR) break;
+          }
+        }
+        return changed;
+      }
+
       function handleCellAction(r, c, actionMode, opts = null) {
         if (game.status !== "playing") return;
         if (activeHintGuide && activeHintGuide.targets.some(target => target.r === r && target.c === c)) {
@@ -1905,6 +1999,7 @@
           if (placedFlag && cellEls[r] && cellEls[r][c]) {
             cellEls[r][c].classList.add("flag-stamp");
           }
+          autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
           saveActiveRun();
@@ -1981,6 +2076,7 @@
             spawnCoinFly(r, c, goldGained);
           }
         }
+        autoFlagCertainMines();
         updateHUD();
         updateClueStates(true);
         saveActiveRun();
@@ -2052,7 +2148,7 @@
           if (game.status !== "playing") break;
           if (game.cells[nr][nc] !== "hidden") continue;
           if (game.puzzle.grid[nr][nc]) {
-            triggerMineHit(nr, nc);
+            triggerMineHit(nr, nc, true);
             hitMine = true;
           } else {
             const res = revealSafeFlood(nr, nc, true);
@@ -2079,6 +2175,7 @@
             }
           }
         }
+        autoFlagCertainMines();
         updateHUD();
         updateClueStates(true);
         if (game.status === "playing") {
@@ -2087,7 +2184,7 @@
         }
       }
 
-      function triggerMineHit(r, c) {
+      function triggerMineHit(r, c, deferAutoFlag = false) {
         // Safety: immediately abort any active drag-to-fill so a single swipe never drains multiple shields/lives
         cancelDrag();
         const pos = getCellCenterInApp(r, c);
@@ -2110,6 +2207,7 @@
         if (game.run.shields > 0) {
           game.run.shields = 0;
           grantScavenger();
+          if (!deferAutoFlag) autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
 
@@ -2136,6 +2234,7 @@
 
         // Trap Disarmer can avoid an unshielded hit; an active Shield always absorbs first.
         if (game.run.dodgeChance > 0 && Math.random() < game.run.dodgeChance) {
+          if (!deferAutoFlag) autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
           Sound.hint();
@@ -2146,6 +2245,25 @@
           void el.boardFrame.offsetWidth;
           el.boardFrame.classList.add("shake");
           showToast(t("toastDodged"));
+          saveActiveRun();
+          checkWin();
+          return;
+        }
+
+        // Steady Hand: once per floor, a mine hit at 6+ combo is absorbed (combo is still lost).
+        if (game.run.steadyHand && !game.run.floorSteadyUsed && (game.combo || 0) >= 6) {
+          game.run.floorSteadyUsed = true;
+          resetCombo();
+          updateHUD();
+          updateClueStates(false);
+          Sound.hint();
+          vibrate(25);
+          if (pos) FX.burst(pos.x, pos.y, "dodge");
+          spawnFloatOnCell(r, c, t("floatDodge"), "dodge");
+          el.boardFrame.classList.remove("shake");
+          void el.boardFrame.offsetWidth;
+          el.boardFrame.classList.add("shake");
+          showToast(t("toastSteadyHand"));
           saveActiveRun();
           checkWin();
           return;
@@ -2169,6 +2287,7 @@
         }
 
         renderHearts(game.lives);
+        if (!deferAutoFlag) autoFlagCertainMines();
         updateHUD();
         updateClueStates(false);
 
@@ -2321,8 +2440,12 @@
           if (card.id === "monster_elixir" && game.run.survivalHealUsed) return false;
           if (card.id === "kevlar_vest" && (game.run.kevlarActive || game.run.kevlarUsed)) return false;
           if (card.id === "phoenix_feather" && (game.run.phoenixCharges > 0 || game.run.phoenixUsed)) return false;
-          if (card.id === "auto_flag_chip") return false;
+          if (card.id === "auto_flag_chip" && game.run.autoFlagChip) return false;
           if (card.id === "line_scout" && game.run.lineScout) return false;
+          if (card.id === "combo_bounty" && (game.run.comboBountyStacks || 0) > 0) return false;
+          if (card.id === "steady_hand" && game.run.steadyHand) return false;
+          if (card.id === "oracle_lens" && game.run.oracleLens) return false;
+          if (card.id === "aegis_core" && game.run.aegisCore) return false;
           if (card.id === "prism_lens" && game.run.prismLens) return false;
           if (card.id === "gold_vein" && game.run.goldVein) return false;
           if (card.id === "greedy" && ((game.run.greedyStacks || 0) >= 2 || game.run.goldMultiplier >= 1.5)) return false;
@@ -2893,6 +3016,34 @@
           }
         }
 
+        // Oracle Lens (Mythic): highlight 1 safe cell and 1 mine each floor; visual only, within the assist limit.
+        if (game.run.oracleLens) {
+          const safeH = [];
+          const mineH = [];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (game.cells[r][c] !== "hidden") continue;
+              (game.puzzle.grid[r][c] ? mineH : safeH).push([r, c]);
+            }
+          }
+          let oracleHits = 0;
+          if (safeH.length > 0) {
+            const [sr, sc] = safeH[Math.floor(Math.random() * safeH.length)];
+            if (highlightHiddenSafeCell(sr, sc)) oracleHits++;
+          }
+          if (mineH.length > 0) {
+            const [mr, mc] = mineH[Math.floor(Math.random() * mineH.length)];
+            if (highlightHiddenMineCell(mr, mc)) oracleHits++;
+          }
+          if (oracleHits > 0) notes.push(t("toastOracle"));
+        }
+
+        // Aegis Core (Mythic): every 5th roguelike floor refills an empty Shield (still capped by MAX_SHIELDS).
+        if (game.run.aegisCore && game.kind === "roguelike" && game.run.floor % 5 === 0 && (game.run.shields || 0) < MAX_SHIELDS) {
+          addShield(1);
+          notes.push(t("toastAegis"));
+        }
+
         // Observer: briefly reveal at most two mines in a random row; never flags them.
         if (game.run.pendingObserver > 0) {
           const obsCount = game.run.pendingObserver;
@@ -2979,6 +3130,7 @@
           if (highlightedByDet > 0) notes.push(t("toastMinesHighlighted", { n: highlightedByDet }));
         }
 
+        autoFlagCertainMines();
         updateHUD();
         updateClueStates();
         if (notes.length > 0) {
