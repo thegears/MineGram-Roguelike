@@ -119,7 +119,7 @@
       100% { opacity: 0; transform: scale(1.9); }
     }
 
-    /* Drag / swipe touch ring + fading trail (pointer-events: none) */
+    /* Drag / swipe touch ring + continuous neon trail (pointer-events: none) */
     .swipe-cursor {
       position: absolute;
       width: 78px;
@@ -127,31 +127,35 @@
       margin: -39px 0 0 -39px;
       border-radius: 50%;
       border: 6px solid #67e8f9;
-      background: rgba(34, 211, 238, 0.24);
-      box-shadow: 0 0 26px rgba(34, 211, 238, 0.72), inset 0 0 12px rgba(255, 255, 255, 0.45);
+      background: rgba(34, 211, 238, 0.28);
+      box-shadow: 0 0 32px rgba(34, 211, 238, 0.9), inset 0 0 14px rgba(255, 255, 255, 0.55);
       z-index: 58;
       opacity: 0;
       pointer-events: none;
-      transform: scale(1.15);
-      transition: left 0.085s linear, top 0.085s linear, opacity 0.14s ease, transform 0.12s ease;
+      transform: scale(1.12);
+      transition: left 0.04s linear, top 0.04s linear, opacity 0.12s ease, transform 0.1s ease;
     }
     .swipe-cursor.show { opacity: 1; transform: scale(1); }
-    .swipe-cursor.pressing { opacity: 1; transform: scale(0.76); border-color: #ffffff; background: rgba(34, 211, 238, 0.42); }
+    .swipe-cursor.pressing { opacity: 1; transform: scale(0.76); border-color: #ffffff; background: rgba(34, 211, 238, 0.48); }
+    .swipe-cursor.is-flag { border-color: #fbbf24; background: rgba(245, 158, 11, 0.32); box-shadow: 0 0 32px rgba(245, 158, 11, 0.88), inset 0 0 12px rgba(255, 255, 255, 0.45); }
 
     .swipe-trail-dot {
       position: absolute;
-      width: 44px;
-      height: 44px;
-      margin: -22px 0 0 -22px;
+      width: 48px;
+      height: 48px;
+      margin: -24px 0 0 -24px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(103, 232, 249, 0.85) 0%, rgba(34, 211, 238, 0.18) 65%, transparent 100%);
+      background: radial-gradient(circle, rgba(165, 243, 252, 0.95) 0%, rgba(34, 211, 238, 0.38) 55%, transparent 100%);
       z-index: 54;
       pointer-events: none;
-      animation: trailFade 0.42s ease-out forwards;
+      animation: trailFade 0.52s ease-out forwards;
+    }
+    .swipe-trail-dot.is-flag {
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(245, 158, 11, 0.38) 55%, transparent 100%);
     }
     @keyframes trailFade {
-      0% { opacity: 0.9; transform: scale(1); }
-      100% { opacity: 0; transform: scale(0.28); }
+      0% { opacity: 0.95; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.24); }
     }
 
     /* Clean subtle flash on reward pick & planet jump */
@@ -606,84 +610,86 @@
       const at = (ms, fn) => timers.push(setTimeout(fn, ms));
       const stopAll = () => { timers.forEach(clearTimeout); timers = []; };
 
-      function spawnTrailDot(sx, sy) {
+      function spawnTrailDot(sx, sy, isFlag = false) {
         const dot = document.createElement("div");
-        dot.className = "swipe-trail-dot";
+        dot.className = `swipe-trail-dot${isFlag ? " is-flag" : ""}`;
         dot.style.left = `${sx}px`;
         dot.style.top = `${sy}px`;
         stageWrap.appendChild(dot);
-        setTimeout(() => dot.remove(), 460);
+        setTimeout(() => dot.remove(), 560);
       }
 
-      // Find the longest contiguous horizontal (or vertical) run of hidden safe cells
-      function findBestSafeRun(doneSet, maxLen = 5) {
+      function spawnInterpolatedTrail(a, b, isFlag = false, steps = 4) {
+        for (let k = 1; k <= steps; k++) {
+          const t = k / steps;
+          spawnTrailDot(a.sx + (b.sx - a.sx) * t, a.sy + (b.sy - a.sy) * t, isFlag);
+        }
+      }
+
+      // Find the longest contiguous horizontal (or vertical) run of hidden cells (safe or mine)
+      function findBestRun(wantMine, doneSet, maxLen = 8) {
         const st = gEval("game");
         if (!st || !st.puzzle || !Array.isArray(st.puzzle.grid) || !Array.isArray(st.cells)) return [];
         const p = st.puzzle;
         const rows = p.rows || p.grid.length;
         const cols = p.cols || (p.grid[0] ? p.grid[0].length : 0);
-        const isSafeHidden = (r, c) =>
-          st.cells[r] && st.cells[r][c] === "hidden" && !Boolean(p.grid[r][c]) && !doneSet.has(`${r},${c}`);
+        const match = (r, c) =>
+          st.cells[r] && st.cells[r][c] === "hidden" && Boolean(p.grid[r][c]) === wantMine && !doneSet.has(`${r},${c}`);
 
         let best = [];
-        // Horizontal runs
         for (let r = 0; r < rows; r++) {
           let cur = [];
           for (let c = 0; c < cols; c++) {
-            if (isSafeHidden(r, c)) {
+            if (match(r, c)) {
               cur.push({ r, c, el: getCellEl(r, c) });
               if (cur.length > best.length) best = cur.slice(0, maxLen);
-            } else {
-              cur = [];
-            }
+            } else { cur = []; }
           }
         }
-        // Vertical runs if longer
         for (let c = 0; c < cols; c++) {
           let cur = [];
           for (let r = 0; r < rows; r++) {
-            if (isSafeHidden(r, c)) {
+            if (match(r, c)) {
               cur.push({ r, c, el: getCellEl(r, c) });
               if (cur.length > best.length) best = cur.slice(0, maxLen);
-            } else {
-              cur = [];
-            }
+            } else { cur = []; }
           }
         }
         return best.filter(x => x.el);
       }
 
-      // Perform a real pointerdown -> pointermove... -> pointerup drag-to-reveal swipe
-      function performSafeSwipe(doneSet, stepMs = 88, maxLen = 5, onDone = null) {
-        const run = findBestSafeRun(doneSet, maxLen);
+      // Fast smooth drag (pointerdown -> rapid pointermove lerp -> pointerup) for safe OR mine runs
+      let swipeCombo = 0;
+      function performRunSwipe(wantMine, doneSet, stepMs = 38, maxLen = 8, onDone = null) {
+        const run = findBestRun(wantMine, doneSet, maxLen);
         if (run.length === 0) {
           if (onDone) onDone(0);
           return 0;
         }
-        const dig = gDoc()?.getElementById("btnModeDig");
-        if (dig && !dig.classList.contains("active")) realClick(dig, false);
+        const modeBtn = gDoc()?.getElementById(wantMine ? "btnModeFlag" : "btnModeDig");
+        if (modeBtn && !modeBtn.classList.contains("active")) realClick(modeBtn, false);
 
         const win = gWin();
-        const firstPos = cellCenterStage(run[0].el);
+        const btnCode = wantMine ? 2 : 0;
+        let prevPos = cellCenterStage(run[0].el);
         doneSet.add(`${run[0].r},${run[0].c}`);
 
-        // Position swipe ring and press down
-        swipeCursor.style.left = `${firstPos.sx}px`;
-        swipeCursor.style.top = `${firstPos.sy}px`;
-        swipeCursor.className = "swipe-cursor show";
+        swipeCursor.style.left = `${prevPos.sx}px`;
+        swipeCursor.style.top = `${prevPos.sy}px`;
+        swipeCursor.className = `swipe-cursor show${wantMine ? " is-flag" : ""}`;
         void swipeCursor.offsetWidth;
         swipeCursor.classList.add("pressing");
-        spawnTrailDot(firstPos.sx, firstPos.sy);
+        spawnTrailDot(prevPos.sx, prevPos.sy, wantMine);
 
         try {
           run[0].el.dispatchEvent(new win.PointerEvent("pointerdown", {
             bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
-            button: 0, buttons: 1, clientX: firstPos.ix, clientY: firstPos.iy
+            button: btnCode, buttons: wantMine ? 2 : 1, clientX: prevPos.ix, clientY: prevPos.iy
           }));
         } catch (_) {}
-        sfxDig(520);
+        if (wantMine) sfxFlag();
+        else { swipeCombo = Math.min(14, swipeCombo + 1); sfxDig(520 + swipeCombo * 52); }
 
-        // Sequential pointermove events across the contiguous run
         for (let i = 1; i < run.length; i++) {
           at(i * stepMs, () => {
             const item = run[i];
@@ -691,33 +697,48 @@
             doneSet.add(`${item.r},${item.c}`);
             swipeCursor.style.left = `${pos.sx}px`;
             swipeCursor.style.top = `${pos.sy}px`;
-            spawnTrailDot(pos.sx, pos.sy);
+            spawnInterpolatedTrail(prevPos, pos, wantMine, 4);
+            prevPos = pos;
             try {
-              const evt = new win.PointerEvent("pointermove", {
+              item.el.dispatchEvent(new win.PointerEvent("pointermove", {
                 bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
-                button: 0, buttons: 1, clientX: pos.ix, clientY: pos.iy
-              });
-              item.el.dispatchEvent(evt);
+                button: btnCode, buttons: wantMine ? 2 : 1, clientX: pos.ix, clientY: pos.iy
+              }));
             } catch (_) {}
-            sfxDig(520 + i * 68);
+            if (wantMine) sfxFlag();
+            else { swipeCombo = Math.min(14, swipeCombo + 1); sfxDig(520 + swipeCombo * 52); }
           });
         }
 
-        // Release pointerup after final cell
         const last = run[run.length - 1];
-        at(run.length * stepMs + 45, () => {
+        at(run.length * stepMs + 28, () => {
           const lastPos = cellCenterStage(last.el);
           try {
             last.el.dispatchEvent(new win.PointerEvent("pointerup", {
               bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
-              button: 0, buttons: 0, clientX: lastPos.ix, clientY: lastPos.iy
+              button: btnCode, buttons: 0, clientX: lastPos.ix, clientY: lastPos.iy
             }));
           } catch (_) {}
           swipeCursor.className = "swipe-cursor";
           if (onDone) onDone(run.length);
         });
 
-        return run.length * stepMs + 60;
+        return run.length * stepMs + 36;
+      }
+
+      // Chain rapid swipes automatically until budget expires or board phase is cleared
+      function chainSwipes(wantMine, doneSet, deadlineMs, stepMs = 36, gapMs = 85) {
+        const startNow = performance.now();
+        function next() {
+          if (performance.now() >= startNow + deadlineMs) return;
+          const took = performRunSwipe(wantMine, doneSet, stepMs, 8, (count) => {
+            if (count > 0 && performance.now() < startNow + deadlineMs) {
+              at(gapMs, next);
+            }
+          });
+          if (took === 0) return;
+        }
+        next();
       }
 
       function resetAll() {
@@ -759,22 +780,17 @@
           return true;
         }
 
-        // Phase A (0.25s – 2.25s): Two crisp drag-to-reveal swipes across safe lines!
-        at(260, () => performSafeSwipe(aquaDone, 92, 5));
-        at(1120, () => performSafeSwipe(aquaDone, 88, 5));
-        at(1860, () => doStep(false, aquaDone, false));
-        at(2060, () => doStep(false, aquaDone, false));
+        // Reset combo pitch counter
+        swipeCombo = 0;
 
-        // Phase B (2.3s – 3.5s): Flag real mines cleanly (never clicks same cell twice)
-        for (let i = 0; i < 6; i++) {
-          at(2300 + i * 190, () => doStep(true, aquaDone, true));
-        }
+        // Phase A (0.18s – 2.2s): Rapid chained safe swipes (36ms step, 85ms gap)
+        at(180, () => chainSwipes(false, aquaDone, 1850, 36, 85));
 
-        // Phase C (3.55s – 4.9s): Final swipe + quick taps to clear the board!
-        at(3560, () => performSafeSwipe(aquaDone, 78, 5));
-        at(4180, () => performSafeSwipe(aquaDone, 78, 4));
-        at(4640, () => doStep(false, aquaDone, false));
-        at(4790, () => doStep(false, aquaDone, false));
+        // Phase B (2.25s – 3.55s): Rapid mine flag sweeps
+        at(2250, () => chainSwipes(true, aquaDone, 1150, 42, 95));
+
+        // Phase C (3.6s – 4.85s): Final rapid safe sweep to clear the board!
+        at(3600, () => chainSwipes(false, aquaDone, 1150, 34, 75));
 
         // =========================================================
         // 2) 5.0s – 8.0s: REAL REWARD DRAFT (Mythic + Legendary + Epic)
@@ -846,19 +862,18 @@
         });
 
         // =========================================================
-        // 4) 10.5s – 14.0s: LAST PLANET (CYBER-05) SWIPE + LOGICAL PLAY + LOGO
+        // 4) 10.5s – 14.0s: LAST PLANET (CYBER-05) FAST CHAINED SWIPES + LOGO
         // =========================================================
         const cyberDone = new Set();
         at(10500, () => {
+          swipeCombo = 0;
           startPlanetBoard(true, 3);
           cameraRig.style.transform = "scale(1.06)";
           sfxWhoosh();
         });
-        at(10780, () => performSafeSwipe(cyberDone, 88, 5));
-        for (let i = 0; i < 3; i++) {
-          at(11520 + i * 195, () => doStep(true, cyberDone, true));
-        }
-        at(12180, () => performSafeSwipe(cyberDone, 80, 5));
+        at(10720, () => chainSwipes(false, cyberDone, 880, 36, 80));
+        at(11680, () => chainSwipes(true, cyberDone, 520, 42, 90));
+        at(12260, () => chainSwipes(false, cyberDone, 620, 34, 75));
 
         // Clean MineGram logo outro (no slogan)
         at(13000, () => {
