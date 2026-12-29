@@ -1109,7 +1109,7 @@
         el.shieldDisplay.textContent = `${Math.min(MAX_SHIELDS, Math.max(0, game.run.shields || 0))}/${MAX_SHIELDS}`;
         el.shieldPill.classList.toggle("has-shield", game.run.shields > 0);
         el.goldDisplay.textContent = String(game.run.runGold || 0);
-        el.goldPill.style.display = game.kind === "endless" ? "none" : "";
+        el.goldPill.style.display = (game.kind === "endless" || game.kind === "tutorial") ? "none" : "";
         el.goldPill.title = t("runGoldLabel");
         el.homeGoldVal.textContent = String(save.bankGold || 0);
         el.homeGoldPill.title = t("bankGoldLabel");
@@ -1128,7 +1128,7 @@
 
       function addGold(baseAmount) {
         if (!(baseAmount > 0)) return 0;
-        if (game.kind === "endless") return 0; // Free Play grants no gold
+        if (game.kind === "endless" || game.kind === "tutorial") return 0; // Free Play & Tutorial grant no gold
         const scaledBase = Math.max(1, Math.round(baseAmount * getTotalGoldMultiplier()));
         const gained = scaledBase;
         game.run.runGold = Math.max(0, Math.floor(game.run.runGold || 0)) + gained;
@@ -1141,7 +1141,7 @@
       function addSafeCellGold(safeCellCount) {
         const cells = Math.max(0, Math.floor(Number(safeCellCount) || 0));
         if (cells === 0) return 0;
-        if (game.kind === "endless") return 0; // Free Play grants no gold
+        if (game.kind === "endless" || game.kind === "tutorial") return 0; // Free Play & Tutorial grant no gold
 
         const earned = Math.max(0, Math.floor(game.run.floorSafeGoldEarned || 0));
         const remaining = MAX_SAFE_CELL_GOLD_PER_SECTOR - earned;
@@ -1397,6 +1397,55 @@
             }
           }, 1900);
         }
+      }
+
+      function getPlanetModifierText(planetId) {
+        if (planetId === "desert_02") return t("planetModDesert");
+        if (planetId === "bio_03") return t("planetModBio");
+        if (planetId === "volkan_04") return t("planetModVolkan");
+        if (planetId === "cyber_05") return t("planetModCyber");
+        return t("planetModAqua");
+      }
+
+      function generateTutorialPuzzle() {
+        // Fixed, fair 5x5 interactive training board:
+        // Row 0: [0,0,0,0,1] -> clue [1]
+        // Row 1: [0,0,0,0,0] -> clue [0]
+        // Row 2: [0,0,1,0,0] -> clue [1]
+        // Row 3: [1,0,0,0,0] -> clue [1]
+        // Row 4: [0,0,0,1,1] -> clue [2]
+        const grid = [
+          [false, false, false, false, true],
+          [false, false, false, false, false],
+          [false, false, true,  false, false],
+          [true,  false, false, false, false],
+          [false, false, false, true,  true]
+        ];
+        return buildPuzzleObject(grid, 5, 5, [0, 0]);
+      }
+
+      function getVolkanComboBonus(combo) {
+        if (game.kind !== "roguelike" || !game.run || game.run.planetId !== "volkan_04") return 0;
+        return (combo >= 6 && combo % 6 === 0) ? 1 : 0;
+      }
+
+      function getBioGoldNodeKeys(puzzle) {
+        const keys = new Set();
+        if (!puzzle || game.kind !== "roguelike" || !game.run || game.run.planetId !== "bio_03") return keys;
+        if (game.run.floor % 2 !== 0) return keys;
+        const candidates = [];
+        for (let r = 0; r < puzzle.rows; r++) {
+          for (let c = 0; c < puzzle.cols; c++) {
+            if (!puzzle.grid[r][c] && puzzle.adj[r][c] >= 1) candidates.push(`${r},${c}`);
+          }
+        }
+        const rng = mulberry32(hashString(`bio_gold_${game.run.floor}_${puzzle.rows}x${puzzle.cols}`));
+        const count = Math.min(2, candidates.length);
+        for (let i = 0; i < count; i++) {
+          const idx = Math.floor(rng() * candidates.length);
+          keys.add(candidates.splice(idx, 1)[0]);
+        }
+        return keys;
       }
 
       function launchDailyChallenge() {

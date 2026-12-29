@@ -122,11 +122,23 @@
           dig(comboStep = 1) {
             const idx = Math.max(0, Math.min(PENTATONIC.length - 1, comboStep - 1));
             const base = PENTATONIC[idx];
+            const isCyber = typeof game !== "undefined" && game.kind === "roguelike" && game.run && game.run.planetId === "cyber_05";
+            if (isCyber) {
+              playTone({ type: "square", freq: base * 1.15, endFreq: base * 1.4, duration: 0.045, gain: 0.075, depthAware: false });
+              playTone({ type: "sine", freq: base * 2.2, endFreq: base * 2.5, duration: 0.035, gain: 0.04, delay: 0.01, depthAware: false });
+              return;
+            }
             playTone({ type: "sine", freq: base * 0.85, endFreq: base, duration: 0.065, gain: 0.14, subRes: true });
             playTone({ type: "triangle", freq: base * 1.5, endFreq: base * 2, duration: 0.055, gain: 0.055, delay: 0.012 });
             playNoise({ duration: 0.025, gain: 0.05, filterType: "bandpass", filterFreq: 1800, endFreq: 900, q: 1.5 });
           },
           flagOn() {
+            const isCyber = typeof game !== "undefined" && game.kind === "roguelike" && game.run && game.run.planetId === "cyber_05";
+            if (isCyber) {
+              playTone({ type: "square", freq: 880, endFreq: 1240, duration: 0.04, gain: 0.07, depthAware: false });
+              playTone({ type: "triangle", freq: 1320, endFreq: 1760, duration: 0.035, gain: 0.05, delay: 0.02, depthAware: false });
+              return;
+            }
             playNoise({ duration: 0.03, gain: 0.11, filterType: "highpass", filterFreq: 1900, endFreq: 1200, q: 1.1 });
             playTone({ type: "triangle", freq: 560, endFreq: 860, duration: 0.055, gain: 0.12, subRes: true });
             playTone({ type: "sine", freq: 1120, endFreq: 1320, duration: 0.045, gain: 0.06, delay: 0.024 });
@@ -362,6 +374,14 @@
         helpOverlay: document.getElementById("helpOverlay"),
         btnCloseHelp: document.getElementById("btnCloseHelp"),
         btnHelpX: document.getElementById("btnHelpX"),
+        planetModBar: document.getElementById("planetModBar"),
+        planetModPill: document.getElementById("planetModPill"),
+        tutorialDock: document.getElementById("tutorialDock"),
+        tutorialStepTag: document.getElementById("tutorialStepTag"),
+        tutorialDots: document.getElementById("tutorialDots"),
+        tutorialText: document.getElementById("tutorialText"),
+        btnTutorialNext: document.getElementById("btnTutorialNext"),
+        btnTutorialSkip: document.getElementById("btnTutorialSkip"),
         // Install Guide
         installOverlay: document.getElementById("installOverlay"),
         btnCloseInstall: document.getElementById("btnCloseInstall")
@@ -1475,6 +1495,15 @@
         if (game.combo >= 5 && game.combo % 5 === 0) {
           triggerBoardPunch();
         }
+        // VOLKAN-04 modifier: extra tempo reward on high combo streaks (every 6 combo)
+        const volkanBonus = getVolkanComboBonus(game.combo);
+        if (volkanBonus > 0) {
+          const vg = addGold(volkanBonus);
+          if (vg > 0) {
+            spawnFloatOnCell(r, c, `+${vg} G`, "gold", -34, 70);
+            spawnCoinFly(r, c, vg);
+          }
+        }
         // Combo Bounty: once per floor, an 8-combo grants a small base Gold bonus
         if (game.combo >= 8 && game.run.comboBountyStacks > 0 && !game.run.floorComboBountyUsed) {
           game.run.floorComboBountyUsed = true;
@@ -1671,6 +1700,16 @@
       function highlightCrosshair(r, c, on) {
         if (r >= 0 && r < game.rows && rowClueEls[r]) rowClueEls[r].classList.toggle("is-highlight", on);
         if (c >= 0 && c < game.cols && colClueEls[c]) colClueEls[c].classList.toggle("is-highlight", on);
+        if (r >= 0 && r < game.rows && cellEls[r]) {
+          for (let cc = 0; cc < game.cols; cc++) {
+            if (cellEls[r][cc]) cellEls[r][cc].classList.toggle("crosshair-guide", on);
+          }
+        }
+        if (c >= 0 && c < game.cols) {
+          for (let rr = 0; rr < game.rows; rr++) {
+            if (cellEls[rr] && cellEls[rr][c]) cellEls[rr][c].classList.toggle("crosshair-guide", on);
+          }
+        }
       }
 
       const drag = {
@@ -1834,9 +1873,155 @@
         }
       }
 
+      function updatePlanetModifierBadge() {
+        if (!el.planetModBar || !el.planetModPill) return;
+        const show = game.kind === "roguelike" && appState.activeScreen === "game";
+        el.planetModBar.classList.toggle("visible", show);
+        if (show) {
+          const pid = (game.run && game.run.planetId) || "aqua_01";
+          el.planetModPill.textContent = getPlanetModifierText(pid);
+        }
+      }
+
+      const tutorialState = {
+        active: false,
+        step: 1,
+        returnScreen: "home",
+        savedGame: null
+      };
+
+      function clearTutorialSpots() {
+        document.querySelectorAll(".tutorial-spot").forEach(n => n.classList.remove("tutorial-spot"));
+      }
+
+      function renderTutorialStep() {
+        if (!el.tutorialDock) return;
+        clearTutorialSpots();
+        if (!tutorialState.active) {
+          el.tutorialDock.hidden = true;
+          return;
+        }
+        el.tutorialDock.hidden = false;
+        const step = tutorialState.step;
+        if (el.tutorialStepTag) el.tutorialStepTag.textContent = `${step}/5`;
+        if (el.tutorialDots) {
+          el.tutorialDots.innerHTML = "";
+          for (let i = 1; i <= 5; i++) {
+            const dot = document.createElement("span");
+            dot.className = "tutorial-dot" + (i === step ? " active" : i < step ? " done" : "");
+            el.tutorialDots.appendChild(dot);
+          }
+        }
+        const texts = [t("tutStep1"), t("tutStep2"), t("tutStep3"), t("tutStep4"), t("tutStep5")];
+        if (el.tutorialText) el.tutorialText.textContent = texts[step - 1] || "";
+        if (el.btnTutorialSkip) el.btnTutorialSkip.textContent = t("tutSkip");
+        if (el.btnTutorialNext) {
+          const showNext = (step === 2 || step === 5);
+          el.btnTutorialNext.hidden = !showNext;
+          el.btnTutorialNext.textContent = step === 5 ? t("tutDone") : t("tutNext");
+        }
+        if (step === 1 && cellEls[0] && cellEls[0][0]) cellEls[0][0].classList.add("tutorial-spot");
+        if (step === 2 && cellEls[0] && cellEls[0][3]) cellEls[0][3].classList.add("tutorial-spot");
+        if (step === 3 && cellEls[2] && cellEls[2][2]) cellEls[2][2].classList.add("tutorial-spot");
+        if (step === 4 && rowClueEls[4]) rowClueEls[4].classList.add("tutorial-spot");
+        if (step === 5) {
+          if (el.btnHint) el.btnHint.classList.add("tutorial-spot");
+          if (el.shieldPill) el.shieldPill.classList.add("tutorial-spot");
+        }
+      }
+
+      function exitTutorial(completed = false) {
+        if (!tutorialState.active) return;
+        tutorialState.active = false;
+        clearTutorialSpots();
+        if (el.tutorialDock) el.tutorialDock.hidden = true;
+        if (tutorialState.savedGame) {
+          const s = tutorialState.savedGame;
+          tutorialState.savedGame = null;
+          Object.assign(game, s);
+          if (tutorialState.returnScreen === "game") {
+            navigateTo("game");
+            buildBoardDOM();
+            updateHUD();
+            renderHearts();
+            updateClueStates(false);
+          } else {
+            navigateTo("home");
+          }
+        } else {
+          navigateTo("home");
+        }
+        updatePlanetModifierBadge();
+        if (completed) showToast(t("tutDoneToast"));
+      }
+
+      function startInteractiveTutorial() {
+        Sound.unlock();
+        Sound.uiTap();
+        if (el.helpOverlay) el.helpOverlay.classList.remove("visible");
+        if (el.pauseOverlay) el.pauseOverlay.classList.remove("visible");
+        tutorialState.returnScreen = appState.activeScreen === "game" ? "game" : "home";
+        tutorialState.savedGame = appState.activeScreen === "game"
+          ? {
+              kind: game.kind,
+              rows: game.rows,
+              cols: game.cols,
+              mode: game.mode,
+              lives: game.lives,
+              maxLives: game.maxLives,
+              hintsLeft: game.hintsLeft,
+              status: game.status,
+              seconds: game.seconds,
+              combo: game.combo,
+              puzzle: game.puzzle,
+              cells: game.cells,
+              rewardedFlag: game.rewardedFlag,
+              flaggedCount: game.flaggedCount,
+              explodedCount: game.explodedCount,
+              revealedSafe: game.revealedSafe,
+              completedRows: game.completedRows,
+              completedCols: game.completedCols,
+              run: game.run
+            }
+          : null;
+        tutorialState.active = true;
+        tutorialState.step = 1;
+        game.kind = "tutorial";
+        game.mode = "dig";
+        const tutPuzzle = generateTutorialPuzzle();
+        initGameSession(tutPuzzle, "TUT", "5×5", false);
+        game.run.shields = 1;
+        game.hintsLeft = 1;
+        updateHUD();
+        updatePlanetModifierBadge();
+        renderTutorialStep();
+      }
+
+      function onTutorialCellAction(r, c, actionMode) {
+        if (!tutorialState.active) return;
+        const step = tutorialState.step;
+        if (step === 1 && actionMode === "dig" && game.cells[0][0] === "open") {
+          tutorialState.step = 2;
+          renderTutorialStep();
+        } else if (step === 3 && actionMode === "flag" && game.cells[2][2] === "flagged") {
+          tutorialState.step = 4;
+          renderTutorialStep();
+        } else if (step === 4) {
+          const clue = game.puzzle.rowClues[4];
+          const flagRuns = computeRuns(game.cells[4].map(st => st === "flagged"));
+          const done = flagRuns.length === clue.length && flagRuns.every((v, i) => v === clue[i]);
+          if (done) {
+            tutorialState.step = 5;
+            renderTutorialStep();
+          }
+        }
+      }
+
       function buildBoardDOM() {
         cancelDrag();
         clearHintGuide();
+        updatePlanetModifierBadge();
+        game.bioGoldNodes = getBioGoldNodeKeys(game.puzzle);
         const rows = game.rows;
         const cols = game.cols;
         el.boardGrid.innerHTML = "";
@@ -1868,6 +2053,9 @@
 
           for (let c = 0; c < cols; c++) {
             const cell = document.createElement("button");
+            if (game.bioGoldNodes && game.bioGoldNodes.has(`${r},${c}`)) {
+              cell.classList.add("bio-gold-cell");
+            }
             cell.type = "button";
             cell.className = "cell";
             cell.dataset.r = String(r);
@@ -2030,6 +2218,7 @@
           updateHUD();
           updateClueStates(false);
           saveActiveRun();
+          if (tutorialState.active) onTutorialCellAction(r, c, "flag");
           checkWin();
           return;
         }
@@ -2107,6 +2296,11 @@
             game.run.floorFirstSafeBonus = 0;
             goldGained += addGold(bonus);
           }
+          if (game.bioGoldNodes && game.bioGoldNodes.has(`${r},${c}`) && game.kind === "roguelike") {
+            game.bioGoldNodes.delete(`${r},${c}`);
+            cellEls[r][c].classList.remove("bio-gold-cell");
+            goldGained += addGold(1);
+          }
           if (goldGained > 0) {
             spawnFloatOnCell(r, c, `+${goldGained} G`, "gold");
             spawnCoinFly(r, c, goldGained);
@@ -2116,6 +2310,7 @@
         updateHUD();
         updateClueStates(true);
         saveActiveRun();
+        if (tutorialState.active) onTutorialCellAction(r, c, "dig");
         checkWin();
       }
 
@@ -3412,9 +3607,34 @@
       });
 
       el.btnHomeHelp.addEventListener("click", () => {
-        Sound.unlock();
-        Sound.uiTap();
-        el.helpOverlay.classList.add("visible");
+        startInteractiveTutorial();
+      });
+
+      if (el.btnTutorialSkip) {
+        el.btnTutorialSkip.addEventListener("click", () => {
+          Sound.uiTap();
+          exitTutorial(false);
+        });
+      }
+      if (el.btnTutorialNext) {
+        el.btnTutorialNext.addEventListener("click", () => {
+          Sound.uiTap();
+          if (tutorialState.step === 2) {
+            tutorialState.step = 3;
+            renderTutorialStep();
+          } else if (tutorialState.step >= 5) {
+            exitTutorial(true);
+          }
+        });
+      }
+      el.boardGrid.addEventListener("pointermove", (e) => {
+        if (drag.active || e.pointerType === "touch") return;
+        const hit = getCellCoordsFromPoint(e.clientX, e.clientY);
+        if (hit) setDragHighlight(hit.r, hit.c);
+        else clearDragHighlight();
+      });
+      el.boardGrid.addEventListener("pointerleave", () => {
+        if (!drag.active) clearDragHighlight();
       });
 
       el.btnHomeSettings.addEventListener("click", () => {
@@ -3667,8 +3887,7 @@
 
       if (el.btnPauseHelp) {
         el.btnPauseHelp.addEventListener("click", () => {
-          Sound.uiTap();
-          el.helpOverlay.classList.add("visible");
+          startInteractiveTutorial();
         });
       }
       el.btnCloseHelp.addEventListener("click", () => { Sound.uiTap(); el.helpOverlay.classList.remove("visible"); });
