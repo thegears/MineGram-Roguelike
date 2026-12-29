@@ -2962,9 +2962,10 @@
           }
         };
 
-        // Mirage Buffer (Mythic): once per sector, absorbs the first mine hit with no Shield, Life, or combo loss.
+        // Mirage Buffer (Mythic): once per sector, absorbs the first mine hit with no Shield or Life loss, halving combo.
         if (game.run.mirageBuffer && !game.run.floorMirageUsed) {
           game.run.floorMirageUsed = true;
+          if (game.combo > 0) game.combo = Math.floor(game.combo / 2);
           if (!deferAutoFlag) autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
@@ -3630,7 +3631,7 @@
             if (bonus > 0) showToast(t("toastAmberChip", { g: bonus }));
           }
           if (game.kind === "roguelike" && game.run.salvageLedger && !game.run.floorHintUsed) {
-            const bonus = addGold(4);
+            const bonus = addGold(2);
             floorGoldEarned += bonus;
             if (bonus > 0) showToast(t("toastSalvageLedger", { g: bonus }));
           }
