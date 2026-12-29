@@ -219,59 +219,49 @@
       100% { opacity: 0; }
     }
 
-    /* Clean final logo (no slogan) */
-    .final-overlay {
+    /* Interactive 2-cell finale question pill + subtle cell pulse frames */
+    .final-question-pill {
       position: absolute;
-      inset: 0;
-      z-index: 70;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 36px;
-      background: radial-gradient(circle at 50% 48%, rgba(34, 211, 238, 0.24) 0%, rgba(5, 8, 17, 0.95) 68%);
+      bottom: 245px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px) scale(0.92);
+      z-index: 72;
+      padding: 20px 38px;
+      border-radius: 999px;
+      background: rgba(5, 9, 18, 0.96);
+      border: 3px solid rgba(244, 63, 94, 0.85);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      box-shadow: 0 0 36px rgba(244, 63, 94, 0.42), 0 14px 36px rgba(0, 0, 0, 0.72);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.32s ease;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .final-overlay.show { opacity: 1; }
-    .final-emblem {
-      display: grid;
-      grid-template-columns: repeat(3, 86px);
-      grid-template-rows: repeat(3, 86px);
-      gap: 14px;
-      padding: 28px;
-      border-radius: 36px;
-      background: linear-gradient(180deg, #121c30, #080d18);
-      border: 4px solid rgba(34, 211, 238, 0.72);
-      box-shadow: 0 0 80px rgba(34, 211, 238, 0.38);
-      transform: scale(0.8);
-      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    .final-question-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
     }
-    .final-overlay.show .final-emblem { transform: scale(1); }
-    .f-sq {
-      border-radius: 16px;
-      background: #172338;
-      border: 3px solid rgba(100, 136, 196, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-mono);
-      font-size: 42px;
-      font-weight: 900;
+
+    .final-pulse-box {
+      position: absolute;
+      z-index: 66;
+      border-radius: 14px;
+      border: 4px solid rgba(251, 191, 36, 0.92);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.65), inset 0 0 12px rgba(251, 191, 36, 0.24);
+      opacity: 0;
+      pointer-events: none;
     }
-    .f-sq.filled { background: linear-gradient(135deg, #22d3ee, #0284c7); border-color: #67e8f9; }
-    .f-sq.num { background: #0a101d; color: #22d3ee; border-color: rgba(34, 211, 238, 0.48); }
-    .f-sq.mine { background: #3b0f18; color: #fb7185; border-color: #f43f5e; }
-    .final-logo {
-      font-size: 132px;
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      margin: -8px 0 0;
-      background: linear-gradient(180deg, #ffffff 0%, #67e8f9 65%, #22d3ee 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+    .final-pulse-box.show {
+      opacity: 1;
+      animation: finalBoxPulse 0.82s ease-in-out infinite alternate;
+    }
+    @keyframes finalBoxPulse {
+      from { transform: scale(0.96); border-color: rgba(251, 191, 36, 0.72); }
+      to { transform: scale(1.07); border-color: rgba(244, 63, 94, 0.95); }
     }
 
     /* Single clean play button (completely hidden during playback) */
@@ -321,16 +311,10 @@
     <div class="swipe-cursor" id="swipeCursor" aria-hidden="true"></div>
     <div class="pick-flash" id="pickFlash"></div>
 
-    <!-- Clean MineGram logo outro + comment-trigger CTA -->
-    <div class="final-overlay" id="finalOverlay">
-      <div class="final-emblem" aria-hidden="true">
-        <div class="f-sq filled"></div><div class="f-sq num">2</div><div class="f-sq mine">●</div>
-        <div class="f-sq num">1</div><div class="f-sq filled"></div><div class="f-sq num">2</div>
-        <div class="f-sq"></div><div class="f-sq filled"></div><div class="f-sq filled"></div>
-      </div>
-      <h1 class="final-logo">MineGram</h1>
-      <div class="final-cta-pill">Gezegen CYBER'a ulaşabilir misin?</div>
-    </div>
+    <!-- Interactive 2-cell finale question & pulse frames -->
+    <div class="final-pulse-box" id="finalBox1" aria-hidden="true"></div>
+    <div class="final-pulse-box" id="finalBox2" aria-hidden="true"></div>
+    <div class="final-question-pill" id="finalQuestion">Sence son mayın hangi kutuda?</div>
   </div>
 
   <button type="button" class="play-btn" id="btnPlay">▶ Oynat / Tekrarla (Space)</button>
@@ -346,7 +330,9 @@
       const tapDot = document.getElementById("tapDot");
       const swipeCursor = document.getElementById("swipeCursor");
       const pickFlash = document.getElementById("pickFlash");
-      const finalOverlay = document.getElementById("finalOverlay");
+      const finalQuestion = document.getElementById("finalQuestion");
+      const finalBox1 = document.getElementById("finalBox1");
+      const finalBox2 = document.getElementById("finalBox2");
       const btnPlay = document.getElementById("btnPlay");
 
       const FRAME_W = 450;
@@ -431,6 +417,21 @@
         o.frequency.exponentialRampToValueAtTime(120, t + 0.45);
         g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
         o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.5);
+      }
+      function sfxTension() {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        [110, 116.54].forEach((f) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(f, t);
+          o.frequency.linearRampToValueAtTime(f * 0.94, t + 1.3);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.11, t + 0.14);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 1.65);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 1.7);
+        });
       }
       function sfxLogo() {
         const ctx = audio(); if (!ctx) return;
@@ -872,9 +873,82 @@
         next();
       }
 
+      function positionPulseBox(box, el) {
+        if (!box || !el) return;
+        const er = el.getBoundingClientRect();
+        const fr = gameFrame.getBoundingClientRect();
+        const sr = stageWrap.getBoundingClientRect();
+        const sx = fr.width / FRAME_W;
+        const sy = fr.height / FRAME_H;
+        const kX = 1080 / sr.width;
+        const kY = 1920 / sr.height;
+        const pad = 6;
+        const left = ((fr.left + er.left * sx) - sr.left) * kX - pad;
+        const top = ((fr.top + er.top * sy) - sr.top) * kY - pad;
+        const width = er.width * sx * kX + pad * 2;
+        const height = er.height * sy * kY + pad * 2;
+        box.style.left = `${left}px`;
+        box.style.top = `${top}px`;
+        box.style.width = `${width}px`;
+        box.style.height = `${height}px`;
+        box.classList.add("show");
+      }
+
+      // Prepare CYBER-05 board so EXACTLY 2 unrevealed cells remain (1 safe + 1 mine)
+      function prepareTwoCellDilemma() {
+        const res = gEval(`
+          (function () {
+            if (!game || !game.puzzle || !Array.isArray(game.puzzle.grid)) return null;
+            const rows = game.rows, cols = game.cols;
+            const safes = [], mines = [];
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                if (game.puzzle.grid[r][c]) mines.push([r, c]);
+                else safes.push([r, c]);
+              }
+            }
+            if (!safes.length || !mines.length) return null;
+            // Choose a safe cell and a mine near the middle/lower area so clues stay dramatic
+            const keepMine = mines[Math.floor(mines.length / 2)];
+            // Prefer a safe cell close to keepMine
+            safes.sort((a, b) =>
+              (Math.abs(a[0] - keepMine[0]) + Math.abs(a[1] - keepMine[1])) -
+              (Math.abs(b[0] - keepMine[0]) + Math.abs(b[1] - keepMine[1]))
+            );
+            const keepSafe = safes[0];
+
+            let openCount = 0, flagCount = 0;
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const isKeep = (r === keepSafe[0] && c === keepSafe[1]) || (r === keepMine[0] && c === keepMine[1]);
+                if (isKeep) {
+                  game.cells[r][c] = "hidden";
+                } else if (game.puzzle.grid[r][c]) {
+                  game.cells[r][c] = "flagged";
+                  flagCount++;
+                } else {
+                  game.cells[r][c] = "open";
+                  openCount++;
+                }
+                if (typeof renderCell === "function") renderCell(r, c);
+              }
+            }
+            game.revealedSafe = openCount;
+            game.flaggedCount = flagCount;
+            game.status = "playing";
+            if (typeof updateClueStates === "function") updateClueStates(false);
+            if (typeof updateHUD === "function") updateHUD();
+            return { keepSafe, keepMine };
+          })();
+        `);
+        return res;
+      }
+
       function resetAll() {
         cameraRig.style.transform = "scale(1)";
-        finalOverlay.classList.remove("show");
+        finalQuestion.classList.remove("show");
+        finalBox1.classList.remove("show");
+        finalBox2.classList.remove("show");
         swipeCursor.className = "swipe-cursor";
         comboPill.classList.remove("show");
         reelProgress.style.transition = "none";
@@ -1004,7 +1078,7 @@
         });
 
         // =========================================================
-        // 4) 10.5s – 14.0s: HARD CYBER-05 (Floor 5 + Shield + Combo) + LOGO
+        // 4) 10.5s – 14.0s: CYBER-05 2-CELL DILEMMA FINALE (NO LOGO)
         // =========================================================
         const cyberDone = new Set();
         at(10500, () => {
@@ -1020,18 +1094,20 @@
           cameraRig.style.transform = "scale(1)";
           sfxWhoosh();
         });
-        at(10720, () => chainSwipes(false, cyberDone, 880, 105, 300));
-        at(11680, () => flagExactMines(cyberDone, 520, 200));
-        at(12260, () => chainSwipes(false, cyberDone, 620, 100, 290));
-
-        // Clean MineGram logo outro (no slogan)
-        at(13000, () => {
+        // Briefly swipe a real clean move for momentum, then freeze on the final 2-cell puzzle
+        at(10700, () => performRunSwipe(false, cyberDone, 95, 4));
+        at(11220, () => {
           comboPill.classList.remove("show");
-          setTag("");
-          cameraRig.style.transform = "scale(1)";
-          finalOverlay.classList.add("show");
-          sfxLogo();
+          swipeCursor.className = "swipe-cursor";
+          const pair = prepareTwoCellDilemma();
+          if (pair) {
+            positionPulseBox(finalBox1, getCellEl(pair.keepSafe[0], pair.keepSafe[1]));
+            positionPulseBox(finalBox2, getCellEl(pair.keepMine[0], pair.keepMine[1]));
+          }
+          finalQuestion.classList.add("show");
+          sfxTension();
         });
+        // Hold crisp & readable until 14.0s, then loop seamlessly
         at(14000, play);
       }
 
