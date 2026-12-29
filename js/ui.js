@@ -3290,12 +3290,6 @@
         const cols = game.cols;
         const notes = [];
 
-        // 0. Highlight the guaranteed starter cell without opening it
-        if (game.puzzle.starterCell) {
-          const [sr, sc] = game.puzzle.starterCell;
-          highlightHiddenSafeCell(sr, sc);
-        }
-
         // Golden Age (Altın Çağ): +10% current gold at floor start (max +50 per stack)
         if (game.run.goldenAgeStacks > 0) {
           const perStack = Math.min(25, Math.floor((game.run.runGold || 0) * 0.05));

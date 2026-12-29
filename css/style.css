@@ -2498,18 +2498,6 @@
       animation: none;
     }
 
-    .cell.hint-pulse::after {
-      content: "";
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: rgba(251, 191, 36, 0.65);
-      pointer-events: none;
-    }
-
     .board-grid.hint-active .cell:not(.hint-target) {
       opacity: 0.45;
     }
