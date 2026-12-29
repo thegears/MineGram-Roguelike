@@ -158,6 +158,76 @@
       100% { opacity: 0; transform: scale(0.24); }
     }
 
+    /* Top thin retention progress bar */
+    .reel-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 8px;
+      width: 0%;
+      z-index: 80;
+      background: linear-gradient(90deg, #22d3ee, #c084fc, #fbbf24);
+      pointer-events: none;
+    }
+
+    /* Brief 1.7s scroll-stopper hook pill (stays out of the way of gameplay) */
+    .hook-pill {
+      position: absolute;
+      top: 176px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.86);
+      z-index: 62;
+      padding: 16px 36px;
+      border-radius: 999px;
+      background: rgba(5, 9, 18, 0.94);
+      border: 3px solid #f43f5e;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      box-shadow: 0 0 36px rgba(244, 63, 94, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hook-pill.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+    /* Live mini combo pill (top-right, only pops on 3+ swipes) */
+    .combo-pill {
+      position: absolute;
+      top: 90px;
+      right: 64px;
+      z-index: 60;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: rgba(5, 9, 18, 0.9);
+      border: 2px solid #22d3ee;
+      color: #67e8f9;
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      opacity: 0;
+      transform: scale(0.75);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .combo-pill.show { opacity: 1; transform: scale(1); }
+
+    .final-cta-pill {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #e2e8f0;
+      padding: 14px 32px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 2px solid rgba(34, 211, 238, 0.55);
+    }
+
     /* Clean subtle flash on reward pick & planet jump */
     .pick-flash {
       position: absolute;
@@ -263,15 +333,20 @@
       </div>
     </div>
 
-    <!-- Minimal single-word corner tag -->
+    <!-- Thin top retention progress bar -->
+    <div class="reel-progress" id="reelProgress" aria-hidden="true"></div>
+
+    <!-- Minimal single-word corner tag + live combo pill + brief hook -->
     <div class="corner-tag" id="cornerTag">AQUA-01</div>
+    <div class="combo-pill" id="comboPill">×3</div>
+    <div class="hook-pill" id="hookPill">TEK HATA = SIFIR.</div>
 
     <!-- Visual tap pulse & swipe indicator synced to bot moves -->
     <div class="tap-dot" id="tapDot"></div>
     <div class="swipe-cursor" id="swipeCursor" aria-hidden="true"></div>
     <div class="pick-flash" id="pickFlash"></div>
 
-    <!-- Clean MineGram logo outro (no slogan) -->
+    <!-- Clean MineGram logo outro + comment-trigger CTA -->
     <div class="final-overlay" id="finalOverlay">
       <div class="final-emblem" aria-hidden="true">
         <div class="f-sq filled"></div><div class="f-sq num">2</div><div class="f-sq mine">●</div>
@@ -279,6 +354,7 @@
         <div class="f-sq"></div><div class="f-sq filled"></div><div class="f-sq filled"></div>
       </div>
       <h1 class="final-logo">MineGram</h1>
+      <div class="final-cta-pill">Kaçıncı kata çıkarsın? ↓</div>
     </div>
   </div>
 
@@ -290,6 +366,9 @@
       const cameraRig = document.getElementById("cameraRig");
       const gameFrame = document.getElementById("gameFrame");
       const cornerTag = document.getElementById("cornerTag");
+      const comboPill = document.getElementById("comboPill");
+      const hookPill = document.getElementById("hookPill");
+      const reelProgress = document.getElementById("reelProgress");
       const tapDot = document.getElementById("tapDot");
       const swipeCursor = document.getElementById("swipeCursor");
       const pickFlash = document.getElementById("pickFlash");
@@ -688,7 +767,14 @@
           }));
         } catch (_) {}
         if (wantMine) sfxFlag();
-        else { swipeCombo = Math.min(14, swipeCombo + 1); sfxDig(520 + swipeCombo * 52); }
+        else {
+          swipeCombo = Math.min(14, swipeCombo + 1);
+          sfxDig(520 + swipeCombo * 52);
+          if (swipeCombo >= 3) {
+            comboPill.textContent = `COMBO ×${swipeCombo}`;
+            comboPill.classList.add("show");
+          }
+        }
 
         for (let i = 1; i < run.length; i++) {
           at(i * stepMs, () => {
@@ -745,6 +831,10 @@
         cameraRig.style.transform = "scale(1)";
         finalOverlay.classList.remove("show");
         swipeCursor.className = "swipe-cursor";
+        hookPill.classList.remove("show");
+        comboPill.classList.remove("show");
+        reelProgress.style.transition = "none";
+        reelProgress.style.width = "0%";
         stageWrap.querySelectorAll(".swipe-trail-dot").forEach(d => d.remove());
         setTag("");
       }
@@ -757,6 +847,13 @@
         stopAll();
         resetAll();
         document.body.classList.add("is-playing");
+
+        // Start 14s retention progress bar & 1.6s scroll-stopper hook
+        void reelProgress.offsetWidth;
+        reelProgress.style.transition = "width 14s linear";
+        reelProgress.style.width = "100%";
+        hookPill.classList.add("show");
+        at(1650, () => hookPill.classList.remove("show"));
 
         // =========================================================
         // 1) 0.0s – 5.0s: HYBRID GAMEPLAY (AQUA-01, Swipe + Logical Solve)
@@ -796,6 +893,7 @@
         // 2) 5.0s – 8.0s: REAL REWARD DRAFT (Mythic + Legendary + Epic)
         // =========================================================
         at(5000, () => {
+          comboPill.classList.remove("show");
           setTag("YADİGAR", "gold");
           gEval(`
             if (typeof showRewardDraftModal === "function" && Array.isArray(ROGUELIKE_CARDS)) {
@@ -833,7 +931,11 @@
             realClick(pick, true, false);
             flashPick();
             sfxMythicPick();
-            at(220, () => { swipeCursor.className = "swipe-cursor"; });
+            cameraRig.style.transform = "scale(1.045)";
+            at(220, () => {
+              swipeCursor.className = "swipe-cursor";
+              cameraRig.style.transform = "scale(1)";
+            });
           }
         });
 
@@ -877,6 +979,7 @@
 
         // Clean MineGram logo outro (no slogan)
         at(13000, () => {
+          comboPill.classList.remove("show");
           setTag("");
           cameraRig.style.transform = "scale(1)";
           finalOverlay.classList.add("show");
