@@ -4553,7 +4553,29 @@
       applyColorMode(getSavedColorMode(), true);
       if (window.location && window.location.hostname && window.location.hostname.startsWith("10.")) {
         const pauseBtns = document.querySelector("#pauseOverlay .stack-btns");
-        if (pauseBtns && !document.getElementById("btnPauseTestElevator")) {
+        if (pauseBtns && !document.getElementById("pauseDevSection")) {
+          const devBox = document.createElement("div");
+          devBox.id = "pauseDevSection";
+          devBox.style.cssText = "margin-top:8px; padding:10px; border-radius:12px; border:1px dashed rgba(34,211,238,0.45); background:rgba(8,20,34,0.75); display:flex; flex-direction:column; gap:8px;";
+
+          const devTitle = document.createElement("div");
+          devTitle.style.cssText = "font-size:10px; font-weight:900; letter-spacing:0.12em; color:#22d3ee;";
+          devTitle.textContent = "DEV";
+
+          const planetRow = document.createElement("div");
+          planetRow.style.cssText = "display:flex; flex-wrap:wrap; gap:5px;";
+          PLANETS.forEach(planet => {
+            const pBtn = document.createElement("button");
+            pBtn.type = "button";
+            pBtn.className = "dev-planet-preview-btn";
+            pBtn.textContent = getPlanetCode(planet);
+            pBtn.addEventListener("click", () => {
+              Sound.uiTap();
+              if (typeof setDevPlanetPreview === "function") setDevPlanetPreview(planet.id);
+            });
+            planetRow.appendChild(pBtn);
+          });
+
           const testElevBtn = document.createElement("button");
           testElevBtn.type = "button";
           testElevBtn.id = "btnPauseTestElevator";
@@ -4564,7 +4586,9 @@
             Sound.uiTap();
             if (typeof testElevatorTransition === "function") testElevatorTransition();
           });
-          pauseBtns.appendChild(testElevBtn);
+
+          devBox.append(devTitle, planetRow, testElevBtn);
+          pauseBtns.appendChild(devBox);
         }
       }
       BgSwirl.resize();
