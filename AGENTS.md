@@ -28,10 +28,25 @@
 
 ## Core Mechanics & Fairness
 - `maxShield = 1`.
-- No auto-reveal or auto-fill mechanics. Auto-flag exists **only** while the player owns the Auto-Flag Chip relic (never part of default gameplay). Keep only classic 0-mine flood-fill. Chord works only when enabled in Settings.
-- Nonogram clue completion (dim + `✓`) must check `flagRuns === clues` **only** — never leak real `isMine` positions.
+- No auto-reveal or auto-fill mechanics. Auto-flag exists **only** while the player owns the Auto-Flag Chip relic (never part of default gameplay). Classic 0-mine flood-fill exists **only** while the player owns the Legendary **Cascade Chip (`cascade_chip`)** relic (not a Setting toggle). Chord works only when enabled in Settings.
+- Drag-to-flag and drag-to-dig (Sweep) are both enabled; flagged cells are never opened during drag-digging. Always reset drag/pointer state on `pointerup`, `pointercancel`, `touchend`, `touchcancel`, `mouseleave`, `window.blur`, and `visibilitychange`, with `try/catch` around `releasePointerCapture`.
+- Drag-to-dig **Sweep** grants tight base gold bonuses in Run mode only (`4–6` cells → `+1G`, `7+` → `+2G`) and tracks `save.stats.bestSweep`.
+- Every new Run starts with **`+1` free Hint charge** (stacks with permanent `startHint` upgrade).
+- Nonogram clue completion (dim + `✓` + laser sweep) must check `flagRuns === clues` **only** — never leak real `isMine` positions.
+- No starter-cell or BIO-03 yellow corner dots on the board.
+
+## Progression, Modes & UI Conventions
+- **Relic Pool (5 tiers):** `common` (64.5%), `rare` (23%), `epic` (8%), `legendary` (4%), `mythic` (0.5%). Relic draft modals open **every 3 sectors** (and on milestone floors **10** and **20** with upgraded odds + `+5` base G, without a visible Mini-Boss HUD label). Supply Choice Risk/Reward events appear on floors **5, 11, 17, 23**.
+- **Par Time Bonus:** clearing a Run sector within `rows * cols + 10` seconds awards `+2` base Run Gold.
+- **Planet Lore:** 5 planets × 3 depth zones × 10 unique TR/EN lines (150 total), shown every 2–3 sectors inside the under-board typewriter strip (`#loreTicker`, centered below `#boardFrame`).
+- **Interactive Tutorial & Shared Operator:** `"Nasıl Oynanır?"` launches the isolated 9-step 5×5 character tutorial (with a dedicated safe 0-row Sweep step, `game.kind = "tutorial"`, zero gold/save changes). The same operator dock (`showOperatorBubble`/`hideOperatorBubble`) powers Hints with `opacity`-only spotlight dimming. First-time visitors auto-open the interactive tutorial once (`minegram_tutorial_seen_v1`). Exiting from Pause always keeps `#pauseOverlay` / `game.status` synced.
+- **Modals & Home Nav:** Home bottom bar has 5 equal columns (`Stats`, `Badges`, `Codex`, `How to Play`, `Settings`) with `env(safe-area-inset-*)` and `min-height: 44px`. **Codex** (`#codexOverlay`, `save.discoveredRelics`) has its own Home nav button; **Relic Inventory** (`#inventoryOverlay`, `z-index: 120`) hides/restores `#pauseOverlay` cleanly.
+- **Settings:** No global theme selector (planet themes drive visuals directly).
+- **Endless Record Mode (`endless_record`):** Hidden and blocked until the campaign (`CYBER-05`) is completed (`minegram_campaign_completed_v1`, never cleared on Run reset).
+- **Sector Elevator Transition:** 1000ms total (`scale 1→0.84` 200ms, stage-clipped slide `±110%` of `#boardStage` height 550ms `cubic-bezier(0.22, 1, 0.36, 1)`, `scale 0.84→1` 250ms settle) with `clip-path: inset(0); contain: paint; isolation: isolate;` on `.board-stage`/`.elevator-viewport`, `pointer-events: none`, failsafe timeout, and `prefers-reduced-motion: reduce`.
+- **Local Dev Panel:** Render **exactly one** `DEV` section (`#pauseDevSection`) inside `#pauseOverlay` **only** when `window.location.hostname.startsWith("10.")` (Planet preview + Elevator FX test button).
 
 ## Save-State Isolation (`localStorage`)
-- Use separate `localStorage` keys for **Run**, **Free Play**, and **Daily**.
-- Free Play and Daily must never overwrite or clear an active Run save.
+- Use separate `localStorage` keys for **Run**, **Free Play**, **Daily**, **Endless Record** (`nonosweeper_endless_record_v1`), **Tutorial Seen** (`minegram_tutorial_seen_v1`), and **Campaign Completed** (`minegram_campaign_completed_v1`).
+- Free Play, Daily, Tutorial, and Endless Record must never overwrite or clear an active Run save.
 - Main menu **"GÖREVE DEVAM ET"** applies strictly to active Runs; Free Play and Daily show their Resume/New Game choice inside their own modals.
