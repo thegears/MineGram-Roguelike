@@ -1428,9 +1428,9 @@
         },
         {
           id: "cascade_chip",
-          rarity: "rare",
-          color: "#38bdf8",
-          bg: "rgba(56, 189, 248, 0.2)",
+          rarity: "legendary",
+          color: "#fbbf24",
+          bg: "rgba(251, 191, 36, 0.22)",
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.22"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.14"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.14"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.08"/></svg>`,
           apply: (r) => { r.cascadeChip = true; }
         }
