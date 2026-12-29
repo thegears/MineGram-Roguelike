@@ -3046,6 +3046,18 @@
       flex-shrink: 0;
     }
 
+    .mode-resume-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .mode-resume-actions > button {
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
     .stats-section {
       flex-shrink: 0;
       height: auto;
@@ -5390,6 +5402,31 @@
       </div>
     </div>
 
+    <div class="overlay" id="modeResumeOverlay" aria-modal="true" role="dialog" aria-labelledby="modeResumeTitle">
+      <div class="modal help-modal terminal-panel">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="help-head">
+          <div class="help-head-text">
+            <h2 class="help-title" id="modeResumeTitle" data-i18n="modeResumeTitle">SAVED SESSION DETECTED</h2>
+            <p class="help-sub" id="modeResumeSub">FREE PLAY · IN PROGRESS</p>
+          </div>
+          <button class="help-close-btn" id="btnCloseModeResume" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="help-scroll">
+          <section class="help-card">
+            <p class="help-card-body" id="modeResumeDesc">An unfinished game was found.</p>
+            <div class="mode-resume-actions">
+              <button class="primary-btn" id="btnModeContinue" data-i18n="modeContinue">Continue</button>
+              <button class="secondary-btn" id="btnModeNewGame" data-i18n="modeNewGame">New Game</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
     <!-- =========================================================
          OVERLAY 4: WIN / LOSE MODAL
          ========================================================= -->
@@ -5575,6 +5612,13 @@
           continueRun: "RESUME MISSION",
           continueRunSub: "{p} · Sec {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g}G",
           newGameBtn: "New Mission (Sector 01)",
+          modeResumeTitle: "SAVED SESSION DETECTED",
+          freePlayResumeSub: "FREE PLAY · IN PROGRESS",
+          dailyResumeSub: "DAILY PUZZLE · IN PROGRESS",
+          freePlayResumeDesc: "An unfinished Free Play board is saved. Resume it, or start a new {size} board.",
+          dailyResumeDesc: "Today's Daily Puzzle is unfinished. Resume it, or start today's puzzle over.",
+          modeContinue: "Continue",
+          modeNewGame: "New Game",
           navPlanets: "Planets",
           planetsPanelSub: "SECTOR MAP · TARGET PLANETS",
           planetsTitle: "Expedition Route",
@@ -5920,6 +5964,13 @@
           continueRun: "GÖREVE DEVAM ET",
           continueRunSub: "{p} · Sek {f}/30 · ♥ {l}/{m} · 🛡 {sh} · {g} Altın",
           newGameBtn: "Yeni Görev (Sektör 01)",
+          modeResumeTitle: "KAYITLI OYUN BULUNDU",
+          freePlayResumeSub: "SERBEST OYUN · DEVAM EDİYOR",
+          dailyResumeSub: "GÜNLÜK BULMACA · DEVAM EDİYOR",
+          freePlayResumeDesc: "Yarım kalmış bir Serbest Oyun tahtası bulundu. Devam et veya yeni bir {size} oyunu başlat.",
+          dailyResumeDesc: "Bugünün Günlük Bulmacası yarım kalmış. Devam et veya bugünkü bulmacayı yeniden başlat.",
+          modeContinue: "Devam Et",
+          modeNewGame: "Yeni Oyun",
           navPlanets: "Gezegenler",
           planetsPanelSub: "SEKTÖR HARİTASI · HEDEF GEZEGENLER",
           planetsTitle: "Sefer Rotası",
@@ -7079,6 +7130,8 @@
          ========================================================= */
       const STORAGE_KEY = "nonosweeper_prod_v1";
       const RUN_SAVE_KEY = "nonosweeper_active_run_v1";
+      const FREE_PLAY_SAVE_KEY = "nonosweeper_free_play_v1";
+      const DAILY_SAVE_KEY = "nonosweeper_daily_v1";
       const LANG_SAVE_KEY = "minegram_lang_v1";
       const GOLD_ECONOMY_VERSION = 2;
 
@@ -7194,6 +7247,7 @@
       }
 
       let save = loadSave();
+      migrateLegacyModeSaves();
 
       function getPlanetRecord(planetId = "aqua_01") {
         if (!save.planets) save.planets = {};
@@ -8152,6 +8206,7 @@
         activeScreen: "home", // "home" | "game"
         resetConfirmTimer: null
       };
+      let pendingModeLaunch = null;
 
       function createDefaultRunState() {
         return {
@@ -8289,6 +8344,13 @@
         btnHomeNewRun: document.getElementById("btnHomeNewRun"),
         btnHomePlanets: document.getElementById("btnHomePlanets"),
         btnOpenDaily: document.getElementById("btnOpenDaily"),
+        modeResumeOverlay: document.getElementById("modeResumeOverlay"),
+        modeResumeTitle: document.getElementById("modeResumeTitle"),
+        modeResumeSub: document.getElementById("modeResumeSub"),
+        modeResumeDesc: document.getElementById("modeResumeDesc"),
+        btnCloseModeResume: document.getElementById("btnCloseModeResume"),
+        btnModeContinue: document.getElementById("btnModeContinue"),
+        btnModeNewGame: document.getElementById("btnModeNewGame"),
         btnHomeUpgrades: document.getElementById("btnHomeUpgrades"),
         btnHomeStats: document.getElementById("btnHomeStats"),
         btnHomeHelp: document.getElementById("btnHomeHelp"),
@@ -8477,6 +8539,7 @@
       function navigateTo(screenName) {
         if (appState.activeScreen === "game" && screenName !== "game") {
           stopTimer();
+          saveActiveRun();
           el.boardFrame.classList.remove("paused-blur");
         }
         appState.activeScreen = screenName;
@@ -8497,10 +8560,31 @@
       /* =========================================================
          AUTO-SAVE & RESUME (ACTIVE RUN PERSISTENCE)
          ========================================================= */
-      function clearActiveRun() {
+      function getModeSaveKey(kind) {
+        if (kind === "roguelike") return RUN_SAVE_KEY;
+        if (kind === "endless") return FREE_PLAY_SAVE_KEY;
+        if (kind === "daily") return DAILY_SAVE_KEY;
+        return null;
+      }
+
+      function clearModeSave(kind) {
+        const key = getModeSaveKey(kind);
+        if (!key) return;
         try {
-          localStorage.removeItem(RUN_SAVE_KEY);
+          localStorage.removeItem(key);
         } catch {}
+      }
+
+      function clearAllModeSaves() {
+        [RUN_SAVE_KEY, FREE_PLAY_SAVE_KEY, DAILY_SAVE_KEY].forEach((key) => {
+          try {
+            localStorage.removeItem(key);
+          } catch {}
+        });
+      }
+
+      function clearActiveRun() {
+        clearModeSave("roguelike");
       }
 
       function saveActiveRun() {
@@ -8509,7 +8593,10 @@
           (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null)
         ));
         if (!game.puzzle) return;
+        const saveKey = getModeSaveKey(game.kind);
+        if (!saveKey) return;
         if (game.run && game.run.expeditionComplete) return;
+        if (game.kind !== "roguelike" && game.status === "won" && !hasPendingRevive) return;
         if (!hasPendingRevive && (game.status === "lost" || game.lives <= 0)) return;
         try {
           const payload = {
@@ -8547,16 +8634,18 @@
             checkpointUsed: Boolean(game.run.checkpointUsed),
             run: { ...game.run }
           };
-          localStorage.setItem(RUN_SAVE_KEY, JSON.stringify(payload));
+          localStorage.setItem(saveKey, JSON.stringify(payload));
         } catch {}
       }
 
-      function loadActiveRun() {
+      function loadModeSave(key, expectedKind) {
         try {
-          const raw = localStorage.getItem(RUN_SAVE_KEY);
+          const raw = localStorage.getItem(key);
           if (!raw) return null;
           const data = JSON.parse(raw);
           if (!data || !data.puzzle || !Array.isArray(data.puzzle.grid) || !Array.isArray(data.cells)) return null;
+          if (!data.kind && expectedKind === "roguelike") data.kind = "roguelike";
+          if (data.kind !== expectedKind) return null;
           const hasPendingRevive = Boolean(data.run && (
             data.run.pendingPhoenixRevive ||
             (data.run.pendingCheckpointRespawn && data.run.checkpointFloor !== null)
@@ -8573,6 +8662,35 @@
         } catch {
           return null;
         }
+      }
+
+      function loadActiveRun() {
+        return loadModeSave(RUN_SAVE_KEY, "roguelike");
+      }
+
+      function loadFreePlaySave() {
+        const saved = loadModeSave(FREE_PLAY_SAVE_KEY, "endless");
+        return saved && saved.status === "playing" ? saved : null;
+      }
+
+      function loadDailySave() {
+        const saved = loadModeSave(DAILY_SAVE_KEY, "daily");
+        return saved && saved.status === "playing" && saved.dailyKey === getTodayKey() ? saved : null;
+      }
+
+      function migrateLegacyModeSaves() {
+        try {
+          const raw = localStorage.getItem(RUN_SAVE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== "object") return;
+          const kind = data.kind || "roguelike";
+          if (kind === "roguelike") return;
+          const targetKey = getModeSaveKey(kind);
+          if (!targetKey) return;
+          if (!localStorage.getItem(targetKey)) localStorage.setItem(targetKey, raw);
+          localStorage.removeItem(RUN_SAVE_KEY);
+        } catch {}
       }
 
       function getUnbankedRunGold() {
@@ -8600,6 +8718,7 @@
         if (runGold > 0) save.bankGold = Math.max(0, Math.floor(save.bankGold || 0)) + runGold;
         persistSave();
         if (game.puzzle) updateHUD();
+        if (game.puzzle && game.kind === "roguelike") saveActiveRun();
         return runGold;
       }
 
@@ -11494,6 +11613,7 @@
         persistSave();
 
         if (won) {
+          if (game.kind !== "roguelike") clearModeSave(game.kind);
           if (game.kind === "roguelike" && game.run.goldVein && !game.run.tookDamageThisFloor) {
             const bonus = addGold(3);
             floorGoldEarned += bonus;
@@ -11607,7 +11727,8 @@
             checkpointFloor: null,
             checkpointUsed: false
           });
-          clearActiveRun();
+          if (game.kind === "roguelike") clearActiveRun();
+          else clearModeSave(game.kind);
           el.statMines.textContent = `${save.bankGold || 0}G`;
           el.endBadge.className = "modal-badge lose";
           el.endBadge.innerHTML = ICONS.boom;
@@ -12047,8 +12168,6 @@
       }
 
       function launchDailyChallenge() {
-        settleRunGold();
-        clearActiveRun();
         game.kind = "daily";
         game.dailyKey = getTodayKey();
         resetRoguelikeRun();
@@ -12057,8 +12176,6 @@
       }
 
       function launchEndlessGame(size, increment = false) {
-        settleRunGold();
-        clearActiveRun();
         game.kind = "endless";
         resetRoguelikeRun();
         if (increment) game.endlessCount++;
@@ -12068,6 +12185,32 @@
         const rows = Math.max(4, Math.min(15, dimensions.length > 1 ? dimensions[1] : Number(size) || 6));
         const puzzle = generateSolvablePuzzle(rows, cols, Math.random, 0.5);
         initGameSession(puzzle, "", "", true);
+      }
+
+      function closeModeResumePrompt() {
+        el.modeResumeOverlay.classList.remove("visible");
+        pendingModeLaunch = null;
+      }
+
+      function launchRequestedMode(kind, size) {
+        if (kind === "daily") launchDailyChallenge();
+        else if (kind === "endless") launchEndlessGame(size, false);
+      }
+
+      function requestModeLaunch(kind, size = null) {
+        const saved = kind === "daily" ? loadDailySave() : loadFreePlaySave();
+        if (!saved) {
+          launchRequestedMode(kind, size);
+          return;
+        }
+
+        pendingModeLaunch = { kind, size };
+        el.modeResumeTitle.textContent = t("modeResumeTitle");
+        el.modeResumeSub.textContent = t(kind === "daily" ? "dailyResumeSub" : "freePlayResumeSub");
+        el.modeResumeDesc.textContent = kind === "daily"
+          ? t("dailyResumeDesc")
+          : t("freePlayResumeDesc", { size: String(size || "6x6").replace("x", "×") });
+        el.modeResumeOverlay.classList.add("visible");
       }
 
       function restartCurrentGame() {
@@ -12177,15 +12320,43 @@
       el.btnOpenDaily.addEventListener("click", () => {
         Sound.unlock();
         Sound.uiTap();
-        launchDailyChallenge();
+        requestModeLaunch("daily");
       });
 
       el.endlessChips.forEach(chip => {
         chip.addEventListener("click", () => {
           Sound.unlock();
           Sound.uiTap();
-          launchEndlessGame(chip.dataset.endless, false);
+          requestModeLaunch("endless", chip.dataset.endless);
         });
+      });
+
+      el.btnModeContinue.addEventListener("click", () => {
+        Sound.unlock();
+        Sound.uiTap();
+        const request = pendingModeLaunch;
+        closeModeResumePrompt();
+        if (!request) return;
+        const saved = request.kind === "daily" ? loadDailySave() : loadFreePlaySave();
+        if (saved) resumeSavedRun(saved);
+        else launchRequestedMode(request.kind, request.size);
+      });
+
+      el.btnModeNewGame.addEventListener("click", () => {
+        Sound.unlock();
+        Sound.uiTap();
+        const request = pendingModeLaunch;
+        closeModeResumePrompt();
+        if (request) launchRequestedMode(request.kind, request.size);
+      });
+
+      el.btnCloseModeResume.addEventListener("click", () => {
+        Sound.uiTap();
+        closeModeResumePrompt();
+      });
+
+      el.modeResumeOverlay.addEventListener("click", (e) => {
+        if (e.target === el.modeResumeOverlay) closeModeResumePrompt();
       });
 
       el.btnHomePlanets.addEventListener("click", () => {
@@ -12477,7 +12648,7 @@
         save = defaultSave();
         save.settings = keepSettings;
         persistSave();
-        clearActiveRun();
+        clearAllModeSaves();
         resetResetBtn();
         Sound.uiTap();
         closeSettings();
