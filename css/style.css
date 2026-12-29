@@ -5083,7 +5083,7 @@
       border-top-color: #fde047;
     }
 
-    /* Sector elevator transition (simultaneous glued slide, transform only, ~560ms) */
+    /* 3-Phase Zoom-Out Elevator Transition (scale 1→0.82, glued slide, scale 0.82→1; transform only) */
     .elevator-ghost-wrap {
       position: absolute;
       overflow: hidden;
@@ -5097,25 +5097,48 @@
       height: 100%;
       pointer-events: none;
       will-change: transform;
-      animation: elevatorOut 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: center center;
+      animation: elevatorZoomOutSlide 350ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .board-frame.elevator-in {
+    .board-frame.elev-phase1 {
       pointer-events: none;
       will-change: transform;
-      animation: elevatorIn 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: center center;
+      animation: elevatorZoomShrink 150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes elevatorOut {
-      from { transform: translateY(0); }
-      to   { transform: translateY(-100%); }
+    .board-frame.elev-phase2 {
+      pointer-events: none;
+      will-change: transform;
+      transform-origin: center center;
+      animation: elevatorZoomInSlide 350ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes elevatorIn {
-      0%   { transform: translateY(100%); }
-      88%  { transform: translateY(-2.5px); }
-      100% { transform: translateY(0); }
+    .board-frame.elev-phase3 {
+      pointer-events: none;
+      will-change: transform;
+      transform-origin: center center;
+      animation: elevatorZoomGrow 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes elevatorZoomShrink {
+      from { transform: scale(1); }
+      to   { transform: scale(0.82); }
+    }
+    @keyframes elevatorZoomOutSlide {
+      from { transform: translateY(0) scale(0.82); }
+      to   { transform: translateY(-105%) scale(0.82); }
+    }
+    @keyframes elevatorZoomInSlide {
+      from { transform: translateY(105%) scale(0.82); }
+      to   { transform: translateY(0) scale(0.82); }
+    }
+    @keyframes elevatorZoomGrow {
+      from { transform: scale(0.82); }
+      to   { transform: scale(1); }
     }
     @media (prefers-reduced-motion: reduce) {
       .elevator-ghost-wrap { display: none !important; }
-      .board-frame.elevator-in {
+      .board-frame.elev-phase1,
+      .board-frame.elev-phase2,
+      .board-frame.elev-phase3 {
         transform: none !important;
         animation: none !important;
         pointer-events: auto !important;

@@ -1402,35 +1402,48 @@
         }
         sectorTransitioning = true;
 
-        // Snapshot the outgoing board inside an overflow-hidden viewport aligned with #boardFrame
-        const ghostWrap = document.createElement("div");
-        ghostWrap.className = "elevator-ghost-wrap";
-        ghostWrap.style.left = `${frame.offsetLeft}px`;
-        ghostWrap.style.top = `${frame.offsetTop}px`;
-        ghostWrap.style.width = `${frame.offsetWidth}px`;
-        ghostWrap.style.height = `${frame.offsetHeight}px`;
-
-        const clone = frame.cloneNode(true);
-        clone.removeAttribute("id");
-        clone.classList.remove("elevator-in");
-        clone.classList.add("elevator-ghost-car");
-        clone.setAttribute("aria-hidden", "true");
-        clone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
-        ghostWrap.appendChild(clone);
-
-        stage.appendChild(ghostWrap);
-
-        // Render the incoming sector immediately so both cars move together seamlessly at opacity: 1
-        onSwap();
-        frame.classList.remove("elevator-in");
+        // Phase 1 (~150ms): pull outgoing board back to scale(0.82)
+        frame.classList.remove("elev-phase1", "elev-phase2", "elev-phase3");
         void frame.offsetWidth;
-        frame.classList.add("elevator-in");
+        frame.classList.add("elev-phase1");
 
         setTimeout(() => {
-          ghostWrap.remove();
-          frame.classList.remove("elevator-in");
-          sectorTransitioning = false;
-        }, 570);
+          // Snapshot outgoing board positioned inside #boardStage with overflow: hidden
+          const ghostWrap = document.createElement("div");
+          ghostWrap.className = "elevator-ghost-wrap";
+          ghostWrap.style.left = `${frame.offsetLeft}px`;
+          ghostWrap.style.top = `${frame.offsetTop}px`;
+          ghostWrap.style.width = `${frame.offsetWidth}px`;
+          ghostWrap.style.height = `${frame.offsetHeight}px`;
+
+          const clone = frame.cloneNode(true);
+          clone.removeAttribute("id");
+          clone.classList.remove("elev-phase1", "elev-phase2", "elev-phase3");
+          clone.classList.add("elevator-ghost-car");
+          clone.setAttribute("aria-hidden", "true");
+          clone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+          ghostWrap.appendChild(clone);
+          stage.appendChild(ghostWrap);
+
+          // Phase 2 (~350ms): swap to incoming sector and slide both cars together at scale(0.82)
+          onSwap();
+          frame.classList.remove("elev-phase1", "elev-phase3");
+          void frame.offsetWidth;
+          frame.classList.add("elev-phase2");
+
+          setTimeout(() => {
+            ghostWrap.remove();
+            // Phase 3 (~180ms): zoom incoming board back to scale(1)
+            frame.classList.remove("elev-phase2");
+            void frame.offsetWidth;
+            frame.classList.add("elev-phase3");
+
+            setTimeout(() => {
+              frame.classList.remove("elev-phase3");
+              sectorTransitioning = false;
+            }, 185);
+          }, 355);
+        }, 150);
       }
 
       function advanceToNextFloor() {
