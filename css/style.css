@@ -5191,10 +5191,32 @@
       pointer-events: none;
     }
 
-    /* Codex modal stacking & silhouette */
+    /* Codex modal stacking, filter chips & silhouette */
     #codexOverlay { z-index: 125; }
     #eventOverlay { z-index: 118; }
     .ach-card.codex-locked { opacity: 0.42; filter: grayscale(1); }
+    .codex-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 8px 14px 2px;
+      flex-shrink: 0;
+    }
+    .codex-filter-chip {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .codex-filter-chip.active {
+      border-color: #22d3ee;
+      background: rgba(34, 211, 238, 0.18);
+      color: #ecfeff;
+    }
 
     /* Planet Transition Cinematic Card */
     .planet-transit-modal {

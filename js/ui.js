@@ -283,7 +283,9 @@
         codexOverlay: document.getElementById("codexOverlay"),
         btnCloseCodex: document.getElementById("btnCloseCodex"),
         codexProgressSub: document.getElementById("codexProgressSub"),
+        codexFilters: document.getElementById("codexFilters"),
         codexGrid: document.getElementById("codexGrid"),
+        btnCopyRunSummary: document.getElementById("btnCopyRunSummary"),
         btnDailyCalShare: document.getElementById("btnDailyCalShare"),
         eventOverlay: document.getElementById("eventOverlay"),
         btnEventSafe: document.getElementById("btnEventSafe"),
@@ -952,14 +954,41 @@
         }
       }
 
+      let activeCodexFilter = "all";
+
       function renderCodexSheet() {
         if (!el.codexGrid || typeof ROGUELIKE_CARDS === "undefined") return;
         const found = new Set(Array.isArray(save.discoveredRelics) ? save.discoveredRelics : []);
         if (el.codexProgressSub) {
           el.codexProgressSub.textContent = t("codexProgress", { cur: found.size, max: ROGUELIKE_CARDS.length });
         }
+        if (el.codexFilters) {
+          const filters = [
+            { id: "all", label: t("codexFilterAll") },
+            { id: "common", label: getRarityLabel("common") },
+            { id: "rare", label: getRarityLabel("rare") },
+            { id: "epic", label: getRarityLabel("epic") },
+            { id: "legendary", label: getRarityLabel("legendary") },
+            { id: "mythic", label: getRarityLabel("mythic") }
+          ];
+          el.codexFilters.innerHTML = "";
+          filters.forEach(f => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "codex-filter-chip" + (activeCodexFilter === f.id ? " active" : "");
+            chip.textContent = f.label;
+            chip.addEventListener("click", () => {
+              Sound.uiTap();
+              activeCodexFilter = f.id;
+              renderCodexSheet();
+            });
+            el.codexFilters.appendChild(chip);
+          });
+        }
         el.codexGrid.innerHTML = "";
         ROGUELIKE_CARDS.forEach(card => {
+          const rarity = card.rarity || "common";
+          if (activeCodexFilter !== "all" && rarity !== activeCodexFilter) return;
           const isFound = found.has(card.id);
           const copy = getCardCopy(card);
           const item = document.createElement("div");
@@ -970,7 +999,7 @@
               <div class="ach-icon" style="background:${card.bg}; color:${card.color};">${card.icon}</div>
               <span class="ach-title">${isFound ? copy.title : "???"}</span>
             </div>
-            <span class="ach-desc">${isFound ? `${getRarityLabel(card.rarity || "common")} · ${copy.desc}` : t("codexLocked")}</span>
+            <span class="ach-desc">${isFound ? `${getRarityLabel(rarity)} · ${copy.desc}` : t("codexLocked")}</span>
           `;
           el.codexGrid.appendChild(item);
         });
@@ -4260,6 +4289,46 @@
           advanceToNextFloor();
         });
       }
+
+      if (el.btnCopyRunSummary) {
+        el.btnCopyRunSummary.addEventListener("click", () => {
+          Sound.uiTap();
+          const planet = getActivePlanet();
+          const r = game.run || {};
+          const sw = (save.stats && save.stats.bestSweep) || 0;
+          const summary = `MineGram · ${getPlanetCode(planet)} Sek ${r.floor || 1} · Max Combo ×${r.runMaxCombo || game.combo || 0} · Sweep ×${sw} · ${formatTime(game.seconds || 0)}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(summary).then(() => showToast(t("copyRunSummaryDone"))).catch(() => showToast(summary));
+          } else {
+            showToast(summary);
+          }
+        });
+      }
+
+      // Desktop keyboard shortcuts (F: toggle dig/flag, H: hint, P/Escape: pause/close)
+      document.addEventListener("keydown", (e) => {
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+        const key = (e.key || "").toLowerCase();
+        if (key === "escape" || key === "p") {
+          if (el.codexOverlay && el.codexOverlay.classList.contains("visible")) { closeCodex(); return; }
+          if (el.inventoryOverlay && el.inventoryOverlay.classList.contains("visible")) { closeInventoryModal(); return; }
+          if (el.achievementsOverlay && el.achievementsOverlay.classList.contains("visible")) { el.achievementsOverlay.classList.remove("visible"); return; }
+          if (el.dailyCalendarOverlay && el.dailyCalendarOverlay.classList.contains("visible")) { el.dailyCalendarOverlay.classList.remove("visible"); return; }
+          if (appState.activeScreen === "game") {
+            if (game.status === "playing") openPause();
+            else if (game.status === "paused") closePause();
+          }
+          return;
+        }
+        if (appState.activeScreen !== "game" || game.status !== "playing") return;
+        if (key === "f") {
+          Sound.uiTap();
+          setMode(game.mode === "flag" ? "dig" : "flag");
+        } else if (key === "h") {
+          Sound.unlock();
+          useLogicalHint();
+        }
+      });
 
       if (el.btnDailyCalShare) {
         el.btnDailyCalShare.addEventListener("click", () => {
