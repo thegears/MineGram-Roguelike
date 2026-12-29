@@ -2030,7 +2030,10 @@
         flagIntent: null,
         lastCellKey: null,
         highlightR: -1,
-        highlightC: -1
+        highlightC: -1,
+        digCount: 0,
+        lastDigR: -1,
+        lastDigC: -1
       };
 
       function clearDragHighlight() {
@@ -2049,7 +2052,20 @@
         highlightCrosshair(r, c, true);
       }
 
-      function cancelDrag() {
+      function cancelDrag(awardSweep = false) {
+        if (awardSweep && drag.active && drag.actionMode === "dig" && drag.digCount >= 4 && game.status === "playing") {
+          const base = drag.digCount >= 7 ? 2 : 1;
+          const bonusG = game.kind === "roguelike" ? addGold(base) : 0;
+          const label = bonusG > 0
+            ? `SWEEP ×${drag.digCount} · +${bonusG}G`
+            : `SWEEP ×${drag.digCount}`;
+          if (drag.lastDigR >= 0 && drag.lastDigC >= 0) {
+            spawnFloatOnCell(drag.lastDigR, drag.lastDigC, label, bonusG > 0 ? "gold" : "combo", -26, 80);
+            if (bonusG > 0) spawnCoinFly(drag.lastDigR, drag.lastDigC, bonusG);
+          }
+          Sound.lineComplete();
+          triggerBoardPunch();
+        }
         const prevPointerId = drag.pointerId;
         if (prevPointerId !== null && el.boardGrid && el.boardGrid.releasePointerCapture) {
           try { el.boardGrid.releasePointerCapture(prevPointerId); } catch {}
@@ -2058,6 +2074,9 @@
         drag.pointerId = null;
         drag.flagIntent = null;
         drag.lastCellKey = null;
+        drag.digCount = 0;
+        drag.lastDigR = -1;
+        drag.lastDigC = -1;
         if (el.boardFrame && el.boardFrame.style.pointerEvents === "none" && !sectorTransitioning) {
           el.boardFrame.style.pointerEvents = "";
         }
@@ -2669,6 +2688,14 @@
         }
         const res = revealSafeFlood(r, c, true);
         if (res.opened > 0) {
+          if (drag.active && drag.actionMode === "dig") {
+            drag.digCount += res.opened;
+            drag.lastDigR = r;
+            drag.lastDigC = c;
+            if (drag.digCount >= 2) {
+              spawnFloatOnCell(r, c, `×${drag.digCount}`, "combo", -14, 40);
+            }
+          }
           bumpCombo(r, c);
           if (game.kind === "roguelike" && game.run.riskMeter && game.puzzle.adj[r][c] >= 3) {
             game.combo = (game.combo || 0) + 1;
@@ -4346,6 +4373,9 @@
           drag.pointerId = e.pointerId;
           drag.actionMode = "dig";
           drag.flagIntent = null;
+          drag.digCount = 0;
+          drag.lastDigR = -1;
+          drag.lastDigC = -1;
           drag.lastCellKey = `${r},${c}`;
           setDragHighlight(r, c);
           handleCellAction(r, c, "dig", { isDrag: false });
@@ -4376,7 +4406,7 @@
 
       const handlePointerEnd = (e) => {
         if (drag.active && (e.pointerId === undefined || e.pointerId === drag.pointerId)) {
-          cancelDrag();
+          cancelDrag(true);
         }
       };
       window.addEventListener("pointerup", handlePointerEnd);
