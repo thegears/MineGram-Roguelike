@@ -2962,13 +2962,14 @@
        MODALS & BOTTOM SHEETS (No backdrop-filter for 60fps Mobile)
        ========================================================= */
     .overlay {
-      position: absolute;
+      position: fixed;
       inset: 0;
       background: rgba(3, 6, 13, 0.88);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 12px;
+      box-sizing: border-box;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s ease;
@@ -3806,8 +3807,9 @@
        ========================================================= */
     .modal.help-modal {
       position: relative;
-      max-width: 372px;
-      max-height: min(88dvh, 680px);
+      width: min(100%, 396px);
+      max-width: 100%;
+      max-height: min(86vh, 86dvh, 640px);
       display: flex;
       flex-direction: column;
       padding: 0;
@@ -5009,8 +5011,13 @@
     .ach-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
       gap: 8px;
       padding: 10px 14px 16px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
     .ach-card {
       display: flex;
