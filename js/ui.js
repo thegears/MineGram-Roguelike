@@ -2300,12 +2300,12 @@
           return;
         }
         const step = tutorialState.step;
-        const totalSteps = 8;
+        const totalSteps = 9;
         const texts = [
           t("tutStep1"), t("tutStep2"), t("tutStep3"), t("tutStep4"),
-          t("tutStep5"), t("tutStep6"), t("tutStep7"), t("tutStep8")
+          t("tutStep5"), t("tutStep6"), t("tutStep7"), t("tutStep8"), t("tutStep9")
         ];
-        const showNext = (step === 2 || step === 4 || step === 6 || step === 7 || step === 8);
+        const showNext = (step === 3 || step === 5 || step === 7 || step === 8 || step === 9);
         showOperatorBubble({
           mode: "tutorial",
           tag: `${step}/${totalSteps}`,
@@ -2325,19 +2325,24 @@
           onDismiss: () => exitTutorial(false)
         });
         if (step === 1 && cellEls[0] && cellEls[0][0]) cellEls[0][0].classList.add("tutorial-spot");
-        if (step === 2 && cellEls[0] && cellEls[0][3]) cellEls[0][3].classList.add("tutorial-spot");
-        if (step === 3 && cellEls[2] && cellEls[2][2]) cellEls[2][2].classList.add("tutorial-spot");
-        if (step === 4 && rowClueEls[4]) rowClueEls[4].classList.add("tutorial-spot");
-        if (step === 5) {
+        if (step === 2 && cellEls[1]) {
+          for (let c = 0; c < 5; c++) {
+            if (cellEls[1][c] && game.cells[1][c] === "hidden") cellEls[1][c].classList.add("tutorial-spot");
+          }
+        }
+        if (step === 3 && cellEls[1] && cellEls[1][2]) cellEls[1][2].classList.add("tutorial-spot");
+        if (step === 4 && cellEls[2] && cellEls[2][2]) cellEls[2][2].classList.add("tutorial-spot");
+        if (step === 5 && rowClueEls[4]) rowClueEls[4].classList.add("tutorial-spot");
+        if (step === 6) {
           if (rowClueEls[4]) rowClueEls[4].classList.add("tutorial-spot");
           if (cellEls[4] && cellEls[4][3]) cellEls[4][3].classList.add("tutorial-spot");
           if (cellEls[4] && cellEls[4][4]) cellEls[4][4].classList.add("tutorial-spot");
         }
-        if (step === 6) {
+        if (step === 7) {
           if (el.btnHint) el.btnHint.classList.add("tutorial-spot");
           if (el.shieldPill) el.shieldPill.classList.add("tutorial-spot");
         }
-        if (step === 7) {
+        if (step === 8) {
           if (el.goldPill) el.goldPill.classList.add("tutorial-spot");
           if (el.btnCheckpoint) el.btnCheckpoint.classList.add("tutorial-spot");
         }
@@ -2433,15 +2438,24 @@
         if (step === 1 && actionMode === "dig" && game.cells[0][0] === "open") {
           tutorialState.step = 2;
           renderTutorialStep();
-        } else if (step === 3 && actionMode === "flag" && game.cells[2][2] === "flagged") {
-          tutorialState.step = 4;
+        } else if (step === 2 && actionMode === "dig") {
+          let openedInRow = 0;
+          for (let c = 0; c < 5; c++) {
+            if (game.cells[1] && game.cells[1][c] === "open") openedInRow++;
+          }
+          if (openedInRow >= 3) {
+            tutorialState.step = 3;
+            renderTutorialStep();
+          }
+        } else if (step === 4 && actionMode === "flag" && game.cells[2][2] === "flagged") {
+          tutorialState.step = 5;
           renderTutorialStep();
-        } else if (step === 5) {
+        } else if (step === 6) {
           const clue = game.puzzle.rowClues[4];
           const flagRuns = computeRuns(game.cells[4].map(st => st === "flagged"));
           const done = flagRuns.length === clue.length && flagRuns.every((v, i) => v === clue[i]);
           if (done) {
-            tutorialState.step = 6;
+            tutorialState.step = 7;
             renderTutorialStep();
           }
         }
@@ -2766,7 +2780,7 @@
           }
           renderCell(r, c);
 
-          if (game.puzzle.adj[r][c] === 0 && (game.kind === "tutorial" || Boolean(game.run && game.run.cascadeChip))) {
+          if (game.puzzle.adj[r][c] === 0 && Boolean(game.run && game.run.cascadeChip)) {
             for (let dr = -1; dr <= 1; dr++) {
               for (let dc = -1; dc <= 1; dc++) {
                 if (dr === 0 && dc === 0) continue;

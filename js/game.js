@@ -1571,14 +1571,14 @@
       }
 
       function generateTutorialPuzzle() {
-        // Fixed, fair 5x5 interactive training board:
-        // Row 0: [0,0,0,0,1] -> clue [1]
-        // Row 1: [0,0,0,0,0] -> clue [0]
+        // Fixed, fair 5x5 interactive training board with plenty of safe 0 rows for Sweep practice:
+        // Row 0: [0,0,0,0,0] -> clue [0]
+        // Row 1: [0,0,0,0,0] -> clue [0]  (Sweep lane!)
         // Row 2: [0,0,1,0,0] -> clue [1]
         // Row 3: [1,0,0,0,0] -> clue [1]
         // Row 4: [0,0,0,1,1] -> clue [2]
         const grid = [
-          [false, false, false, false, true],
+          [false, false, false, false, false],
           [false, false, false, false, false],
           [false, false, true,  false, false],
           [true,  false, false, false, false],
