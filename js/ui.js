@@ -2126,26 +2126,33 @@
       }
 
       function updateDragZoom(r, c, count) {
-        if (!el.boardFrame || sectorTransitioning) return;
+        if (!el.boardFrame || sectorTransitioning || count < 2) return;
         if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const rows = Math.max(1, game.rows || 5);
         const cols = Math.max(1, game.cols || 5);
-        const scale = Math.min(1.15, 1 + Math.max(0, count) * 0.03);
+        // 2 -> 1.03, 3 -> 1.06, 4 -> 1.09, 5 -> 1.12, 6+ -> 1.14 max
+        const scale = Math.min(1.14, 1 + (count - 1) * 0.03);
         const rawX = ((c + 0.5) / cols) * 100;
         const rawY = ((r + 0.5) / rows) * 100;
-        // Blend softly toward center so edges/clues stay readable without dizziness
         const ox = 50 + (rawX - 50) * 0.42;
         const oy = 50 + (rawY - 50) * 0.42;
+        el.boardFrame.classList.remove("is-drag-zoom-reset");
         el.boardFrame.classList.add("is-drag-zoom");
         el.boardFrame.style.transformOrigin = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
         el.boardFrame.style.transform = `scale(${scale.toFixed(3)})`;
       }
 
       function resetDragZoom() {
-        if (!el.boardFrame) return;
+        if (!el.boardFrame || !el.boardFrame.classList.contains("is-drag-zoom")) return;
         el.boardFrame.classList.remove("is-drag-zoom");
+        el.boardFrame.classList.add("is-drag-zoom-reset");
         el.boardFrame.style.transform = "";
-        el.boardFrame.style.transformOrigin = "";
+        setTimeout(() => {
+          if (el.boardFrame && !el.boardFrame.classList.contains("is-drag-zoom")) {
+            el.boardFrame.classList.remove("is-drag-zoom-reset");
+            el.boardFrame.style.transformOrigin = "";
+          }
+        }, 240);
       }
 
       function cancelDrag(awardSweep = false) {

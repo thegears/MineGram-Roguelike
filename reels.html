@@ -902,10 +902,8 @@
             realClick(pick, true, false);
             flashPick();
             sfxMythicPick();
-            cameraRig.style.transform = "scale(1.045)";
             at(220, () => {
               swipeCursor.className = "swipe-cursor";
-              cameraRig.style.transform = "scale(1)";
             });
           }
         });
@@ -948,7 +946,7 @@
               if (typeof updateHUD === "function") updateHUD();
             }
           `);
-          cameraRig.style.transform = "scale(1.03)";
+          cameraRig.style.transform = "scale(1)";
           sfxWhoosh();
         });
         at(10720, () => chainSwipes(false, cyberDone, 880, 105, 300));
