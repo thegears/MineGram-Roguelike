@@ -1394,25 +1394,43 @@
 
       function runWithSectorTransition(onSwap) {
         const frame = el && el.boardFrame;
+        const stage = frame && frame.parentElement;
         const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!frame || game.kind !== "roguelike" || reduced || sectorTransitioning) {
+        if (!frame || !stage || game.kind !== "roguelike" || reduced || sectorTransitioning) {
           onSwap();
           return;
         }
         sectorTransitioning = true;
-        frame.classList.remove("sector-enter");
+
+        // Snapshot the outgoing board inside an overflow-hidden viewport aligned with #boardFrame
+        const ghostWrap = document.createElement("div");
+        ghostWrap.className = "elevator-ghost-wrap";
+        ghostWrap.style.left = `${frame.offsetLeft}px`;
+        ghostWrap.style.top = `${frame.offsetTop}px`;
+        ghostWrap.style.width = `${frame.offsetWidth}px`;
+        ghostWrap.style.height = `${frame.offsetHeight}px`;
+
+        const clone = frame.cloneNode(true);
+        clone.removeAttribute("id");
+        clone.classList.remove("elevator-in");
+        clone.classList.add("elevator-ghost-car");
+        clone.setAttribute("aria-hidden", "true");
+        clone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+        ghostWrap.appendChild(clone);
+
+        stage.appendChild(ghostWrap);
+
+        // Render the incoming sector immediately so both cars move together seamlessly at opacity: 1
+        onSwap();
+        frame.classList.remove("elevator-in");
         void frame.offsetWidth;
-        frame.classList.add("sector-exit");
+        frame.classList.add("elevator-in");
+
         setTimeout(() => {
-          onSwap();
-          frame.classList.remove("sector-exit");
-          void frame.offsetWidth;
-          frame.classList.add("sector-enter");
-          setTimeout(() => {
-            frame.classList.remove("sector-enter");
-            sectorTransitioning = false;
-          }, 230);
-        }, 190);
+          ghostWrap.remove();
+          frame.classList.remove("elevator-in");
+          sectorTransitioning = false;
+        }, 570);
       }
 
       function advanceToNextFloor() {
