@@ -290,6 +290,14 @@
         eventOverlay: document.getElementById("eventOverlay"),
         btnEventSafe: document.getElementById("btnEventSafe"),
         btnEventGold: document.getElementById("btnEventGold"),
+        relicDetailOverlay: document.getElementById("relicDetailOverlay"),
+        relicDetailCard: document.getElementById("relicDetailCard"),
+        relicDetailRarity: document.getElementById("relicDetailRarity"),
+        relicDetailTitle: document.getElementById("relicDetailTitle"),
+        relicDetailIcon: document.getElementById("relicDetailIcon"),
+        relicDetailStack: document.getElementById("relicDetailStack"),
+        relicDetailDesc: document.getElementById("relicDetailDesc"),
+        btnCloseRelicDetail: document.getElementById("btnCloseRelicDetail"),
         btnHomeHelp: document.getElementById("btnHomeHelp"),
         btnHomeSettings: document.getElementById("btnHomeSettings"),
         btnInstallApp: document.getElementById("btnInstallApp"),
@@ -955,6 +963,32 @@
       }
 
       let activeCodexFilter = "all";
+
+      function showRelicDetailModal(item) {
+        if (!item || !item.card || !el.relicDetailOverlay || !el.relicDetailCard) return;
+        const card = item.card;
+        const rarity = card.rarity || "common";
+        const copy = getCardCopy(card);
+        el.relicDetailCard.className = `modal help-modal terminal-panel relic-detail-modal rarity-${rarity}`;
+        if (el.relicDetailRarity) el.relicDetailRarity.textContent = getRarityLabel(rarity);
+        if (el.relicDetailTitle) el.relicDetailTitle.textContent = copy.title;
+        if (el.relicDetailIcon) {
+          el.relicDetailIcon.style.background = card.bg || "rgba(56, 189, 248, 0.16)";
+          el.relicDetailIcon.style.color = card.color || "#38bdf8";
+          el.relicDetailIcon.innerHTML = card.icon || "";
+        }
+        const stackTxt = item.badgeText ? item.badgeText : (item.stack > 1 ? `×${item.stack}` : "");
+        if (el.relicDetailStack) {
+          el.relicDetailStack.hidden = !stackTxt;
+          el.relicDetailStack.textContent = stackTxt;
+        }
+        if (el.relicDetailDesc) el.relicDetailDesc.textContent = copy.desc;
+        el.relicDetailOverlay.classList.add("visible");
+      }
+
+      function closeRelicDetailModal() {
+        if (el.relicDetailOverlay) el.relicDetailOverlay.classList.remove("visible");
+      }
 
       function renderCodexSheet() {
         if (!el.codexGrid || typeof ROGUELIKE_CARDS === "undefined") return;
@@ -4310,6 +4344,7 @@
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
         const key = (e.key || "").toLowerCase();
         if (key === "escape" || key === "p") {
+          if (el.relicDetailOverlay && el.relicDetailOverlay.classList.contains("visible")) { closeRelicDetailModal(); return; }
           if (el.codexOverlay && el.codexOverlay.classList.contains("visible")) { closeCodex(); return; }
           if (el.inventoryOverlay && el.inventoryOverlay.classList.contains("visible")) { closeInventoryModal(); return; }
           if (el.achievementsOverlay && el.achievementsOverlay.classList.contains("visible")) { el.achievementsOverlay.classList.remove("visible"); return; }
@@ -4329,6 +4364,9 @@
           useLogicalHint();
         }
       });
+
+      if (el.btnCloseRelicDetail) el.btnCloseRelicDetail.addEventListener("click", () => { Sound.uiTap(); closeRelicDetailModal(); });
+      if (el.relicDetailOverlay) el.relicDetailOverlay.addEventListener("click", (e) => { if (e.target === el.relicDetailOverlay) closeRelicDetailModal(); });
 
       if (el.btnDailyCalShare) {
         el.btnDailyCalShare.addEventListener("click", () => {

@@ -1021,7 +1021,11 @@
           chip.innerHTML = `<span style="color:${item.card.color}; display:grid; place-items:center;">${item.card.icon}</span><span>${copy.title}</span>${stackHtml}`;
           chip.addEventListener("click", () => {
             Sound.uiTap();
-            showToast(`${copy.title}: ${copy.desc}`);
+            if (typeof showRelicDetailModal === "function") {
+              showRelicDetailModal(item);
+            } else {
+              showToast(`${copy.title}: ${copy.desc}`);
+            }
           });
           el.passiveBar.appendChild(chip);
         }

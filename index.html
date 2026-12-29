@@ -707,6 +707,30 @@
       </div>
     </div>
 
+    <!-- =========================================================
+         OVERLAY: RELIC DETAIL POPUP (RARITY-STYLED)
+         ========================================================= -->
+    <div class="overlay" id="relicDetailOverlay" aria-modal="true" role="dialog" aria-labelledby="relicDetailTitle">
+      <div class="modal help-modal terminal-panel relic-detail-modal" id="relicDetailCard">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="help-head">
+          <div class="help-head-text">
+            <span class="reward-rarity-tag" id="relicDetailRarity">COMMON</span>
+            <h2 class="help-title" id="relicDetailTitle">Relic</h2>
+          </div>
+          <button class="help-close-btn" id="btnCloseRelicDetail" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="help-scroll relic-detail-body">
+          <div class="relic-detail-icon-wrap" id="relicDetailIcon"></div>
+          <p class="relic-detail-stack" id="relicDetailStack" hidden></p>
+          <p class="relic-detail-desc" id="relicDetailDesc"></p>
+        </div>
+      </div>
+    </div>
+
     <div class="overlay" id="statsOverlay" aria-modal="true" role="dialog" aria-labelledby="statsTitleText">
       <div class="modal help-modal terminal-panel">
         <span class="help-bolt b-tl" aria-hidden="true"></span>
