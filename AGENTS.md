@@ -24,6 +24,7 @@
 - Keep `runGold` and `bankGold` strictly separated.
 - Tight gold economy: target ~10–15G per sector (~50–75G total in the first 5 sectors).
 - Dynamic hint cost starts at `75G` and scales `1.5x` per use.
+- **Permanent Upgrades Global Scaling:** Every permanent upgrade's price is computed dynamically via `getUpgradeCost(upg, lv, save.upgrades)` with `globalMultiplier = 1 + totalPurchasedUpgrades * 0.35` (`UPGRADE_GLOBAL_PRICE_FACTOR`), compatible with existing `localStorage` saves.
 - **Free Play:** zero gold/rewards (`runGold`/`bankGold`), hide gold HUD, and do not draw bonus gold indicators.
 - **Combo:** carries over across sectors within an active Run; resets only on an unshielded mine hit or when a Run ends/restarts. Save/load `combo` with Run state.
 
@@ -37,7 +38,7 @@
 - No starter-cell or BIO-03 yellow corner dots on the board.
 
 ## Progression, Modes & UI Conventions
-- **Relic Pool (5 tiers, 51 unique relics):** `common` (64.5%), `rare` (23%), `epic` (8%), `legendary` (4%), `mythic` (0.5%). Relic draft modals open **every 3 sectors** (and on milestone floors **10** and **20** with upgraded odds + `+5` base G, without a visible Mini-Boss HUD label). Supply Choice Risk/Reward events appear on floors **5, 11, 17, 23**.
+- **Relic Pool (5 tiers, 51 unique relics):** `common` (64.5%), `rare` (23%), `epic` (8%), `legendary` (4%), `mythic` (0.5%). Relic draft supports per-card `dropWeight` (default `1`); `lucky_dice` (**Şanslı Zar / Lucky Dice**) is `epic` with `dropWeight: 0.25`. Relic draft modals open **every 3 sectors** (and on milestone floors **10** and **20** with upgraded odds + `+5` base G, without a visible Mini-Boss HUD label). Supply Choice Risk/Reward events appear on floors **5, 11, 17, 23**.
 - **Achievements (22 unique prestige badges):** stored in `save.achievements`, displayed in `#achievementsOverlay` (0 duplicates).
 - **HUD Relic Detail Popup:** tapping any `#passiveBar` chip opens `#relicDetailOverlay` (`z-index: 128`) styled with the relic's rarity border/color instead of a plain toast.
 - **Run Summary & Codex Filters:** `#endOverlay` includes `#btnCopyRunSummary`; `#codexOverlay` includes rarity filter chips (`All` / `Common` / `Rare` / `Epic` / `Legendary` / `Mythic`).

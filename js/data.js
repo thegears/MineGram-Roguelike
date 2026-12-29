@@ -1385,6 +1385,23 @@
         }
       ];
 
+      const UPGRADE_GLOBAL_PRICE_FACTOR = 0.35;
+
+      function getTotalPurchasedUpgrades(upgrades) {
+        const src = upgrades || (typeof save !== "undefined" && save && save.upgrades) || {};
+        return META_UPGRADES.reduce((sum, u) => sum + Math.max(0, Number(src[u.id]) || 0), 0);
+      }
+
+      function getUpgradeCost(upg, level = null, upgrades = null) {
+        const src = upgrades || (typeof save !== "undefined" && save && save.upgrades) || {};
+        const lv = level === null ? Math.max(0, Number(src[upg.id]) || 0) : Math.max(0, Number(level) || 0);
+        if (lv >= upg.maxLevel) return 0;
+        const baseCost = upg.costs[lv];
+        const totalPurchased = getTotalPurchasedUpgrades(src);
+        const globalMultiplier = 1 + totalPurchased * UPGRADE_GLOBAL_PRICE_FACTOR;
+        return Math.round(baseCost * globalMultiplier);
+      }
+
       function getCheckpointCost() {
         const base = getActivePlanet().checkpointBaseCost || 1000;
         const purchases = Number.isInteger(game.run && game.run.checkpointPurchases)
@@ -1543,8 +1560,9 @@
         },
         {
           id: "lucky_dice",
-          rarity: "rare",
-          rarityLabel: "Nadir",
+          rarity: "epic",
+          rarityLabel: "Destansı",
+          dropWeight: 0.25,
           title: "Şanslı Zar",
           desc: "Anında +10 temel Koşu Altını kazandırır.",
           color: "#facc15",

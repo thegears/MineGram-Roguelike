@@ -752,7 +752,7 @@
         META_UPGRADES.forEach(upg => {
           const lv = (save.upgrades && save.upgrades[upg.id]) || 0;
           const isMax = lv >= upg.maxLevel;
-          const cost = isMax ? 0 : upg.costs[lv];
+          const cost = isMax ? 0 : getUpgradeCost(upg, lv, save.upgrades);
           const isLocked = Boolean(upg.requiresAquaCleared && lv === 0 && !hasCompletedAqua());
           const isToggle = Boolean(upg.toggle && isMax);
           const toggleEnabled = Boolean(save.upgrades.skipAquaEnabled);
@@ -3356,7 +3356,16 @@
             }
           }
 
-          const card = chosenBucket.cards[Math.floor(Math.random() * chosenBucket.cards.length)];
+          const bucketTotalWeight = chosenBucket.cards.reduce((sum, c) => sum + (c.dropWeight ?? 1), 0);
+          let cardRoll = Math.random() * bucketTotalWeight;
+          let card = chosenBucket.cards[chosenBucket.cards.length - 1];
+          for (const candidate of chosenBucket.cards) {
+            cardRoll -= (candidate.dropWeight ?? 1);
+            if (cardRoll < 0) {
+              card = candidate;
+              break;
+            }
+          }
           picked.push(card);
           pickedIds.add(card.id);
           if (chosenBucket.rarity === "legendary") legendaryPicked = true;
