@@ -1951,20 +1951,24 @@
           return;
         }
         const step = tutorialState.step;
-        const texts = [t("tutStep1"), t("tutStep2"), t("tutStep3"), t("tutStep4"), t("tutStep5")];
-        const showNext = (step === 2 || step === 5);
+        const totalSteps = 8;
+        const texts = [
+          t("tutStep1"), t("tutStep2"), t("tutStep3"), t("tutStep4"),
+          t("tutStep5"), t("tutStep6"), t("tutStep7"), t("tutStep8")
+        ];
+        const showNext = (step === 2 || step === 4 || step === 6 || step === 7 || step === 8);
         showOperatorBubble({
           mode: "tutorial",
-          tag: `${step}/5`,
+          tag: `${step}/${totalSteps}`,
           text: texts[step - 1] || "",
           step,
-          total: 5,
-          primaryLabel: showNext ? (step === 5 ? t("tutDone") : t("tutNext")) : null,
+          total: totalSteps,
+          primaryLabel: showNext ? (step === totalSteps ? t("tutDone") : t("tutNext")) : null,
           onPrimary: () => {
-            if (tutorialState.step === 2) {
-              tutorialState.step = 3;
+            if (tutorialState.step < totalSteps) {
+              tutorialState.step++;
               renderTutorialStep();
-            } else if (tutorialState.step >= 5) {
+            } else {
               exitTutorial(true);
             }
           },
@@ -1976,8 +1980,17 @@
         if (step === 3 && cellEls[2] && cellEls[2][2]) cellEls[2][2].classList.add("tutorial-spot");
         if (step === 4 && rowClueEls[4]) rowClueEls[4].classList.add("tutorial-spot");
         if (step === 5) {
+          if (rowClueEls[4]) rowClueEls[4].classList.add("tutorial-spot");
+          if (cellEls[4] && cellEls[4][3]) cellEls[4][3].classList.add("tutorial-spot");
+          if (cellEls[4] && cellEls[4][4]) cellEls[4][4].classList.add("tutorial-spot");
+        }
+        if (step === 6) {
           if (el.btnHint) el.btnHint.classList.add("tutorial-spot");
           if (el.shieldPill) el.shieldPill.classList.add("tutorial-spot");
+        }
+        if (step === 7) {
+          if (el.goldPill) el.goldPill.classList.add("tutorial-spot");
+          if (el.btnCheckpoint) el.btnCheckpoint.classList.add("tutorial-spot");
         }
       }
 
@@ -2061,12 +2074,12 @@
         } else if (step === 3 && actionMode === "flag" && game.cells[2][2] === "flagged") {
           tutorialState.step = 4;
           renderTutorialStep();
-        } else if (step === 4) {
+        } else if (step === 5) {
           const clue = game.puzzle.rowClues[4];
           const flagRuns = computeRuns(game.cells[4].map(st => st === "flagged"));
           const done = flagRuns.length === clue.length && flagRuns.every((v, i) => v === clue[i]);
           if (done) {
-            tutorialState.step = 5;
+            tutorialState.step = 6;
             renderTutorialStep();
           }
         }
