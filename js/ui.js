@@ -4557,6 +4557,51 @@
 
       // Boot App: always start on Main Menu (never auto-launch into gameplay)
       applyColorMode(getSavedColorMode(), true);
+      if (window.location && window.location.hostname && window.location.hostname.startsWith("10.")) {
+        const pauseHost = document.querySelector("#pauseOverlay .pause-content") || document.querySelector("#pauseOverlay .stack-btns");
+        if (pauseHost) {
+          pauseHost.querySelectorAll("#pauseDevSection, .dev-planet-preview").forEach(n => n.remove());
+          const devBox = document.createElement("div");
+          devBox.id = "pauseDevSection";
+          devBox.style.cssText = "width:100%; margin-top:10px; padding:10px; border-radius:12px; border:1px dashed rgba(34,211,238,0.48); background:rgba(8,20,34,0.78); display:flex; flex-direction:column; gap:8px; box-sizing:border-box;";
+
+          const devTitle = document.createElement("div");
+          devTitle.style.cssText = "font-size:10px; font-weight:900; letter-spacing:0.12em; color:#22d3ee;";
+          devTitle.textContent = "DEV";
+
+          const planetRow = document.createElement("div");
+          planetRow.style.cssText = "display:flex; flex-wrap:wrap; gap:5px; justify-content:center;";
+          PLANETS.forEach(planet => {
+            const pBtn = document.createElement("button");
+            pBtn.type = "button";
+            pBtn.className = "dev-planet-preview-btn";
+            pBtn.textContent = getPlanetCode(planet);
+            pBtn.addEventListener("click", () => {
+              Sound.uiTap();
+              if (typeof setDevPlanetPreview === "function") setDevPlanetPreview(planet.id);
+              planetRow.querySelectorAll(".dev-planet-preview-btn").forEach(b => b.classList.remove("active"));
+              if (typeof getVisualPlanet === "function" && getVisualPlanet().id === planet.id) {
+                pBtn.classList.add("active");
+              }
+            });
+            planetRow.appendChild(pBtn);
+          });
+
+          const testElevBtn = document.createElement("button");
+          testElevBtn.type = "button";
+          testElevBtn.id = "btnPauseTestElevator";
+          testElevBtn.className = "secondary-btn";
+          testElevBtn.style.cssText = "width:100%; border-color: rgba(34, 211, 238, 0.5); color: #67e8f9; font-size: 12px; padding: 8px 10px;";
+          testElevBtn.textContent = getLang() === "tr" ? "Asansör Efekti Test Et" : "Test Elevator FX";
+          testElevBtn.addEventListener("click", () => {
+            Sound.uiTap();
+            if (typeof testElevatorTransition === "function") testElevatorTransition();
+          });
+
+          devBox.append(devTitle, planetRow, testElevBtn);
+          pauseHost.appendChild(devBox);
+        }
+      }
       BgSwirl.resize();
       BgSwirl.start();
       FX.resize();
