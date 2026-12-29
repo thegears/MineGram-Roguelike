@@ -851,19 +851,19 @@
         // Reset combo pitch counter
         swipeCombo = 0;
 
-        // Phase A (0.2s – 2.25s): Smooth human-readable safe swipes (105ms step, 300ms gap)
-        at(200, () => chainSwipes(false, aquaDone, 1850, 105, 300));
+        // Phase A (0.05s – 2.15s): Instant-hook smooth safe swipes (105ms step, 300ms gap)
+        at(50, () => chainSwipes(false, aquaDone, 1850, 105, 300));
 
-        // Phase B (2.3s – 3.65s): Satisfying mine flag sweeps (115ms step, 310ms gap)
-        at(2300, () => chainSwipes(true, aquaDone, 1150, 115, 310));
+        // Phase B (2.2s – 3.55s): Satisfying mine flag sweeps (115ms step, 310ms gap)
+        at(2200, () => chainSwipes(true, aquaDone, 1150, 115, 310));
 
-        // Phase C (3.7s – 4.9s): Clean final safe sweep (100ms step, 290ms gap)
-        at(3700, () => chainSwipes(false, aquaDone, 1100, 100, 290));
+        // Phase C (3.6s – 4.95s): Clean final safe sweep + ~0.4s completion breath before draft
+        at(3600, () => chainSwipes(false, aquaDone, 1150, 100, 290));
 
         // =========================================================
-        // 2) 5.0s – 8.0s: REAL REWARD DRAFT (Mythic + Legendary + Epic)
+        // 2) 5.4s – 8.2s: REAL REWARD DRAFT (Mythic + Legendary + Epic)
         // =========================================================
-        at(5000, () => {
+        at(5400, () => {
           comboPill.classList.remove("show");
           setTag("YADİGAR", "gold");
           gEval(`
@@ -935,13 +935,20 @@
         });
 
         // =========================================================
-        // 4) 10.5s – 14.0s: LAST PLANET (CYBER-05) FAST CHAINED SWIPES + LOGO
+        // 4) 10.5s – 14.0s: HARD CYBER-05 (Floor 5 + Shield + Combo) + LOGO
         // =========================================================
         const cyberDone = new Set();
         at(10500, () => {
-          swipeCombo = 0;
-          startPlanetBoard(true, 3);
-          cameraRig.style.transform = "scale(1.06)";
+          swipeCombo = 4;
+          startPlanetBoard(true, 5);
+          gEval(`
+            if (typeof game !== "undefined" && game.run) {
+              game.run.shields = 1;
+              game.combo = 4;
+              if (typeof updateHUD === "function") updateHUD();
+            }
+          `);
+          cameraRig.style.transform = "scale(1.08)";
           sfxWhoosh();
         });
         at(10720, () => chainSwipes(false, cyberDone, 880, 105, 300));
