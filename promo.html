@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MineGram — Promo (9:16)</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #020408;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Scaled 9:16 frame (1080×1920 virtual resolution) */
+    .stage-wrap {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      flex: 0 0 auto;
+      transform-origin: center center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #0c1426 0%, #050811 60%, #020307 100%);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.14);
+    }
+
+    /* Subtle CRT scanlines matching main game */
+    .promo-crt {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 2px,
+        transparent 2px,
+        transparent 6px
+      );
+      opacity: 0.7;
+    }
+
+    /* Subtle moving background grid */
+    .bg-grid {
+      position: absolute;
+      inset: -120px;
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+      background-size: 90px 90px;
+      opacity: 0.45;
+      transform: translate3d(0, 0, 0);
+      animation: bgDrift 12s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+    @keyframes bgDrift {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(90px, 90px, 0); }
+    }
+
+    /* Desaturated vignette for opening tension */
+    .tension-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 18%, rgba(0, 0, 0, 0.88) 76%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Impact flash + Shockwaves */
+    .promo-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 70;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.92), rgba(34, 211, 238, 0.45) 38%, rgba(244, 63, 94, 0.35) 68%, transparent 100%);
+      opacity: 0;
+    }
+    .promo-flash.hit {
+      animation: flashBang 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes flashBang {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    .shockwave-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 140px;
+      height: 140px;
+      margin-left: -70px;
+      margin-top: -70px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 65;
+      opacity: 0;
+      border: 14px solid #22d3ee;
+      transform: scale(0.3);
+    }
+    .shockwave-ring.crimson {
+      border-color: #f43f5e;
+      border-width: 10px;
+    }
+    .shockwave-ring.go-cyan {
+      animation: ringExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .shockwave-ring.go-crimson {
+      animation: ringExpand 0.78s 0.06s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes ringExpand {
+      0% { opacity: 1; transform: scale(0.25); }
+      100% { opacity: 0; transform: scale(11.5); }
+    }
+
+    /* Camera rig (handles zoom + screen-shake) */
+    .camera-rig {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      transform-origin: center center;
+      will-change: transform, filter;
+    }
+    .camera-rig.shake {
+      animation: screenShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      12% { transform: translate3d(-24px, 16px, 0) scale(1.03); }
+      24% { transform: translate3d(22px, -18px, 0) scale(1.02); }
+      38% { transform: translate3d(-16px, -12px, 0) scale(1.01); }
+      52% { transform: translate3d(14px, 14px, 0) scale(1); }
+      68% { transform: translate3d(-8px, 6px, 0) scale(1); }
+      84% { transform: translate3d(6px, -4px, 0) scale(1); }
+    }
+
+    /* Scene containers */
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    /* =========================================================
+       SCENE 1 & 3: BOARD / OPENING ZOOM
+       ========================================================= */
+    .board-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 36px;
+      transform-origin: 50% 50%;
+      will-change: transform, filter;
+    }
+
+    .promo-hud {
+      width: 820px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 28px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(22, 33, 54, 0.96), rgba(11, 17, 30, 0.96));
+      border: 2px solid rgba(34, 211, 238, 0.35);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .promo-hud.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .hud-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.04em;
+    }
+    .hud-chip.cyan { color: var(--accent); }
+    .hud-chip.gold { color: var(--gold); }
+    .hud-chip.danger { color: var(--danger); }
+
+    .promo-board-frame {
+      position: relative;
+      padding: 28px;
+      border-radius: 34px;
+      background: linear-gradient(180deg, #10192b 0%, #090e1a 100%);
+      border: 3px solid rgba(34, 211, 238, 0.32);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.72),
+        inset 0 2px 0 rgba(34, 211, 238, 0.45);
+    }
+    /* 4 Corner rivets */
+    .rivet {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid rgba(148, 163, 184, 0.45);
+    }
+    .rivet.tl { top: 14px; left: 14px; }
+    .rivet.tr { top: 14px; right: 14px; }
+    .rivet.bl { bottom: 14px; left: 14px; }
+    .rivet.br { bottom: 14px; right: 14px; }
+
+    .promo-grid {
+      display: grid;
+      grid-template-columns: 96px repeat(5, 118px);
+      grid-template-rows: 96px repeat(5, 118px);
+      gap: 12px;
+      position: relative;
+    }
+
+    .p-corner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      background: rgba(14, 21, 37, 0.55);
+      border: 2px solid rgba(148, 163, 184, 0.12);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .p-clue {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 16px;
+      background: var(--clue-bg);
+      border: 2px solid rgba(148, 163, 184, 0.16);
+      color: var(--clue-text);
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 900;
+      transition: all 0.22s ease;
+    }
+    .p-clue.col {
+      flex-direction: column;
+      line-height: 1.05;
+    }
+    .p-clue.lit {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(34, 211, 238, 0.16);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
+    }
+    .p-clue.done {
+      background: var(--clue-done-bg);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+    .p-clue.danger {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--danger);
+      color: #fb7185;
+    }
+
+    .p-cell {
+      position: relative;
+      border-radius: 20px;
+      background: linear-gradient(180deg, var(--cell-hidden-top) 0%, var(--cell-hidden) 100%);
+      border: 3px solid var(--cell-hidden-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 52px;
+      font-weight: 900;
+      color: transparent;
+      box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease, color 0.14s ease;
+      overflow: hidden;
+    }
+    .p-cell.open {
+      background: var(--cell-open);
+      border-color: rgba(56, 189, 248, 0.24);
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.65);
+      transform: scale(0.95);
+    }
+    .p-cell.open.zero {
+      background: var(--cell-open-zero);
+      border-color: rgba(56, 189, 248, 0.12);
+    }
+    .p-cell.n1 { color: var(--num-1); text-shadow: 0 0 18px rgba(34, 211, 238, 0.55); }
+    .p-cell.n2 { color: var(--num-2); text-shadow: 0 0 18px rgba(52, 211, 153, 0.55); }
+    .p-cell.n3 { color: var(--num-3); text-shadow: 0 0 18px rgba(251, 191, 36, 0.55); }
+    .p-cell.n4 { color: var(--num-4); text-shadow: 0 0 18px rgba(251, 113, 133, 0.55); }
+
+    .p-cell.flagged {
+      background: var(--cell-flag-bg);
+      border-color: var(--cell-flag-border);
+      color: var(--accent-flag);
+    }
+    .p-cell.mine-warn {
+      background: var(--cell-mine-bg);
+      border-color: var(--danger);
+      color: #fda4af;
+      box-shadow: 0 0 32px rgba(244, 63, 94, 0.65);
+      animation: minePulse 0.35s ease-in-out infinite alternate;
+    }
+    @keyframes minePulse {
+      from { transform: scale(1); border-color: #f43f5e; }
+      to { transform: scale(1.06); border-color: #fda4af; }
+    }
+
+    .p-cell.hero-pulse {
+      animation: heroCellPulse 0.72s ease-in-out infinite alternate;
+      border-color: rgba(248, 250, 252, 0.85);
+    }
+    @keyframes heroCellPulse {
+      from { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2), 0 0 16px rgba(255,255,255,0.18); }
+      to { box-shadow: inset 0 0 0 3px rgba(255,255,255,0.5), 0 0 42px rgba(255,255,255,0.45); }
+    }
+
+    /* Crack overlay on hero center cell */
+    .crack-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .crack-svg.show { opacity: 0.92; }
+
+    /* Virtual cursor / finger */
+    .virtual-cursor {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 108px;
+      height: 108px;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(150px, 200px) scale(1);
+    }
+    .virtual-cursor.approach {
+      opacity: 1;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      transform: translate(-10px, -10px) scale(1);
+    }
+    .virtual-cursor.tap {
+      transition: transform 0.09s ease;
+      transform: translate(-10px, -10px) scale(0.8);
+    }
+    .virtual-cursor.hide {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .cursor-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.72);
+      animation: cursorRing 0.9s ease-out infinite;
+    }
+    @keyframes cursorRing {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+
+    /* Floating kinetic badges */
+    .kinetic-badge {
+      position: absolute;
+      z-index: 55;
+      padding: 18px 42px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: scale(0.5) rotate(-4deg);
+      pointer-events: none;
+      border: 4px solid currentColor;
+      background: rgba(5, 9, 18, 0.94);
+    }
+    .kinetic-badge.combo {
+      color: #22d3ee;
+      top: 230px;
+      left: 50%;
+      margin-left: -240px;
+      width: 480px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(34, 211, 238, 0.45);
+    }
+    .kinetic-badge.danger {
+      color: #f43f5e;
+      bottom: 240px;
+      left: 50%;
+      margin-left: -240px;
+      width: 480px;
+      text-align: center;
+      box-shadow: 0 0 44px rgba(244, 63, 94, 0.55);
+      transform: scale(0.5) rotate(3deg);
+    }
+    .kinetic-badge.pop {
+      animation: badgePop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes badgePop {
+      0% { opacity: 0; transform: scale(0.45) rotate(-5deg) translateY(20px); }
+      18% { opacity: 1; transform: scale(1.08) rotate(-2deg) translateY(0); }
+      72% { opacity: 1; transform: scale(1) rotate(-2deg) translateY(0); }
+      100% { opacity: 0; transform: scale(0.92) rotate(-1deg) translateY(-22px); }
+    }
+
+    /* =========================================================
+       SCENE 4: PLANET MAP + UPGRADE CARDS REVEAL
+       ========================================================= */
+    .map-scene {
+      gap: 48px;
+      padding: 80px 60px;
+      background: radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.14) 0%, rgba(5, 8, 17, 0.96) 65%);
+    }
+    .map-kicker {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .map-heading {
+      font-size: 76px;
+      font-weight: 900;
+      color: #f8fafc;
+      letter-spacing: -0.02em;
+      margin: -24px 0 0;
+      text-align: center;
+      line-height: 1.05;
+    }
+
+    .planet-track {
+      position: relative;
+      width: 920px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 18px;
+    }
+    .planet-line {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      top: 50%;
+      height: 6px;
+      margin-top: -18px;
+      background: linear-gradient(90deg, #06b6d4, #f97316, #60a5fa, #34d399, #a855f7);
+      border-radius: 999px;
+      opacity: 0.85;
+      z-index: 1;
+    }
+    .planet-node {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+      transform: scale(0.5) translateY(30px);
+      transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .planet-node.in {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .planet-orb {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 900;
+      color: #fff;
+      border: 4px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 0 32px currentColor;
+    }
+    .planet-label {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #e2e8f0;
+    }
+
+    .upgrades-showcase {
+      width: 920px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      margin-top: 10px;
+    }
+    .promo-upg-card {
+      position: relative;
+      padding: 32px 28px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(22, 33, 54, 0.96), rgba(10, 15, 28, 0.98));
+      border: 3px solid rgba(34, 211, 238, 0.38);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(34, 211, 238, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      opacity: 0;
+      transform: translateY(44px) scale(0.92);
+      transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .promo-upg-card.in {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .upg-badge {
+      width: 82px;
+      height: 82px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .upg-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .upg-name {
+      font-size: 34px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+    .upg-meta {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    /* =========================================================
+       SCENE 5: FINAL LOGO & LOOP
+       ========================================================= */
+    .final-scene {
+      gap: 54px;
+      background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.22) 0%, rgba(244, 63, 94, 0.08) 38%, #04070f 75%);
+    }
+    .final-emblem {
+      display: grid;
+      grid-template-columns: repeat(3, 86px);
+      grid-template-rows: repeat(3, 86px);
+      gap: 14px;
+      padding: 28px;
+      border-radius: 36px;
+      background: linear-gradient(180deg, #121c30, #080d18);
+      border: 4px solid rgba(34, 211, 238, 0.65);
+      box-shadow: 0 0 80px rgba(34, 211, 238, 0.38);
+      transform: scale(0.7);
+      opacity: 0;
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+    }
+    .final-emblem.in {
+      transform: scale(1);
+      opacity: 1;
+    }
+    .f-sq {
+      border-radius: 16px;
+      background: #172338;
+      border: 3px solid rgba(100, 136, 196, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 42px;
+      font-weight: 900;
+    }
+    .f-sq.filled {
+      background: linear-gradient(135deg, #22d3ee, #0284c7);
+      border-color: #67e8f9;
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.45);
+    }
+    .f-sq.num {
+      background: #0a101d;
+      color: #22d3ee;
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+    .f-sq.mine {
+      background: #3b0f18;
+      border-color: #f43f5e;
+      color: #fb7185;
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.45);
+    }
+
+    .final-logo {
+      font-size: 132px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      margin: -18px 0 -28px;
+      background: linear-gradient(180deg, #ffffff 0%, #67e8f9 65%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: all 0.45s 0.08s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .final-logo.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .final-slogan {
+      font-family: var(--font-mono);
+      font-size: 62px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #f8fafc;
+      text-align: center;
+      padding: 20px 44px;
+      border-radius: 22px;
+      border: 3px solid rgba(244, 63, 94, 0.72);
+      background: rgba(59, 15, 24, 0.55);
+      box-shadow: 0 0 42px rgba(244, 63, 94, 0.32);
+      opacity: 0;
+      transform: scale(0.86);
+      transition: all 0.42s 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .final-slogan.in {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .final-sub {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #94a3b8;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.4s 0.3s ease;
+    }
+    .final-sub.in { opacity: 1; }
+
+    /* =========================================================
+       RECORDING CONTROLS (Hidden while playing!)
+       ========================================================= */
+    .promo-controls {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    body.is-playing .promo-controls {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+    }
+    .ctrl-btn {
+      appearance: none;
+      border: 1.5px solid rgba(34, 211, 238, 0.55);
+      background: rgba(9, 14, 26, 0.92);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    .ctrl-btn:hover {
+      background: rgba(20, 32, 54, 0.96);
+      border-color: #22d3ee;
+    }
+    .ctrl-btn.primary {
+      background: linear-gradient(180deg, #06b6d4, #0284c7);
+      border-color: #67e8f9;
+      color: #03131e;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap" id="stageWrap">
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <div class="camera-rig" id="cameraRig">
+      <!-- SCENE 1 & 3: OPENING ZOOM + FAST GAMEPLAY -->
+      <section class="scene" id="sceneBoard">
+        <div class="board-stage" id="boardStage">
+          <div class="promo-hud" id="promoHud">
+            <div class="hud-chip cyan">AQUA · S-03</div>
+            <div class="hud-chip gold">💰 42G</div>
+            <div class="hud-chip danger">❤ 3/3 · 🛡 1</div>
+          </div>
+
+          <div class="promo-board-frame">
+            <span class="rivet tl"></span>
+            <span class="rivet tr"></span>
+            <span class="rivet bl"></span>
+            <span class="rivet br"></span>
+            <div class="promo-grid" id="promoGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: PLANET MAP & UPGRADES REVEAL -->
+      <section class="scene map-scene" id="sceneMap">
+        <div class="map-kicker">5 GEZEGEN · 51 YADİGAR</div>
+        <h2 class="map-heading">DERİNLİKLERE<br/>İNİŞ BAŞLADI</h2>
+
+        <div class="planet-track">
+          <div class="planet-line"></div>
+          <div class="planet-node" id="pn0">
+            <div class="planet-orb" style="background: radial-gradient(circle at 35% 30%, #67e8f9, #0e7490); color: #22d3ee;">01</div>
+            <span class="planet-label">AQUA</span>
+          </div>
+          <div class="planet-node" id="pn1">
+            <div class="planet-orb" style="background: radial-gradient(circle at 35% 30%, #fdba74, #b91c1c); color: #f97316;">02</div>
+            <span class="planet-label">VOLCANO</span>
+          </div>
+          <div class="planet-node" id="pn2">
+            <div class="planet-orb" style="background: radial-gradient(circle at 35% 30%, #bfdbfe, #1d4ed8); color: #60a5fa;">03</div>
+            <span class="planet-label">ICE</span>
+          </div>
+          <div class="planet-node" id="pn3">
+            <div class="planet-orb" style="background: radial-gradient(circle at 35% 30%, #6ee7b7, #047857); color: #34d399;">04</div>
+            <span class="planet-label">BIO</span>
+          </div>
+          <div class="planet-node" id="pn4">
+            <div class="planet-orb" style="background: radial-gradient(circle at 35% 30%, #e879f9, #6b21a8); color: #c084fc;">05</div>
+            <span class="planet-label">CYBER</span>
+          </div>
+        </div>
+
+        <div class="upgrades-showcase">
+          <div class="promo-upg-card" id="uc0" style="border-color: rgba(251, 113, 133, 0.55);">
+            <div class="upg-badge" style="background: rgba(244, 63, 94, 0.2); color: #fb7185;">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+            <div class="upg-copy">
+              <span class="upg-name">+1 Can</span>
+              <span class="upg-meta">SV 1/3 · KALICI</span>
+            </div>
+          </div>
+
+          <div class="promo-upg-card" id="uc1" style="border-color: rgba(56, 189, 248, 0.55);">
+            <div class="upg-badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+            </div>
+            <div class="upg-copy">
+              <span class="upg-name">Başlangıç Kalkanı</span>
+              <span class="upg-meta">1/1 · KORUMA</span>
+            </div>
+          </div>
+
+          <div class="promo-upg-card" id="uc2" style="border-color: rgba(192, 132, 252, 0.55);">
+            <div class="upg-badge" style="background: rgba(192, 132, 252, 0.2); color: #c084fc;">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>
+            </div>
+            <div class="upg-copy">
+              <span class="upg-name">Şanslı Zar</span>
+              <span class="upg-meta">DESTANSI · +20G</span>
+            </div>
+          </div>
+
+          <div class="promo-upg-card" id="uc3" style="border-color: rgba(251, 191, 36, 0.55);">
+            <div class="upg-badge" style="background: rgba(251, 191, 36, 0.2); color: #fbbf24;">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="none" stroke="#92400e" stroke-width="1.8"/></svg>
+            </div>
+            <div class="upg-copy">
+              <span class="upg-name">Altın Bonusu</span>
+              <span class="upg-meta">SV 2/3 · +%20</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 5: FINAL LOGO & LOOP -->
+      <section class="scene final-scene" id="sceneFinal">
+        <div class="final-emblem" id="finalEmblem" aria-hidden="true">
+          <div class="f-sq filled"></div>
+          <div class="f-sq num">2</div>
+          <div class="f-sq mine">●</div>
+          <div class="f-sq num">1</div>
+          <div class="f-sq filled"></div>
+          <div class="f-sq num">2</div>
+          <div class="f-sq"></div>
+          <div class="f-sq filled"></div>
+          <div class="f-sq filled"></div>
+        </div>
+        <h1 class="final-logo" id="finalLogo">MineGram</h1>
+        <div class="final-slogan" id="finalSlogan">TEK HATA. SIFIR ŞANS.</div>
+        <div class="final-sub" id="finalSub">NONOGRAM × MINESWEEPER ROGUELIKE</div>
+      </section>
+    </div>
+
+    <!-- Virtual pointer -->
+    <div class="virtual-cursor" id="virtualCursor" aria-hidden="true">
+      <div class="cursor-ring"></div>
+      <svg width="108" height="108" viewBox="0 0 64 64" fill="none">
+        <circle cx="24" cy="24" r="14" fill="rgba(255,255,255,0.94)" stroke="#22d3ee" stroke-width="4"/>
+        <circle cx="24" cy="24" r="5" fill="#070b14"/>
+      </svg>
+    </div>
+
+    <!-- Kinetic badges -->
+    <div class="kinetic-badge combo" id="badgeCombo">COMBO ×3</div>
+    <div class="kinetic-badge danger" id="badgeDanger">TEHLİKE</div>
+
+    <!-- Tension veil, impact flash & shockwaves -->
+    <div class="tension-veil" id="tensionVeil"></div>
+    <div class="shockwave-ring" id="waveCyan"></div>
+    <div class="shockwave-ring crimson" id="waveCrimson"></div>
+    <div class="promo-flash" id="promoFlash"></div>
+    <div class="promo-crt" aria-hidden="true"></div>
+  </div>
+
+  <!-- Minimal bottom-right recording controls (auto-hidden during playback) -->
+  <div class="promo-controls" id="promoControls">
+    <button type="button" class="ctrl-btn" id="btnMute" title="Ses Aç/Kapat">🔊 Ses Açık</button>
+    <button type="button" class="ctrl-btn primary" id="btnPlay">▶ Oynat / Tekrarla (Space)</button>
+  </div>
+
+  <script>
+    (function () {
+      const stageWrap = document.getElementById("stageWrap");
+      const cameraRig = document.getElementById("cameraRig");
+      const sceneBoard = document.getElementById("sceneBoard");
+      const sceneMap = document.getElementById("sceneMap");
+      const sceneFinal = document.getElementById("sceneFinal");
+      const boardStage = document.getElementById("boardStage");
+      const promoHud = document.getElementById("promoHud");
+      const promoGrid = document.getElementById("promoGrid");
+      const virtualCursor = document.getElementById("virtualCursor");
+      const tensionVeil = document.getElementById("tensionVeil");
+      const promoFlash = document.getElementById("promoFlash");
+      const waveCyan = document.getElementById("waveCyan");
+      const waveCrimson = document.getElementById("waveCrimson");
+      const badgeCombo = document.getElementById("badgeCombo");
+      const badgeDanger = document.getElementById("badgeDanger");
+      const btnPlay = document.getElementById("btnPlay");
+      const btnMute = document.getElementById("btnMute");
+
+      // Scale 1080×1920 cleanly inside viewport
+      function fitStage() {
+        const s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+        stageWrap.style.transform = `scale(${s})`;
+      }
+      window.addEventListener("resize", fitStage);
+      fitStage();
+
+      // Web Audio API minimal punchy synth
+      let audioCtx = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playClick(freq = 640, dur = 0.06, vol = 0.16) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const t = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.45, t + dur);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      }
+
+      function playBassDrop() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const t = ctx.currentTime;
+
+        // Sub drop
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(165, t);
+        osc.frequency.exponentialRampToValueAtTime(38, t + 0.48);
+        gain.gain.setValueAtTime(0.45, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.55);
+
+        // Crisp impact transient
+        const hit = ctx.createOscillator();
+        const hGain = ctx.createGain();
+        hit.type = "sawtooth";
+        hit.frequency.setValueAtTime(920, t);
+        hit.frequency.exponentialRampToValueAtTime(110, t + 0.09);
+        hGain.gain.setValueAtTime(0.18, t);
+        hGain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+        hit.connect(hGain);
+        hGain.connect(ctx.destination);
+        hit.start(t);
+        hit.stop(t + 0.11);
+      }
+
+      function playDangerPulse() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const t = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(220, t);
+        osc.frequency.setValueAtTime(185, t + 0.09);
+        gain.gain.setValueAtTime(0.1, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.22);
+      }
+
+      function playLogoChord() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const t = ctx.currentTime;
+        [220, 329.63, 440, 659.25].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = i === 0 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.08, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.95);
+        });
+      }
+
+      // Build authentic 5×5 MineGram grid with clues
+      const colClues = [["1"], ["1", "1"], ["1"], ["2"], ["1"]];
+      const rowClues = [["1"], ["1", "1"], ["1"], ["1"], ["1", "1"]];
+      const cellsData = [
+        [0, 1, 2, 1, 0],
+        [1, 2, "M", 2, 1],
+        [1, 2, 2, "M", 1],
+        [0, 1, "M", 2, 1],
+        [1, 1, 1, 1, "M"]
+      ];
+      const cellEls = [];
+      const rowClueEls = [];
+      const colClueEls = [];
+
+      function buildGrid() {
+        promoGrid.innerHTML = "";
+        cellEls.length = 0;
+        rowClueEls.length = 0;
+        colClueEls.length = 0;
+
+        const corner = document.createElement("div");
+        corner.className = "p-corner";
+        corner.textContent = "5×5";
+        promoGrid.appendChild(corner);
+
+        for (let c = 0; c < 5; c++) {
+          const cl = document.createElement("div");
+          cl.className = "p-clue col";
+          cl.innerHTML = colClues[c].map(n => `<span>${n}</span>`).join("");
+          promoGrid.appendChild(cl);
+          colClueEls.push(cl);
+        }
+
+        for (let r = 0; r < 5; r++) {
+          const rcl = document.createElement("div");
+          rcl.className = "p-clue";
+          rcl.innerHTML = rowClues[r].map(n => `<span>${n}</span>`).join("");
+          promoGrid.appendChild(rcl);
+          rowClueEls.push(rcl);
+
+          const row = [];
+          for (let c = 0; c < 5; c++) {
+            const cell = document.createElement("div");
+            cell.className = "p-cell";
+            if (r === 2 && c === 2) {
+              cell.innerHTML = `
+                <svg class="crack-svg" id="heroCrack" viewBox="0 0 100 100" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round">
+                  <path d="M50 0 L46 28 L56 44 L44 68 L52 100"/>
+                  <path d="M46 28 L24 38"/>
+                  <path d="M56 44 L80 34"/>
+                  <path d="M44 68 L22 76"/>
+                </svg>
+              `;
+            }
+            promoGrid.appendChild(cell);
+            row.push(cell);
+          }
+          cellEls.push(row);
+        }
+      }
+      buildGrid();
+
+      function revealCell(r, c) {
+        const val = cellsData[r][c];
+        const el = cellEls[r][c];
+        if (!el) return;
+        if (val === "M") {
+          el.classList.add("mine-warn");
+          el.textContent = "●";
+        } else if (val === 0) {
+          el.classList.add("open", "zero");
+          el.textContent = "";
+        } else {
+          el.classList.add("open", `n${val}`);
+          el.textContent = String(val);
+        }
+      }
+
+      // Timeline scheduler
+      let timers = [];
+      let playing = false;
+
+      function schedule(ms, fn) {
+        timers.push(setTimeout(fn, ms));
+      }
+      function clearTimers() {
+        timers.forEach(clearTimeout);
+        timers = [];
+      }
+
+      function resetAll() {
+        buildGrid();
+        sceneBoard.style.opacity = "0";
+        sceneMap.style.opacity = "0";
+        sceneFinal.style.opacity = "0";
+        sceneBoard.style.transition = "none";
+        sceneMap.style.transition = "none";
+        sceneFinal.style.transition = "none";
+
+        boardStage.style.transition = "none";
+        boardStage.style.transform = "scale(2.8)";
+        boardStage.style.filter = "grayscale(1) contrast(1.18) brightness(0.75)";
+        promoHud.classList.remove("show");
+
+        cameraRig.classList.remove("shake");
+        cameraRig.style.transition = "none";
+        cameraRig.style.transform = "scale(1)";
+
+        tensionVeil.style.opacity = "1";
+        promoFlash.classList.remove("hit");
+        waveCyan.classList.remove("go-cyan");
+        waveCrimson.classList.remove("go-crimson");
+
+        virtualCursor.className = "virtual-cursor";
+        badgeCombo.className = "kinetic-badge combo";
+        badgeDanger.className = "kinetic-badge danger";
+
+        for (let i = 0; i < 5; i++) document.getElementById(`pn${i}`).classList.remove("in");
+        for (let i = 0; i < 4; i++) document.getElementById(`uc${i}`).classList.remove("in");
+        document.getElementById("finalEmblem").classList.remove("in");
+        document.getElementById("finalLogo").classList.remove("in");
+        document.getElementById("finalSlogan").classList.remove("in");
+        document.getElementById("finalSub").classList.remove("in");
+      }
+
+      function startSequence() {
+        clearTimers();
+        resetAll();
+        playing = true;
+        document.body.classList.add("is-playing");
+
+        // Force reflow
+        void stageWrap.offsetWidth;
+
+        // 0.0s – 1.2s: Tense monochrome zoom on single cell + crack + cursor approach
+        sceneBoard.style.opacity = "1";
+        cellEls[2][2].classList.add("hero-pulse");
+        const crack = document.getElementById("heroCrack");
+        schedule(180, () => { if (crack) crack.classList.add("show"); });
+        schedule(120, () => virtualCursor.classList.add("approach"));
+        schedule(650, () => playClick(140, 0.08, 0.14));
+
+        // 1.2s – 1.8s: Pattern interrupt! Click, snap zoom-out, shake, cyan+crimson wave
+        schedule(1120, () => virtualCursor.classList.add("tap"));
+        schedule(1200, () => {
+          playBassDrop();
+          virtualCursor.classList.add("hide");
+          cellEls[2][2].classList.remove("hero-pulse");
+          if (crack) crack.classList.remove("show");
+          tensionVeil.style.opacity = "0";
+
+          boardStage.style.transition = "transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease";
+          boardStage.style.transform = "scale(1)";
+          boardStage.style.filter = "none";
+
+          promoFlash.classList.add("hit");
+          waveCyan.classList.add("go-cyan");
+          waveCrimson.classList.add("go-crimson");
+          cameraRig.classList.add("shake");
+          revealCell(2, 2);
+          colClueEls[2].classList.add("lit");
+          rowClueEls[2].classList.add("lit");
+        });
+        schedule(1520, () => promoHud.classList.add("show"));
+
+        // 1.8s – 4.8s: Fast rhythmic gameplay showcase + COMBO x3 + TEHLİKE
+        const sequence = [
+          [1850, 0, 0, 480],
+          [2020, 0, 1, 540],
+          [2190, 0, 4, 610],
+          [2360, 1, 0, 680],
+          [2540, 1, 1, 740],
+          [2720, 0, 2, 810],
+          [2900, 0, 3, 880],
+          [3120, 3, 0, 620],
+          [3320, 3, 1, 690],
+          [3520, 2, 1, 760],
+          [3720, 4, 0, 840],
+          [3920, 4, 1, 910],
+          [4120, 4, 2, 980],
+          [4320, 4, 3, 1050]
+        ];
+        sequence.forEach(([ms, r, c, f]) => {
+          schedule(ms, () => {
+            revealCell(r, c);
+            playClick(f, 0.055, 0.12);
+          });
+        });
+
+        schedule(2400, () => {
+          rowClueEls[0].classList.add("done");
+          rowClueEls[0].textContent = "✓";
+          colClueEls[0].classList.add("done");
+          colClueEls[0].textContent = "✓";
+        });
+        schedule(2600, () => {
+          badgeCombo.textContent = "COMBO ×3";
+          badgeCombo.classList.add("pop");
+        });
+        schedule(3150, () => {
+          revealCell(1, 2); // mine warning flash
+          colClueEls[2].classList.remove("lit");
+          colClueEls[2].classList.add("danger");
+          rowClueEls[1].classList.add("danger");
+          badgeDanger.classList.add("pop");
+          playDangerPulse();
+        });
+        schedule(3650, () => {
+          const m = cellEls[1][2];
+          m.classList.remove("mine-warn");
+          m.classList.add("flagged");
+          m.textContent = "⚑";
+          colClueEls[2].classList.remove("danger");
+          colClueEls[2].classList.add("done");
+          colClueEls[2].textContent = "✓";
+          playClick(520, 0.07, 0.15);
+        });
+        schedule(4050, () => {
+          badgeCombo.classList.remove("pop");
+          void badgeCombo.offsetWidth;
+          badgeCombo.textContent = "COMBO ×5";
+          badgeCombo.classList.add("pop");
+        });
+
+        // 4.8s – 7.8s: Camera pull-back to Planet Map & Upgrade Cards
+        schedule(4800, () => {
+          sceneBoard.style.transition = "opacity 0.42s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)";
+          sceneBoard.style.opacity = "0";
+          sceneBoard.style.transform = "scale(0.68)";
+          sceneMap.style.transition = "opacity 0.42s ease";
+          sceneMap.style.opacity = "1";
+          playClick(340, 0.12, 0.15);
+        });
+        for (let i = 0; i < 5; i++) {
+          schedule(4960 + i * 110, () => {
+            document.getElementById(`pn${i}`).classList.add("in");
+            playClick(420 + i * 70, 0.045, 0.08);
+          });
+        }
+        for (let i = 0; i < 4; i++) {
+          schedule(5550 + i * 130, () => {
+            document.getElementById(`uc${i}`).classList.add("in");
+          });
+        }
+
+        // 7.8s – 10.0s: Final glowing MineGram logo + slogan
+        schedule(7800, () => {
+          sceneMap.style.transition = "opacity 0.32s ease";
+          sceneMap.style.opacity = "0";
+          sceneFinal.style.transition = "opacity 0.35s ease";
+          sceneFinal.style.opacity = "1";
+          document.getElementById("finalEmblem").classList.add("in");
+          document.getElementById("finalLogo").classList.add("in");
+          document.getElementById("finalSlogan").classList.add("in");
+          document.getElementById("finalSub").classList.add("in");
+          playLogoChord();
+        });
+
+        // Soft fade back to loop at 10.0s
+        schedule(9550, () => {
+          sceneFinal.style.transition = "opacity 0.42s ease";
+          sceneFinal.style.opacity = "0";
+          tensionVeil.style.opacity = "1";
+        });
+        schedule(10000, () => {
+          startSequence();
+        });
+      }
+
+      btnPlay.addEventListener("click", () => {
+        ensureAudio();
+        startSequence();
+      });
+
+      btnMute.addEventListener("click", () => {
+        muted = !muted;
+        btnMute.textContent = muted ? "🔇 Sessiz" : "🔊 Ses Açık";
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault();
+          ensureAudio();
+          startSequence();
+        }
+      });
+
+      // Show idle opening frame cleanly before Start is clicked
+      resetAll();
+      sceneBoard.style.opacity = "1";
+      cellEls[2][2].classList.add("hero-pulse");
+      const crack0 = document.getElementById("heroCrack");
+      if (crack0) crack0.classList.add("show");
+
+      if (new URLSearchParams(window.location.search).get("autoplay") === "1") {
+        startSequence();
+      }
+    })();
+  </script>
+</body>
+</html>
