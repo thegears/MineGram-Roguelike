@@ -2715,6 +2715,17 @@
         }
 
         if (game.puzzle.grid[r][c]) {
+          if (game.kind === "tutorial") {
+            cancelDrag();
+            vibrate(25);
+            if (el.boardFrame) {
+              el.boardFrame.classList.remove("shake");
+              void el.boardFrame.offsetWidth;
+              el.boardFrame.classList.add("shake");
+            }
+            showToast(t("tutMineWarn"), 2400);
+            return;
+          }
           triggerMineHit(r, c);
           return;
         }
