@@ -3825,7 +3825,13 @@
             return;
           }
           if (st !== "hidden") return;
-          // Dig is tap-only: no drag state, so finger drift can never open neighbouring cells
+          e.preventDefault();
+          drag.active = true;
+          drag.pointerId = e.pointerId;
+          drag.actionMode = "dig";
+          drag.flagIntent = null;
+          drag.lastCellKey = `${r},${c}`;
+          setDragHighlight(r, c);
           handleCellAction(r, c, "dig", { isDrag: false });
         }
       });
@@ -3847,6 +3853,8 @@
 
         if (drag.actionMode === "flag") {
           handleCellAction(hit.r, hit.c, "flag", { flagIntent: drag.flagIntent, isDrag: true });
+        } else if (drag.actionMode === "dig") {
+          handleCellAction(hit.r, hit.c, "dig", { isDrag: true });
         }
       });
 
