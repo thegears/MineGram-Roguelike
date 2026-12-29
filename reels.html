@@ -44,25 +44,29 @@
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Real MineGram game rendered at 430×764 mobile size, scaled cleanly to 1080×1920 */
+    /* Real MineGram game rendered at fixed 390×844 mobile size, centered inside 1080×1920 */
     .game-frame-scaler {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 430px;
-      height: 764px;
-      margin-left: -215px;
-      margin-top: -382px;
-      transform: scale(2.512);
+      width: 390px;
+      height: 844px;
+      margin-left: -195px;
+      margin-top: -422px;
+      transform: scale(2.2748);
       transform-origin: center center;
+      overflow: hidden;
+      border-radius: 26px;
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.22), 0 0 60px rgba(0, 0, 0, 0.72);
     }
     .real-game-iframe {
-      width: 430px;
-      height: 764px;
+      width: 390px;
+      height: 844px;
       border: 0;
       display: block;
       background: #070b14;
       pointer-events: none;
+      overflow: hidden;
     }
 
     /* Minimal single-word corner badge (ultra-clean, zero clutter) */
@@ -289,7 +293,13 @@
       const finalOverlay = document.getElementById("finalOverlay");
       const btnPlay = document.getElementById("btnPlay");
 
-      const SCALE = 2.512;
+      const FRAME_W = 390;
+      const FRAME_H = 844;
+      const gameFrameScaler = gameFrame.parentElement;
+      if (gameFrameScaler) {
+        const innerScale = Math.min(1080 / FRAME_W, 1920 / FRAME_H);
+        gameFrameScaler.style.transform = `scale(${innerScale})`;
+      }
 
       function fitStage() {
         const s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
@@ -392,13 +402,25 @@
         pickFlash.classList.add("go");
       }
 
+      function cellCenterStage(el) {
+        if (!el) return { ix: 0, iy: 0, sx: 540, sy: 960 };
+        const er = el.getBoundingClientRect();
+        const fr = gameFrame.getBoundingClientRect();
+        const sr = stageWrap.getBoundingClientRect();
+        const ix = er.left + er.width / 2;
+        const iy = er.top + er.height / 2;
+        const scaleX = fr.width / FRAME_W;
+        const scaleY = fr.height / FRAME_H;
+        const sx = ((fr.left + ix * scaleX) - sr.left) * (1080 / sr.width);
+        const sy = ((fr.top + iy * scaleY) - sr.top) * (1920 / sr.height);
+        return { ix, iy, sx, sy };
+      }
+
       function pulseAtEl(el, isFlag = false) {
         if (!el) return;
-        const r = el.getBoundingClientRect();
-        const x = (r.left + r.width / 2) * SCALE;
-        const y = (r.top + r.height / 2) * SCALE;
-        tapDot.style.left = `${x}px`;
-        tapDot.style.top = `${y}px`;
+        const p = cellCenterStage(el);
+        tapDot.style.left = `${p.sx}px`;
+        tapDot.style.top = `${p.sy}px`;
         tapDot.className = `tap-dot${isFlag ? " flag" : ""}`;
         void tapDot.offsetWidth;
         tapDot.classList.add("pop");
@@ -426,8 +448,16 @@
         frameReady = true;
         try {
           const win = gameFrame.contentWindow;
+          const doc = gameFrame.contentDocument;
           win.localStorage.setItem("minegram_lang_v1", "tr");
           win.localStorage.setItem("minegram_tutorial_seen_v1", "1");
+          // Hide scrollbars and prevent horizontal overflow inside iframe without altering game layout
+          if (doc && !doc.getElementById("reelsOverflowGuard")) {
+            const st = doc.createElement("style");
+            st.id = "reelsOverflowGuard";
+            st.textContent = "html, body { overflow: hidden !important; overflow-x: hidden !important; scrollbar-width: none !important; } ::-webkit-scrollbar { display: none !important; }";
+            doc.head.appendChild(st);
+          }
           win.eval(`
             if (typeof save !== "undefined" && save.settings) save.settings.lang = "tr";
             if (typeof applyLanguage === "function") applyLanguage();
@@ -576,16 +606,6 @@
       let timers = [];
       const at = (ms, fn) => timers.push(setTimeout(fn, ms));
       const stopAll = () => { timers.forEach(clearTimeout); timers = []; };
-
-      function cellCenterStage(el) {
-        const r = el.getBoundingClientRect();
-        return {
-          ix: r.left + r.width / 2,
-          iy: r.top + r.height / 2,
-          sx: (r.left + r.width / 2) * SCALE,
-          sy: (r.top + r.height / 2) * SCALE
-        };
-      }
 
       function spawnTrailDot(sx, sy) {
         const dot = document.createElement("div");
