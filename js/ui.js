@@ -2125,6 +2125,29 @@
         highlightCrosshair(r, c, true);
       }
 
+      function updateDragZoom(r, c, count) {
+        if (!el.boardFrame || sectorTransitioning) return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const rows = Math.max(1, game.rows || 5);
+        const cols = Math.max(1, game.cols || 5);
+        const scale = Math.min(1.15, 1 + Math.max(0, count) * 0.03);
+        const rawX = ((c + 0.5) / cols) * 100;
+        const rawY = ((r + 0.5) / rows) * 100;
+        // Blend softly toward center so edges/clues stay readable without dizziness
+        const ox = 50 + (rawX - 50) * 0.42;
+        const oy = 50 + (rawY - 50) * 0.42;
+        el.boardFrame.classList.add("is-drag-zoom");
+        el.boardFrame.style.transformOrigin = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
+        el.boardFrame.style.transform = `scale(${scale.toFixed(3)})`;
+      }
+
+      function resetDragZoom() {
+        if (!el.boardFrame) return;
+        el.boardFrame.classList.remove("is-drag-zoom");
+        el.boardFrame.style.transform = "";
+        el.boardFrame.style.transformOrigin = "";
+      }
+
       function cancelDrag(awardSweep = false) {
         if (awardSweep && drag.active && drag.actionMode === "dig" && drag.digCount >= 2 && game.status === "playing" && game.kind !== "tutorial") {
           if (drag.digCount > ((save.stats && save.stats.bestSweep) || 0)) {
@@ -2163,6 +2186,7 @@
         if (el.boardFrame && el.boardFrame.style.pointerEvents === "none" && !sectorTransitioning) {
           el.boardFrame.style.pointerEvents = "";
         }
+        resetDragZoom();
         clearDragHighlight();
       }
 
@@ -2803,6 +2827,7 @@
             if (drag.digCount >= 2) {
               spawnFloatOnCell(r, c, `×${drag.digCount}`, "combo", -14, 40);
             }
+            updateDragZoom(r, c, drag.digCount);
           }
           bumpCombo(r, c);
           if (game.kind === "roguelike" && game.run.riskMeter && game.puzzle.adj[r][c] >= 3) {
