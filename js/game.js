@@ -1,0 +1,1421 @@
+"use strict";
+
+      /* =========================================================
+         DETERMINISTIC PRNG & DATE HELPERS
+         ========================================================= */
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function getTodayDisplay() {
+        const lang = getLang();
+        const months = I18N[lang].months;
+        const d = new Date();
+        return lang === "en" ? `${months[d.getMonth()]} ${d.getDate()}` : `${d.getDate()} ${months[d.getMonth()]}`;
+      }
+
+      function hashString(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      /* =========================================================
+         NONOSWEEPER LOGIC, SOLVER & SEEDED GENERATOR
+         ========================================================= */
+      function computeRuns(boolArr) {
+        const runs = [];
+        let cur = 0;
+        for (let i = 0; i < boolArr.length; i++) {
+          if (boolArr[i]) cur++;
+          else if (cur > 0) {
+            runs.push(cur);
+            cur = 0;
+          }
+        }
+        if (cur > 0) runs.push(cur);
+        return runs.length ? runs : [0];
+      }
+
+      function computeAdjacentCounts(grid, rows, cols) {
+        const adj = Array.from({ length: rows }, () => new Int8Array(cols));
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            let count = 0;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc]) count++;
+              }
+            }
+            adj[r][c] = count;
+          }
+        }
+        return adj;
+      }
+
+      function solveNonogramLine(clues, known) {
+        const N = known.length;
+        const fullMask = (1 << N) - 1;
+
+        if (clues.length === 1 && clues[0] === 0) {
+          for (let i = 0; i < N; i++) if (known[i] === 1) return { valid: false, changed: false };
+          let changed = false;
+          for (let i = 0; i < N; i++) {
+            if (known[i] === -1) { known[i] = 0; changed = true; }
+          }
+          return { valid: true, changed };
+        }
+
+        const kCount = clues.length;
+        const minTail = new Int8Array(kCount + 1);
+        for (let i = kCount - 1; i >= 0; i--) {
+          minTail[i] = clues[i] + (i < kCount - 1 ? 1 + minTail[i + 1] : 0);
+        }
+
+        let allMine = fullMask;
+        let allSafe = fullMask;
+        let validCount = 0;
+
+        function dfs(idx, pos, mask) {
+          if (idx === kCount) {
+            for (let p = pos; p < N; p++) if (known[p] === 1) return;
+            validCount++;
+            allMine &= mask;
+            allSafe &= (~mask) & fullMask;
+            return;
+          }
+
+          const len = clues[idx];
+          const maxStart = N - minTail[idx];
+          for (let start = pos; start <= maxStart; start++) {
+            if (start > pos && known[start - 1] === 1) break;
+            let ok = true;
+            let blockMask = 0;
+            for (let j = 0; j < len; j++) {
+              if (known[start + j] === 0) { ok = false; break; }
+              blockMask |= (1 << (start + j));
+            }
+            if (!ok) continue;
+
+            const after = start + len;
+            if (idx < kCount - 1) {
+              if (after < N && known[after] === 1) continue;
+              dfs(idx + 1, after + 1, mask | blockMask);
+            } else {
+              dfs(idx + 1, after, mask | blockMask);
+            }
+          }
+        }
+
+        dfs(0, 0, 0);
+        if (validCount === 0) return { valid: false, changed: false };
+
+        let changed = false;
+        for (let i = 0; i < N; i++) {
+          if (known[i] === -1) {
+            if (allMine & (1 << i)) { known[i] = 1; changed = true; }
+            else if (allSafe & (1 << i)) { known[i] = 0; changed = true; }
+          }
+        }
+        return { valid: true, changed };
+      }
+
+      // Propagates pure Nonogram row/column constraints to fixed point
+      function propagateNonogramOnly(rowClues, colClues, known, rows, cols) {
+        let progress = true;
+        const colBuf = new Int8Array(rows);
+        while (progress) {
+          progress = false;
+          for (let r = 0; r < rows; r++) {
+            const res = solveNonogramLine(rowClues[r], known[r]);
+            if (!res.valid) return false;
+            if (res.changed) progress = true;
+          }
+          for (let c = 0; c < cols; c++) {
+            for (let r = 0; r < rows; r++) colBuf[r] = known[r][c];
+            const res = solveNonogramLine(colClues[c], colBuf);
+            if (!res.valid) return false;
+            if (res.changed) {
+              for (let r = 0; r < rows; r++) known[r][c] = colBuf[r];
+              progress = true;
+            }
+          }
+        }
+        return true;
+      }
+
+      // Condition (a): Checks whether pure Nonogram clues leave genuine ambiguity (>= 2 valid solutions)
+      function hasNonogramAmbiguity(rowClues, colClues, rows, cols) {
+        const init = Array.from({ length: rows }, () => new Int8Array(cols).fill(-1));
+        if (!propagateNonogramOnly(rowClues, colClues, init, rows, cols)) return false;
+
+        // If pure line-by-line Nonogram solved every cell, it is NOT ambiguous
+        let hasUnknown = false;
+        for (let r = 0; r < rows && !hasUnknown; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (init[r][c] === -1) { hasUnknown = true; break; }
+          }
+        }
+        if (!hasUnknown) return false;
+
+        // Bounded backtracking to verify at least 2 distinct Nonogram solutions exist
+        let solutions = 0;
+        let nodes = 0;
+        const MAX_NODES = 120;
+
+        function search(board) {
+          if (solutions >= 2 || ++nodes > MAX_NODES) return;
+
+          // Pick first unknown cell
+          let ur = -1, uc = -1;
+          for (let r = 0; r < rows && ur === -1; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (board[r][c] === -1) { ur = r; uc = c; break; }
+            }
+          }
+          if (ur === -1) {
+            solutions++;
+            return;
+          }
+
+          for (let val = 0; val <= 1; val++) {
+            if (solutions >= 2) return;
+            const copy = board.map(row => row.slice());
+            copy[ur][uc] = val;
+            if (propagateNonogramOnly(rowClues, colClues, copy, rows, cols)) {
+              search(copy);
+            }
+          }
+        }
+
+        search(init);
+        return solutions >= 2;
+      }
+
+      // Marks starterCell (and its 0-flood-fill region if adj === 0) as revealed SAFE in solver state
+      function applyStarterToKnown(grid, adj, rows, cols, known, starterCell) {
+        if (!starterCell) return 0;
+        const [sr, sc] = starterCell;
+        if (grid[sr][sc]) return 0;
+        const queue = [[sr, sc]];
+        let opened = 0;
+        while (queue.length > 0) {
+          const [r, c] = queue.shift();
+          if (known[r][c] === 0 || grid[r][c]) continue;
+          known[r][c] = 0;
+          opened++;
+          if (adj[r][c] === 0) {
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && known[nr][nc] === -1 && !grid[nr][nc]) {
+                  queue.push([nr, nc]);
+                }
+              }
+            }
+          }
+        }
+        return opened;
+      }
+
+      // Condition (b): Constraint Solver combining Nonogram clues + Minesweeper neighbor numbers
+      function analyzePuzzleSolvability(grid, rows, cols, useMinesweeper = true, starterCell = null) {
+        const rowClues = [];
+        const colClues = [];
+        for (let r = 0; r < rows; r++) rowClues.push(computeRuns(grid[r]));
+        for (let c = 0; c < cols; c++) {
+          const col = [];
+          for (let r = 0; r < rows; r++) col.push(grid[r][c]);
+          colClues.push(computeRuns(col));
+        }
+        const adj = computeAdjacentCounts(grid, rows, cols);
+        const known = Array.from({ length: rows }, () => new Int8Array(cols).fill(-1));
+
+        if (starterCell) {
+          applyStarterToKnown(grid, adj, rows, cols, known, starterCell);
+        }
+
+        let progress = true;
+        while (progress) {
+          progress = false;
+
+          for (let r = 0; r < rows; r++) {
+            const res = solveNonogramLine(rowClues[r], known[r]);
+            if (!res.valid) return false;
+            if (res.changed) progress = true;
+          }
+
+          const colBuf = new Int8Array(rows);
+          for (let c = 0; c < cols; c++) {
+            for (let r = 0; r < rows; r++) colBuf[r] = known[r][c];
+            const res = solveNonogramLine(colClues[c], colBuf);
+            if (!res.valid) return false;
+            if (res.changed) {
+              for (let r = 0; r < rows; r++) known[r][c] = colBuf[r];
+              progress = true;
+            }
+          }
+
+          if (!useMinesweeper) continue;
+
+          const constraints = [];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (known[r][c] !== 0) continue;
+              const unknowns = [];
+              let knownMines = 0;
+              for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                  if (dr === 0 && dc === 0) continue;
+                  const nr = r + dr, nc = c + dc;
+                  if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+                  if (known[nr][nc] === 1) knownMines++;
+                  else if (known[nr][nc] === -1) unknowns.push(nr * cols + nc);
+                }
+              }
+              if (unknowns.length === 0) continue;
+              const rem = adj[r][c] - knownMines;
+              if (rem < 0 || rem > unknowns.length) return false;
+
+              if (rem === 0) {
+                for (const id of unknowns) known[Math.floor(id / cols)][id % cols] = 0;
+                progress = true;
+              } else if (rem === unknowns.length) {
+                for (const id of unknowns) known[Math.floor(id / cols)][id % cols] = 1;
+                progress = true;
+              } else {
+                constraints.push({ set: new Set(unknowns), list: unknowns, rem });
+              }
+            }
+          }
+
+          if (!progress && constraints.length > 1) {
+            for (let i = 0; i < constraints.length && !progress; i++) {
+              const A = constraints[i];
+              for (let j = 0; j < constraints.length; j++) {
+                if (i === j) continue;
+                const B = constraints[j];
+                if (A.list.length >= B.list.length) continue;
+                let isSubset = true;
+                for (const id of A.list) { if (!B.set.has(id)) { isSubset = false; break; } }
+                if (!isSubset) continue;
+                const diff = B.list.filter(id => !A.set.has(id));
+                const dRem = B.rem - A.rem;
+                if (dRem === 0) {
+                  for (const id of diff) known[Math.floor(id / cols)][id % cols] = 0;
+                  progress = true;
+                  break;
+                } else if (dRem === diff.length) {
+                  for (const id of diff) known[Math.floor(id / cols)][id % cols] = 1;
+                  progress = true;
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (known[r][c] === -1) return false;
+            if ((known[r][c] === 1) !== grid[r][c]) return false;
+          }
+        }
+        return true;
+      }
+
+      // Picks a useful 1-cell safe opening foothold that lets the player start without deadlock
+      function findDualMechanicStarter(grid, rows, cols, rng = Math.random) {
+        const adj = computeAdjacentCounts(grid, rows, cols);
+        const totalSafe = rows * cols - grid.flat().filter(Boolean).length;
+        const maxAutoReveal = Math.max(4, Math.floor(totalSafe * 0.25));
+
+        const zeroCandidates = [];
+        const clueCandidates = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (grid[r][c]) continue;
+            if (adj[r][c] === 0) zeroCandidates.push([r, c]);
+            else clueCandidates.push([r, c]);
+          }
+        }
+
+        // Shuffle candidates deterministically via rng
+        function shuffle(arr) {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+          }
+        }
+        shuffle(zeroCandidates);
+        shuffle(clueCandidates);
+
+        // Try compact 0-cells first, then informative clue cells
+        const ordered = [];
+        for (const cell of zeroCandidates.slice(0, 3)) {
+          const probe = Array.from({ length: rows }, () => new Int8Array(cols).fill(-1));
+          const opened = applyStarterToKnown(grid, adj, rows, cols, probe, cell);
+          if (opened <= maxAutoReveal) ordered.push(cell);
+        }
+        for (const cell of clueCandidates.slice(0, 6)) ordered.push(cell);
+
+        for (const cell of ordered) {
+          if (analyzePuzzleSolvability(grid, rows, cols, true, cell)) {
+            return cell;
+          }
+        }
+        return null;
+      }
+
+      const FALLBACK_BOARDS = {
+        4: {
+          grid: [
+            [1,0,0,0],
+            [0,1,0,0],
+            [0,0,0,1],
+            [0,0,0,0]
+          ],
+          starter: [0, 1]
+        },
+        5: {
+          grid: [
+            [1,0,0,0,0],
+            [0,1,0,0,1],
+            [0,0,0,1,0],
+            [0,0,1,0,0],
+            [0,0,0,0,0]
+          ],
+          starter: [0, 1]
+        },
+        6: {
+          grid: [
+            [0,0,0,0,0,0],
+            [0,1,0,1,0,1],
+            [0,0,1,0,1,0],
+            [0,0,1,0,1,1],
+            [0,0,1,0,1,1],
+            [1,0,0,0,1,0]
+          ],
+          starter: [1, 2]
+        },
+        7: {
+          grid: [
+            [0,0,1,0,0,1,1],
+            [0,1,0,0,0,1,0],
+            [1,0,0,0,0,0,1],
+            [1,1,0,1,0,1,1],
+            [0,0,0,0,0,1,0],
+            [1,1,0,1,1,1,0],
+            [0,1,1,0,0,1,1]
+          ],
+          starter: [4, 1]
+        },
+        8: {
+          grid: [
+            [0,0,0,1,0,1,0,0],
+            [0,1,0,0,0,0,0,0],
+            [0,0,1,1,0,0,0,0],
+            [1,0,0,0,0,0,0,1],
+            [1,0,1,0,0,0,0,0],
+            [1,0,1,0,1,0,0,0],
+            [1,1,0,0,0,0,1,1],
+            [0,1,1,0,1,0,1,1]
+          ],
+          starter: [1, 7]
+        },
+        9: {
+          grid: [
+            [1,0,1,0,0,1,0,1,0],
+            [0,1,0,1,0,0,1,0,1],
+            [0,0,1,0,1,0,1,1,0],
+            [1,0,0,1,0,1,0,0,1],
+            [0,1,0,0,1,0,0,1,0],
+            [1,0,1,0,0,1,1,0,0],
+            [0,1,0,1,1,0,0,1,0],
+            [0,0,1,0,0,1,0,0,1],
+            [1,0,0,1,0,0,1,0,1]
+          ],
+          starter: [0, 1]
+        }
+      };
+
+      function buildPuzzleObject(grid, rows, cols, starterCell = null) {
+        const rowClues = [];
+        const colClues = [];
+        let totalMines = 0;
+        for (let r = 0; r < rows; r++) {
+          rowClues.push(computeRuns(grid[r]));
+          for (let c = 0; c < cols; c++) if (grid[r][c]) totalMines++;
+        }
+        for (let c = 0; c < cols; c++) {
+          const col = [];
+          for (let r = 0; r < rows; r++) col.push(grid[r][c]);
+          colClues.push(computeRuns(col));
+        }
+        const adj = computeAdjacentCounts(grid, rows, cols);
+        return { rows, cols, grid, rowClues, colClues, adj, totalMines, starterCell };
+      }
+
+      function generateSolvablePuzzle(rows, cols, rng = Math.random, densityOrCfg = 0.5, requireZero = false) {
+        rows = Math.max(1, Math.min(15, Math.floor(rows)));
+        cols = Math.max(1, Math.min(9, Math.floor(cols)));
+        const totalCells = rows * cols;
+        let baseMin, baseMax;
+        if (densityOrCfg && typeof densityOrCfg === "object" && typeof densityOrCfg.mineRatioMin === "number") {
+          baseMin = densityOrCfg.mineRatioMin;
+          baseMax = densityOrCfg.mineRatioMax;
+        } else {
+          const densityBias = typeof densityOrCfg === "number" ? densityOrCfg : 0.5;
+          baseMin = 0.30 + densityBias * 0.05;
+          baseMax = 0.42 + densityBias * 0.06;
+        }
+        const minFloor = Math.min(rows, cols) <= 4 ? 3 : 4;
+        const minMines = Math.max(minFloor, Math.round(totalCells * baseMin));
+        const maxMines = Math.max(minMines, Math.round(totalCells * baseMax));
+        const maxEmptyLines = minMines <= Math.max(rows, cols)
+          ? rows + cols
+          : (minMines < Math.ceil((rows + cols) * 0.72) ? 4 : 1);
+        const indices = Array.from({ length: totalCells }, (_, i) => i);
+
+        for (let attempt = 0; attempt < 900; attempt++) {
+          const mineTarget = minMines + Math.floor(rng() * (maxMines - minMines + 1));
+          for (let i = totalCells - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            const tmp = indices[i];
+            indices[i] = indices[j];
+            indices[j] = tmp;
+          }
+
+          const grid = Array.from({ length: rows }, () => Array(cols).fill(false));
+          for (let k = 0; k < mineTarget; k++) {
+            const idx = indices[k];
+            grid[Math.floor(idx / cols)][idx % cols] = true;
+          }
+
+          let emptyLines = 0;
+          const rowClues = [];
+          const colClues = [];
+          for (let r = 0; r < rows; r++) {
+            if (grid[r].every(v => !v)) emptyLines++;
+            rowClues.push(computeRuns(grid[r]));
+          }
+          for (let c = 0; c < cols; c++) {
+            const col = [];
+            let any = false;
+            for (let r = 0; r < rows; r++) {
+              col.push(grid[r][c]);
+              if (grid[r][c]) any = true;
+            }
+            if (!any) emptyLines++;
+            colClues.push(computeRuns(col));
+          }
+          if (emptyLines > maxEmptyLines) continue;
+
+          // If Safe Zone is active, require a 0-valued safe cell (relaxing after 450 tries)
+          if (requireZero && attempt < 450) {
+            const adjCheck = computeAdjacentCounts(grid, rows, cols);
+            let hasZero = false;
+            for (let r = 0; r < rows && !hasZero; r++) {
+              for (let c = 0; c < cols; c++) {
+                if (!grid[r][c] && adjCheck[r][c] === 0) { hasZero = true; break; }
+              }
+            }
+            if (!hasZero) continue;
+          }
+
+          // Condition (a): Must NOT be uniquely solvable by Nonogram clues alone
+          if (!hasNonogramAmbiguity(rowClues, colClues, rows, cols)) continue;
+
+          // Condition (b): Must be 100% logically solvable with Nonogram + Minesweeper + 1 starter safe cell
+          const starterCell = findDualMechanicStarter(grid, rows, cols, rng);
+          if (!starterCell) continue;
+
+          // Ensure Safe Zone still has a hidden 0-cell not already flood-opened by starterCell
+          if (requireZero && attempt < 450) {
+            const adjCheck = computeAdjacentCounts(grid, rows, cols);
+            const probe = Array.from({ length: rows }, () => new Int8Array(cols).fill(-1));
+            applyStarterToKnown(grid, adjCheck, rows, cols, probe, starterCell);
+            let hasHiddenZero = false;
+            for (let r = 0; r < rows && !hasHiddenZero; r++) {
+              for (let c = 0; c < cols; c++) {
+                if (!grid[r][c] && adjCheck[r][c] === 0 && probe[r][c] === -1) {
+                  hasHiddenZero = true;
+                  break;
+                }
+              }
+            }
+            if (!hasHiddenZero) continue;
+          }
+
+          return buildPuzzleObject(grid, rows, cols, starterCell);
+        }
+
+        const fb = FALLBACK_BOARDS[cols] || FALLBACK_BOARDS[6];
+        const grid = Array.from({ length: rows }, (_, r) =>
+          Array.from({ length: cols }, (_, c) => Boolean(fb.grid[r % fb.grid.length][c % fb.grid[0].length]))
+        );
+        let starterCell = null;
+        for (let r = 0; r < rows && !starterCell; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (!grid[r][c]) { starterCell = [r, c]; break; }
+          }
+        }
+        return buildPuzzleObject(grid, rows, cols, starterCell);
+      }
+
+      function generateDailyPuzzle(dateKey) {
+        const seed = hashString("NONOSWEEPER_DAILY_" + dateKey);
+        return generateSolvablePuzzle(7, 7, mulberry32(seed), 0.55);
+      }
+
+      // Logical Hint Finder: returns logical targets and the clue that proves them.
+      function findLogicalHint(puzzle, cellStates) {
+        const rows = puzzle.rows;
+        const cols = puzzle.cols;
+        const makeHint = (targets, type, messageKey, params = {}, lineType = null, lineIndex = -1, cause = null) => ({
+          targets: targets.map(([r, c]) => ({ r, c })),
+          r: targets[0][0],
+          c: targets[0][1],
+          type,
+          messageKey,
+          params,
+          lineType,
+          lineIndex,
+          cause
+        });
+
+        // First check if player placed any WRONG flag!
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (cellStates[r][c] === "flagged" && !puzzle.grid[r][c]) {
+              return makeHint([[r, c]], "wrong_flag", "hintWhyWrongFlag", {}, null, -1, [r, c]);
+            }
+          }
+        }
+
+        // Build current known board (open -> 0, flagged/exploded -> 1, hidden -> -1)
+        const known = Array.from({ length: rows }, (_, r) => {
+          const row = new Int8Array(cols);
+          for (let c = 0; c < cols; c++) {
+            const st = cellStates[r][c];
+            row[c] = st === "open" ? 0 : (st === "flagged" || st === "exploded") ? 1 : -1;
+          }
+          return row;
+        });
+
+        // A zero clue is the clearest deduction and should be taught first.
+        for (let r = 0; r < rows; r++) {
+          if (puzzle.rowClues[r][0] === 0) {
+            const targets = [];
+            for (let c = 0; c < cols; c++) if (known[r][c] === -1) targets.push([r, c]);
+            if (targets.length) return makeHint(targets, "safe", "hintWhyZero",
+              { lineName: t("hintBoardRow"), line: r + 1 }, "row", r);
+          }
+        }
+        for (let c = 0; c < cols; c++) {
+          if (puzzle.colClues[c][0] === 0) {
+            const targets = [];
+            for (let r = 0; r < rows; r++) if (known[r][c] === -1) targets.push([r, c]);
+            if (targets.length) return makeHint(targets, "safe", "hintWhyZero",
+              { lineName: t("hintBoardColumn"), line: c + 1 }, "col", c);
+          }
+        }
+
+        const inspectLine = (clues, line, isRow, index) => {
+          const copy = line.slice();
+          const result = solveNonogramLine(clues, copy);
+          if (!result.valid || !result.changed) return null;
+          const forcedMines = [];
+          const forcedSafe = [];
+          for (let pos = 0; pos < line.length; pos++) {
+            if (line[pos] !== -1) continue;
+            if (copy[pos] === 1) forcedMines.push(pos);
+            else if (copy[pos] === 0) forcedSafe.push(pos);
+          }
+          const type = forcedMines.length ? "mine" : "safe";
+          const positions = forcedMines.length ? forcedMines : forcedSafe;
+          if (!positions.length) return null;
+          const targets = positions.map(pos => isRow ? [index, pos] : [pos, index]);
+          const hiddenCount = line.reduce((sum, state) => sum + (state === -1 ? 1 : 0), 0);
+          const knownMines = line.reduce((sum, state) => sum + (state === 1 ? 1 : 0), 0);
+          const remainingMines = clues.reduce((sum, clue) => sum + clue, 0) - knownMines;
+          const lineName = t(isRow ? "hintBoardRow" : "hintBoardColumn");
+          const params = {
+            lineName,
+            line: index + 1,
+            clue: Math.max(...clues),
+            remaining: hiddenCount
+          };
+          const exactMineCount = type === "mine" && clues.length === 1 &&
+            hiddenCount > 0 && remainingMines === hiddenCount;
+          if (exactMineCount) params.clue = clues[0];
+          return makeHint(targets, type,
+            exactMineCount ? "hintWhyLineMine" :
+              type === "mine" ? clues.length === 1 ? "hintWhyOverlapSingle" : "hintWhyOverlap" : "hintWhyLineSafe",
+            params, isRow ? "row" : "col", index);
+        };
+
+        // 1. Try Nonogram row and column deductions, including forced overlaps.
+        for (let r = 0; r < rows; r++) {
+          const hint = inspectLine(puzzle.rowClues[r], known[r], true, r);
+          if (hint) return hint;
+        }
+        for (let c = 0; c < cols; c++) {
+          const col = new Int8Array(rows);
+          for (let r = 0; r < rows; r++) col[r] = known[r][c];
+          const hint = inspectLine(puzzle.colClues[c], col, false, c);
+          if (hint) return hint;
+        }
+
+        // 2. Try Minesweeper direct neighbor deduction
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (known[r][c] !== 0) continue;
+            const unknowns = [];
+            let knownMines = 0;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr, nc = c + dc;
+                if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+                if (known[nr][nc] === 1) knownMines++;
+                else if (known[nr][nc] === -1) unknowns.push([nr, nc]);
+              }
+            }
+            if (!unknowns.length) continue;
+            const rem = puzzle.adj[r][c] - knownMines;
+            if (rem === 0) {
+              return makeHint(unknowns, "safe", "hintWhyNeighborSafe",
+                { value: puzzle.adj[r][c], unknown: unknowns.length }, null, -1, [r, c]);
+            }
+            if (rem === unknowns.length) {
+              return makeHint(unknowns, "mine", "hintWhyNeighborMine",
+                { value: puzzle.adj[r][c], unknown: unknowns.length, remaining: rem }, null, -1, [r, c]);
+            }
+          }
+        }
+
+        // 3. Fallback: pick any remaining hidden safe cell
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (cellStates[r][c] === "hidden" && !puzzle.grid[r][c]) {
+              return makeHint([[r, c]], "safe", "hintWhyFallback", {}, "row", r);
+            }
+          }
+        }
+        return null;
+      }
+
+      /* =========================================================
+         APP & GAME STATE
+         ========================================================= */
+      const appState = {
+        activeScreen: "home", // "home" | "game"
+        resetConfirmTimer: null
+      };
+      let pendingModeLaunch = null;
+
+      function createDefaultRunState() {
+        return {
+          planetId: "aqua_01",
+          floor: 1,
+          skipAquaUsed: false,
+          shields: 0,
+          pendingPlanetVictory: false,
+          pendingPlanetAdvance: false,
+          expeditionComplete: false,
+          runGold: 0,
+          hintPrice: HINT_GOLD_COST,
+          goldSettled: false,
+          goldSettledAmount: 0,
+          floorGoldStart: 0,
+          floorAssistCap: 0,
+          floorAssistCells: [],
+          floorAutoFlagsUsed: 0,
+          floorMineHintsUsed: 0,
+          floorOverdriveUsed: false,
+          floorMagnifierUsed: false,
+          goldMultiplier: 1.0,
+          greedyStacks: 0,
+          dodgeChance: 0,
+          trapStacks: 0,
+          floorSafeGold: 1,
+          floorSafeGoldEarned: 0,
+          floorSafeGoldSectorKey: null,
+          pendingFastDig: false,
+          pendingRadar: 0,
+          pendingDetector: 0,
+          pendingObserver: 0,
+          pendingScanner: false,
+          lastDraftIds: [],
+          checkpointFloor: null,
+          checkpointUsed: false,
+          checkpointPurchases: 0,
+          pendingCheckpointRespawn: false,
+          // 16 new card fields
+          pendingCopperCharm: 0,
+          floorFirstSafeBonus: 0,
+          kevlarActive: false,
+          kevlarUsed: false,
+          pendingMapScrap: 0,
+          pendingCoffeeHint: 0,
+          carryComboNext: false,
+          scavengerStacks: 0,
+          eagleEyeStacks: 0,
+          magnifierStacks: 0,
+          rerollStacks: 0,
+          floorRerollsLeft: 0,
+          safeZoneFloors: 0,
+          floorSafeZoneReady: false,
+          safeZoneUsed: false,
+          shieldsmithStacks: 0,
+          shieldsmithUsed: false,
+          noDamageStreak: 0,
+          tookDamageThisFloor: false,
+          survivalHealUsed: false,
+          thriftStacks: 0,
+          phoenixCharges: 0,
+          phoenixUsed: false,
+          pendingPhoenixRevive: false,
+          overdriveStacks: 0,
+          goldenAgeStacks: 0,
+          bastionStacks: 0,
+          autoFlagChip: false,
+          xrayStacks: 0,
+          floorXrayLeft: 0,
+          lineScout: false,
+          lineScoutLastSector: null,
+          prismLens: false,
+          prismUsedSectorKey: null,
+          prismUsedThisFloor: false,
+          goldVein: false
+        };
+      }
+
+      const game = {
+        kind: "roguelike", // "roguelike" | "daily" | "endless"
+        dailyKey: getTodayKey(),
+        endlessCount: 1,
+        rows: 6,
+        cols: 6,
+        mode: "dig",
+        lives: MAX_LIVES,
+        maxLives: MAX_LIVES,
+        hintsLeft: HINTS_PER_GAME,
+        status: "playing", // "playing" | "paused" | "won" | "lost"
+        puzzle: null,
+        cells: [],
+        rewardedSafe: [],
+        rewardedFlag: [],
+        revealedSafe: 0,
+        flaggedCount: 0,
+        explodedCount: 0,
+        seconds: 0,
+        timerStarted: false,
+        timerId: null,
+        pendingDraftCardIds: null,
+        combo: 0,
+        completedRows: [],
+        completedCols: [],
+        run: createDefaultRunState()
+      };
+
+      /* =========================================================
+         GAMEPLAY ENGINE
+         ========================================================= */
+      function stopTimer() {
+        if (game.timerId !== null) {
+          clearInterval(game.timerId);
+          game.timerId = null;
+        }
+      }
+
+      function resumeTimer() {
+        if (!game.timerStarted || game.status !== "playing" || game.timerId !== null) return;
+        game.timerId = setInterval(() => {
+          game.seconds++;
+          el.timerDisplay.textContent = formatTime(game.seconds);
+          saveActiveRun();
+        }, 1000);
+      }
+
+      function startTimerIfNeeded() {
+        if (game.timerStarted || game.status !== "playing") return;
+        game.timerStarted = true;
+        resumeTimer();
+      }
+
+      function setMode(mode) {
+        if (game.mode === mode) return;
+        game.mode = mode;
+        const isDig = mode === "dig";
+        el.btnModeDig.classList.toggle("active", isDig);
+        el.btnModeDig.setAttribute("aria-checked", String(isDig));
+        el.btnModeFlag.classList.toggle("active", !isDig);
+        el.btnModeFlag.setAttribute("aria-checked", String(!isDig));
+        el.boardFrame.classList.toggle("mode-flag", !isDig);
+        Sound.uiTap();
+      }
+
+      function renderHearts(hitIndex = -1) {
+        let html = "";
+        const total = game.maxLives || MAX_LIVES;
+        const compactSize = total > 4 ? "15px" : total === 4 ? "17px" : "";
+        const sizeAttr = compactSize ? ` style="width:${compactSize};height:${compactSize};"` : "";
+        for (let i = 0; i < total; i++) {
+          const isLost = i >= game.lives;
+          const isHit = i === hitIndex;
+          html += ICONS.heart.replace(
+            'class="heart"',
+            `class="heart${isLost ? " lost" : ""}${isHit ? " hit-anim" : ""}"${sizeAttr}`
+          );
+        }
+        el.heartsContainer.innerHTML = html;
+        updateLowHpVignette();
+        updateConsoleTelemetry();
+      }
+
+      function getTotalGoldMultiplier() {
+        const planet = getActivePlanet();
+        const planetMult = (game.kind === "roguelike" && planet && planet.difficulty && planet.difficulty.goldMultiplier)
+          ? planet.difficulty.goldMultiplier
+          : 1.0;
+        const metaMult = 1 + Math.min(0.30, ((save.upgrades && save.upgrades.goldBonus) || 0) * 0.10);
+        const runExtra = Math.max(0, (game.run ? game.run.goldMultiplier : 1) - 1);
+        const bastionExtra = (game.run && game.run.bastionStacks > 0)
+          ? Math.min(0.10, Math.min(MAX_SHIELDS, game.run.shields || 0) * 0.05 * Math.min(2, game.run.bastionStacks))
+          : 0;
+        return Number((GOLD_REWARD_SCALE * (metaMult + runExtra + bastionExtra) * planetMult).toFixed(2));
+      }
+
+      const CARD_BY_ID = new Map(ROGUELIKE_CARDS.map(c => [c.id, c]));
+
+      function renderPassiveBadges() {
+        if (!el.passiveBar || !game.run) return;
+        const r = game.run;
+        const items = [];
+        const addItem = (id, stack = 1, badgeText = null) => {
+          const card = CARD_BY_ID.get(id);
+          if (!card) return;
+          items.push({ card, stack, badgeText });
+        };
+
+        if (r.phoenixCharges > 0) addItem("phoenix_feather", r.phoenixCharges);
+        if (r.kevlarActive && !r.kevlarUsed) addItem("kevlar_vest", 1);
+        if (r.autoFlagChip) addItem("auto_flag_chip");
+        if (r.lineScout) addItem("line_scout");
+        if (r.prismLens) addItem("prism_lens", 1, r.prismUsedThisFloor ? "0/1" : "1/1");
+        if (r.goldVein) addItem("gold_vein");
+        if (r.xrayStacks > 0) addItem("xray_lens", r.xrayStacks);
+        if (r.trapStacks > 0) addItem("trap_disarmer", r.trapStacks);
+        if (r.overdriveStacks > 0) addItem("overdrive", r.overdriveStacks);
+        if (r.bastionStacks > 0) addItem("bastion", r.bastionStacks);
+        if (r.goldenAgeStacks > 0) addItem("golden_age", r.goldenAgeStacks);
+        if (r.greedyStacks > 0) addItem("greedy", r.greedyStacks);
+        if (r.eagleEyeStacks > 0) addItem("eagle_eye", r.eagleEyeStacks);
+        if (r.magnifierStacks > 0) addItem("magnifier", r.magnifierStacks);
+        if (r.rerollStacks > 0) addItem("loaded_die", r.rerollStacks);
+        if (r.shieldsmithStacks > 0) addItem("shieldsmith", r.shieldsmithStacks);
+        if (r.thriftStacks > 0) addItem("thrift", r.thriftStacks);
+        if (r.scavengerStacks > 0) addItem("scavenger", r.scavengerStacks);
+        const safeZoneLeft = (r.safeZoneFloors || 0) + (r.floorSafeZoneReady ? 1 : 0);
+        if (safeZoneLeft > 0) addItem("safe_zone", safeZoneLeft, `${safeZoneLeft}`);
+        if (r.floorFirstSafeBonus > 0) addItem("copper_charm", 1, `+${r.floorFirstSafeBonus}G`);
+
+        if (items.length === 0) {
+          el.passiveBar.classList.remove("has-items");
+          el.passiveBar.innerHTML = "";
+          return;
+        }
+
+        el.passiveBar.classList.add("has-items");
+        el.passiveBar.innerHTML = "";
+        for (const item of items) {
+          const copy = getCardCopy(item.card);
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "passive-chip";
+          chip.style.borderColor = item.card.color;
+          chip.title = `${copy.title}: ${copy.desc}`;
+          const stackHtml = item.badgeText
+            ? `<span class="passive-chip-stack">${item.badgeText}</span>`
+            : (item.stack > 1 ? `<span class="passive-chip-stack">x${item.stack}</span>` : "");
+          chip.innerHTML = `<span style="color:${item.card.color}; display:grid; place-items:center;">${item.card.icon}</span><span>${copy.title}</span>${stackHtml}`;
+          chip.addEventListener("click", () => {
+            Sound.uiTap();
+            showToast(`${copy.title}: ${copy.desc}`);
+          });
+          el.passiveBar.appendChild(chip);
+        }
+      }
+
+      function updateCheckpointUI() {
+        applyModeHudVisibility();
+        const cost = getCheckpointCost();
+        const btn = el.btnCheckpoint;
+        const pauseBtn = el.btnPauseCheckpoint;
+        const hasActiveCheckpoint = game.run.checkpointFloor !== null;
+        const canAfford = (game.run.runGold || 0) >= cost;
+        btn.classList.toggle("cp-saved", hasActiveCheckpoint);
+        btn.classList.remove("cp-used");
+        btn.classList.toggle("cant-afford", !canAfford);
+        btn.disabled = !canAfford;
+        pauseBtn.disabled = !canAfford;
+        pauseBtn.classList.toggle("cant-afford", !canAfford);
+        pauseBtn.style.opacity = canAfford ? "1" : "0.45";
+        el.checkpointLabel.textContent = t("cpShort", { cost });
+        pauseBtn.textContent = t(
+          hasActiveCheckpoint ? "cpBtnReplace" : "cpBtnBuy",
+          { f: hasActiveCheckpoint ? game.run.checkpointFloor : game.run.floor, cost }
+        );
+        pauseBtn.title = hasActiveCheckpoint
+          ? t("cpBtnSaved", { f: game.run.checkpointFloor })
+          : t("cpBtnBuy", { f: game.run.floor, cost });
+        btn.title = pauseBtn.title;
+      }
+
+      function buyCheckpoint(triggerEl = el.btnCheckpoint) {
+        if (!game.puzzle || (game.status !== "playing" && game.status !== "paused")) return;
+        Sound.unlock();
+        const cost = getCheckpointCost();
+        if ((game.run.runGold || 0) < cost) {
+          if (triggerEl) {
+            triggerEl.classList.remove("shake-btn");
+            void triggerEl.offsetWidth;
+            triggerEl.classList.add("shake-btn");
+          }
+          vibrate(30);
+          showToast(t("toastNotEnoughGold", { cost }));
+          return;
+        }
+        game.run.runGold -= cost;
+        const previousPurchases = Number.isInteger(game.run.checkpointPurchases)
+          ? Math.max(0, game.run.checkpointPurchases)
+          : 0;
+        const replacedCheckpoint = game.run.checkpointFloor !== null;
+        game.run.checkpointPurchases = previousPurchases + 1;
+        game.run.checkpointFloor = game.run.floor;
+        game.run.checkpointUsed = false;
+        updatePlanetRecord(getActivePlanet().id, {
+          checkpointFloor: game.run.floor,
+          checkpointUsed: false
+        });
+        Sound.cardPick();
+        vibrate(20);
+        updateHUD();
+        saveActiveRun();
+        showToast(t(replacedCheckpoint ? "toastCpReplaced" : "toastCpSaved", { f: game.run.floor, cost }));
+      }
+
+      function getHintCost() {
+        const price = Number(game.run && game.run.hintPrice);
+        return Number.isFinite(price) && price >= 1 ? Math.floor(price) : HINT_GOLD_COST;
+      }
+
+      function updateHUD() {
+        const remaining = game.puzzle.totalMines - game.flaggedCount - game.explodedCount;
+        el.minesLeft.textContent = String(remaining);
+        el.timerDisplay.textContent = formatTime(game.seconds);
+        const hintCost = getHintCost();
+        if (el.hintPriceLabel) el.hintPriceLabel.textContent = String(hintCost);
+
+        if (game.hintsLeft > 0) {
+          el.btnHint.classList.remove("hint-buy-mode", "cant-afford");
+          el.btnHint.title = t("hintUseTitle", { n: game.hintsLeft, cost: hintCost });
+          el.hintBadge.textContent = String(game.hintsLeft);
+          el.hintBadge.classList.remove("buy-hint");
+          el.hintBadge.style.opacity = "1";
+        } else {
+          el.btnHint.classList.add("hint-buy-mode");
+          el.btnHint.classList.toggle("cant-afford", (game.run.runGold || 0) < hintCost);
+          el.btnHint.title = t("hintBuyTitle", { cost: hintCost });
+          el.hintBadge.textContent = `${hintCost}G`;
+          el.hintBadge.classList.add("buy-hint");
+        }
+
+        el.floorDisplay.textContent = t("floorLabel", { n: game.run.floor });
+        el.shieldDisplay.textContent = `${Math.min(MAX_SHIELDS, Math.max(0, game.run.shields || 0))}/${MAX_SHIELDS}`;
+        el.shieldPill.classList.toggle("has-shield", game.run.shields > 0);
+        el.goldDisplay.textContent = String(game.run.runGold || 0);
+        el.goldPill.style.display = game.kind === "endless" ? "none" : "";
+        el.goldPill.title = t("runGoldLabel");
+        el.homeGoldVal.textContent = String(save.bankGold || 0);
+        el.homeGoldPill.title = t("bankGoldLabel");
+
+        const totalMult = getTotalGoldMultiplier();
+        if (Math.abs(totalMult - 1) > 0.001) {
+          el.goldMultTag.textContent = `×${totalMult.toFixed(1)}`;
+          el.goldMultTag.style.display = "";
+        } else {
+          el.goldMultTag.style.display = "none";
+        }
+
+        updateCheckpointUI();
+        renderPassiveBadges();
+      }
+
+      function addGold(baseAmount) {
+        if (!(baseAmount > 0)) return 0;
+        if (game.kind === "endless") return 0; // Free Play grants no gold
+        const scaledBase = Math.max(1, Math.round(baseAmount * getTotalGoldMultiplier()));
+        const gained = scaledBase;
+        game.run.runGold = Math.max(0, Math.floor(game.run.runGold || 0)) + gained;
+        el.goldPill.classList.remove("pop-anim");
+        void el.goldPill.offsetWidth;
+        el.goldPill.classList.add("pop-anim");
+        return gained;
+      }
+
+      function addSafeCellGold(safeCellCount) {
+        const cells = Math.max(0, Math.floor(Number(safeCellCount) || 0));
+        if (cells === 0) return 0;
+        if (game.kind === "endless") return 0; // Free Play grants no gold
+
+        const earned = Math.max(0, Math.floor(game.run.floorSafeGoldEarned || 0));
+        const remaining = MAX_SAFE_CELL_GOLD_PER_SECTOR - earned;
+        if (remaining <= 0) return 0;
+
+        const basePerCell = Math.max(1, Math.floor(game.run.floorSafeGold || 1));
+        const bonusMultiplier = getTotalGoldMultiplier() / GOLD_REWARD_SCALE;
+        const gained = Math.min(remaining, Math.max(1, Math.round(cells * basePerCell * bonusMultiplier)));
+        game.run.floorSafeGoldEarned = earned + gained;
+        game.run.runGold = Math.max(0, Math.floor(game.run.runGold || 0)) + gained;
+        el.goldPill.classList.remove("pop-anim");
+        void el.goldPill.offsetWidth;
+        el.goldPill.classList.add("pop-anim");
+        return gained;
+      }
+
+      function addShield(amount = 1) {
+        const requested = Math.max(0, Math.floor(Number(amount) || 0));
+        const current = Math.min(MAX_SHIELDS, Math.max(0, Math.floor(game.run.shields || 0)));
+        const added = Math.min(requested, MAX_SHIELDS - current);
+        const overflow = requested - added;
+        game.run.shields = current + added;
+        const overflowGold = overflow * SHIELD_OVERFLOW_GOLD;
+        if (overflowGold > 0) {
+          game.run.runGold = Math.max(0, Math.floor(game.run.runGold || 0)) + overflowGold;
+          el.goldPill.classList.remove("pop-anim");
+          void el.goldPill.offsetWidth;
+          el.goldPill.classList.add("pop-anim");
+        }
+        return { added, overflow, overflowGold };
+      }
+
+      function highlightHiddenMineCell(r, c) {
+        if (game.cells[r][c] !== "hidden" || !game.puzzle.grid[r][c]) return false;
+        if ((game.run.floorMineHintsUsed || 0) >= MAX_MINE_HINTS_PER_FLOOR) return false;
+        if (!registerFloorAssistCell(r, c)) return false;
+        game.run.floorMineHintsUsed = (game.run.floorMineHintsUsed || 0) + 1;
+        const cell = cellEls[r] && cellEls[r][c];
+        if (!cell) return false;
+        cell.classList.add("mine-scout-highlight");
+        setTimeout(() => cell.classList.remove("mine-scout-highlight"), 2600);
+        return true;
+      }
+
+      function updateBoardSizing() {
+        if (!game.puzzle) return;
+        const rows = game.rows;
+        const cols = game.cols;
+        const rect = el.boardStage.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const maxRowClueLen = Math.max(...game.puzzle.rowClues.map(c => c.length));
+        const maxColClueLen = Math.max(...game.puzzle.colClues.map(c => c.length));
+
+        const compact = rect.height < 300 || rect.width < 320;
+        const gap = Math.max(rows, cols) >= 8 || compact ? 3 : 4;
+        const framePad = compact ? 14 : 20;
+        const availW = Math.max(120, rect.width - framePad);
+        const availH = Math.max(120, rect.height - framePad);
+
+        const clueWRatio = Math.max(1.12, 0.48 + maxRowClueLen * 0.34);
+        const clueHRatio = Math.max(1.08, 0.42 + maxColClueLen * 0.34);
+
+        const cellFromW = (availW - gap * cols) / (cols + clueWRatio);
+        const cellFromH = (availH - gap * rows) / (rows + clueHRatio);
+        const maxCellPx = Math.max(rows, cols) <= 4 ? 60 : 54;
+        let cellSize = Math.max(10, Math.min(maxCellPx, Math.floor(Math.min(cellFromW, cellFromH))));
+
+        const getClueDimensions = (size) => {
+          const fontSize = Math.max(12, Math.min(17, size * 0.37));
+          return {
+            width: Math.max(22, Math.ceil(size * clueWRatio), Math.ceil(maxRowClueLen * fontSize * 0.68 + (maxRowClueLen - 1) * 5 + 11)),
+            height: Math.max(22, Math.ceil(size * clueHRatio), Math.ceil(maxColClueLen * fontSize * 1.2 + (maxColClueLen - 1) + 9))
+          };
+        };
+        let { width: clueW, height: clueH } = getClueDimensions(cellSize);
+
+        // Guarantee grid never exceeds board-stage bounds on extra-small screens
+        while (cellSize > 10 && (clueW + cols * cellSize + gap * cols > availW || clueH + rows * cellSize + gap * rows > availH)) {
+          cellSize--;
+          ({ width: clueW, height: clueH } = getClueDimensions(cellSize));
+        }
+
+        const root = document.documentElement.style;
+        root.setProperty("--cell-size", `${cellSize}px`);
+        root.setProperty("--clue-w", `${clueW}px`);
+        root.setProperty("--clue-h", `${clueH}px`);
+        root.setProperty("--grid-gap", `${gap}px`);
+
+        el.boardGrid.style.gridTemplateColumns = `${clueW}px repeat(${cols}, ${cellSize}px)`;
+        el.boardGrid.style.gridTemplateRows = `${clueH}px repeat(${rows}, ${cellSize}px)`;
+      }
+
+      /* =========================================================
+         GAME LAUNCHERS
+         ========================================================= */
+      function initGameSession(puzzle, tag, title, keepRunLives = false) {
+        stopTimer();
+        game.rows = puzzle.rows;
+        game.cols = puzzle.cols;
+        game.puzzle = puzzle;
+        game.run.floorGoldStart = game.run.runGold;
+        const sectorKey = getRunSectorKey();
+        if (game.run.floorSafeGoldSectorKey !== sectorKey) {
+          game.run.floorSafeGoldEarned = 0;
+          game.run.floorSafeGoldSectorKey = sectorKey;
+        }
+        game.status = "playing";
+        if (!keepRunLives) {
+          game.maxLives = MAX_LIVES + ((save.upgrades && save.upgrades.maxHp) || 0);
+          game.lives = game.maxLives;
+          game.hintsLeft = (save.upgrades && save.upgrades.startHint) || 0;
+        }
+        if (game.run.pendingCoffeeHint > 0) {
+          game.hintsLeft += game.run.pendingCoffeeHint;
+          game.run.pendingCoffeeHint = 0;
+        }
+        const assistRatio = game.kind === "roguelike"
+          ? getFloorConfig(game.run.floor, getActivePlanet()).assistRatio
+          : 0.30;
+        game.run.floorAssistCap = Math.floor((puzzle.rows * puzzle.cols - puzzle.totalMines) * assistRatio);
+        game.run.floorAssistCells = [];
+        game.run.floorAutoFlagsUsed = 0;
+        game.run.floorMineHintsUsed = 0;
+        game.run.floorOverdriveUsed = false;
+        game.run.floorMagnifierUsed = false;
+        game.run.floorXrayLeft = Math.min(1, game.run.xrayStacks || 0);
+        if (game.run.prismUsedSectorKey !== sectorKey) {
+          game.run.prismUsedSectorKey = sectorKey;
+          game.run.prismUsedThisFloor = false;
+        }
+        game.run.tookDamageThisFloor = false;
+        game.run.floorFirstSafeBonus = game.run.pendingCopperCharm || 0;
+        game.run.pendingCopperCharm = 0;
+        if (game.run.safeZoneFloors > 0) {
+          game.run.safeZoneFloors--;
+          game.run.floorSafeZoneReady = true;
+        } else {
+          game.run.floorSafeZoneReady = false;
+        }
+
+        game.revealedSafe = 0;
+        game.flaggedCount = 0;
+        game.explodedCount = 0;
+        game.seconds = 0;
+        game.timerStarted = false;
+        game.pendingDraftCardIds = null;
+        game.completedRows = Array(puzzle.rows).fill(false);
+        game.completedCols = Array(puzzle.cols).fill(false);
+        game.run.carryComboNext = false;
+        if (keepRunLives && game.kind === "roguelike") {
+          // Combo carries across sectors; it only resets on an unshielded hit or a new run.
+          game.combo = Math.max(0, game.combo || 0);
+        } else {
+          game.combo = 0;
+        }
+        game.cells = Array.from({ length: puzzle.rows }, () => Array(puzzle.cols).fill("hidden"));
+        game.rewardedSafe = Array.from({ length: puzzle.rows }, () => Array(puzzle.cols).fill(false));
+        game.rewardedFlag = Array.from({ length: puzzle.rows }, () => Array(puzzle.cols).fill(false));
+
+        if (game.run.floor > (save.stats.bestFloor || 0)) {
+          save.stats.bestFloor = game.run.floor;
+          persistSave();
+        }
+        if (game.kind === "roguelike") {
+          const ap = getActivePlanet();
+          const pr = getPlanetRecord(ap.id);
+          if (game.run.floor > (pr.bestSector || 0)) {
+            updatePlanetRecord(ap.id, { bestSector: game.run.floor });
+          }
+        }
+
+        updateGameHeaderLabels();
+        el.endOverlay.classList.remove("visible");
+        el.rewardOverlay.classList.remove("visible");
+        el.pauseOverlay.classList.remove("visible");
+        el.resultBanner.classList.remove("visible");
+        el.boardFrame.classList.remove("paused-blur");
+
+        // Reset mode to DIG cleanly on new floor
+        game.mode = "dig";
+        el.btnModeDig.classList.add("active");
+        el.btnModeDig.setAttribute("aria-checked", "true");
+        el.btnModeFlag.classList.remove("active");
+        el.btnModeFlag.setAttribute("aria-checked", "false");
+        el.boardFrame.classList.remove("mode-flag");
+
+        renderHearts();
+        updateComboUI(false);
+        updateHUD();
+        navigateTo("game");
+        buildBoardDOM();
+        applyFloorStartUpgrades();
+        if (game.status === "playing") saveActiveRun();
+      }
+
+      function startRoguelikeRun() {
+        settleRunGold();
+        const skipAqua = Number(save.upgrades.skipAqua || 0) > 0 &&
+          Boolean(save.upgrades.skipAquaEnabled) &&
+          hasCompletedAqua();
+        const targetPlanet = skipAqua ? (getNextPlanet(PLANETS[0].id) || PLANETS[0]) : PLANETS[0];
+        clearActiveRun();
+        game.kind = "roguelike";
+        resetRoguelikeRun();
+        game.run.planetId = targetPlanet.id;
+        game.run.skipAquaUsed = skipAqua;
+        PLANETS.forEach(p => updatePlanetRecord(p.id, { checkpointFloor: null, checkpointUsed: false }));
+        if (skipAqua) {
+          game.hintsLeft += SKIP_AQUA_START_HINTS;
+          if (!save.upgrades.skipAquaGoldClaimed) {
+            addGold(SKIP_AQUA_START_GOLD);
+            save.upgrades.skipAquaGoldClaimed = true;
+            persistSave();
+          }
+        }
+        const cfg = getFloorConfig(1, targetPlanet);
+        const puzzle = generateSolvablePuzzle(cfg.rows, cfg.cols, Math.random, cfg);
+        initGameSession(puzzle, "", "", true);
+      }
+
+      function advanceToNextFloor() {
+        let enteredPlanet = null;
+        const nextPlanet = game.run.pendingPlanetAdvance ? getNextPlanet(game.run.planetId) : null;
+        game.run.pendingPlanetAdvance = false;
+        if (nextPlanet) {
+          // Expedition step: keep the run (gold, hints, cards, upgrades) and move to the next planet's Sector 01
+          const prevPlanetId = game.run.planetId;
+          game.run.planetId = nextPlanet.id;
+          game.run.floor = 1;
+          // An unused checkpoint belongs to the cleared planet and is retired (the 1-per-run right stays untouched)
+          game.run.checkpointFloor = null;
+          updatePlanetRecord(prevPlanetId, { checkpointFloor: null });
+          enteredPlanet = nextPlanet;
+        } else {
+          game.run.floor++;
+        }
+        const cfg = getFloorConfig(game.run.floor, getActivePlanet());
+        const puzzle = generateSolvablePuzzle(cfg.rows, cfg.cols, Math.random, cfg, (game.run.safeZoneFloors || 0) > 0);
+        initGameSession(puzzle, "", "", true);
+        if (enteredPlanet) {
+          setTimeout(() => {
+            if (game.run && game.run.planetId === enteredPlanet.id && appState.activeScreen === "game") {
+              showToast(t("planetToastEntered", { code: getPlanetCode(enteredPlanet), name: t(enteredPlanet.nameKey) }), 2600);
+            }
+          }, 1900);
+        }
+      }
+
+      function launchDailyChallenge() {
+        game.kind = "daily";
+        game.dailyKey = getTodayKey();
+        resetRoguelikeRun();
+        const puzzle = generateDailyPuzzle(game.dailyKey);
+        initGameSession(puzzle, "", "", true);
+      }
+
+      function launchEndlessGame(size, increment = false) {
+        game.kind = "endless";
+        resetRoguelikeRun();
+        if (increment) game.endlessCount++;
+        else game.endlessCount = 1;
+        const dimensions = String(size).split("x").map(Number);
+        const cols = Math.max(4, Math.min(9, dimensions.length > 1 ? dimensions[0] : Number(size) || 6));
+        const rows = Math.max(4, Math.min(15, dimensions.length > 1 ? dimensions[1] : Number(size) || 6));
+        const puzzle = generateSolvablePuzzle(rows, cols, Math.random, 0.5);
+        initGameSession(puzzle, "", "", true);
+      }
+
+      function closeModeResumePrompt() {
+        el.modeResumeOverlay.classList.remove("visible");
+        pendingModeLaunch = null;
+      }
+
+      function launchRequestedMode(kind, size) {
+        if (kind === "daily") launchDailyChallenge();
+        else if (kind === "endless") launchEndlessGame(size, false);
+      }
+
+      function requestModeLaunch(kind, size = null) {
+        const saved = kind === "daily" ? loadDailySave() : loadFreePlaySave();
+        if (!saved) {
+          launchRequestedMode(kind, size);
+          return;
+        }
+
+        pendingModeLaunch = { kind, size };
+        el.modeResumeTitle.textContent = t("modeResumeTitle");
+        el.modeResumeSub.textContent = t(kind === "daily" ? "dailyResumeSub" : "freePlayResumeSub");
+        el.modeResumeDesc.textContent = kind === "daily"
+          ? t("dailyResumeDesc")
+          : t("freePlayResumeDesc", { size: String(size || "6x6").replace("x", "×") });
+        el.modeResumeOverlay.classList.add("visible");
+      }
+
+      function restartCurrentGame() {
+        startRoguelikeRun();
+      }
+
+      function handleEndPrimaryAction() {
+        el.endOverlay.classList.remove("visible");
+        if (game.status === "won") {
+          if (game.run.pendingPlanetVictory) {
+            game.run.pendingPlanetVictory = false;
+            if (game.run.expeditionComplete) {
+              // Whole expedition finished: begin a fresh run from AQUA-01
+              startRoguelikeRun();
+              return;
+            }
+            game.run.pendingPlanetAdvance = true;
+            saveActiveRun();
+            showRewardDraftModal();
+            return;
+          }
+          el.rewardOverlay.classList.add("visible");
+          return;
+        }
+        if (game.run.pendingPhoenixRevive) {
+          reviveWithPhoenix();
+          return;
+        }
+        if (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null) {
+          respawnAtCheckpoint();
+          return;
+        }
+        startRoguelikeRun();
+      }
+
