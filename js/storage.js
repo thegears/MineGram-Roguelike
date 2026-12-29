@@ -38,6 +38,7 @@
           },
           daily: {},    // "YYYY-MM-DD" -> { won: true, time: sec, stars: 1..3 }
           achievements: {}, // id -> timestamp
+          discoveredRelics: [], // array of relic ids ever drafted
           planets: {
             aqua_01: { bestSector: 0, clearedSectors: 0, rescued: false, checkpointFloor: null, checkpointUsed: false }
           },

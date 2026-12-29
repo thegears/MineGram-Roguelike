@@ -5149,6 +5149,51 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* High-combo neon frame accent (border only, zero heavy blur) */
+    .board-frame.combo-hot {
+      border-color: #fb923c !important;
+      border-top-color: #fde047 !important;
+    }
+
+    /* Nonogram clue completion laser scan (160ms transform sweep) */
+    .clue-col.clue-scan-sweep::after,
+    .clue-row.clue-scan-sweep::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.65), transparent);
+      transform: translateX(-100%);
+      animation: clueLaserSweep 180ms ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes clueLaserSweep {
+      to { transform: translateX(100%); }
+    }
+
+    /* Elevator mechanical floor indicator badge */
+    .elevator-floor-chip {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #fde047;
+      background: rgba(8, 16, 30, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      pointer-events: none;
+    }
+
+    /* Codex modal stacking & silhouette */
+    #codexOverlay { z-index: 125; }
+    #eventOverlay { z-index: 118; }
+    .ach-card.codex-locked { opacity: 0.42; filter: grayscale(1); }
+
     /* Planet Transition Cinematic Card */
     .planet-transit-modal {
       border-top-color: #fde047;

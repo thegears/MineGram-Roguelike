@@ -1455,7 +1455,18 @@
           // Stage 2 (200–750ms): clipped strictly inside #boardStage so HUD is never covered
           const viewport = document.createElement("div");
           viewport.className = "elevator-viewport";
+          if (!forcePreview && game.run && Number.isFinite(game.run.floor)) {
+            const chip = document.createElement("div");
+            chip.className = "elevator-floor-chip";
+            const nextF = game.run.floor;
+            const prevF = Math.max(1, nextF - 1);
+            chip.textContent = `${String(prevF).padStart(2, "0")} ▲ ${String(nextF).padStart(2, "0")}`;
+            viewport.appendChild(chip);
+          }
           viewport.append(outCar, inCar);
+          if (typeof Sound !== "undefined" && typeof Sound.planetCue === "function" && game.run) {
+            Sound.planetCue(game.run.planetId || "aqua_01");
+          }
 
           const prevVis = frame.style.visibility;
           frame.style.visibility = "hidden";

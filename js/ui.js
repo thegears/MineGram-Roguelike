@@ -163,6 +163,19 @@
             playTone({ type: "sine", freq: 740, endFreq: 1110, duration: 0.12, gain: 0.12 });
             playTone({ type: "triangle", freq: 1110, endFreq: 1480, duration: 0.14, gain: 0.09, delay: 0.07 });
           },
+          planetCue(planetId) {
+            if (planetId === "desert_02") {
+              playNoise({ duration: 0.24, gain: 0.04, filterType: "bandpass", filterFreq: 900, endFreq: 650, q: 1.4 });
+            } else if (planetId === "volkan_04") {
+              playTone({ type: "sine", freq: 110, endFreq: 82, duration: 0.28, gain: 0.055, depthAware: false });
+            } else if (planetId === "cyber_05") {
+              playTone({ type: "square", freq: 660, endFreq: 990, duration: 0.09, gain: 0.025, depthAware: false });
+            } else if (planetId === "bio_03") {
+              playTone({ type: "triangle", freq: 330, endFreq: 440, duration: 0.22, gain: 0.035, depthAware: false });
+            } else {
+              playTone({ type: "sine", freq: 520, endFreq: 480, duration: 0.26, gain: 0.035, depthAware: false });
+            }
+          },
           explode() {
             playTone({ type: "sine", freq: 120, endFreq: 26, duration: 0.42, gain: 0.3, subRes: true });
             playTone({ type: "triangle", freq: 86, endFreq: 24, duration: 0.36, gain: 0.24 });
@@ -266,6 +279,15 @@
         ptTitleText: document.getElementById("ptTitleText"),
         ptStatsGrid: document.getElementById("ptStatsGrid"),
         btnPtContinue: document.getElementById("btnPtContinue"),
+        btnOpenCodex: document.getElementById("btnOpenCodex"),
+        codexOverlay: document.getElementById("codexOverlay"),
+        btnCloseCodex: document.getElementById("btnCloseCodex"),
+        codexProgressSub: document.getElementById("codexProgressSub"),
+        codexGrid: document.getElementById("codexGrid"),
+        btnDailyCalShare: document.getElementById("btnDailyCalShare"),
+        eventOverlay: document.getElementById("eventOverlay"),
+        btnEventSafe: document.getElementById("btnEventSafe"),
+        btnEventGold: document.getElementById("btnEventGold"),
         btnHomeHelp: document.getElementById("btnHomeHelp"),
         btnHomeSettings: document.getElementById("btnHomeSettings"),
         btnInstallApp: document.getElementById("btnInstallApp"),
@@ -916,6 +938,52 @@
         el.planetTransitionOverlay.classList.add("visible");
         if (planetTransitionTimer) clearTimeout(planetTransitionTimer);
         planetTransitionTimer = setTimeout(closePlanetTransition, 3600);
+      }
+
+      function recordDiscoveredRelic(id) {
+        if (!id) return;
+        if (!Array.isArray(save.discoveredRelics)) save.discoveredRelics = [];
+        if (!save.discoveredRelics.includes(id)) {
+          save.discoveredRelics.push(id);
+          persistSave();
+        }
+      }
+
+      function renderCodexSheet() {
+        if (!el.codexGrid || typeof ROGUELIKE_CARDS === "undefined") return;
+        const found = new Set(Array.isArray(save.discoveredRelics) ? save.discoveredRelics : []);
+        if (el.codexProgressSub) {
+          el.codexProgressSub.textContent = t("codexProgress", { cur: found.size, max: ROGUELIKE_CARDS.length });
+        }
+        el.codexGrid.innerHTML = "";
+        ROGUELIKE_CARDS.forEach(card => {
+          const isFound = found.has(card.id);
+          const copy = getCardCopy(card);
+          const item = document.createElement("div");
+          item.className = "ach-card " + (isFound ? "is-unlocked" : "is-locked codex-locked");
+          item.style.setProperty("--ach-color", card.color || "#38bdf8");
+          item.innerHTML = `
+            <div class="ach-card-top">
+              <div class="ach-icon" style="background:${card.bg}; color:${card.color};">${card.icon}</div>
+              <span class="ach-title">${isFound ? copy.title : "???"}</span>
+            </div>
+            <span class="ach-desc">${isFound ? `${getRarityLabel(card.rarity || "common")} · ${copy.desc}` : t("codexLocked")}</span>
+          `;
+          el.codexGrid.appendChild(item);
+        });
+      }
+
+      function getDailyModifier() {
+        const h = hashString(`daily_mod_${getTodayKey()}`) % 3;
+        if (h === 0) return { id: "hint", text: t("dailyModHint") };
+        if (h === 1) return { id: "combo", text: t("dailyModCombo") };
+        return { id: "sharp", text: t("dailyModSharp") };
+      }
+
+      function showSectorEventModal() {
+        if (!el.eventOverlay) return;
+        if (el.btnEventGold) el.btnEventGold.textContent = t("eventGoldBtn", { g: 5 });
+        el.eventOverlay.classList.add("visible");
       }
 
       function renderStatsSheet() {
@@ -1714,6 +1782,7 @@
         }
         if (game.combo >= 10) unlockAchievement("combo_10");
         if (game.combo >= 20) unlockAchievement("combo_20");
+        if (el.boardFrame) el.boardFrame.classList.toggle("combo-hot", game.combo >= 10);
         updateComboUI(true);
         if (game.combo >= 2 && (game.combo <= 5 || game.combo % 3 === 0 || game.combo % 5 === 0)) {
           const tier = game.combo >= 10 ? "combo-t3" : game.combo >= 5 ? "combo-t2" : "combo";
@@ -1768,6 +1837,7 @@
 
       function resetCombo() {
         game.combo = 0;
+        if (el.boardFrame) el.boardFrame.classList.remove("combo-hot");
         updateComboUI(false);
       }
 
@@ -1862,8 +1932,15 @@
           if (!auto) {
             rowClueEls[r].classList.remove("is-done", "is-over");
           } else {
-            rowClueEls[r].classList.toggle("is-done", isDone && !isOver);
+            const wasDone = rowClueEls[r].classList.contains("is-done");
+            const nowDone = isDone && !isOver;
+            rowClueEls[r].classList.toggle("is-done", nowDone);
             rowClueEls[r].classList.toggle("is-over", isOver);
+            if (triggerJuice && nowDone && !wasDone) {
+              rowClueEls[r].classList.remove("clue-scan-sweep");
+              void rowClueEls[r].offsetWidth;
+              rowClueEls[r].classList.add("clue-scan-sweep");
+            }
           }
         }
 
@@ -1894,8 +1971,15 @@
           if (!auto) {
             colClueEls[c].classList.remove("is-done", "is-over");
           } else {
-            colClueEls[c].classList.toggle("is-done", isDone && !isOver);
+            const wasDone = colClueEls[c].classList.contains("is-done");
+            const nowDone = isDone && !isOver;
+            colClueEls[c].classList.toggle("is-done", nowDone);
             colClueEls[c].classList.toggle("is-over", isOver);
+            if (triggerJuice && nowDone && !wasDone) {
+              colClueEls[c].classList.remove("clue-scan-sweep");
+              void colClueEls[c].offsetWidth;
+              colClueEls[c].classList.add("clue-scan-sweep");
+            }
           }
         }
       }
@@ -2109,15 +2193,16 @@
 
       function updatePlanetModifierBadge() {
         if (!el.planetModBar || !el.planetModPill) return;
-        const show = (game.kind === "roguelike" || game.kind === "endless_record") && appState.activeScreen === "game";
+        const show = (game.kind === "roguelike" || game.kind === "endless_record" || game.kind === "daily") && appState.activeScreen === "game";
         el.planetModBar.classList.toggle("visible", show);
         if (show) {
+          el.planetModPill.classList.remove("is-miniboss");
           if (game.kind === "endless_record") {
-            el.planetModPill.classList.remove("is-miniboss");
             el.planetModPill.textContent = t("endlessRecTag", { f: game.run.endlessRecordFloor || 1 });
+          } else if (game.kind === "daily") {
+            el.planetModPill.textContent = getDailyModifier().text;
           } else {
             const pid = (game.run && game.run.planetId) || "aqua_01";
-            el.planetModPill.classList.remove("is-miniboss");
             el.planetModPill.textContent = getPlanetModifierText(pid);
           }
         }
@@ -3232,6 +3317,7 @@
             if (card.id === "lucky_dice") spawnFloatTextAt(cx, cy - 12, t("floatGold50"), "gold");
 
             card.apply(game.run);
+            recordDiscoveredRelic(card.id);
             game.run.runRelicCount = (game.run.runRelicCount || 0) + 1;
             if (card.rarity === "mythic") unlockAchievement("find_mythic");
             game.pendingDraftCardIds = null;
@@ -3403,6 +3489,14 @@
             floorGoldEarned += bonus;
             if (bonus > 0) showToast(t("toastSalvageLedger", { g: bonus }));
           }
+          if (game.kind === "roguelike") {
+            const parSec = rows * cols + 10;
+            if ((game.seconds || 0) > 0 && game.seconds <= parSec) {
+              const parBonus = addGold(2);
+              floorGoldEarned += parBonus;
+              if (parBonus > 0) showToast(t("parTimeBonus", { s: parSec, g: parBonus }), 2000);
+            }
+          }
 
           // Shieldsmith (Kalkan Dökümcüsü): 2 consecutive no-damage floors grant +1 Shield per stack
           if (!game.run.tookDamageThisFloor) {
@@ -3460,10 +3554,13 @@
           }
           const isRewardFloor = (game.run.floor % 3 === 0) || isMilestoneDraftFloor || Boolean(game.run.pendingPlanetAdvance);
           const sweepTotalMs = Math.max(660, (maxDimension * 2 - 2) * 25 + 280);
+          const isEventFloor = (game.run.floor === 5 || game.run.floor === 11 || game.run.floor === 17 || game.run.floor === 23) && !game.run.pendingPlanetAdvance;
           if (isRewardFloor) {
             el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.runGold || 0 });
             el.btnBannerAction.textContent = t("pickCard");
             setTimeout(() => showRewardDraftModal(), sweepTotalMs);
+          } else if (isEventFloor) {
+            setTimeout(() => showSectorEventModal(), sweepTotalMs);
           } else {
             showToast(t("bannerCleared", { f: game.run.floor, g: game.run.runGold || 0 }), sweepTotalMs + 400);
             setTimeout(() => {
@@ -4046,6 +4143,67 @@
 
       if (el.btnPtContinue) el.btnPtContinue.addEventListener("click", () => { Sound.uiTap(); closePlanetTransition(); });
       if (el.btnClosePt) el.btnClosePt.addEventListener("click", () => { Sound.uiTap(); closePlanetTransition(); });
+
+      if (el.btnOpenCodex) {
+        el.btnOpenCodex.addEventListener("click", () => {
+          Sound.uiTap();
+          renderCodexSheet();
+          if (el.achievementsOverlay) el.achievementsOverlay.classList.remove("visible");
+          if (el.codexOverlay) el.codexOverlay.classList.add("visible");
+        });
+      }
+      const closeCodex = () => {
+        Sound.uiTap();
+        if (el.codexOverlay) el.codexOverlay.classList.remove("visible");
+        if (el.achievementsOverlay) el.achievementsOverlay.classList.add("visible");
+      };
+      if (el.btnCloseCodex) el.btnCloseCodex.addEventListener("click", closeCodex);
+      if (el.codexOverlay) el.codexOverlay.addEventListener("click", (e) => { if (e.target === el.codexOverlay) closeCodex(); });
+
+      if (el.btnEventSafe) {
+        el.btnEventSafe.addEventListener("click", () => {
+          Sound.cardPick();
+          if (el.eventOverlay) el.eventOverlay.classList.remove("visible");
+          if (game.run && game.run.shields < MAX_SHIELDS) {
+            addShield(1);
+            showToast(t("eventDoneSafeShield"));
+          } else {
+            game.hintsLeft++;
+            showToast(t("eventDoneSafeHint"));
+          }
+          updateHUD();
+          advanceToNextFloor();
+        });
+      }
+      if (el.btnEventGold) {
+        el.btnEventGold.addEventListener("click", () => {
+          Sound.cardPick();
+          if (el.eventOverlay) el.eventOverlay.classList.remove("visible");
+          const gained = addGold(5);
+          showToast(t("eventDoneGold", { g: gained }));
+          updateHUD();
+          advanceToNextFloor();
+        });
+      }
+
+      if (el.btnDailyCalShare) {
+        el.btnDailyCalShare.addEventListener("click", () => {
+          Sound.uiTap();
+          const key = getTodayKey();
+          const rec = save.daily && save.daily[key];
+          if (!rec || !rec.won) {
+            showToast(t("shareDailyNone"));
+            return;
+          }
+          const stars = "★".repeat(Math.max(1, Math.min(3, rec.stars || 1)));
+          const msg = `MineGram #${key} · ${formatTime(rec.time || 0)} · ${stars}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg).then(() => showToast(t("shareDailyCopied"))).catch(() => showToast(msg));
+          } else {
+            showToast(msg);
+          }
+        });
+      }
 
       el.btnHomeHelp.addEventListener("click", () => {
         startInteractiveTutorial();
