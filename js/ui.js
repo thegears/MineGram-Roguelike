@@ -436,6 +436,12 @@
       function navigateTo(screenName) {
         if (appState.activeScreen === "game" && screenName !== "game") {
           stopTimer();
+          if (typeof tutorialState !== "undefined" && tutorialState.active) {
+            tutorialState.active = false;
+            tutorialState.savedGame = null;
+            clearTutorialSpots();
+            hideOperatorBubble();
+          }
           saveActiveRun();
           el.boardFrame.classList.remove("paused-blur");
         }
@@ -1976,10 +1982,14 @@
       }
 
       function exitTutorial(completed = false) {
-        if (!tutorialState.active) return;
+        if (!tutorialState.active) {
+          clearTutorialSpots();
+          hideOperatorBubble();
+          return;
+        }
         tutorialState.active = false;
         clearTutorialSpots();
-        if (el.tutorialDock) el.tutorialDock.hidden = true;
+        hideOperatorBubble();
         if (tutorialState.savedGame) {
           const s = tutorialState.savedGame;
           tutorialState.savedGame = null;
@@ -2777,6 +2787,10 @@
         if (game.status !== "playing") return;
         const totalSafe = game.rows * game.cols - game.puzzle.totalMines;
         if (game.revealedSafe >= totalSafe) {
+          if (game.kind === "tutorial") {
+            exitTutorial(true);
+            return;
+          }
           finishGame(true);
         }
       }

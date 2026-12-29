@@ -1240,6 +1240,12 @@
          ========================================================= */
       function initGameSession(puzzle, tag, title, keepRunLives = false) {
         stopTimer();
+        if (game.kind !== "tutorial" && typeof tutorialState !== "undefined") {
+          tutorialState.active = false;
+          tutorialState.savedGame = null;
+          if (typeof clearTutorialSpots === "function") clearTutorialSpots();
+          if (typeof hideOperatorBubble === "function") hideOperatorBubble();
+        }
         game.rows = puzzle.rows;
         game.cols = puzzle.cols;
         game.puzzle = puzzle;
