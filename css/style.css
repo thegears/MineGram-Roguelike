@@ -2395,20 +2395,6 @@
       border-color: rgba(148, 163, 184, 0.26);
     }
 
-    /* Subtle organic bonus gold corner dot ONLY (no full border, no pulse) */
-    .cell.bio-gold-cell::after {
-      content: "";
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #fbbf24;
-      opacity: 0.52;
-      pointer-events: none;
-    }
-
     .cell:active:not(.open):not(.exploded) {
       transform: scale3d(0.93, 0.93, 1);
       background:

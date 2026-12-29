@@ -1436,22 +1436,7 @@
       }
 
       function getBioGoldNodeKeys(puzzle) {
-        const keys = new Set();
-        if (!puzzle || game.kind !== "roguelike" || !game.run || game.run.planetId !== "bio_03") return keys;
-        if (game.run.floor % 2 !== 0) return keys;
-        const candidates = [];
-        for (let r = 0; r < puzzle.rows; r++) {
-          for (let c = 0; c < puzzle.cols; c++) {
-            if (!puzzle.grid[r][c] && puzzle.adj[r][c] >= 1) candidates.push(`${r},${c}`);
-          }
-        }
-        const rng = mulberry32(hashString(`bio_gold_${game.run.floor}_${puzzle.rows}x${puzzle.cols}`));
-        const count = Math.min(2, candidates.length);
-        for (let i = 0; i < count; i++) {
-          const idx = Math.floor(rng() * candidates.length);
-          keys.add(candidates.splice(idx, 1)[0]);
-        }
-        return keys;
+        return new Set();
       }
 
       function launchDailyChallenge() {

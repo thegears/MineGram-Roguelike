@@ -2089,7 +2089,6 @@
         cancelDrag();
         clearHintGuide();
         updatePlanetModifierBadge();
-        game.bioGoldNodes = getBioGoldNodeKeys(game.puzzle);
         const rows = game.rows;
         const cols = game.cols;
         el.boardGrid.innerHTML = "";
@@ -2121,9 +2120,6 @@
 
           for (let c = 0; c < cols; c++) {
             const cell = document.createElement("button");
-            if (game.bioGoldNodes && game.bioGoldNodes.has(`${r},${c}`)) {
-              cell.classList.add("bio-gold-cell");
-            }
             cell.type = "button";
             cell.className = "cell";
             cell.dataset.r = String(r);
@@ -2363,11 +2359,6 @@
             const bonus = game.run.floorFirstSafeBonus;
             game.run.floorFirstSafeBonus = 0;
             goldGained += addGold(bonus);
-          }
-          if (game.bioGoldNodes && game.bioGoldNodes.has(`${r},${c}`) && game.kind === "roguelike") {
-            game.bioGoldNodes.delete(`${r},${c}`);
-            cellEls[r][c].classList.remove("bio-gold-cell");
-            goldGained += addGold(1);
           }
           if (goldGained > 0) {
             spawnFloatOnCell(r, c, `+${goldGained} G`, "gold");
