@@ -555,6 +555,9 @@
         const upgCur = META_UPGRADES.reduce((acc, u) => acc + ((save.upgrades && save.upgrades[u.id]) || 0), 0);
         const upgMax = META_UPGRADES.reduce((acc, u) => acc + u.maxLevel, 0);
         el.homeUpgradesSub.textContent = t("upgradesCardSub", { cur: upgCur, max: upgMax });
+        if (el.btnEndlessRecord) {
+          el.btnEndlessRecord.style.display = isCampaignCompleted() ? "" : "none";
+        }
         if (el.endlessRecBadge) {
           const rec = (save.stats && save.stats.bestEndlessRecord) || 0;
           el.endlessRecBadge.textContent = t("endlessRecBadge", { n: rec });
@@ -3380,7 +3383,10 @@
             if (game.run.floor >= 10) unlockAchievement("floor_10");
             if (game.run.floor >= 20) unlockAchievement("floor_20");
             if (game.run.floor >= 30 || game.run.pendingPlanetAdvance || game.run.expeditionComplete) unlockAchievement("planet_clear");
-            if (game.run.expeditionComplete) unlockAchievement("all_planets");
+            if (game.run.expeditionComplete) {
+              markCampaignCompleted();
+              unlockAchievement("all_planets");
+            }
           }
           if (game.kind !== "roguelike") clearModeSave(game.kind);
           if (game.kind === "roguelike" && game.run.goldVein && !game.run.tookDamageThisFloor) {

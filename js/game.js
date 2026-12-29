@@ -1537,6 +1537,7 @@
       }
 
       function launchEndlessRecordGame(floor = 1) {
+        if (typeof isCampaignCompleted === "function" && !isCampaignCompleted()) return;
         settleRunGold();
         const f = Math.max(1, Math.floor(floor || 1));
         game.kind = "endless_record";
