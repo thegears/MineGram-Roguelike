@@ -2253,12 +2253,12 @@
               return wrap;
             };
 
-            const curMs = (typeof devElevatorConfig !== "undefined" && devElevatorConfig.slideMs) || 380;
-            const curScale = (typeof devElevatorConfig !== "undefined" && devElevatorConfig.scale) || 0.84;
+            const curMs = (typeof devElevatorConfig !== "undefined" && devElevatorConfig.slideMs) || 550;
+            const curScale = (typeof devElevatorConfig !== "undefined" && devElevatorConfig.scale) || 0.46;
             elevRow.append(
               testBtn,
-              makeCtl("ms", 220, 650, 20, curMs, v => `${v}ms`, v => { if (typeof devElevatorConfig !== "undefined") devElevatorConfig.slideMs = v; }),
-              makeCtl("scale", 0.72, 0.94, 0.02, curScale, v => v.toFixed(2), v => { if (typeof devElevatorConfig !== "undefined") devElevatorConfig.scale = v; })
+              makeCtl("ms", 250, 900, 25, curMs, v => `${v}ms`, v => { if (typeof devElevatorConfig !== "undefined") devElevatorConfig.slideMs = v; }),
+              makeCtl("scale", 0.38, 0.65, 0.02, curScale, v => v.toFixed(2), v => { if (typeof devElevatorConfig !== "undefined") devElevatorConfig.scale = v; })
             );
             bar.append(elevRow);
           }
