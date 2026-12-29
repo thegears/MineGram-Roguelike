@@ -2168,17 +2168,24 @@
 
     .board-frame.is-drag-zoom {
       will-change: transform;
-      transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 280ms ease-out;
     }
-    .board-frame.is-drag-zoom-reset {
+    .board-frame.is-drag-zoom-settle {
       will-change: transform;
-      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: boardSettle 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes boardSettle {
+      0% { transform: scale(var(--settle-from, 1.06)) translateY(0); }
+      55% { transform: scale(0.985) translateY(0); }
+      75% { transform: scale(1.006) translateY(-1px); }
+      100% { transform: scale(1) translateY(0); }
     }
     @media (prefers-reduced-motion: reduce) {
       .board-frame.is-drag-zoom,
-      .board-frame.is-drag-zoom-reset {
+      .board-frame.is-drag-zoom-settle {
         transform: none !important;
         transition: none !important;
+        animation: none !important;
       }
     }
 

@@ -2130,29 +2130,35 @@
         if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const rows = Math.max(1, game.rows || 5);
         const cols = Math.max(1, game.cols || 5);
-        // 2 -> 1.03, 3 -> 1.06, 4 -> 1.09, 5 -> 1.12, 6+ -> 1.14 max
-        const scale = Math.min(1.14, 1 + (count - 1) * 0.03);
+        // 2 -> 1.02, 3 -> 1.04, 4 -> 1.06, 5 -> 1.08, 6 -> 1.10, 7+ -> 1.12 max
+        const scale = Math.min(1.12, 1 + (count - 1) * 0.02);
         const rawX = ((c + 0.5) / cols) * 100;
         const rawY = ((r + 0.5) / rows) * 100;
         const ox = 50 + (rawX - 50) * 0.42;
         const oy = 50 + (rawY - 50) * 0.42;
-        el.boardFrame.classList.remove("is-drag-zoom-reset");
+        el.boardFrame.classList.remove("is-drag-zoom-settle");
         el.boardFrame.classList.add("is-drag-zoom");
+        el.boardFrame.dataset.dragScale = scale.toFixed(3);
         el.boardFrame.style.transformOrigin = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
         el.boardFrame.style.transform = `scale(${scale.toFixed(3)})`;
       }
 
       function resetDragZoom() {
         if (!el.boardFrame || !el.boardFrame.classList.contains("is-drag-zoom")) return;
+        const fromScale = el.boardFrame.dataset.dragScale || "1.06";
         el.boardFrame.classList.remove("is-drag-zoom");
-        el.boardFrame.classList.add("is-drag-zoom-reset");
+        el.boardFrame.style.setProperty("--settle-from", fromScale);
         el.boardFrame.style.transform = "";
+        void el.boardFrame.offsetWidth;
+        el.boardFrame.classList.add("is-drag-zoom-settle");
         setTimeout(() => {
           if (el.boardFrame && !el.boardFrame.classList.contains("is-drag-zoom")) {
-            el.boardFrame.classList.remove("is-drag-zoom-reset");
+            el.boardFrame.classList.remove("is-drag-zoom-settle");
+            el.boardFrame.style.removeProperty("--settle-from");
             el.boardFrame.style.transformOrigin = "";
+            delete el.boardFrame.dataset.dragScale;
           }
-        }, 240);
+        }, 230);
       }
 
       function cancelDrag(awardSweep = false) {
