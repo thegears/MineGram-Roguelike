@@ -1390,6 +1390,31 @@
         initGameSession(puzzle, "", "", true);
       }
 
+      let sectorTransitioning = false;
+
+      function runWithSectorTransition(onSwap) {
+        const frame = el && el.boardFrame;
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!frame || game.kind !== "roguelike" || reduced || sectorTransitioning) {
+          onSwap();
+          return;
+        }
+        sectorTransitioning = true;
+        frame.classList.remove("sector-enter");
+        void frame.offsetWidth;
+        frame.classList.add("sector-exit");
+        setTimeout(() => {
+          onSwap();
+          frame.classList.remove("sector-exit");
+          void frame.offsetWidth;
+          frame.classList.add("sector-enter");
+          setTimeout(() => {
+            frame.classList.remove("sector-enter");
+            sectorTransitioning = false;
+          }, 230);
+        }, 190);
+      }
+
       function advanceToNextFloor() {
         let enteredPlanet = null;
         const nextPlanet = game.run.pendingPlanetAdvance ? getNextPlanet(game.run.planetId) : null;
@@ -1419,10 +1444,12 @@
           }
           return;
         }
-        game.run.floor++;
-        const cfg = getFloorConfig(game.run.floor, getActivePlanet());
-        const puzzle = generateSolvablePuzzle(cfg.rows, cfg.cols, Math.random, cfg, (game.run.safeZoneFloors || 0) > 0);
-        initGameSession(puzzle, "", "", true);
+        runWithSectorTransition(() => {
+          game.run.floor++;
+          const cfg = getFloorConfig(game.run.floor, getActivePlanet());
+          const puzzle = generateSolvablePuzzle(cfg.rows, cfg.cols, Math.random, cfg, (game.run.safeZoneFloors || 0) > 0);
+          initGameSession(puzzle, "", "", true);
+        });
       }
 
       function launchEndlessRecordGame(floor = 1) {

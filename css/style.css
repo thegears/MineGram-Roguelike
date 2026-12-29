@@ -5082,6 +5082,32 @@
     .planet-transit-modal {
       border-top-color: #fde047;
     }
+
+    /* Sector transition animation (transform + opacity only, ~420ms total) */
+    .board-frame.sector-exit {
+      transform: translateY(-36px);
+      opacity: 0;
+      transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1), opacity 190ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .board-frame.sector-enter {
+      animation: sectorSlideIn 230ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+    @keyframes sectorSlideIn {
+      from { transform: translateY(36px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .board-frame.sector-exit,
+      .board-frame.sector-enter {
+        transform: none !important;
+        opacity: 1 !important;
+        transition: none !important;
+        animation: none !important;
+        pointer-events: auto !important;
+      }
+    }
     .board-frame[data-planet].mode-flag {
       border-color: var(--zone-color);
       border-top-color: var(--zone-color);

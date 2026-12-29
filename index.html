@@ -13,32 +13,6 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>MineGram — Nonogram × Minesweeper</title>
   <link rel="stylesheet" href="./css/style.css" />
-  <style>
-    .board-frame.sector-exit {
-      transform: translateY(-36px);
-      opacity: 0;
-      transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1), opacity 190ms cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-    }
-    .board-frame.sector-enter {
-      animation: sectorSlideIn 230ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      pointer-events: none;
-    }
-    @keyframes sectorSlideIn {
-      from { transform: translateY(36px); opacity: 0; }
-      to   { transform: translateY(0); opacity: 1; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .board-frame.sector-exit,
-      .board-frame.sector-enter {
-        transform: none !important;
-        opacity: 1 !important;
-        transition: none !important;
-        animation: none !important;
-        pointer-events: auto !important;
-      }
-    }
-  </style>
 </head>
 <body>
   <canvas class="bg-swirl-canvas" id="bgSwirlCanvas" aria-hidden="true"></canvas>
@@ -1045,38 +1019,5 @@
   <script src="./js/storage.js" defer></script>
   <script src="./js/game.js" defer></script>
   <script src="./js/ui.js" defer></script>
-  <script>
-    window.addEventListener("DOMContentLoaded", () => {
-      if (typeof advanceToNextFloor !== "function") return;
-      const origAdvance = advanceToNextFloor;
-      const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let transitioning = false;
-
-      advanceToNextFloor = function () {
-        const frame = document.getElementById("boardFrame");
-        const isRun = typeof game !== "undefined" && game.kind === "roguelike";
-        if (!frame || !isRun || reduceMotion() || transitioning) {
-          return origAdvance.apply(this, arguments);
-        }
-        const args = arguments;
-        const ctx = this;
-        transitioning = true;
-        frame.classList.remove("sector-enter");
-        void frame.offsetWidth;
-        frame.classList.add("sector-exit");
-
-        setTimeout(() => {
-          origAdvance.apply(ctx, args);
-          frame.classList.remove("sector-exit");
-          void frame.offsetWidth;
-          frame.classList.add("sector-enter");
-          setTimeout(() => {
-            frame.classList.remove("sector-enter");
-            transitioning = false;
-          }, 230);
-        }, 190);
-      };
-    });
-  </script>
 </body>
 </html>
