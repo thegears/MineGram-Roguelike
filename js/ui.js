@@ -2579,6 +2579,20 @@
         }
         persistSave();
 
+        // Free Play: no rewards/gold/progress screens; short toast then auto-start a fresh board of the same size
+        if (won && game.kind === "endless") {
+          clearModeSave("endless");
+          const sizeArg = `${cols}x${rows}`;
+          const clearedMsg = `${getLang() === "en" ? "Cleared!" : "Temizlendi!"} • ${formatTime(game.seconds)}`;
+          showToast(clearedMsg, 1000);
+          setTimeout(() => {
+            if (game.kind === "endless" && game.status === "won" && appState.activeScreen === "game") {
+              launchEndlessGame(sizeArg, true);
+            }
+          }, 1000);
+          return;
+        }
+
         if (won) {
           if (game.kind !== "roguelike") clearModeSave(game.kind);
           if (game.kind === "roguelike" && game.run.goldVein && !game.run.tookDamageThisFloor) {
