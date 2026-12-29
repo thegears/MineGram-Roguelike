@@ -239,7 +239,7 @@
       box-shadow: 0 0 36px rgba(244, 63, 94, 0.42), 0 14px 36px rgba(0, 0, 0, 0.72);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.48s ease, transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .final-question-pill.show {
       opacity: 1;
@@ -959,6 +959,76 @@
         setTag("");
       }
 
+      // Completion-driven swipe chain (no fixed timeout jumpscene)
+      function chainSwipesUntilDone(wantMine, doneSet, stepMs = 105, gapMs = 300, onComplete = null) {
+        function next() {
+          const took = performRunSwipe(wantMine, doneSet, stepMs, 8, (count) => {
+            if (count > 0 && findBestRun(wantMine, doneSet, 8).length > 0) {
+              at(gapMs, next);
+            } else if (onComplete) {
+              onComplete();
+            }
+          });
+          if (took === 0 && onComplete) onComplete();
+        }
+        next();
+      }
+
+      // Completion-driven mine flagger (flags every real mine not in doneSet)
+      function flagAllMines(doneSet, stepMs = 200, onComplete = null) {
+        ensureMode(true);
+        function next() {
+          const m = pickNextLogicalCell(true, doneSet);
+          if (!m || !m.el || !isCellStillValid(m.r, m.c, true)) {
+            if (onComplete) onComplete();
+            return;
+          }
+          doneSet.add(`${m.r},${m.c}`);
+          const pos = cellCenterStage(m.el);
+          swipeCursor.style.left = `${pos.sx}px`;
+          swipeCursor.style.top = `${pos.sy}px`;
+          swipeCursor.className = "swipe-cursor show is-flag pressing";
+          pulseAtEl(m.el, true);
+          try {
+            m.el.dispatchEvent(new (gWin().PointerEvent)("pointerdown", {
+              bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+              button: 2, buttons: 2, clientX: pos.ix, clientY: pos.iy
+            }));
+            m.el.dispatchEvent(new (gWin().PointerEvent)("pointerup", {
+              bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+              button: 2, buttons: 0, clientX: pos.ix, clientY: pos.iy
+            }));
+          } catch (_) {}
+          sfxFlag();
+          at(100, () => { swipeCursor.className = "swipe-cursor"; });
+          at(stepMs, next);
+        }
+        next();
+      }
+
+      function chooseFinalPair() {
+        return gEval(`
+          (function () {
+            if (!game || !game.puzzle || !Array.isArray(game.puzzle.grid)) return null;
+            const rows = game.rows, cols = game.cols;
+            const safes = [], mines = [];
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                if (game.puzzle.grid[r][c]) mines.push([r, c]);
+                else safes.push([r, c]);
+              }
+            }
+            if (!safes.length || !mines.length) return null;
+            const keepMine = mines[Math.floor(mines.length / 2)];
+            safes.sort((a, b) =>
+              (Math.abs(a[0] - keepMine[0]) + Math.abs(a[1] - keepMine[1])) -
+              (Math.abs(b[0] - keepMine[0]) + Math.abs(b[1] - keepMine[1]))
+            );
+            return { keepSafe: safes[0], keepMine };
+          })();
+        `);
+      }
+
       function play() {
         if (!frameReady) {
           setTimeout(play, 120);
@@ -968,49 +1038,20 @@
         resetAll();
         document.body.classList.add("is-playing");
 
-        // Start 14s retention progress bar
+        // Natural-pace progress bar (~22s smooth fill)
         void reelProgress.offsetWidth;
-        reelProgress.style.transition = "width 14s linear";
+        reelProgress.style.transition = "width 22s linear";
         reelProgress.style.width = "100%";
 
         // =========================================================
-        // 1) 0.0s – 5.0s: HYBRID GAMEPLAY (AQUA-01, Swipe + Logical Solve)
+        // STAGE 1: AQUA-01 (played continuously, no jumpscene)
         // =========================================================
         startPlanetBoard(false, 1);
         setTag("AQUA-01");
-
-        const digBtn = () => gDoc()?.getElementById("btnModeDig");
-        const flagBtn = () => gDoc()?.getElementById("btnModeFlag");
+        swipeCombo = 0;
         const aquaDone = new Set();
 
-        function doStep(wantMine, doneSet, isFlagMode) {
-          const btn = isFlagMode ? flagBtn() : digBtn();
-          if (btn && !btn.classList.contains("active")) realClick(btn, false);
-          const next = pickNextLogicalCell(wantMine, doneSet);
-          if (!next || !next.el) return false;
-          doneSet.add(`${next.r},${next.c}`);
-          realClick(next.el, true, isFlagMode);
-          if (isFlagMode) sfxFlag();
-          else sfxDig(520 + (doneSet.size % 7) * 58);
-          return true;
-        }
-
-        // Reset combo pitch counter
-        swipeCombo = 0;
-
-        // Phase A (0.05s – 2.15s): Instant-hook smooth safe swipes (prefers 0-mine lines)
-        at(50, () => chainSwipes(false, aquaDone, 1850, 105, 300));
-
-        // Phase B (2.2s – 3.55s): Flag exact real mines one by one in BAYRAK mode
-        at(2200, () => flagExactMines(aquaDone, 1250, 200));
-
-        // Phase C (3.6s – 4.95s): Clean final safe sweep + ~0.4s completion breath before draft
-        at(3600, () => chainSwipes(false, aquaDone, 1150, 100, 290));
-
-        // =========================================================
-        // 2) 5.4s – 8.2s: REAL REWARD DRAFT (Mythic + Legendary + Epic)
-        // =========================================================
-        at(5400, () => {
+        const runStage2Draft = () => {
           comboPill.classList.remove("show");
           setTag("YADİGAR", "gold");
           gEval(`
@@ -1024,41 +1065,38 @@
             }
           `);
           sfxReward();
-        });
-        // Briefly preview the Mythic card (~1.1s display so rarity glows read clearly)
-        at(6150, () => {
-          const doc = gDoc();
-          const mythicBtn = doc ? doc.querySelector("#rewardOverlay .reward-card.rarity-mythic") : null;
-          if (mythicBtn) {
-            const p = cellCenterStage(mythicBtn);
-            swipeCursor.style.left = `${p.sx}px`;
-            swipeCursor.style.top = `${p.sy}px`;
-            swipeCursor.className = "swipe-cursor show";
-          }
-        });
-        // Pick the Mythic card with a radiant flash & mythic synth chord
-        at(6850, () => {
-          const doc = gDoc();
-          const pick = doc ? (
-            doc.querySelector("#rewardOverlay .reward-card.rarity-mythic") ||
-            doc.querySelector("#rewardOverlay .reward-card.rarity-legendary") ||
-            doc.querySelector("#rewardOverlay .reward-card")
-          ) : null;
-          if (pick) {
-            swipeCursor.classList.add("pressing");
-            realClick(pick, true, false);
-            flashPick();
-            sfxMythicPick();
-            at(220, () => {
-              swipeCursor.className = "swipe-cursor";
-            });
-          }
-        });
 
-        // =========================================================
-        // 3) 8.0s – 10.5s: REAL PLANETS MAP (scroll to last planet)
-        // =========================================================
-        at(8000, () => {
+          // Preview Mythic card clearly (~1.0s)
+          at(850, () => {
+            const doc = gDoc();
+            const mythicBtn = doc ? doc.querySelector("#rewardOverlay .reward-card.rarity-mythic") : null;
+            if (mythicBtn) {
+              const p = cellCenterStage(mythicBtn);
+              swipeCursor.style.left = `${p.sx}px`;
+              swipeCursor.style.top = `${p.sy}px`;
+              swipeCursor.className = "swipe-cursor show";
+            }
+          });
+          // Pick Mythic card
+          at(1750, () => {
+            const doc = gDoc();
+            const pick = doc ? (
+              doc.querySelector("#rewardOverlay .reward-card.rarity-mythic") ||
+              doc.querySelector("#rewardOverlay .reward-card.rarity-legendary") ||
+              doc.querySelector("#rewardOverlay .reward-card")
+            ) : null;
+            if (pick) {
+              swipeCursor.classList.add("pressing");
+              realClick(pick, true, false);
+              flashPick();
+              sfxMythicPick();
+              at(220, () => { swipeCursor.className = "swipe-cursor"; });
+            }
+            at(820, runStage3Planets);
+          });
+        };
+
+        const runStage3Planets = () => {
           setTag("GEZEGENLER");
           const doc = gDoc();
           if (doc) {
@@ -1069,22 +1107,17 @@
             if (pBtn) realClick(pBtn, false);
           }
           sfxWhoosh();
-        });
-        at(8250, () => {
-          smoothScrollPlanetsToEnd(1750);
-        });
-        at(9950, () => {
-          setTag("CYBER-05", "cyber");
-          flashPick();
-          sfxDig(920);
-        });
+          at(220, () => smoothScrollPlanetsToEnd(1750));
+          at(2000, () => {
+            setTag("CYBER-05", "cyber");
+            flashPick();
+            sfxDig(920);
+          });
+          at(2500, runStage4CyberFinal);
+        };
 
-        // =========================================================
-        // 4) 10.5s – 14.0s: CYBER-05 2-CELL DILEMMA FINALE (NO LOGO)
-        // =========================================================
-        const cyberDone = new Set();
-        at(10500, () => {
-          swipeCombo = 4;
+        const runStage4CyberFinal = () => {
+          swipeCombo = 0;
           startPlanetBoard(true, 5, true);
           gEval(`
             if (typeof game !== "undefined" && game.run) {
@@ -1095,22 +1128,58 @@
           `);
           cameraRig.style.transform = "scale(1)";
           sfxWhoosh();
-        });
-        // Briefly swipe a real clean move for momentum, then freeze on the final 2-cell puzzle
-        at(10700, () => performRunSwipe(false, cyberDone, 95, 4));
-        at(11220, () => {
-          comboPill.classList.remove("show");
-          swipeCursor.className = "swipe-cursor";
-          const pair = prepareTwoCellDilemma();
+
+          const pair = chooseFinalPair();
+          const cyberDone = new Set();
           if (pair) {
-            positionPulseBox(finalBox1, getCellEl(pair.keepSafe[0], pair.keepSafe[1]));
-            positionPulseBox(finalBox2, getCellEl(pair.keepMine[0], pair.keepMine[1]));
+            cyberDone.add(`${pair.keepSafe[0]},${pair.keepSafe[1]}`);
+            cyberDone.add(`${pair.keepMine[0]},${pair.keepMine[1]}`);
           }
-          finalQuestion.classList.add("show");
-          sfxTension();
+
+          const finishDilemma = () => {
+            comboPill.classList.remove("show");
+            swipeCursor.className = "swipe-cursor";
+            // Let boardSettle finish naturally, then highlight the exact 2 remaining unrevealed cells
+            at(280, () => {
+              if (pair) {
+                positionPulseBox(finalBox1, getCellEl(pair.keepSafe[0], pair.keepSafe[1]));
+                positionPulseBox(finalBox2, getCellEl(pair.keepMine[0], pair.keepMine[1]));
+              }
+              finalQuestion.classList.add("show");
+              sfxTension();
+              // Hold ~3.8s so viewer can solve it, then loop cleanly
+              at(3800, play);
+            });
+          };
+
+          // Play ENTIRE 5×5 CYBER-05 board live around the final 2 reserved cells!
+          at(180, () => {
+            chainSwipesUntilDone(false, cyberDone, 105, 300, () => {
+              at(280, () => {
+                flagAllMines(cyberDone, 200, () => {
+                  at(280, () => {
+                    chainSwipesUntilDone(false, cyberDone, 100, 290, finishDilemma);
+                  });
+                });
+              });
+            });
+          });
+        };
+
+        // Start AQUA-01 continuously: safe swipes -> flag all mines -> final safe sweep -> brief breath -> Draft
+        at(50, () => {
+          chainSwipesUntilDone(false, aquaDone, 105, 300, () => {
+            at(280, () => {
+              flagAllMines(aquaDone, 200, () => {
+                at(280, () => {
+                  chainSwipesUntilDone(false, aquaDone, 100, 290, () => {
+                    at(450, runStage2Draft);
+                  });
+                });
+              });
+            });
+          });
         });
-        // Hold crisp & readable until 14.0s, then loop seamlessly
-        at(14000, play);
       }
 
       btnPlay.addEventListener("click", () => { audio(); play(); });
