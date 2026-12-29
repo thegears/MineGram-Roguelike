@@ -2112,9 +2112,7 @@
         const cols = Math.max(1, Math.min(9, Math.min(maxCols, baseCols + Math.floor(progress * (maxCols - baseCols + 0.999)))));
 
         const endlessBoost = f > total ? Math.min(0.05, (f - total) * 0.006) : 0;
-        const isMiniBoss = (f === 10 || f === 20);
-        const bossBoost = isMiniBoss ? 0.04 : 0;
-        const targetRatio = diff.mineRatioMin + (diff.mineRatioMax - diff.mineRatioMin) * progress + endlessBoost + bossBoost;
+        const targetRatio = diff.mineRatioMin + (diff.mineRatioMax - diff.mineRatioMin) * progress + endlessBoost;
         const mineRatioMin = Math.max(0.12, targetRatio - 0.02);
         const mineRatioMax = Math.min(0.52, targetRatio + 0.02);
 

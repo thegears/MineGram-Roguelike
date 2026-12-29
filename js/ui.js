@@ -1923,11 +1923,8 @@
         el.planetModBar.classList.toggle("visible", show);
         if (show) {
           const pid = (game.run && game.run.planetId) || "aqua_01";
-          const isMiniBoss = Boolean(game.run && (game.run.floor === 10 || game.run.floor === 20));
-          el.planetModPill.classList.toggle("is-miniboss", isMiniBoss);
-          el.planetModPill.textContent = isMiniBoss
-            ? t("miniBossTag", { f: game.run.floor })
-            : getPlanetModifierText(pid);
+          el.planetModPill.classList.remove("is-miniboss");
+          el.planetModPill.textContent = getPlanetModifierText(pid);
         }
       }
 
@@ -3214,13 +3211,12 @@
             return;
           }
 
-          const isMiniBossFloor = (game.run.floor === 10 || game.run.floor === 20);
-          if (isMiniBossFloor) {
-            const bossGold = addGold(5);
-            floorGoldEarned += bossGold;
-            showToast(t("miniBossClear", { g: bossGold }), 2400);
+          const isMilestoneDraftFloor = (game.run.floor === 10 || game.run.floor === 20);
+          if (isMilestoneDraftFloor) {
+            const bonusGold = addGold(5);
+            floorGoldEarned += bonusGold;
           }
-          const isRewardFloor = (game.run.floor % 3 === 0) || isMiniBossFloor || Boolean(game.run.pendingPlanetAdvance);
+          const isRewardFloor = (game.run.floor % 3 === 0) || isMilestoneDraftFloor || Boolean(game.run.pendingPlanetAdvance);
           const sweepTotalMs = Math.max(660, (maxDimension * 2 - 2) * 25 + 280);
           if (isRewardFloor) {
             el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.runGold || 0 });
