@@ -1963,10 +1963,17 @@
       }
 
       function cancelDrag() {
+        const prevPointerId = drag.pointerId;
+        if (prevPointerId !== null && el.boardGrid && el.boardGrid.releasePointerCapture) {
+          try { el.boardGrid.releasePointerCapture(prevPointerId); } catch {}
+        }
         drag.active = false;
         drag.pointerId = null;
         drag.flagIntent = null;
         drag.lastCellKey = null;
+        if (el.boardFrame && el.boardFrame.style.pointerEvents === "none" && !sectorTransitioning) {
+          el.boardFrame.style.pointerEvents = "";
+        }
         clearDragHighlight();
       }
 
@@ -4120,7 +4127,14 @@
       el.boardGrid.addEventListener("contextmenu", (e) => e.preventDefault());
 
       el.boardGrid.addEventListener("pointerdown", (e) => {
-        if (game.status !== "playing") return;
+        if (game.status !== "playing") {
+          cancelDrag();
+          return;
+        }
+        // Clear any stale drag state left over from a missed pointerup/pointercancel
+        if (drag.active && drag.pointerId !== e.pointerId) {
+          cancelDrag();
+        }
         if (e.button === 2) e.preventDefault();
         else if (e.button !== 0 && e.pointerType === "mouse") return;
 
@@ -4194,6 +4208,15 @@
       };
       window.addEventListener("pointerup", handlePointerEnd);
       window.addEventListener("pointercancel", handlePointerEnd);
+      window.addEventListener("touchend", cancelDrag, { passive: true });
+      window.addEventListener("touchcancel", cancelDrag, { passive: true });
+      el.boardGrid.addEventListener("mouseleave", () => {
+        if (drag.active) cancelDrag();
+      });
+      window.addEventListener("blur", cancelDrag);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) cancelDrag();
+      });
 
       // Pause Modal
       el.btnClosePause.addEventListener("click", () => { Sound.uiTap(); closePause(); });

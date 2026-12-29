@@ -1391,6 +1391,7 @@
       }
 
       let sectorTransitioning = false;
+      let sectorTransitionFailsafe = null;
       const devElevatorConfig = { scale: 0.84, slideMs: 380 };
 
       function runWithSectorTransition(onSwap, forcePreview = false) {
@@ -1405,6 +1406,15 @@
         const elevScale = Math.max(0.7, Math.min(0.95, Number(devElevatorConfig.scale) || 0.84));
         const slideMs = Math.max(180, Math.min(800, Number(devElevatorConfig.slideMs) || 380));
         frame.style.setProperty("--elev-scale", String(elevScale));
+        if (sectorTransitionFailsafe) clearTimeout(sectorTransitionFailsafe);
+        sectorTransitionFailsafe = setTimeout(() => {
+          stage.querySelectorAll(".elevator-viewport").forEach(n => n.remove());
+          frame.classList.remove("elev-phase1", "elev-phase3");
+          frame.style.visibility = "";
+          frame.style.pointerEvents = "";
+          sectorTransitioning = false;
+          sectorTransitionFailsafe = null;
+        }, 160 + slideMs + 360);
 
         // Phase 1 (~160ms): pull back to scale(0.84)
         frame.classList.remove("elev-phase1", "elev-phase3");
