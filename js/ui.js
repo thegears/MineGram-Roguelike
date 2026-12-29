@@ -3201,10 +3201,20 @@
             return;
           }
 
-          el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.runGold || 0 });
-          el.btnBannerAction.textContent = t("pickCard");
+          const isRewardFloor = (game.run.floor % 3 === 0) || Boolean(game.run.pendingPlanetAdvance);
           const sweepTotalMs = Math.max(660, (maxDimension * 2 - 2) * 25 + 280);
-          setTimeout(() => showRewardDraftModal(), sweepTotalMs);
+          if (isRewardFloor) {
+            el.resultBannerText.textContent = t("bannerCleared", { f: game.run.floor, g: game.run.runGold || 0 });
+            el.btnBannerAction.textContent = t("pickCard");
+            setTimeout(() => showRewardDraftModal(), sweepTotalMs);
+          } else {
+            showToast(t("bannerCleared", { f: game.run.floor, g: game.run.runGold || 0 }), sweepTotalMs + 400);
+            setTimeout(() => {
+              if (game.kind === "roguelike" && game.status === "won" && appState.activeScreen === "game") {
+                advanceToNextFloor();
+              }
+            }, sweepTotalMs + 120);
+          }
           return;
         }
 
