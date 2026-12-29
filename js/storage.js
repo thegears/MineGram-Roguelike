@@ -31,7 +31,7 @@
             chord: true,
             showTimer: true,
             bgEffects: true,
-            theme: "auto"
+            theme: "midnight"
           },
           daily: {},    // "YYYY-MM-DD" -> { won: true, time: sec, stars: 1..3 }
           planets: {
