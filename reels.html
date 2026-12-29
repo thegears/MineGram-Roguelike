@@ -217,7 +217,7 @@
     <!-- REAL MINEGRAM GAME -->
     <div class="camera-rig" id="cameraRig">
       <div class="game-frame-scaler">
-        <iframe id="gameFrame" class="real-game-iframe" src="./index.html" title="MineGram"></iframe>
+        <iframe id="gameFrame" class="real-game-iframe" src="about:blank" title="MineGram"></iframe>
       </div>
     </div>
 
@@ -347,13 +347,36 @@
       // =========================================================
       // DIRECTOR / BOT (drives 100% real ./index.html iframe)
       // =========================================================
+      // Force Turkish language & skip tutorial BEFORE loading iframe
+      try {
+        localStorage.setItem("minegram_lang_v1", "tr");
+        localStorage.setItem("minegram_tutorial_seen_v1", "1");
+        const rawSave = localStorage.getItem("nonosweeper_prod_v1");
+        if (rawSave) {
+          const parsed = JSON.parse(rawSave);
+          parsed.settings = parsed.settings || {};
+          parsed.settings.lang = "tr";
+          localStorage.setItem("nonosweeper_prod_v1", JSON.stringify(parsed));
+        }
+      } catch (_) {}
+
       let frameReady = false;
       gameFrame.addEventListener("load", () => {
+        if (!gameFrame.getAttribute("src") || gameFrame.getAttribute("src") === "about:blank") return;
         frameReady = true;
         try {
-          gameFrame.contentWindow.localStorage.setItem("minegram_tutorial_seen_v1", "1");
+          const win = gameFrame.contentWindow;
+          win.localStorage.setItem("minegram_lang_v1", "tr");
+          win.localStorage.setItem("minegram_tutorial_seen_v1", "1");
+          win.eval(`
+            if (typeof save !== "undefined" && save.settings) save.settings.lang = "tr";
+            if (typeof applyLanguage === "function") applyLanguage();
+            else if (typeof applyTranslations === "function") applyTranslations();
+          `);
         } catch (_) {}
       });
+      // Boot real game in Turkish
+      gameFrame.src = "./index.html";
 
       const gWin = () => gameFrame.contentWindow;
       const gDoc = () => gameFrame.contentDocument;
@@ -362,14 +385,21 @@
         if (!el) return;
         if (showPulse) pulseAtEl(el, isFlag);
         const win = gWin();
-        const rect = el.getBoundingClientRect();
-        const x = rect.left + rect.width / 2;
-        const y = rect.top + rect.height / 2;
-        try {
-          el.dispatchEvent(new win.PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", button: 0, clientX: x, clientY: y }));
-          el.dispatchEvent(new win.PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", button: 0, clientX: x, clientY: y }));
-        } catch (_) {}
-        el.click();
+        const isCell = el.classList && el.classList.contains("cell");
+        if (isCell) {
+          const rect = el.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const btn = isFlag ? 2 : 0;
+          try {
+            el.dispatchEvent(new win.PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", button: btn, clientX: x, clientY: y }));
+            el.dispatchEvent(new win.PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", button: btn, clientX: x, clientY: y }));
+          } catch (_) {
+            el.click();
+          }
+        } else {
+          el.click();
+        }
       }
 
       function gEval(code) {
@@ -381,18 +411,20 @@
         return doc ? doc.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`) : null;
       }
 
-      function getUnrevealedCells(wantMine) {
+      // Real game state reader: game.puzzle.grid[r][c] (Boolean mine) & game.cells[r][c] ("hidden"|"open"|"flagged")
+      function getHiddenCells(wantMine) {
         const st = gEval("game");
-        if (!st || !st.puzzle) return [];
+        if (!st || !st.puzzle || !Array.isArray(st.puzzle.grid) || !Array.isArray(st.cells)) return [];
         const p = st.puzzle;
+        const rows = p.rows || p.grid.length;
+        const cols = p.cols || (p.grid[0] ? p.grid[0].length : 0);
         const list = [];
-        for (let r = 0; r < p.rows; r++) {
-          for (let c = 0; c < p.cols; c++) {
-            const cell = p.board ? p.board[r][c] : null;
-            const isMine = cell ? Boolean(cell.isMine) : (p.grid && p.grid[r][c] === 1);
-            const isOpen = (st.revealed && st.revealed[r] && st.revealed[r][c]) || (cell && cell.revealed);
-            const isFlag = (st.flagged && st.flagged[r] && st.flagged[r][c]) || (cell && cell.flagged);
-            if (!isOpen && !isFlag && isMine === wantMine) {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const state = st.cells[r] && st.cells[r][c];
+            if (state !== "hidden") continue;
+            const isMine = Boolean(p.grid[r][c]);
+            if (isMine === wantMine) {
               list.push({ r, c, el: getCellEl(r, c) });
             }
           }
@@ -400,10 +432,46 @@
         return list;
       }
 
+      // Pick the next best logical safe cell (prefer rows with fewest remaining mines/hidden cells)
+      function pickNextLogicalCell(wantMine, doneSet) {
+        const candidates = getHiddenCells(wantMine).filter(x => !doneSet.has(`${x.r},${x.c}`));
+        if (candidates.length === 0) return null;
+        const st = gEval("game");
+        const p = st && st.puzzle;
+        if (!p || !Array.isArray(p.grid)) return candidates[0];
+
+        if (!wantMine) {
+          // Sort safe cells so rows with 0 mines or fewest hidden cells open first (clean Nonogram feel)
+          candidates.sort((a, b) => {
+            const rowMinesA = p.grid[a.r].filter(Boolean).length;
+            const rowMinesB = p.grid[b.r].filter(Boolean).length;
+            if (rowMinesA !== rowMinesB) return rowMinesA - rowMinesB;
+            return (a.r - b.r) || (a.c - b.c);
+          });
+        } else {
+          // Sort mines top-to-bottom, left-to-right for natural flagging
+          candidates.sort((a, b) => (a.r - b.r) || (a.c - b.c));
+        }
+        return candidates[0];
+      }
+
+      function ensureTurkish() {
+        gEval(`
+          if (typeof save !== "undefined" && save.settings) save.settings.lang = "tr";
+          try { localStorage.setItem("minegram_lang_v1", "tr"); } catch (_) {}
+          if (typeof applyLanguage === "function") applyLanguage();
+          else if (typeof applyTranslations === "function") applyTranslations();
+        `);
+      }
+
       function startPlanetBoard(useLastPlanet = false, floorNum = 1) {
         const doc = gDoc();
         if (!doc) return;
-        try { gWin().localStorage.setItem("minegram_tutorial_seen_v1", "1"); } catch (_) {}
+        try {
+          gWin().localStorage.setItem("minegram_tutorial_seen_v1", "1");
+          gWin().localStorage.setItem("minegram_lang_v1", "tr");
+        } catch (_) {}
+        ensureTurkish();
         doc.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
         if (!useLastPlanet) {
           gEval(`
@@ -465,48 +533,40 @@
         document.body.classList.add("is-playing");
 
         // =========================================================
-        // 1) 0.0s – 5.0s: HYBRID GAMEPLAY (AQUA-01, Nonogram + Mines)
+        // 1) 0.0s – 5.0s: HYBRID GAMEPLAY (AQUA-01, Real Logical Solve)
         // =========================================================
         startPlanetBoard(false, 1);
         setTag("AQUA-01");
 
         const digBtn = () => gDoc()?.getElementById("btnModeDig");
         const flagBtn = () => gDoc()?.getElementById("btnModeFlag");
+        const aquaDone = new Set();
 
-        // Phase A (0.25s – 2.2s): Fast Nonogram-style safe line openings
+        function doStep(wantMine, doneSet, isFlagMode) {
+          const btn = isFlagMode ? flagBtn() : digBtn();
+          if (btn && !btn.classList.contains("active")) realClick(btn, false);
+          const next = pickNextLogicalCell(wantMine, doneSet);
+          if (!next || !next.el) return false;
+          doneSet.add(`${next.r},${next.c}`);
+          realClick(next.el, true, isFlagMode);
+          if (isFlagMode) sfxFlag();
+          else sfxDig(520 + (doneSet.size % 7) * 58);
+          return true;
+        }
+
+        // Phase A (0.25s – 2.2s): Open safe cells using Nonogram row logic (~190ms apart)
         for (let i = 0; i < 10; i++) {
-          at(250 + i * 185, () => {
-            if (i === 0) realClick(digBtn(), false);
-            const safe = getUnrevealedCells(false)[0];
-            if (safe && safe.el) {
-              realClick(safe.el, true, false);
-              sfxDig(520 + (i % 6) * 65);
-            }
-          });
+          at(250 + i * 190, () => doStep(false, aquaDone, false));
         }
 
-        // Phase B (2.2s – 3.4s): Minesweeper logic — flag suspected mines!
-        for (let i = 0; i < 4; i++) {
-          at(2250 + i * 260, () => {
-            if (i === 0) realClick(flagBtn(), false);
-            const mine = getUnrevealedCells(true)[0];
-            if (mine && mine.el) {
-              realClick(mine.el, true, true);
-              sfxFlag();
-            }
-          });
+        // Phase B (2.3s – 3.5s): Flag real mines cleanly (never clicks same cell twice)
+        for (let i = 0; i < 6; i++) {
+          at(2300 + i * 190, () => doStep(true, aquaDone, true));
         }
 
-        // Phase C (3.4s – 4.9s): Rapid sweep clearing remaining safe cells
-        for (let i = 0; i < 12; i++) {
-          at(3380 + i * 115, () => {
-            if (i === 0) realClick(digBtn(), false);
-            const safes = getUnrevealedCells(false);
-            if (safes.length > 0 && safes[0].el) {
-              realClick(safes[0].el, i % 2 === 0, false);
-              sfxDig(640 + (i % 5) * 80);
-            }
-          });
+        // Phase C (3.55s – 4.9s): Clear remaining safe cells to finish the board!
+        for (let i = 0; i < 14; i++) {
+          at(3550 + i * 95, () => doStep(false, aquaDone, false));
         }
 
         // =========================================================
@@ -533,7 +593,7 @@
         // 3) 8.0s – 10.5s: REAL PLANETS MAP (scroll to last planet)
         // =========================================================
         at(8000, () => {
-          setTag("ROTALAR");
+          setTag("GEZEGENLER");
           const doc = gDoc();
           if (doc) {
             doc.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
@@ -554,42 +614,22 @@
         });
 
         // =========================================================
-        // 4) 10.5s – 14.0s: LAST PLANET (CYBER-05) GAMEPLAY + CLEAN LOGO
+        // 4) 10.5s – 14.0s: LAST PLANET (CYBER-05) LOGICAL PLAY + LOGO
         // =========================================================
+        const cyberDone = new Set();
         at(10500, () => {
           startPlanetBoard(true, 3);
           cameraRig.style.transform = "scale(1.06)";
           sfxWhoosh();
         });
         for (let i = 0; i < 6; i++) {
-          at(10800 + i * 170, () => {
-            if (i === 0) realClick(digBtn(), false);
-            const safe = getUnrevealedCells(false)[0];
-            if (safe && safe.el) {
-              realClick(safe.el, true, false);
-              sfxDig(700 + i * 65);
-            }
-          });
-        }
-        for (let i = 0; i < 2; i++) {
-          at(11880 + i * 240, () => {
-            if (i === 0) realClick(flagBtn(), false);
-            const mine = getUnrevealedCells(true)[0];
-            if (mine && mine.el) {
-              realClick(mine.el, true, true);
-              sfxFlag();
-            }
-          });
+          at(10780 + i * 170, () => doStep(false, cyberDone, false));
         }
         for (let i = 0; i < 3; i++) {
-          at(12400 + i * 170, () => {
-            if (i === 0) realClick(digBtn(), false);
-            const safe = getUnrevealedCells(false)[0];
-            if (safe && safe.el) {
-              realClick(safe.el, true, false);
-              sfxDig(880 + i * 70);
-            }
-          });
+          at(11820 + i * 195, () => doStep(true, cyberDone, true));
+        }
+        for (let i = 0; i < 4; i++) {
+          at(12430 + i * 135, () => doStep(false, cyberDone, false));
         }
 
         // Clean MineGram logo outro (no slogan)
