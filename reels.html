@@ -679,7 +679,25 @@
         }
       }
 
-      // Find the longest contiguous horizontal (or vertical) run of hidden cells (safe or mine)
+      function ensureMode(wantFlag) {
+        const mode = wantFlag ? "flag" : "dig";
+        gEval(`
+          if (typeof cancelDrag === "function") cancelDrag(false);
+          if (typeof setMode === "function") setMode("${mode}");
+          else if (typeof game !== "undefined") game.mode = "${mode}";
+        `);
+        const btn = gDoc()?.getElementById(wantFlag ? "btnModeFlag" : "btnModeDig");
+        if (btn && !btn.classList.contains("active")) btn.click();
+      }
+
+      function isCellStillValid(r, c, wantMine) {
+        const st = gEval("game");
+        if (!st || !st.puzzle || !Array.isArray(st.puzzle.grid) || !Array.isArray(st.cells)) return false;
+        if (!st.cells[r] || st.cells[r][c] !== "hidden") return false;
+        return Boolean(st.puzzle.grid[r][c]) === wantMine;
+      }
+
+      // Find the best contiguous horizontal/vertical run (prefers 0-mine Nonogram lines when digging)
       function findBestRun(wantMine, doneSet, maxLen = 8) {
         const st = gEval("game");
         if (!st || !st.puzzle || !Array.isArray(st.puzzle.grid) || !Array.isArray(st.cells)) return [];
@@ -690,37 +708,50 @@
           st.cells[r] && st.cells[r][c] === "hidden" && Boolean(p.grid[r][c]) === wantMine && !doneSet.has(`${r},${c}`);
 
         let best = [];
+        let bestScore = -1;
+        // Horizontal runs
         for (let r = 0; r < rows; r++) {
+          const rowZeroMine = !wantMine && p.grid[r].every(m => !m);
           let cur = [];
           for (let c = 0; c < cols; c++) {
             if (match(r, c)) {
               cur.push({ r, c, el: getCellEl(r, c) });
-              if (cur.length > best.length) best = cur.slice(0, maxLen);
+              const score = cur.length + (rowZeroMine ? 100 : 0);
+              if (score > bestScore) { bestScore = score; best = cur.slice(0, maxLen); }
             } else { cur = []; }
           }
         }
+        // Vertical runs
         for (let c = 0; c < cols; c++) {
+          let colZeroMine = !wantMine;
+          if (colZeroMine) {
+            for (let rr = 0; rr < rows; rr++) { if (p.grid[rr][c]) { colZeroMine = false; break; } }
+          }
           let cur = [];
           for (let r = 0; r < rows; r++) {
             if (match(r, c)) {
               cur.push({ r, c, el: getCellEl(r, c) });
-              if (cur.length > best.length) best = cur.slice(0, maxLen);
+              const score = cur.length + (colZeroMine ? 100 : 0);
+              if (score > bestScore) { bestScore = score; best = cur.slice(0, maxLen); }
             } else { cur = []; }
           }
         }
         return best.filter(x => x.el);
       }
 
-      // Fast smooth drag (pointerdown -> rapid pointermove lerp -> pointerup) for safe OR mine runs
+      // Smooth verified drag (pointerdown -> pointermove -> pointerup) for safe cells ONLY
       let swipeCombo = 0;
-      function performRunSwipe(wantMine, doneSet, stepMs = 38, maxLen = 8, onDone = null) {
+      function performRunSwipe(wantMine, doneSet, stepMs = 105, maxLen = 8, onDone = null) {
         const run = findBestRun(wantMine, doneSet, maxLen);
         if (run.length === 0) {
           if (onDone) onDone(0);
           return 0;
         }
-        const modeBtn = gDoc()?.getElementById(wantMine ? "btnModeFlag" : "btnModeDig");
-        if (modeBtn && !modeBtn.classList.contains("active")) realClick(modeBtn, false);
+        ensureMode(wantMine);
+        if (!isCellStillValid(run[0].r, run[0].c, wantMine)) {
+          if (onDone) onDone(0);
+          return 0;
+        }
 
         const win = gWin();
         const btnCode = wantMine ? 2 : 0;
@@ -753,6 +784,7 @@
         for (let i = 1; i < run.length; i++) {
           at(i * stepMs, () => {
             const item = run[i];
+            if (!isCellStillValid(item.r, item.c, wantMine)) return;
             const pos = cellCenterStage(item.el);
             doneSet.add(`${item.r},${item.c}`);
             swipeCursor.style.left = `${pos.sx}px`;
@@ -766,7 +798,14 @@
               }));
             } catch (_) {}
             if (wantMine) sfxFlag();
-            else { swipeCombo = Math.min(14, swipeCombo + 1); sfxDig(520 + swipeCombo * 52); }
+            else {
+              swipeCombo = Math.min(14, swipeCombo + 1);
+              sfxDig(520 + swipeCombo * 52);
+              if (swipeCombo >= 3) {
+                comboPill.textContent = `COMBO ×${swipeCombo}`;
+                comboPill.classList.add("show");
+              }
+            }
           });
         }
 
@@ -779,11 +818,43 @@
               button: btnCode, buttons: 0, clientX: lastPos.ix, clientY: lastPos.iy
             }));
           } catch (_) {}
+          gEval('if (typeof cancelDrag === "function") cancelDrag(true);');
           swipeCursor.className = "swipe-cursor";
           if (onDone) onDone(run.length);
         });
 
         return run.length * stepMs + 36;
+      }
+
+      // Flag real hidden mines cleanly one by one (zero chance of crossing a safe cell)
+      function flagExactMines(doneSet, deadlineMs, stepMs = 200) {
+        ensureMode(true);
+        const startNow = performance.now();
+        function next() {
+          if (performance.now() >= startNow + deadlineMs) return;
+          const m = pickNextLogicalCell(true, doneSet);
+          if (!m || !m.el || !isCellStillValid(m.r, m.c, true)) return;
+          doneSet.add(`${m.r},${m.c}`);
+          const pos = cellCenterStage(m.el);
+          swipeCursor.style.left = `${pos.sx}px`;
+          swipeCursor.style.top = `${pos.sy}px`;
+          swipeCursor.className = "swipe-cursor show is-flag pressing";
+          pulseAtEl(m.el, true);
+          try {
+            m.el.dispatchEvent(new (gWin().PointerEvent)("pointerdown", {
+              bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+              button: 2, buttons: 2, clientX: pos.ix, clientY: pos.iy
+            }));
+            m.el.dispatchEvent(new (gWin().PointerEvent)("pointerup", {
+              bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+              button: 2, buttons: 0, clientX: pos.ix, clientY: pos.iy
+            }));
+          } catch (_) {}
+          sfxFlag();
+          at(110, () => { swipeCursor.className = "swipe-cursor"; });
+          at(stepMs, next);
+        }
+        next();
       }
 
       // Chain rapid swipes automatically until budget expires or board phase is cleared
@@ -851,11 +922,11 @@
         // Reset combo pitch counter
         swipeCombo = 0;
 
-        // Phase A (0.05s – 2.15s): Instant-hook smooth safe swipes (105ms step, 300ms gap)
+        // Phase A (0.05s – 2.15s): Instant-hook smooth safe swipes (prefers 0-mine lines)
         at(50, () => chainSwipes(false, aquaDone, 1850, 105, 300));
 
-        // Phase B (2.2s – 3.55s): Satisfying mine flag sweeps (115ms step, 310ms gap)
-        at(2200, () => chainSwipes(true, aquaDone, 1150, 115, 310));
+        // Phase B (2.2s – 3.55s): Flag exact real mines one by one in BAYRAK mode
+        at(2200, () => flagExactMines(aquaDone, 1250, 200));
 
         // Phase C (3.6s – 4.95s): Clean final safe sweep + ~0.4s completion breath before draft
         at(3600, () => chainSwipes(false, aquaDone, 1150, 100, 290));
@@ -950,7 +1021,7 @@
           sfxWhoosh();
         });
         at(10720, () => chainSwipes(false, cyberDone, 880, 105, 300));
-        at(11680, () => chainSwipes(true, cyberDone, 520, 115, 300));
+        at(11680, () => flagExactMines(cyberDone, 520, 200));
         at(12260, () => chainSwipes(false, cyberDone, 620, 100, 290));
 
         // Clean MineGram logo outro (no slogan)
