@@ -359,6 +359,11 @@
         <div class="board-frame" id="boardFrame">
           <div class="board-grid" id="boardGrid" role="grid" aria-label="MineGram Board"></div>
         </div>
+        <div class="lore-ticker" id="loreTicker" aria-live="polite" hidden>
+          <span class="lore-ticker-prefix" aria-hidden="true">&gt;_</span>
+          <span class="lore-ticker-text" id="loreTickerText"></span>
+          <span class="lore-ticker-cursor" aria-hidden="true"></span>
+        </div>
         <div class="hint-guide-card" id="hintGuideCard" role="status" aria-live="polite">
           <span class="hint-guide-copy" id="hintGuideText"></span>
           <button type="button" class="hint-guide-close" id="btnCloseHintGuide" aria-label="Close hint">×</button>

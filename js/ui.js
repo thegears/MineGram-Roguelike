@@ -376,6 +376,8 @@
         btnHelpX: document.getElementById("btnHelpX"),
         planetModBar: document.getElementById("planetModBar"),
         planetModPill: document.getElementById("planetModPill"),
+        loreTicker: document.getElementById("loreTicker"),
+        loreTickerText: document.getElementById("loreTickerText"),
         tutorialDock: document.getElementById("tutorialDock"),
         tutorialStepTag: document.getElementById("tutorialStepTag"),
         tutorialDots: document.getElementById("tutorialDots"),
@@ -410,6 +412,38 @@
         toastTimer = setTimeout(() => el.gameToast.classList.remove("visible"), durationMs);
       }
 
+      let loreTypeTimer = null;
+      let loreHideTimer = null;
+
+      function clearLoreTicker() {
+        if (loreTypeTimer) { clearInterval(loreTypeTimer); loreTypeTimer = null; }
+        if (loreHideTimer) { clearTimeout(loreHideTimer); loreHideTimer = null; }
+        if (el.loreTicker) {
+          el.loreTicker.hidden = true;
+          el.loreTicker.classList.remove("done");
+        }
+        if (el.loreTickerText) el.loreTickerText.textContent = "";
+      }
+
+      function showLoreTypewriter(message) {
+        clearLoreTicker();
+        if (!message || !el.loreTicker || !el.loreTickerText) return;
+        el.loreTicker.hidden = false;
+        el.loreTicker.classList.remove("done");
+        let idx = 0;
+        el.loreTickerText.textContent = "";
+        loreTypeTimer = setInterval(() => {
+          idx++;
+          el.loreTickerText.textContent = message.slice(0, idx);
+          if (idx >= message.length) {
+            clearInterval(loreTypeTimer);
+            loreTypeTimer = null;
+            el.loreTicker.classList.add("done");
+            loreHideTimer = setTimeout(clearLoreTicker, 6500);
+          }
+        }, 28);
+      }
+
       function getFloorLore(targetFloor, planet = getActivePlanet()) {
         // Show on depth tier entries (1, 11, 21, 31) and every 2-3 sectors
         const f = Math.max(1, Number(targetFloor) || 1);
@@ -439,6 +473,7 @@
       function navigateTo(screenName) {
         if (appState.activeScreen === "game" && screenName !== "game") {
           stopTimer();
+          clearLoreTicker();
           if (typeof tutorialState !== "undefined" && tutorialState.active) {
             tutorialState.active = false;
             tutorialState.savedGame = null;
@@ -3523,11 +3558,12 @@
         updateClueStates();
         if (notes.length > 0) {
           showToast(notes.join(" · "));
+        }
+        const entryLore = game.kind === "roguelike" ? getFloorLore(game.run.floor) : null;
+        if (entryLore) {
+          showLoreTypewriter(entryLore);
         } else {
-          const entryLore = getFloorLore(game.run.floor);
-          if (entryLore) {
-            showToast(entryLore);
-          }
+          clearLoreTicker();
         }
         checkWin();
       }
