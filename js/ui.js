@@ -1894,32 +1894,77 @@
         document.querySelectorAll(".tutorial-spot").forEach(n => n.classList.remove("tutorial-spot"));
       }
 
+      const operatorState = {
+        mode: null, // "tutorial" | "hint" | null
+        onPrimary: null,
+        onDismiss: null
+      };
+
+      function showOperatorBubble({ mode, tag, text, step = 0, total = 0, primaryLabel = null, onPrimary = null, dismissLabel = null, onDismiss = null }) {
+        if (!el.tutorialDock) return;
+        operatorState.mode = mode;
+        operatorState.onPrimary = onPrimary;
+        operatorState.onDismiss = onDismiss;
+        el.tutorialDock.hidden = false;
+        if (el.tutorialStepTag) el.tutorialStepTag.textContent = tag || "";
+        if (el.tutorialDots) {
+          el.tutorialDots.innerHTML = "";
+          if (total > 0) {
+            for (let i = 1; i <= total; i++) {
+              const dot = document.createElement("span");
+              dot.className = "tutorial-dot" + (i === step ? " active" : i < step ? " done" : "");
+              el.tutorialDots.appendChild(dot);
+            }
+          }
+        }
+        if (el.tutorialText) el.tutorialText.textContent = text || "";
+        if (el.btnTutorialNext) {
+          el.btnTutorialNext.hidden = !primaryLabel;
+          if (primaryLabel) el.btnTutorialNext.textContent = primaryLabel;
+        }
+        if (el.btnTutorialSkip) {
+          el.btnTutorialSkip.hidden = !dismissLabel;
+          if (dismissLabel) el.btnTutorialSkip.textContent = dismissLabel;
+        }
+      }
+
+      function hideOperatorBubble(targetMode = null) {
+        if (!el.tutorialDock) return;
+        if (targetMode && operatorState.mode !== targetMode) return;
+        operatorState.mode = null;
+        operatorState.onPrimary = null;
+        operatorState.onDismiss = null;
+        el.tutorialDock.hidden = true;
+      }
+
       function renderTutorialStep() {
         if (!el.tutorialDock) return;
         clearTutorialSpots();
         if (!tutorialState.active) {
-          el.tutorialDock.hidden = true;
+          hideOperatorBubble("tutorial");
           return;
         }
-        el.tutorialDock.hidden = false;
         const step = tutorialState.step;
-        if (el.tutorialStepTag) el.tutorialStepTag.textContent = `${step}/5`;
-        if (el.tutorialDots) {
-          el.tutorialDots.innerHTML = "";
-          for (let i = 1; i <= 5; i++) {
-            const dot = document.createElement("span");
-            dot.className = "tutorial-dot" + (i === step ? " active" : i < step ? " done" : "");
-            el.tutorialDots.appendChild(dot);
-          }
-        }
         const texts = [t("tutStep1"), t("tutStep2"), t("tutStep3"), t("tutStep4"), t("tutStep5")];
-        if (el.tutorialText) el.tutorialText.textContent = texts[step - 1] || "";
-        if (el.btnTutorialSkip) el.btnTutorialSkip.textContent = t("tutSkip");
-        if (el.btnTutorialNext) {
-          const showNext = (step === 2 || step === 5);
-          el.btnTutorialNext.hidden = !showNext;
-          el.btnTutorialNext.textContent = step === 5 ? t("tutDone") : t("tutNext");
-        }
+        const showNext = (step === 2 || step === 5);
+        showOperatorBubble({
+          mode: "tutorial",
+          tag: `${step}/5`,
+          text: texts[step - 1] || "",
+          step,
+          total: 5,
+          primaryLabel: showNext ? (step === 5 ? t("tutDone") : t("tutNext")) : null,
+          onPrimary: () => {
+            if (tutorialState.step === 2) {
+              tutorialState.step = 3;
+              renderTutorialStep();
+            } else if (tutorialState.step >= 5) {
+              exitTutorial(true);
+            }
+          },
+          dismissLabel: t("tutSkip"),
+          onDismiss: () => exitTutorial(false)
+        });
         if (step === 1 && cellEls[0] && cellEls[0][0]) cellEls[0][0].classList.add("tutorial-spot");
         if (step === 2 && cellEls[0] && cellEls[0][3]) cellEls[0][3].classList.add("tutorial-spot");
         if (step === 3 && cellEls[2] && cellEls[2][2]) cellEls[2][2].classList.add("tutorial-spot");
@@ -2594,31 +2639,41 @@
       }
 
       let activeHintGuide = null;
+      let hintTrackedNodes = [];
 
       function clearHintGuide() {
         clearTimeout(hintGuideTimer);
         hintGuideTimer = null;
         if (!activeHintGuide) return;
-        for (const row of cellEls) {
-          for (const cell of row) {
-            cell.classList.remove("hint-target", "hint-mine-target", "hint-safe-target", "hint-line-guide", "hint-cause-cell", "hint-overlap-start", "hint-overlap-end");
-            cell.removeAttribute("data-hint-mark");
-            cell.removeAttribute("data-hint-axis");
-          }
+        for (let i = 0; i < hintTrackedNodes.length; i++) {
+          const node = hintTrackedNodes[i];
+          if (!node) continue;
+          node.classList.remove(
+            "hint-target", "hint-mine-target", "hint-safe-target",
+            "hint-line-guide", "hint-cause-cell", "hint-overlap-start",
+            "hint-overlap-end", "clue-hint-cause"
+          );
+          node.removeAttribute("data-hint-mark");
+          node.removeAttribute("data-hint-axis");
         }
-        rowClueEls.forEach(header => header && header.classList.remove("clue-hint-cause"));
-        colClueEls.forEach(header => header && header.classList.remove("clue-hint-cause"));
+        hintTrackedNodes = [];
         el.boardGrid.classList.remove("hint-active");
-        el.hintGuideCard.classList.remove("visible");
+        if (el.hintGuideCard) el.hintGuideCard.classList.remove("visible");
+        hideOperatorBubble("hint");
         activeHintGuide = null;
       }
 
       function showHintGuide(hint) {
         clearHintGuide();
         activeHintGuide = hint;
+        hintTrackedNodes = [];
+        const track = (node) => {
+          if (node) hintTrackedNodes.push(node);
+          return node;
+        };
         el.boardGrid.classList.add("hint-active");
         for (const target of hint.targets) {
-          const cell = cellEls[target.r][target.c];
+          const cell = track(cellEls[target.r][target.c]);
           cell.classList.add("hint-target", hint.type === "mine" ? "hint-mine-target" : "hint-safe-target");
           cell.dataset.hintMark = hint.type === "mine" || hint.type === "wrong_flag" ? "⚑" : "✓";
         }
@@ -2632,16 +2687,23 @@
           cellEls[last.r][last.c].dataset.hintAxis = hint.lineType;
         }
         if (hint.lineType === "row" && hint.lineIndex >= 0) {
-          rowClueEls[hint.lineIndex].classList.add("clue-hint-cause");
-          for (let c = 0; c < game.cols; c++) cellEls[hint.lineIndex][c].classList.add("hint-line-guide");
+          track(rowClueEls[hint.lineIndex]).classList.add("clue-hint-cause");
+          for (let c = 0; c < game.cols; c++) track(cellEls[hint.lineIndex][c]).classList.add("hint-line-guide");
         } else if (hint.lineType === "col" && hint.lineIndex >= 0) {
-          colClueEls[hint.lineIndex].classList.add("clue-hint-cause");
-          for (let r = 0; r < game.rows; r++) cellEls[r][hint.lineIndex].classList.add("hint-line-guide");
+          track(colClueEls[hint.lineIndex]).classList.add("clue-hint-cause");
+          for (let r = 0; r < game.rows; r++) track(cellEls[r][hint.lineIndex]).classList.add("hint-line-guide");
         }
-        if (hint.cause) cellEls[hint.cause[0]][hint.cause[1]].classList.add("hint-cause-cell");
-        el.hintGuideText.textContent = t(hint.messageKey, hint.params);
-        el.hintGuideCard.classList.add("visible");
-        hintGuideTimer = setTimeout(clearHintGuide, 7000);
+        if (hint.cause) track(cellEls[hint.cause[0]][hint.cause[1]]).classList.add("hint-cause-cell");
+        if (!tutorialState.active) {
+          showOperatorBubble({
+            mode: "hint",
+            tag: t("hintOpTag"),
+            text: t(hint.messageKey, hint.params),
+            primaryLabel: t("hintGotIt"),
+            onPrimary: clearHintGuide
+          });
+        }
+        hintGuideTimer = setTimeout(clearHintGuide, 9000);
       }
 
       function useLogicalHint() {
@@ -3613,20 +3675,23 @@
       if (el.btnTutorialSkip) {
         el.btnTutorialSkip.addEventListener("click", () => {
           Sound.uiTap();
-          exitTutorial(false);
+          if (typeof operatorState.onDismiss === "function") operatorState.onDismiss();
+          else exitTutorial(false);
         });
       }
       if (el.btnTutorialNext) {
         el.btnTutorialNext.addEventListener("click", () => {
           Sound.uiTap();
-          if (tutorialState.step === 2) {
-            tutorialState.step = 3;
-            renderTutorialStep();
-          } else if (tutorialState.step >= 5) {
-            exitTutorial(true);
-          }
+          if (typeof operatorState.onPrimary === "function") operatorState.onPrimary();
         });
       }
+      document.addEventListener("pointerdown", (e) => {
+        if (!activeHintGuide || operatorState.mode !== "hint") return;
+        if (el.tutorialDock && el.tutorialDock.contains(e.target)) return;
+        if (el.btnHint && el.btnHint.contains(e.target)) return;
+        if (el.boardGrid && el.boardGrid.contains(e.target)) return;
+        clearHintGuide();
+      });
       el.boardGrid.addEventListener("pointermove", (e) => {
         if (drag.active || e.pointerType === "touch") return;
         const hit = getCellCoordsFromPoint(e.clientX, e.clientY);

@@ -4777,6 +4777,21 @@
     .tutorial-dock[hidden] {
       display: none !important;
     }
+    .board-grid.hint-active .cell:not(.hint-target):not(.hint-line-guide):not(.hint-cause-cell),
+    .board-grid.hint-active .clue-row:not(.clue-hint-cause),
+    .board-grid.hint-active .clue-col:not(.clue-hint-cause) {
+      opacity: 0.42;
+      transition: opacity 0.14s ease;
+    }
+    .board-grid.hint-active .cell.hint-line-guide:not(.hint-target):not(.hint-cause-cell) {
+      opacity: 0.82;
+    }
+    .board-grid.hint-active .cell.hint-target,
+    .board-grid.hint-active .cell.hint-cause-cell,
+    .board-grid.hint-active .clue-hint-cause {
+      opacity: 1;
+      z-index: 3;
+    }
     .tutorial-operator {
       flex: 0 0 auto;
       width: 38px;
