@@ -2221,6 +2221,45 @@
             buttons.appendChild(button);
           });
           bar.append(title, buttons);
+
+          const elevRow = document.createElement("div");
+          elevRow.className = "dev-elev-row";
+          const testBtn = document.createElement("button");
+          testBtn.type = "button";
+          testBtn.className = "dev-planet-preview-btn";
+          testBtn.textContent = getLang() === "tr" ? "Asansör Efekti Test Et" : "Test Elevator FX";
+          testBtn.addEventListener("click", () => {
+            if (typeof testElevatorTransition === "function") testElevatorTransition();
+          });
+
+          const makeCtl = (label, min, max, step, val, fmt, onChange) => {
+            const wrap = document.createElement("label");
+            wrap.className = "dev-elev-ctl";
+            const txt = document.createElement("span");
+            txt.textContent = `${label}: ${fmt(val)}`;
+            const inp = document.createElement("input");
+            inp.type = "range";
+            inp.min = String(min);
+            inp.max = String(max);
+            inp.step = String(step);
+            inp.value = String(val);
+            inp.addEventListener("input", () => {
+              const v = Number(inp.value);
+              txt.textContent = `${label}: ${fmt(v)}`;
+              onChange(v);
+            });
+            wrap.append(txt, inp);
+            return wrap;
+          };
+
+          const curMs = (typeof devElevatorConfig !== "undefined" && devElevatorConfig.slideMs) || 380;
+          const curScale = (typeof devElevatorConfig !== "undefined" && devElevatorConfig.scale) || 0.84;
+          elevRow.append(
+            testBtn,
+            makeCtl("ms", 220, 650, 20, curMs, v => `${v}ms`, v => { if (typeof devElevatorConfig !== "undefined") devElevatorConfig.slideMs = v; }),
+            makeCtl("scale", 0.72, 0.94, 0.02, curScale, v => v.toFixed(2), v => { if (typeof devElevatorConfig !== "undefined") devElevatorConfig.scale = v; })
+          );
+          bar.append(elevRow);
         });
       }
 

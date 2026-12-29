@@ -1391,50 +1391,81 @@
       }
 
       let sectorTransitioning = false;
+      const devElevatorConfig = { scale: 0.84, slideMs: 380 };
 
-      function runWithSectorTransition(onSwap) {
+      function runWithSectorTransition(onSwap, forcePreview = false) {
         const frame = el && el.boardFrame;
         const stage = frame && frame.parentElement;
         const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!frame || !stage || game.kind !== "roguelike" || reduced || sectorTransitioning) {
-          onSwap();
+        if (!frame || !stage || (!forcePreview && game.kind !== "roguelike") || reduced || sectorTransitioning) {
+          if (typeof onSwap === "function") onSwap();
           return;
         }
         sectorTransitioning = true;
+        const elevScale = Math.max(0.7, Math.min(0.95, Number(devElevatorConfig.scale) || 0.84));
+        const slideMs = Math.max(180, Math.min(800, Number(devElevatorConfig.slideMs) || 380));
+        frame.style.setProperty("--elev-scale", String(elevScale));
 
-        // Phase 1 (~150ms): pull outgoing board back to scale(0.82)
-        frame.classList.remove("elev-phase1", "elev-phase2", "elev-phase3");
+        // Phase 1 (~160ms): pull back to scale(0.84)
+        frame.classList.remove("elev-phase1", "elev-phase3");
         void frame.offsetWidth;
         frame.classList.add("elev-phase1");
 
         setTimeout(() => {
-          // Snapshot outgoing board positioned inside #boardStage with overflow: hidden
-          const ghostWrap = document.createElement("div");
-          ghostWrap.className = "elevator-ghost-wrap";
-          ghostWrap.style.left = `${frame.offsetLeft}px`;
-          ghostWrap.style.top = `${frame.offsetTop}px`;
-          ghostWrap.style.width = `${frame.offsetWidth}px`;
-          ghostWrap.style.height = `${frame.offsetHeight}px`;
+          const w = frame.offsetWidth;
+          const h = frame.offsetHeight;
+          const left = frame.offsetLeft;
+          const top = frame.offsetTop;
 
-          const clone = frame.cloneNode(true);
-          clone.removeAttribute("id");
-          clone.classList.remove("elev-phase1", "elev-phase2", "elev-phase3");
-          clone.classList.add("elevator-ghost-car");
-          clone.setAttribute("aria-hidden", "true");
-          clone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
-          ghostWrap.appendChild(clone);
-          stage.appendChild(ghostWrap);
+          // Build outgoing car snapshot
+          const outCar = frame.cloneNode(true);
+          outCar.removeAttribute("id");
+          outCar.classList.remove("elev-phase1", "elev-phase3");
+          outCar.classList.add("elevator-rail-car");
+          outCar.setAttribute("aria-hidden", "true");
+          outCar.style.height = `${h}px`;
+          outCar.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
 
-          // Phase 2 (~350ms): swap to incoming sector and slide both cars together at scale(0.82)
-          onSwap();
-          frame.classList.remove("elev-phase1", "elev-phase3");
-          void frame.offsetWidth;
-          frame.classList.add("elev-phase2");
+          // Swap to incoming sector (or keep same board in dev test mode)
+          if (typeof onSwap === "function") onSwap();
+
+          // Build incoming car snapshot stacked flush below outgoing car on ONE vertical rail
+          const inCar = frame.cloneNode(true);
+          inCar.removeAttribute("id");
+          inCar.classList.remove("elev-phase1", "elev-phase3");
+          inCar.classList.add("elevator-rail-car");
+          inCar.setAttribute("aria-hidden", "true");
+          inCar.style.height = `${h}px`;
+          inCar.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+
+          const viewport = document.createElement("div");
+          viewport.className = "elevator-viewport";
+          viewport.style.left = `${left}px`;
+          viewport.style.top = `${top}px`;
+          viewport.style.width = `${w}px`;
+          viewport.style.height = `${h}px`;
+          viewport.style.transform = `scale(${elevScale})`;
+
+          const rail = document.createElement("div");
+          rail.className = "elevator-rail";
+          rail.append(outCar, inCar);
+          viewport.appendChild(rail);
+
+          // Hide live board while the unified rail slides both cars simultaneously
+          const prevVis = frame.style.visibility;
+          frame.style.visibility = "hidden";
+          frame.style.pointerEvents = "none";
+          stage.appendChild(viewport);
+
+          void rail.offsetWidth;
+          rail.style.animation = `elevatorRailSlide ${slideMs}ms cubic-bezier(0.22, 1, 0.36, 1) forwards`;
 
           setTimeout(() => {
-            ghostWrap.remove();
-            // Phase 3 (~180ms): zoom incoming board back to scale(1)
-            frame.classList.remove("elev-phase2");
+            viewport.remove();
+            frame.style.visibility = prevVis;
+            frame.style.pointerEvents = "";
+            // Phase 3 (~180ms): zoom incoming board back to scale(1) with subtle settle
+            frame.classList.remove("elev-phase1");
             void frame.offsetWidth;
             frame.classList.add("elev-phase3");
 
@@ -1442,8 +1473,18 @@
               frame.classList.remove("elev-phase3");
               sectorTransitioning = false;
             }, 185);
-          }, 355);
-        }, 150);
+          }, slideMs + 8);
+        }, 160);
+      }
+
+      function testElevatorTransition() {
+        if (el.pauseOverlay && el.pauseOverlay.classList.contains("visible")) {
+          if (typeof closePause === "function") closePause();
+        }
+        if (el.settingsOverlay && el.settingsOverlay.classList.contains("visible")) {
+          el.settingsOverlay.classList.remove("visible");
+        }
+        runWithSectorTransition(null, true);
       }
 
       function advanceToNextFloor() {
