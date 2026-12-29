@@ -1374,6 +1374,7 @@
         clearActiveRun();
         game.kind = "roguelike";
         resetRoguelikeRun();
+        game.hintsLeft += 1; // Every Run starts with 1 free Hint charge
         game.run.planetId = targetPlanet.id;
         game.run.skipAquaUsed = skipAqua;
         PLANETS.forEach(p => updatePlanetRecord(p.id, { checkpointFloor: null, checkpointUsed: false }));
