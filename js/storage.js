@@ -48,6 +48,7 @@
             perfect: 0,
             streak: 0,
             bestStreak: 0,
+            bestSweep: 0,
             bestFloor: 0,
             bestEndlessRecord: 0,
             bestEndlessCombo: 0,

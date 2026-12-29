@@ -373,6 +373,7 @@
           "9x15": document.getElementById("stBest9x15")
         },
         stDailyWon: document.getElementById("stDailyWon"),
+        stBestSweep: document.getElementById("stBestSweep"),
         // Upgrades
         upgradesOverlay: document.getElementById("upgradesOverlay"),
         btnCloseUpgrades: document.getElementById("btnCloseUpgrades"),
@@ -997,6 +998,10 @@
           node.textContent = formatTime(st.bestTimes[size]);
         }
         el.stDailyWon.textContent = String(st.dailyWon);
+        if (el.stBestSweep) {
+          const sw = st.bestSweep || 0;
+          el.stBestSweep.textContent = sw > 0 ? `×${sw}` : "—";
+        }
       }
 
       /* =========================================================
@@ -2053,6 +2058,12 @@
       }
 
       function cancelDrag(awardSweep = false) {
+        if (awardSweep && drag.active && drag.actionMode === "dig" && drag.digCount >= 2 && game.status === "playing" && game.kind !== "tutorial") {
+          if (drag.digCount > ((save.stats && save.stats.bestSweep) || 0)) {
+            save.stats.bestSweep = drag.digCount;
+            persistSave();
+          }
+        }
         if (awardSweep && drag.active && drag.actionMode === "dig" && drag.digCount >= 4 && game.status === "playing") {
           const base = drag.digCount >= 7 ? 2 : 1;
           const bonusG = game.kind === "roguelike" ? addGold(base) : 0;
