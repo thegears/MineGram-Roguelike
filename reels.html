@@ -116,6 +116,41 @@
       100% { opacity: 0; transform: scale(1.9); }
     }
 
+    /* Drag / swipe touch ring + fading trail (pointer-events: none) */
+    .swipe-cursor {
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      margin: -39px 0 0 -39px;
+      border-radius: 50%;
+      border: 6px solid #67e8f9;
+      background: rgba(34, 211, 238, 0.24);
+      box-shadow: 0 0 26px rgba(34, 211, 238, 0.72), inset 0 0 12px rgba(255, 255, 255, 0.45);
+      z-index: 58;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.15);
+      transition: left 0.085s linear, top 0.085s linear, opacity 0.14s ease, transform 0.12s ease;
+    }
+    .swipe-cursor.show { opacity: 1; transform: scale(1); }
+    .swipe-cursor.pressing { opacity: 1; transform: scale(0.76); border-color: #ffffff; background: rgba(34, 211, 238, 0.42); }
+
+    .swipe-trail-dot {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      margin: -22px 0 0 -22px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(103, 232, 249, 0.85) 0%, rgba(34, 211, 238, 0.18) 65%, transparent 100%);
+      z-index: 54;
+      pointer-events: none;
+      animation: trailFade 0.42s ease-out forwards;
+    }
+    @keyframes trailFade {
+      0% { opacity: 0.9; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.28); }
+    }
+
     /* Clean subtle flash on reward pick & planet jump */
     .pick-flash {
       position: absolute;
@@ -224,8 +259,9 @@
     <!-- Minimal single-word corner tag -->
     <div class="corner-tag" id="cornerTag">AQUA-01</div>
 
-    <!-- Visual tap pulse synced to bot clicks -->
+    <!-- Visual tap pulse & swipe indicator synced to bot moves -->
     <div class="tap-dot" id="tapDot"></div>
+    <div class="swipe-cursor" id="swipeCursor" aria-hidden="true"></div>
     <div class="pick-flash" id="pickFlash"></div>
 
     <!-- Clean MineGram logo outro (no slogan) -->
@@ -248,6 +284,7 @@
       const gameFrame = document.getElementById("gameFrame");
       const cornerTag = document.getElementById("cornerTag");
       const tapDot = document.getElementById("tapDot");
+      const swipeCursor = document.getElementById("swipeCursor");
       const pickFlash = document.getElementById("pickFlash");
       const finalOverlay = document.getElementById("finalOverlay");
       const btnPlay = document.getElementById("btnPlay");
@@ -517,9 +554,135 @@
       const at = (ms, fn) => timers.push(setTimeout(fn, ms));
       const stopAll = () => { timers.forEach(clearTimeout); timers = []; };
 
+      function cellCenterStage(el) {
+        const r = el.getBoundingClientRect();
+        return {
+          ix: r.left + r.width / 2,
+          iy: r.top + r.height / 2,
+          sx: (r.left + r.width / 2) * SCALE,
+          sy: (r.top + r.height / 2) * SCALE
+        };
+      }
+
+      function spawnTrailDot(sx, sy) {
+        const dot = document.createElement("div");
+        dot.className = "swipe-trail-dot";
+        dot.style.left = `${sx}px`;
+        dot.style.top = `${sy}px`;
+        stageWrap.appendChild(dot);
+        setTimeout(() => dot.remove(), 460);
+      }
+
+      // Find the longest contiguous horizontal (or vertical) run of hidden safe cells
+      function findBestSafeRun(doneSet, maxLen = 5) {
+        const st = gEval("game");
+        if (!st || !st.puzzle || !Array.isArray(st.puzzle.grid) || !Array.isArray(st.cells)) return [];
+        const p = st.puzzle;
+        const rows = p.rows || p.grid.length;
+        const cols = p.cols || (p.grid[0] ? p.grid[0].length : 0);
+        const isSafeHidden = (r, c) =>
+          st.cells[r] && st.cells[r][c] === "hidden" && !Boolean(p.grid[r][c]) && !doneSet.has(`${r},${c}`);
+
+        let best = [];
+        // Horizontal runs
+        for (let r = 0; r < rows; r++) {
+          let cur = [];
+          for (let c = 0; c < cols; c++) {
+            if (isSafeHidden(r, c)) {
+              cur.push({ r, c, el: getCellEl(r, c) });
+              if (cur.length > best.length) best = cur.slice(0, maxLen);
+            } else {
+              cur = [];
+            }
+          }
+        }
+        // Vertical runs if longer
+        for (let c = 0; c < cols; c++) {
+          let cur = [];
+          for (let r = 0; r < rows; r++) {
+            if (isSafeHidden(r, c)) {
+              cur.push({ r, c, el: getCellEl(r, c) });
+              if (cur.length > best.length) best = cur.slice(0, maxLen);
+            } else {
+              cur = [];
+            }
+          }
+        }
+        return best.filter(x => x.el);
+      }
+
+      // Perform a real pointerdown -> pointermove... -> pointerup drag-to-reveal swipe
+      function performSafeSwipe(doneSet, stepMs = 88, maxLen = 5, onDone = null) {
+        const run = findBestSafeRun(doneSet, maxLen);
+        if (run.length === 0) {
+          if (onDone) onDone(0);
+          return 0;
+        }
+        const dig = gDoc()?.getElementById("btnModeDig");
+        if (dig && !dig.classList.contains("active")) realClick(dig, false);
+
+        const win = gWin();
+        const firstPos = cellCenterStage(run[0].el);
+        doneSet.add(`${run[0].r},${run[0].c}`);
+
+        // Position swipe ring and press down
+        swipeCursor.style.left = `${firstPos.sx}px`;
+        swipeCursor.style.top = `${firstPos.sy}px`;
+        swipeCursor.className = "swipe-cursor show";
+        void swipeCursor.offsetWidth;
+        swipeCursor.classList.add("pressing");
+        spawnTrailDot(firstPos.sx, firstPos.sy);
+
+        try {
+          run[0].el.dispatchEvent(new win.PointerEvent("pointerdown", {
+            bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+            button: 0, buttons: 1, clientX: firstPos.ix, clientY: firstPos.iy
+          }));
+        } catch (_) {}
+        sfxDig(520);
+
+        // Sequential pointermove events across the contiguous run
+        for (let i = 1; i < run.length; i++) {
+          at(i * stepMs, () => {
+            const item = run[i];
+            const pos = cellCenterStage(item.el);
+            doneSet.add(`${item.r},${item.c}`);
+            swipeCursor.style.left = `${pos.sx}px`;
+            swipeCursor.style.top = `${pos.sy}px`;
+            spawnTrailDot(pos.sx, pos.sy);
+            try {
+              const evt = new win.PointerEvent("pointermove", {
+                bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+                button: 0, buttons: 1, clientX: pos.ix, clientY: pos.iy
+              });
+              item.el.dispatchEvent(evt);
+            } catch (_) {}
+            sfxDig(520 + i * 68);
+          });
+        }
+
+        // Release pointerup after final cell
+        const last = run[run.length - 1];
+        at(run.length * stepMs + 45, () => {
+          const lastPos = cellCenterStage(last.el);
+          try {
+            last.el.dispatchEvent(new win.PointerEvent("pointerup", {
+              bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+              button: 0, buttons: 0, clientX: lastPos.ix, clientY: lastPos.iy
+            }));
+          } catch (_) {}
+          swipeCursor.className = "swipe-cursor";
+          if (onDone) onDone(run.length);
+        });
+
+        return run.length * stepMs + 60;
+      }
+
       function resetAll() {
         cameraRig.style.transform = "scale(1)";
         finalOverlay.classList.remove("show");
+        swipeCursor.className = "swipe-cursor";
+        stageWrap.querySelectorAll(".swipe-trail-dot").forEach(d => d.remove());
         setTag("");
       }
 
@@ -533,7 +696,7 @@
         document.body.classList.add("is-playing");
 
         // =========================================================
-        // 1) 0.0s – 5.0s: HYBRID GAMEPLAY (AQUA-01, Real Logical Solve)
+        // 1) 0.0s – 5.0s: HYBRID GAMEPLAY (AQUA-01, Swipe + Logical Solve)
         // =========================================================
         startPlanetBoard(false, 1);
         setTag("AQUA-01");
@@ -554,20 +717,22 @@
           return true;
         }
 
-        // Phase A (0.25s – 2.2s): Open safe cells using Nonogram row logic (~190ms apart)
-        for (let i = 0; i < 10; i++) {
-          at(250 + i * 190, () => doStep(false, aquaDone, false));
-        }
+        // Phase A (0.25s – 2.25s): Two crisp drag-to-reveal swipes across safe lines!
+        at(260, () => performSafeSwipe(aquaDone, 92, 5));
+        at(1120, () => performSafeSwipe(aquaDone, 88, 5));
+        at(1860, () => doStep(false, aquaDone, false));
+        at(2060, () => doStep(false, aquaDone, false));
 
         // Phase B (2.3s – 3.5s): Flag real mines cleanly (never clicks same cell twice)
         for (let i = 0; i < 6; i++) {
           at(2300 + i * 190, () => doStep(true, aquaDone, true));
         }
 
-        // Phase C (3.55s – 4.9s): Clear remaining safe cells to finish the board!
-        for (let i = 0; i < 14; i++) {
-          at(3550 + i * 95, () => doStep(false, aquaDone, false));
-        }
+        // Phase C (3.55s – 4.9s): Final swipe + quick taps to clear the board!
+        at(3560, () => performSafeSwipe(aquaDone, 78, 5));
+        at(4180, () => performSafeSwipe(aquaDone, 78, 4));
+        at(4640, () => doStep(false, aquaDone, false));
+        at(4790, () => doStep(false, aquaDone, false));
 
         // =========================================================
         // 2) 5.0s – 8.0s: REAL REWARD / RELIC DRAFT MODAL
@@ -614,7 +779,7 @@
         });
 
         // =========================================================
-        // 4) 10.5s – 14.0s: LAST PLANET (CYBER-05) LOGICAL PLAY + LOGO
+        // 4) 10.5s – 14.0s: LAST PLANET (CYBER-05) SWIPE + LOGICAL PLAY + LOGO
         // =========================================================
         const cyberDone = new Set();
         at(10500, () => {
@@ -622,15 +787,11 @@
           cameraRig.style.transform = "scale(1.06)";
           sfxWhoosh();
         });
-        for (let i = 0; i < 6; i++) {
-          at(10780 + i * 170, () => doStep(false, cyberDone, false));
-        }
+        at(10780, () => performSafeSwipe(cyberDone, 88, 5));
         for (let i = 0; i < 3; i++) {
-          at(11820 + i * 195, () => doStep(true, cyberDone, true));
+          at(11520 + i * 195, () => doStep(true, cyberDone, true));
         }
-        for (let i = 0; i < 4; i++) {
-          at(12430 + i * 135, () => doStep(false, cyberDone, false));
-        }
+        at(12180, () => performSafeSwipe(cyberDone, 80, 5));
 
         // Clean MineGram logo outro (no slogan)
         at(13000, () => {
