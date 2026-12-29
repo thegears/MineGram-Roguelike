@@ -305,7 +305,6 @@
         toggleHaptics: document.getElementById("toggleHaptics"),
         toggleAutoClue: document.getElementById("toggleAutoClue"),
         toggleChord: document.getElementById("toggleChord"),
-        toggleFloodFill: document.getElementById("toggleFloodFill"),
         toggleTimer: document.getElementById("toggleTimer"),
         toggleBgEffects: document.getElementById("toggleBgEffects"),
         langBtns: Array.from(document.querySelectorAll("[data-lang-pick]")),
@@ -531,11 +530,6 @@
         el.toggleAutoClue.setAttribute("aria-checked", String(s.autoClue));
         el.toggleChord.classList.toggle("on", s.chord);
         el.toggleChord.setAttribute("aria-checked", String(s.chord));
-        if (el.toggleFloodFill) {
-          const ff = s.floodFill !== false;
-          el.toggleFloodFill.classList.toggle("on", ff);
-          el.toggleFloodFill.setAttribute("aria-checked", String(ff));
-        }
         el.toggleTimer.classList.toggle("on", s.showTimer);
         el.toggleTimer.setAttribute("aria-checked", String(s.showTimer));
         el.toggleBgEffects.classList.toggle("on", s.bgEffects !== false);
@@ -2402,7 +2396,7 @@
           }
           renderCell(r, c);
 
-          if (game.puzzle.adj[r][c] === 0 && (game.kind === "tutorial" || save.settings.floodFill !== false)) {
+          if (game.puzzle.adj[r][c] === 0 && (game.kind === "tutorial" || Boolean(game.run && game.run.cascadeChip))) {
             for (let dr = -1; dr <= 1; dr++) {
               for (let dc = -1; dc <= 1; dc++) {
                 if (dr === 0 && dc === 0) continue;
@@ -2833,6 +2827,7 @@
           if (card.id === "pulse_scanner" && game.run.pulseScanner) return false;
           if (card.id === "mirage_buffer" && game.run.mirageBuffer) return false;
           if (card.id === "combo_mint" && game.run.comboMint) return false;
+          if (card.id === "cascade_chip" && game.run.cascadeChip) return false;
           if (card.id === "greedy" && ((game.run.greedyStacks || 0) >= 2 || game.run.goldMultiplier >= 1.5)) return false;
           if (card.id === "bastion" && (game.run.bastionStacks || 0) >= 2) return false;
           if (card.id === "eagle_eye" && (game.run.eagleEyeStacks || 0) > 0) return false;
@@ -3921,7 +3916,6 @@
       bindToggle(el.toggleHaptics, "haptics");
       bindToggle(el.toggleAutoClue, "autoClue");
       bindToggle(el.toggleChord, "chord");
-      if (el.toggleFloodFill) bindToggle(el.toggleFloodFill, "floodFill");
       bindToggle(el.toggleTimer, "showTimer");
       bindToggle(el.toggleBgEffects, "bgEffects");
 

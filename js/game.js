@@ -835,7 +835,8 @@
           floorSafeOpenedForPulse: 0,
           mirageBuffer: false,
           floorMirageUsed: false,
-          comboMint: false
+          comboMint: false,
+          cascadeChip: false
         };
       }
 
@@ -971,6 +972,7 @@
         if (r.pulseScanner) addItem("pulse_scanner");
         if (r.mirageBuffer) addItem("mirage_buffer", 1, r.floorMirageUsed ? "0/1" : "1/1");
         if (r.comboMint) addItem("combo_mint");
+        if (r.cascadeChip) addItem("cascade_chip");
         if (r.xrayStacks > 0) addItem("xray_lens", r.xrayStacks);
         if (r.trapStacks > 0) addItem("trap_disarmer", r.trapStacks);
         if (r.overdriveStacks > 0) addItem("overdrive", r.overdriveStacks);

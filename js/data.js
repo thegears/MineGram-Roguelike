@@ -260,8 +260,6 @@
           settingAutoClueDesc: "Dim completed Nonogram numbers",
           settingChord: "Quick Chord Open",
           settingChordDesc: "Tap an open number to reveal neighbors",
-          settingFloodFill: "Auto-Open Empty Areas (0)",
-          settingFloodFillDesc: "Flood-fill neighbors when opening a 0 cell",
           settingTimer: "Timer Display",
           settingTimerDesc: "Show stopwatch in top HUD",
           settingBgEffects: "Background Effects",
@@ -406,7 +404,8 @@
             halving_brace: { title: "Halving Brace", desc: "When an unshielded mine hit breaks your combo (4+), lose only half instead of resetting to 0.", meta: () => "Keep 50% Combo" },
             pulse_scanner: { title: "Pulse Scanner", desc: "Every 10 safe cells opened in a sector, highlights 1 hidden safe cell (within assist limit).", meta: () => "10 Safe → 1 Visual Hint" },
             mirage_buffer: { title: "Mirage Buffer", desc: "Once per sector, absorbs your first mine hit without losing Shield, Life, or combo.", meta: () => "1st Hit / Sector · MYTHIC" },
-            combo_mint: { title: "Combo Mint", desc: "While your combo is 10 or higher, all earned Run Gold is multiplied by ×1.35.", meta: () => "10+ Combo → ×1.35G" }
+            combo_mint: { title: "Combo Mint", desc: "While your combo is 10 or higher, all earned Run Gold is multiplied by ×1.35.", meta: () => "10+ Combo → ×1.35G" },
+            cascade_chip: { title: "Cascade Chip", desc: "Unlocks classic 0-mine flood-fill: opening a 0 cell automatically opens neighboring safe cells.", meta: () => "0-Mine Auto-Open" }
           }
         },
         tr: {
@@ -665,8 +664,6 @@
           settingAutoClueDesc: "Tamamlanan Nonogram sayılarını soluklaştır",
           settingChord: "Hızlı Komşu Açma (Chord)",
           settingChordDesc: "Açık sayıya dokunarak komşuları aç",
-          settingFloodFill: "Boş Alanları Otomatik Aç (0)",
-          settingFloodFillDesc: "0 hücresinde komşu kareleri zincirleme aç",
           settingTimer: "Süre Göstergesi",
           settingTimerDesc: "Oyun üst çubuğunda kronometreyi göster",
           settingBgEffects: "Arka Plan Efektleri",
@@ -811,7 +808,8 @@
             halving_brace: { title: "Sönümleyici Zırh", desc: "4+ komboda kalkansız mayına basıldığında kombonun sıfırlanmak yerine yarısı korunur.", meta: () => "Kombonun %50'sini Koru" },
             pulse_scanner: { title: "Nabız Tarayıcı", desc: "Bir sektörde her 10 güvenli kare açılışında 1 kapalı güvenli kareyi vurgular (yardım sınırı içinde).", meta: () => "10 Güvenli → 1 Görsel İpucu" },
             mirage_buffer: { title: "Serap Tamponu", desc: "Sektör başına bir kez, ilk mayın vuruşunu Kalkan, Can ve kombo harcamadan soğurur.", meta: () => "İlk Vuruş / Sektör · MİTİK" },
-            combo_mint: { title: "Kombo Darphanesi", desc: "Kombon 10 veya üzerindeyken kazanılan tüm Koşu Altınları ×1.35 ile çarpılır.", meta: () => "10+ Kombo → ×1.35G" }
+            combo_mint: { title: "Kombo Darphanesi", desc: "Kombon 10 veya üzerindeyken kazanılan tüm Koşu Altınları ×1.35 ile çarpılır.", meta: () => "10+ Kombo → ×1.35G" },
+            cascade_chip: { title: "Dalga Çipi", desc: "Klasik 0-mayın açılışını açar: 0 hücresini açtığında komşu güvenli kareler otomatik açılır.", meta: () => "0-Mayın Zincir Açma" }
           }
         }
       };
@@ -1427,6 +1425,14 @@
           meta: () => "0.5% DROP",
           icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6" fill="currentColor" fill-opacity="0.16"/><circle cx="15" cy="12" r="6" fill="currentColor" fill-opacity="0.16"/></svg>`,
           apply: (r) => { r.comboMint = true; }
+        },
+        {
+          id: "cascade_chip",
+          rarity: "rare",
+          color: "#38bdf8",
+          bg: "rgba(56, 189, 248, 0.2)",
+          icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.22"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.14"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.14"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.08"/></svg>`,
+          apply: (r) => { r.cascadeChip = true; }
         }
       ];
 
