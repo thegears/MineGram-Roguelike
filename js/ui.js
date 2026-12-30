@@ -1992,10 +1992,10 @@
           let allSafeOpened = true;
           for (let c = 0; c < cols; c++) {
             const st = game.cells[r][c];
-            if (st === "flagged") markedCount++;
+            if (st === "flagged" || st === "exploded") markedCount++;
             if (!game.puzzle.grid[r][c] && st !== "open") allSafeOpened = false;
           }
-          const flagRuns = computeRuns(game.cells[r].map((st) => st === "flagged"));
+          const flagRuns = computeRuns(game.cells[r].map((st) => st === "flagged" || st === "exploded"));
           const isOver = markedCount > clueSum;
           const isDone = flagRuns.length === clue.length && flagRuns.every((run, i) => run === clue[i]);
 
@@ -2030,9 +2030,9 @@
           const flagLine = [];
           for (let r = 0; r < rows; r++) {
             const st = game.cells[r][c];
-            if (st === "flagged") markedCount++;
+            if (st === "flagged" || st === "exploded") markedCount++;
             if (!game.puzzle.grid[r][c] && st !== "open") allSafeOpened = false;
-            flagLine.push(st === "flagged");
+            flagLine.push(st === "flagged" || st === "exploded");
           }
           const flagRuns = computeRuns(flagLine);
           const isOver = markedCount > clueSum;
