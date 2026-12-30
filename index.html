@@ -73,6 +73,9 @@
           <div class="play-cta-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
           </div>
+          <span class="play-cta-progress" aria-hidden="true">
+            <span class="play-cta-progress-fill" id="homeCtaProgressFill" style="width:0%"></span>
+          </span>
         </button>
         <button class="secondary-btn" id="btnHomeNewRun" data-i18n="newGameBtn" style="display:none; min-height: 40px;">New Game (Start Floor 1)</button>
 
@@ -259,6 +262,7 @@
             <rect x="14" y="14" width="7" height="7" rx="1"/>
             <rect x="3" y="14" width="7" height="7" rx="1"/>
           </svg>
+          <span class="nav-notify-dot" id="navModesDot" hidden aria-hidden="true"></span>
         </button>
         <button type="button" class="nav-pill-btn" role="tab" aria-selected="false" aria-label="Profile" title="Profile" data-home-tab="profile">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">

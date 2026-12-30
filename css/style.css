@@ -633,13 +633,35 @@
     }
 
     .hero-icon-wrap {
+      position: relative;
+      z-index: 1;
       width: 86px;
       height: 86px;
       border-radius: 22px;
       padding: 3px;
-      background: linear-gradient(145deg, rgba(34, 211, 238, 0.48), rgba(251, 191, 36, 0.3));
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 18px var(--accent-glow);
+      background: linear-gradient(145deg, var(--home-planet-accent, rgba(34, 211, 238, 0.55)), rgba(251, 191, 36, 0.3));
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 18px var(--home-planet-glow, var(--accent-glow));
       flex-shrink: 0;
+    }
+
+    .hero-icon-wrap::before,
+    .hero-icon-wrap::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 25px;
+      border: 1.5px solid var(--home-planet-accent, rgba(34, 211, 238, 0.5));
+      opacity: 0;
+      pointer-events: none;
+      z-index: -1;
+      animation: heroSonarPulse 3.6s ease-out infinite;
+    }
+    .hero-icon-wrap::after {
+      animation-delay: 1.8s;
+    }
+    @keyframes heroSonarPulse {
+      0%   { opacity: 0.52; transform: scale3d(0.96, 0.96, 1); }
+      100% { opacity: 0; transform: scale3d(1.42, 1.42, 1); }
     }
 
     .home-screen.active .hero-icon-wrap {
@@ -848,6 +870,8 @@
     }
 
     .play-cta {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       min-height: 80px;
       border: 2px solid rgba(255, 255, 255, 0.24);
@@ -862,6 +886,36 @@
       cursor: pointer;
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3);
       transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .play-cta::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.26) 50%, transparent 100%);
+      transform: translate3d(-140%, 0, 0);
+      pointer-events: none;
+      animation: ctaShimmer 4.8s ease-in-out infinite;
+    }
+    @keyframes ctaShimmer {
+      0%, 62% { transform: translate3d(-140%, 0, 0); }
+      100%    { transform: translate3d(280%, 0, 0); }
+    }
+    .play-cta-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3.5px;
+      background: rgba(2, 6, 23, 0.42);
+      pointer-events: none;
+    }
+    .play-cta-progress-fill {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #67e8f9, #fde047);
+      transition: width 320ms ease;
     }
 
     .home-screen.active .play-cta {
@@ -1282,13 +1336,8 @@
       margin-top: auto;
       padding-top: 6px;
     }
-    .nav-pill-btn.active {
-      border-color: rgba(34, 211, 238, 0.55);
-      background: rgba(34, 211, 238, 0.14);
-      color: var(--accent);
-    }
-
     .nav-pill-btn {
+      position: relative;
       width: 100%;
       max-width: 100%;
       min-width: 0;
@@ -1300,6 +1349,7 @@
       border-radius: 14px;
       padding: 10px 4px;
       color: var(--text-muted);
+      opacity: 0.64;
       font-size: clamp(9.5px, 2.4vw, 11px);
       font-weight: 700;
       display: flex;
@@ -1311,7 +1361,55 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: transform 0.08s ease;
+      transition: transform 0.14s ease, opacity 0.16s ease, border-color 0.16s ease;
+    }
+    .nav-pill-btn.active {
+      opacity: 1;
+      border-color: var(--home-planet-accent, rgba(34, 211, 238, 0.55));
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--home-planet-accent, var(--accent));
+    }
+    .nav-pill-btn.active svg {
+      transform: translate3d(0, -2px, 0);
+    }
+    .nav-pill-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 28px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      transform: translateX(-50%);
+      background: var(--home-planet-accent, var(--accent));
+      box-shadow: 0 0 8px var(--home-planet-glow, var(--accent-glow));
+    }
+    .nav-notify-dot[hidden] {
+      display: none !important;
+    }
+    .nav-notify-dot {
+      position: absolute;
+      top: 7px;
+      right: 26%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.85);
+      animation: navDotPulse 1.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes navDotPulse {
+      0%, 100% { transform: scale3d(0.9, 0.9, 1); opacity: 0.78; }
+      50%      { transform: scale3d(1.25, 1.25, 1); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-icon-wrap::before,
+      .hero-icon-wrap::after,
+      .play-cta::after,
+      .nav-notify-dot {
+        animation: none !important;
+      }
     }
     .nav-pill-btn span {
       max-width: 100%;

@@ -610,12 +610,36 @@
         if (el.homePlanetsSub) {
           const road = getExpeditionRoadmap();
           el.homePlanetsSub.textContent = `${getPlanetCode(road.planet)} · ${String(road.cleared).padStart(2, "0")}/${road.planet.totalSectors}`;
+          const ctaFill = document.getElementById("homeCtaProgressFill");
+          if (ctaFill) {
+            const pct = Math.max(0, Math.min(100, Math.round((road.cleared / Math.max(1, road.planet.totalSectors)) * 100)));
+            ctaFill.style.width = `${pct}%`;
+          }
+          const planetPalette = {
+            aqua_01:   { accent: "#22d3ee", glow: "rgba(34, 211, 238, 0.32)" },
+            desert_02: { accent: "#fbbf24", glow: "rgba(251, 191, 36, 0.30)" },
+            bio_03:    { accent: "#34d399", glow: "rgba(52, 211, 153, 0.30)" },
+            volkan_04: { accent: "#fb923c", glow: "rgba(251, 146, 60, 0.32)" },
+            cyber_05:  { accent: "#c084fc", glow: "rgba(192, 132, 252, 0.34)" }
+          };
+          const pal = planetPalette[road.planet && road.planet.id] || planetPalette.aqua_01;
+          if (el.screenHome) {
+            el.screenHome.style.setProperty("--home-planet-accent", pal.accent);
+            el.screenHome.style.setProperty("--home-planet-glow", pal.glow);
+          }
+          const glowEl = el.app ? el.app.querySelector(".ambient-glow") : null;
+          if (glowEl && appState.activeScreen === "home") {
+            glowEl.style.setProperty("--accent-glow", pal.glow);
+          }
         }
 
         const todayKey = getTodayKey();
         const dailyRec = save.daily[todayKey];
+        const dailyDone = Boolean(dailyRec && dailyRec.won);
+        const navModesDot = document.getElementById("navModesDot");
+        if (navModesDot) navModesDot.hidden = dailyDone;
         el.homeDailyDate.textContent = `${getTodayDisplay()} · 7×7`;
-        if (dailyRec && dailyRec.won) {
+        if (dailyDone) {
           el.dailyStatusBadge.textContent = `✓ ${formatTime(dailyRec.time)}`;
           el.dailyStatusBadge.classList.remove("pending");
         } else {
