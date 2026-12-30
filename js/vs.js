@@ -170,6 +170,7 @@ function renderVsRaceBar() {
 function createAblyTransport(roomCode, onEvent) {
   let ws = null;
   let closed = false;
+  let msgSerial = 0;
   const channel = `vs:${roomCode}`;
 
   const connect = () => new Promise((resolve, reject) => {
@@ -244,6 +245,7 @@ function createAblyTransport(roomCode, onEvent) {
     try {
       ws.send(JSON.stringify({
         action: 15,
+        msgSerial: msgSerial++,
         channel,
         messages: [{ name: type, data: JSON.stringify(data) }]
       }));
