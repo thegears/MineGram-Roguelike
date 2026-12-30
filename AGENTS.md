@@ -10,6 +10,7 @@
   - `js/ui.js`: audio, DOM refs, navigation, HUD, modals, settings/stats, canvas background effects, particles, event bindings, bootstrap.
   - Load order is `data → storage → game → ui` and files share one global scope (no IIFE); keep top-level names unique across files.
   - If you add a file, also add it to `PRECACHE_URLS` in `sw.js` and bump `CACHE_NAME`.
+  - Bumping `CACHE_NAME` in `sw.js` also triggers the Capacitor Android OTA web-bundle auto-updater (`MainActivity.java`, single-origin `https://localhost`, persisted via `CAP_SERVER_PATH` for offline startup).
 - Only edit the file relevant to the change. Do not create extra files or start servers unless asked.
 - Inspect only the relevant section/function before editing; avoid rescanning whole files unnecessarily.
 - Always commit with a clear English message and push to GitHub after changes.

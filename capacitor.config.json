@@ -3,8 +3,6 @@
   "appName": "MineGram: Roguelike",
   "webDir": "www",
   "server": {
-    "url": "https://thegears.github.io/MineGram-Roguelike/",
-    "cleartext": false,
-    "errorPath": "index.html"
+    "androidScheme": "https"
   }
 }
