@@ -548,7 +548,11 @@
         el.screenGame.classList.toggle("active", screenName === "game");
         updateLowHpVignette();
 
-        if (screenName === "home") renderHome();
+        if (screenName === "home") {
+          if (typeof hideVsRaceBar === "function") hideVsRaceBar();
+          if (game.kind === "vs" && typeof leaveVsRoom === "function") leaveVsRoom(true);
+          renderHome();
+        }
         else if (screenName === "game") {
           requestAnimationFrame(() => updateBoardSizing());
         }
@@ -2955,6 +2959,7 @@
         updateClueStates(true);
         if (drag.active) drag.needsSave = true;
         else saveActiveRun();
+        if (game.kind === "vs" && typeof onVsLocalUpdate === "function") onVsLocalUpdate(false);
         if (tutorialState.active) onTutorialCellAction(r, c, "dig");
         checkWin();
       }
@@ -3640,6 +3645,10 @@
         game.status = won ? "won" : "lost";
         stopTimer();
         updateLowHpVignette();
+        if (game.kind === "vs" && typeof onVsLocalFinish === "function") {
+          onVsLocalFinish(won);
+          return;
+        }
 
         const rows = game.rows;
         const cols = game.cols;
@@ -4521,6 +4530,19 @@
             Sound.uiTap();
             return true;
           }
+          const vsResOv = document.getElementById("vsResultOverlay");
+          if (vsResOv && vsResOv.classList.contains("visible")) {
+            if (typeof leaveVsRoom === "function") leaveVsRoom(true);
+            navigateTo("home");
+            Sound.uiTap();
+            return true;
+          }
+          const vsOv = document.getElementById("vsOverlay");
+          if (vsOv && vsOv.classList.contains("visible")) {
+            if (typeof leaveVsRoom === "function") leaveVsRoom(true);
+            Sound.uiTap();
+            return true;
+          }
           if (el.relicDetailOverlay && el.relicDetailOverlay.classList.contains("visible")) { closeRelicDetailModal(); return; }
           if (el.codexOverlay && el.codexOverlay.classList.contains("visible")) { closeCodex(); return; }
           if (el.inventoryOverlay && el.inventoryOverlay.classList.contains("visible")) { closeInventoryModal(); return; }
@@ -4997,6 +5019,19 @@
         try {
           if (el.confirmNewGameOverlay && el.confirmNewGameOverlay.classList.contains("visible")) {
             closeConfirmNewGame(true);
+            Sound.uiTap();
+            return true;
+          }
+          const vsResOv = document.getElementById("vsResultOverlay");
+          if (vsResOv && vsResOv.classList.contains("visible")) {
+            if (typeof leaveVsRoom === "function") leaveVsRoom(true);
+            navigateTo("home");
+            Sound.uiTap();
+            return true;
+          }
+          const vsOv = document.getElementById("vsOverlay");
+          if (vsOv && vsOv.classList.contains("visible")) {
+            if (typeof leaveVsRoom === "function") leaveVsRoom(true);
             Sound.uiTap();
             return true;
           }

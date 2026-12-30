@@ -166,6 +166,29 @@
           </div>
           <span class="card-badge" id="endlessRecBadge" style="position: static;">REC 0</span>
         </button>
+
+        <!-- 6. 1v1 Online VS Mode (Ably primary + Firebase fallback) -->
+        <button class="daily-row-card vs-entry-card" id="btnOpenVs" type="button">
+          <div class="endless-left">
+            <div class="menu-card-icon" style="background: rgba(244, 63, 94, 0.16); color: #fb7185; flex-shrink:0;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
+                <line x1="13" y1="19" x2="19" y2="13"/>
+                <line x1="16" y1="16" x2="20" y2="20"/>
+                <line x1="19" y1="21" x2="21" y2="19"/>
+                <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/>
+                <line x1="5" y1="14" x2="9" y2="18"/>
+                <line x1="7" y1="17" x2="4" y2="20"/>
+                <line x1="3" y1="19" x2="5" y2="21"/>
+              </svg>
+            </div>
+            <div>
+              <div class="menu-card-title" style="font-size: 13.5px;" data-i18n="vsEntryTitle">1v1 VS Mode</div>
+              <div class="menu-card-sub" style="font-size: 11px;" data-i18n="vsEntrySub">Race a friend · Live bar</div>
+            </div>
+          </div>
+          <span class="card-badge" style="position: static; background: rgba(244, 63, 94, 0.18); border-color: rgba(251, 113, 133, 0.45); color: #fda4af;">VS</span>
+        </button>
       </div>
 
       <nav class="home-footer" aria-label="Bottom Navigation">
@@ -371,6 +394,23 @@
         <div class="tutorial-actions">
           <button type="button" class="tutorial-next-btn" id="btnTutorialNext" hidden>Next</button>
           <button type="button" class="tutorial-skip-btn" id="btnTutorialSkip" data-i18n="tutSkip">Skip / Exit</button>
+        </div>
+      </section>
+
+      <!-- 1v1 Live Race Progress Bar -->
+      <section class="vs-race-bar" id="vsRaceBar" hidden aria-live="polite">
+        <div class="vs-race-top">
+          <span class="vs-race-name self" id="vsSelfName">You (3♥)</span>
+          <span class="vs-lead-badge" id="vsLeadBadge">TIED</span>
+          <span class="vs-race-name opp" id="vsOppName">Opponent (3♥)</span>
+        </div>
+        <div class="vs-race-track">
+          <div class="vs-race-fill self" id="vsSelfFill" style="width:0%"></div>
+          <span class="vs-race-pct left" id="vsSelfPct">0%</span>
+        </div>
+        <div class="vs-race-track">
+          <div class="vs-race-fill opp" id="vsOppFill" style="width:0%"></div>
+          <span class="vs-race-pct right" id="vsOppPct">0%</span>
         </div>
       </section>
 
@@ -1096,6 +1136,84 @@
     </div>
 
     <!-- =========================================================
+         OVERLAY: 1v1 VS LOBBY MODAL
+         ========================================================= -->
+    <div class="overlay" id="vsOverlay" aria-modal="true" role="dialog" aria-labelledby="vsTitleText">
+      <div class="modal help-modal terminal-panel vs-modal">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="help-head">
+          <div class="help-head-text">
+            <p class="help-sub" data-i18n="vsSub">ROOM CODE · SAME BOARD RACE</p>
+            <h2 class="help-title" id="vsTitleText" data-i18n="vsTitle">1v1 Online VS</h2>
+          </div>
+          <span class="vs-provider-badge" id="vsProviderBadge">AUTO</span>
+          <button class="help-close-btn" id="btnCloseVs" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="help-scroll vs-body">
+          <div id="vsSetupSection" class="vs-section">
+            <label class="vs-label" for="vsNickInput" data-i18n="vsNickLabel">Nickname (optional)</label>
+            <input class="vs-input" id="vsNickInput" type="text" maxlength="14" data-i18n-placeholder="vsNickPlaceholder" placeholder="Player" />
+
+            <span class="vs-label" data-i18n="vsSizeLabel">Board Size</span>
+            <div class="vs-size-row">
+              <button type="button" class="vs-size-btn active" data-vs-size="6x6">6×6</button>
+              <button type="button" class="vs-size-btn" data-vs-size="7x8">7×8</button>
+              <button type="button" class="vs-size-btn" data-vs-size="8x10">8×10</button>
+            </div>
+            <button type="button" class="primary-btn" id="btnVsCreate" data-i18n="vsCreateBtn">Create Room</button>
+
+            <div class="vs-divider"></div>
+
+            <label class="vs-label" for="vsCodeInput" data-i18n="vsJoinLabel">Join with Code</label>
+            <div class="vs-join-row">
+              <input class="vs-input vs-code-input" id="vsCodeInput" type="text" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="A1234" />
+              <button type="button" class="secondary-btn vs-join-btn" id="btnVsJoin" data-i18n="vsJoinBtn">Join</button>
+            </div>
+          </div>
+
+          <div id="vsWaitingSection" class="vs-section" hidden>
+            <span class="vs-label" style="text-align:center;" data-i18n="vsWaitTitle">Room Ready</span>
+            <div class="vs-code-box" id="vsRoomCodeDisplay">A0000</div>
+            <div class="stack-btns">
+              <button type="button" class="primary-btn" id="btnVsCopyCode" data-i18n="vsCopyBtn">Copy Code</button>
+              <button type="button" class="secondary-btn" id="btnVsCancelWait" data-i18n="vsCancelWait">Cancel</button>
+            </div>
+          </div>
+
+          <p class="vs-status-text" id="vsStatusText"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         OVERLAY: 1v1 VS RESULT MODAL
+         ========================================================= -->
+    <div class="overlay" id="vsResultOverlay" aria-modal="true" role="dialog" aria-labelledby="vsResultTitle">
+      <div class="modal help-modal terminal-panel vs-modal">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="help-head">
+          <div class="help-head-text">
+            <p class="help-sub" id="vsResultReason"></p>
+            <h2 class="help-title" id="vsResultTitle">YOU WON!</h2>
+          </div>
+        </div>
+        <div class="help-scroll vs-body">
+          <div class="vs-res-rows" id="vsResultRows"></div>
+          <div class="stack-btns">
+            <button type="button" class="primary-btn" id="btnVsRematch" data-i18n="vsRematch">Rematch</button>
+            <button type="button" class="secondary-btn" id="btnVsResultHome" data-i18n="vsLeave">Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
          OVERLAY 6: PWA INSTALL GUIDE MODAL (iOS / FALLBACK)
          ========================================================= -->
     <div class="overlay" id="installOverlay" aria-modal="true" role="dialog">
@@ -1119,5 +1237,6 @@
   <script src="./js/storage.js" defer></script>
   <script src="./js/game.js" defer></script>
   <script src="./js/ui.js" defer></script>
+  <script src="./js/vs.js" defer></script>
 </body>
 </html>

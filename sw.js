@@ -1,4 +1,4 @@
-const CACHE_NAME = "minegram-v18";
+const CACHE_NAME = "minegram-v19";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const PRECACHE_URLS = [
   "./js/storage.js",
   "./js/game.js",
   "./js/ui.js",
+  "./js/vs.js",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
