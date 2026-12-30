@@ -86,6 +86,11 @@
           return { valid: true, changed };
         }
 
+        let unknownMask = 0;
+        for (let i = 0; i < N; i++) {
+          if (known[i] === -1) unknownMask |= (1 << i);
+        }
+
         const kCount = clues.length;
         const minTail = new Int8Array(kCount + 1);
         for (let i = kCount - 1; i >= 0; i--) {
@@ -95,19 +100,25 @@
         let allMine = fullMask;
         let allSafe = fullMask;
         let validCount = 0;
+        let aborted = false;
 
         function dfs(idx, pos, mask) {
+          if (aborted) return;
           if (idx === kCount) {
             for (let p = pos; p < N; p++) if (known[p] === 1) return;
             validCount++;
             allMine &= mask;
             allSafe &= (~mask) & fullMask;
+            if (unknownMask !== 0 && ((allMine & unknownMask) === 0 && (allSafe & unknownMask) === 0)) {
+              aborted = true;
+            }
             return;
           }
 
           const len = clues[idx];
           const maxStart = N - minTail[idx];
           for (let start = pos; start <= maxStart; start++) {
+            if (aborted) return;
             if (start > pos && known[start - 1] === 1) break;
             let ok = true;
             let blockMask = 0;
@@ -129,6 +140,7 @@
 
         dfs(0, 0, 0);
         if (validCount === 0) return { valid: false, changed: false };
+        if (aborted || unknownMask === 0) return { valid: true, changed: false };
 
         let changed = false;
         for (let i = 0; i < N; i++) {
@@ -138,6 +150,79 @@
           }
         }
         return { valid: true, changed };
+      }
+
+      // Pure Nonogram line-intersection solver (no guessing, never reads solution grid).
+      // If solved === true, every cell is logically forced => 100% unique & guess-free.
+      function solveNonogramPureLine(rowClues, colClues, rows, cols) {
+        const known = Array.from({ length: rows }, () => new Int8Array(cols).fill(-1));
+        const colBuf = new Int8Array(rows);
+        const dirtyRows = new Uint8Array(rows).fill(1);
+        const dirtyCols = new Uint8Array(cols).fill(1);
+        let solvedCount = 0;
+        let progress = true;
+
+        while (progress) {
+          progress = false;
+          for (let r = 0; r < rows; r++) {
+            if (!dirtyRows[r]) continue;
+            dirtyRows[r] = 0;
+            const row = known[r];
+            const res = solveNonogramLine(rowClues[r], row);
+            if (!res.valid) return { valid: false, solved: false, unique: false, solvedCount, known };
+            if (res.changed) {
+              progress = true;
+              for (let c = 0; c < cols; c++) {
+                if (row[c] !== -1 && dirtyCols[c] !== 2) {
+                  // track newly solved cells below
+                }
+              }
+            }
+          }
+          // Recompute solved count and mark dirty columns for any row changes
+          let newSolved = 0;
+          for (let r = 0; r < rows; r++) {
+            const row = known[r];
+            for (let c = 0; c < cols; c++) {
+              if (row[c] !== -1) newSolved++;
+            }
+          }
+          if (progress) {
+            dirtyCols.fill(1);
+            solvedCount = newSolved;
+            if (solvedCount === rows * cols) {
+              return { valid: true, solved: true, unique: true, solvedCount, known };
+            }
+          }
+
+          let colChanged = false;
+          for (let c = 0; c < cols; c++) {
+            if (!dirtyCols[c]) continue;
+            dirtyCols[c] = 0;
+            for (let r = 0; r < rows; r++) colBuf[r] = known[r][c];
+            const res = solveNonogramLine(colClues[c], colBuf);
+            if (!res.valid) return { valid: false, solved: false, unique: false, solvedCount, known };
+            if (res.changed) {
+              colChanged = true;
+              for (let r = 0; r < rows; r++) {
+                if (known[r][c] === -1 && colBuf[r] !== -1) {
+                  known[r][c] = colBuf[r];
+                  solvedCount++;
+                  dirtyRows[r] = 1;
+                }
+              }
+            }
+          }
+          if (colChanged) {
+            progress = true;
+            if (solvedCount === rows * cols) {
+              return { valid: true, solved: true, unique: true, solvedCount, known };
+            }
+          }
+        }
+
+        const solved = solvedCount === rows * cols;
+        return { valid: true, solved, unique: solved, solvedCount, known };
       }
 
       // Propagates pure Nonogram row/column constraints to fixed point
@@ -497,22 +582,9 @@
           ? rows + cols
           : (minMines < Math.ceil((rows + cols) * 0.72) ? 4 : 1);
         const indices = Array.from({ length: totalCells }, (_, i) => i);
+        const MAX_ATTEMPTS = 400;
 
-        for (let attempt = 0; attempt < 900; attempt++) {
-          const mineTarget = minMines + Math.floor(rng() * (maxMines - minMines + 1));
-          for (let i = totalCells - 1; i > 0; i--) {
-            const j = Math.floor(rng() * (i + 1));
-            const tmp = indices[i];
-            indices[i] = indices[j];
-            indices[j] = tmp;
-          }
-
-          const grid = Array.from({ length: rows }, () => Array(cols).fill(false));
-          for (let k = 0; k < mineTarget; k++) {
-            const idx = indices[k];
-            grid[Math.floor(idx / cols)][idx % cols] = true;
-          }
-
+        const computeAllClues = (grid) => {
           let emptyLines = 0;
           const rowClues = [];
           const colClues = [];
@@ -530,58 +602,129 @@
             if (!any) emptyLines++;
             colClues.push(computeRuns(col));
           }
+          return { rowClues, colClues, emptyLines };
+        };
+
+        const pickStarterSafe = (grid) => {
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (!grid[r][c]) return [r, c];
+            }
+          }
+          return null;
+        };
+
+        const hasZeroSafeCell = (grid) => {
+          const adjCheck = computeAdjacentCounts(grid, rows, cols);
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (!grid[r][c] && adjCheck[r][c] === 0) return true;
+            }
+          }
+          return false;
+        };
+
+        let bestGrid = null;
+        let bestSolvedCount = -1;
+
+        for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+          const mineTarget = minMines + Math.floor(rng() * (maxMines - minMines + 1));
+          const grid = Array.from({ length: rows }, () => Array(cols).fill(false));
+
+          if (attempt % 2 === 1 && totalCells > 36) {
+            // Contiguous run placement produces stronger, cleaner Nonogram clues on larger boards
+            let placed = 0;
+            let guard = 0;
+            while (placed < mineTarget && guard++ < totalCells * 4) {
+              const horiz = rng() < 0.5;
+              const runLen = 2 + Math.floor(rng() * 3); // 2..4
+              const sr = Math.floor(rng() * rows);
+              const sc = Math.floor(rng() * cols);
+              for (let k = 0; k < runLen && placed < mineTarget; k++) {
+                const rr = horiz ? sr : sr + k;
+                const cc = horiz ? sc + k : sc;
+                if (rr >= rows || cc >= cols) break;
+                if (!grid[rr][cc]) { grid[rr][cc] = true; placed++; }
+              }
+            }
+            if (placed < minMines) {
+              for (let i = totalCells - 1; i > 0; i--) {
+                const j = Math.floor(rng() * (i + 1));
+                const tmp = indices[i]; indices[i] = indices[j]; indices[j] = tmp;
+              }
+              for (let k = 0; k < totalCells && placed < minMines; k++) {
+                const idx = indices[k];
+                const rr = Math.floor(idx / cols), cc = idx % cols;
+                if (!grid[rr][cc]) { grid[rr][cc] = true; placed++; }
+              }
+            }
+          } else {
+            for (let i = totalCells - 1; i > 0; i--) {
+              const j = Math.floor(rng() * (i + 1));
+              const tmp = indices[i]; indices[i] = indices[j]; indices[j] = tmp;
+            }
+            for (let k = 0; k < mineTarget; k++) {
+              const idx = indices[k];
+              grid[Math.floor(idx / cols)][idx % cols] = true;
+            }
+          }
+
+          let { rowClues, colClues, emptyLines } = computeAllClues(grid);
           if (emptyLines > maxEmptyLines) continue;
 
-          // If Safe Zone is active, require a 0-valued safe cell (relaxing after 450 tries)
-          if (requireZero && attempt < 450) {
-            const adjCheck = computeAdjacentCounts(grid, rows, cols);
-            let hasZero = false;
-            for (let r = 0; r < rows && !hasZero; r++) {
-              for (let c = 0; c < cols; c++) {
-                if (!grid[r][c] && adjCheck[r][c] === 0) { hasZero = true; break; }
-              }
-            }
-            if (!hasZero) continue;
-          }
+          // Pure Nonogram line-intersection check (100% guess-free & mathematically unique)
+          let res = solveNonogramPureLine(rowClues, colClues, rows, cols);
 
-          // Condition (a): Must NOT be uniquely solvable by Nonogram clues alone
-          if (!hasNonogramAmbiguity(rowClues, colClues, rows, cols)) continue;
-
-          // Condition (b): Must be 100% logically solvable with Nonogram + Minesweeper + 1 starter safe cell
-          const starterCell = findDualMechanicStarter(grid, rows, cols, rng);
-          if (!starterCell) continue;
-
-          // Ensure Safe Zone still has a hidden 0-cell not already flood-opened by starterCell
-          if (requireZero && attempt < 450) {
-            const adjCheck = computeAdjacentCounts(grid, rows, cols);
-            const probe = Array.from({ length: rows }, () => new Int8Array(cols).fill(-1));
-            applyStarterToKnown(grid, adjCheck, rows, cols, probe, starterCell);
-            let hasHiddenZero = false;
-            for (let r = 0; r < rows && !hasHiddenZero; r++) {
-              for (let c = 0; c < cols; c++) {
-                if (!grid[r][c] && adjCheck[r][c] === 0 && probe[r][c] === -1) {
-                  hasHiddenZero = true;
-                  break;
+          // Guided single-cell repair for near-solved larger boards
+          if (!res.solved && totalCells >= 42 && res.solvedCount >= Math.floor(totalCells * 0.65)) {
+            let curMines = mineTarget;
+            for (let step = 0; step < 6 && !res.solved; step++) {
+              const unknowns = [];
+              for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                  if (res.known[r][c] === -1) unknowns.push([r, c]);
                 }
               }
+              if (unknowns.length === 0) break;
+              const [ur, uc] = unknowns[Math.floor(rng() * unknowns.length)];
+              const prev = grid[ur][uc];
+              const nextMines = curMines + (prev ? -1 : 1);
+              if (nextMines < minMines || nextMines > maxMines) break;
+              grid[ur][uc] = !prev;
+              const nextClues = computeAllClues(grid);
+              const nextRes = solveNonogramPureLine(nextClues.rowClues, nextClues.colClues, rows, cols);
+              if (nextRes.valid && nextRes.solvedCount >= res.solvedCount && nextClues.emptyLines <= maxEmptyLines) {
+                curMines = nextMines;
+                rowClues = nextClues.rowClues;
+                colClues = nextClues.colClues;
+                res = nextRes;
+              } else {
+                grid[ur][uc] = prev;
+              }
             }
-            if (!hasHiddenZero) continue;
           }
 
-          return buildPuzzleObject(grid, rows, cols, starterCell);
+          if (res.valid && res.solvedCount > bestSolvedCount) {
+            bestSolvedCount = res.solvedCount;
+            bestGrid = grid.map(r => r.slice());
+          }
+
+          if (!res.solved) continue;
+
+          if (requireZero && attempt < 220 && !hasZeroSafeCell(grid)) continue;
+
+          return buildPuzzleObject(grid, rows, cols, pickStarterSafe(grid));
+        }
+
+        if (bestGrid) {
+          return buildPuzzleObject(bestGrid, rows, cols, pickStarterSafe(bestGrid));
         }
 
         const fb = FALLBACK_BOARDS[cols] || FALLBACK_BOARDS[6];
         const grid = Array.from({ length: rows }, (_, r) =>
           Array.from({ length: cols }, (_, c) => Boolean(fb.grid[r % fb.grid.length][c % fb.grid[0].length]))
         );
-        let starterCell = null;
-        for (let r = 0; r < rows && !starterCell; r++) {
-          for (let c = 0; c < cols; c++) {
-            if (!grid[r][c]) { starterCell = [r, c]; break; }
-          }
-        }
-        return buildPuzzleObject(grid, rows, cols, starterCell);
+        return buildPuzzleObject(grid, rows, cols, pickStarterSafe(grid));
       }
 
       function generateDailyPuzzle(dateKey) {
