@@ -625,7 +625,6 @@
         renderPlanetsSheet();
         renderStatsSheet();
         renderUpgradesSheet();
-        resetResetBtn();
         updateInstallButton();
         renderDevPlanetPreviewBars();
         el.btnCloseHintGuide.setAttribute("aria-label", t("hintGuideClose"));

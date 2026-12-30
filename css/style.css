@@ -3526,27 +3526,6 @@
       border-radius: 50%;
     }
 
-    .danger-btn {
-      width: 100%;
-      min-height: 46px;
-      border-radius: 13px;
-      border: 1px solid rgba(244, 63, 94, 0.38);
-      background: rgba(244, 63, 94, 0.12);
-      color: #fda4af;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.08s ease;
-    }
-
-    .danger-btn.confirming {
-      background: #e11d48;
-      color: #fff;
-      border-color: #fb7185;
-    }
-
-    .danger-btn:active { transform: scale(0.98); }
-
     .modal.help-modal.settings-modal {
       max-height: 86vh;
       max-height: 86dvh;
@@ -3583,16 +3562,6 @@
       flex-shrink: 0;
       height: auto;
       overflow: visible;
-    }
-
-    .sheet-footer {
-      flex-shrink: 0;
-      padding-top: 10px;
-      border-top: 1px solid rgba(125, 165, 230, 0.24);
-    }
-
-    .sheet-footer .danger-btn {
-      min-height: 46px;
     }
 
     /* Stats Sheet Grid */
@@ -4750,15 +4719,6 @@
     html[data-theme="light"] #btnPauseCheckpoint {
       border-color: #D97706 !important;
       color: #92400E !important;
-    }
-    html[data-theme="light"] .danger-btn {
-      background: rgba(225, 29, 72, 0.1);
-      border-color: rgba(225, 29, 72, 0.42);
-      color: #BE123C;
-    }
-    html[data-theme="light"] .danger-btn.confirming {
-      background: #E11D48;
-      color: #FFFFFF;
     }
     html[data-theme="light"] .icon-btn.hint-buy-mode {
       background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);

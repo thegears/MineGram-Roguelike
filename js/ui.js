@@ -365,7 +365,6 @@
         toggleBgEffects: document.getElementById("toggleBgEffects"),
         langBtns: Array.from(document.querySelectorAll("[data-lang-pick]")),
         themeSwatches: Array.from(document.querySelectorAll("[data-theme-pick]")),
-        btnResetProgress: document.getElementById("btnResetProgress"),
         // Stats
         statsOverlay: document.getElementById("statsOverlay"),
         btnCloseStats: document.getElementById("btnCloseStats"),
@@ -4157,7 +4156,6 @@
         if (appState.activeScreen === "game" && game.status === "playing") {
           stopTimer();
         }
-        resetResetBtn();
         el.settingsOverlay.classList.add("visible");
       }
 
@@ -4166,12 +4164,6 @@
         if (appState.activeScreen === "game" && game.status === "playing") {
           resumeTimer();
         }
-      }
-
-      function resetResetBtn() {
-        clearTimeout(appState.resetConfirmTimer);
-        el.btnResetProgress.classList.remove("confirming");
-        el.btnResetProgress.textContent = t("resetBtn");
       }
 
       /* =========================================================
@@ -4725,26 +4717,6 @@
           applySettingsToDOM();
           Sound.uiTap();
         });
-      });
-
-      el.btnResetProgress.addEventListener("click", () => {
-        if (!el.btnResetProgress.classList.contains("confirming")) {
-          el.btnResetProgress.classList.add("confirming");
-          el.btnResetProgress.textContent = t("resetConfirm");
-          vibrate(30);
-          clearTimeout(appState.resetConfirmTimer);
-          appState.resetConfirmTimer = setTimeout(resetResetBtn, 4000);
-          return;
-        }
-        const keepSettings = { ...save.settings };
-        save = defaultSave();
-        save.settings = keepSettings;
-        persistSave();
-        clearAllModeSaves();
-        resetResetBtn();
-        Sound.uiTap();
-        closeSettings();
-        navigateTo("home");
       });
 
       // Stats & Help Overlays

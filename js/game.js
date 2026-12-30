@@ -731,8 +731,7 @@
          APP & GAME STATE
          ========================================================= */
       const appState = {
-        activeScreen: "home", // "home" | "game"
-        resetConfirmTimer: null
+        activeScreen: "home" // "home" | "game"
       };
       let pendingModeLaunch = null;
 
