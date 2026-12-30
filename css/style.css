@@ -5216,6 +5216,16 @@
     .tutorial-dock[hidden] {
       display: none !important;
     }
+    .home-tour-dock {
+      position: fixed;
+      left: 50%;
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(calc(100vw - 20px), 420px);
+      margin: 0;
+      box-sizing: border-box;
+      z-index: 90;
+    }
     .board-grid.hint-active .cell:not(.hint-target):not(.hint-line-guide):not(.hint-cause-cell),
     .board-grid.hint-active .clue-row:not(.clue-hint-cause),
     .board-grid.hint-active .clue-col:not(.clue-hint-cause) {

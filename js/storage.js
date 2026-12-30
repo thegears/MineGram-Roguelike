@@ -11,6 +11,7 @@
       const DAILY_COOLDOWN_STEPS_MIN = [1, 3, 5, 10, 30];
       const ENDLESS_RECORD_SAVE_KEY = "nonosweeper_endless_record_v1";
       const TUTORIAL_SEEN_KEY = "minegram_tutorial_seen_v1";
+      const HOME_TOUR_SEEN_KEY = "minegram_home_tour_seen_v1";
       const CAMPAIGN_COMPLETED_KEY = "minegram_campaign_completed_v1";
       const LANG_SAVE_KEY = "minegram_lang_v1";
       const GOLD_ECONOMY_VERSION = 2;
@@ -240,6 +241,20 @@
       function markTutorialSeen() {
         try {
           localStorage.setItem(TUTORIAL_SEEN_KEY, "true");
+        } catch {}
+      }
+
+      function hasSeenHomeTour() {
+        try {
+          return localStorage.getItem(HOME_TOUR_SEEN_KEY) === "true";
+        } catch {
+          return true;
+        }
+      }
+
+      function markHomeTourSeen() {
+        try {
+          localStorage.setItem(HOME_TOUR_SEEN_KEY, "true");
         } catch {}
       }
 

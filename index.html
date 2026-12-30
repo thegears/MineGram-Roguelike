@@ -249,6 +249,34 @@
         </div>
       </div>
 
+      <!-- Home Screen Onboarding Tour Dock (reuses tutorial operator style) -->
+      <section class="tutorial-dock home-tour-dock terminal-panel" id="homeTourDock" aria-live="polite" hidden>
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="tutorial-operator" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <rect x="4" y="6" width="20" height="16" rx="5" fill="#0c1c2f" stroke="#22d3ee" stroke-width="1.8"/>
+            <circle cx="10.5" cy="14" r="2.2" fill="#22d3ee"/>
+            <circle cx="17.5" cy="14" r="2.2" fill="#34d399"/>
+            <line x1="14" y1="2" x2="14" y2="6" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="14" cy="2" r="1.5" fill="#fde047"/>
+          </svg>
+        </div>
+        <div class="tutorial-copy">
+          <div class="tutorial-meta">
+            <span class="tutorial-step-tag" id="homeTourStepTag">1/3</span>
+            <div class="tutorial-dots" id="homeTourDots" aria-hidden="true"></div>
+          </div>
+          <p class="tutorial-text" id="homeTourText"></p>
+        </div>
+        <div class="tutorial-actions">
+          <button type="button" class="tutorial-next-btn" id="btnHomeTourNext">Next</button>
+          <button type="button" class="tutorial-skip-btn" id="btnHomeTourSkip">Skip</button>
+        </div>
+      </section>
+
       <nav class="home-footer" role="tablist" aria-label="Bottom Navigation">
         <button type="button" class="nav-pill-btn active" role="tab" aria-selected="true" aria-label="Campaign" title="Campaign" data-home-tab="campaign">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">

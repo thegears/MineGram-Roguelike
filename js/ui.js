@@ -444,6 +444,13 @@
         tutorialText: document.getElementById("tutorialText"),
         btnTutorialNext: document.getElementById("btnTutorialNext"),
         btnTutorialSkip: document.getElementById("btnTutorialSkip"),
+        // Home Onboarding Tour
+        homeTourDock: document.getElementById("homeTourDock"),
+        homeTourStepTag: document.getElementById("homeTourStepTag"),
+        homeTourDots: document.getElementById("homeTourDots"),
+        homeTourText: document.getElementById("homeTourText"),
+        btnHomeTourNext: document.getElementById("btnHomeTourNext"),
+        btnHomeTourSkip: document.getElementById("btnHomeTourSkip"),
         // Install Guide
         installOverlay: document.getElementById("installOverlay"),
         btnCloseInstall: document.getElementById("btnCloseInstall")
@@ -542,6 +549,9 @@
       }
 
       function navigateTo(screenName) {
+        if (screenName !== "home" && typeof homeTourState !== "undefined" && homeTourState.active) {
+          closeHomeTour();
+        }
         if (appState.activeScreen === "game" && screenName !== "game") {
           stopTimer();
           clearLoreTicker();
@@ -2677,9 +2687,13 @@
         }
         updatePlanetModifierBadge();
         if (completed) showToast(t("tutDoneToast"));
+        if (appState.activeScreen === "home" && typeof hasSeenHomeTour === "function" && !hasSeenHomeTour()) {
+          startHomeTour();
+        }
       }
 
       function startInteractiveTutorial() {
+        if (homeTourState.active) closeHomeTour();
         Sound.unlock();
         Sound.uiTap();
         if (el.helpOverlay) el.helpOverlay.classList.remove("visible");
@@ -2719,6 +2733,112 @@
         updateHUD();
         updatePlanetModifierBadge();
         renderTutorialStep();
+      }
+
+      /* =========================================================
+         HOME MENU ONBOARDING TOUR (reuses operator bubble)
+         ========================================================= */
+      const homeTourState = {
+        active: false,
+        step: 0,
+        prevTabIndex: 0
+      };
+      const HOME_TOUR_STEPS = [
+        {
+          tab: "campaign",
+          targets: ["#btnHomePlay", "#btnHomePlanets", "#btnHomeUpgrades"],
+          textKey: "homeTourStep1"
+        },
+        {
+          tab: "modes",
+          targets: [".vs-entry-card", "#btnOpenDaily", ".endless-card", "#btnEndlessRecord"],
+          textKey: "homeTourStep2"
+        },
+        {
+          tab: "profile",
+          targets: ["#btnHomeStats", "#btnHomeAchievements", "#btnOpenCodex", "#btnHomeSettings", "#btnHomeHelp"],
+          textKey: "homeTourStep3"
+        }
+      ];
+
+      function clearHomeTourSpots() {
+        document.querySelectorAll(".home-tour-spot").forEach(n => {
+          n.classList.remove("tutorial-spot", "home-tour-spot");
+        });
+      }
+
+      function renderHomeTourStep() {
+        if (!el.homeTourDock) return;
+        clearHomeTourSpots();
+        if (!homeTourState.active) {
+          el.homeTourDock.hidden = true;
+          return;
+        }
+        const total = HOME_TOUR_STEPS.length;
+        const idx = Math.max(0, Math.min(total - 1, homeTourState.step));
+        const conf = HOME_TOUR_STEPS[idx];
+        const tabIdx = homeTabBtns.findIndex(b => b.dataset.homeTab === conf.tab);
+        if (tabIdx >= 0 && tabIdx !== homeTabIndex) selectHomeTab(tabIdx);
+        el.homeTourDock.hidden = false;
+        if (el.homeTourStepTag) el.homeTourStepTag.textContent = `${idx + 1}/${total}`;
+        if (el.homeTourDots) {
+          el.homeTourDots.innerHTML = "";
+          for (let i = 1; i <= total; i++) {
+            const dot = document.createElement("span");
+            dot.className = "tutorial-dot" + (i === idx + 1 ? " active" : i < idx + 1 ? " done" : "");
+            el.homeTourDots.appendChild(dot);
+          }
+        }
+        if (el.homeTourText) el.homeTourText.textContent = t(conf.textKey);
+        if (el.btnHomeTourNext) el.btnHomeTourNext.textContent = idx === total - 1 ? t("homeTourDone") : t("homeTourNext");
+        if (el.btnHomeTourSkip) el.btnHomeTourSkip.textContent = t("homeTourSkip");
+        let firstTarget = null;
+        (conf.targets || []).forEach(sel => {
+          const target = document.querySelector(sel);
+          if (!target) return;
+          target.classList.add("tutorial-spot", "home-tour-spot");
+          if (!firstTarget) firstTarget = target;
+        });
+        if (firstTarget && typeof firstTarget.scrollIntoView === "function") {
+          try { firstTarget.scrollIntoView({ block: "nearest" }); } catch {}
+        }
+      }
+
+      function startHomeTour() {
+        if (!el.homeTourDock || appState.activeScreen !== "home") return;
+        homeTourState.active = true;
+        homeTourState.step = 0;
+        homeTourState.prevTabIndex = homeTabIndex;
+        renderHomeTourStep();
+      }
+
+      function closeHomeTour() {
+        if (!homeTourState.active) {
+          if (el.homeTourDock) el.homeTourDock.hidden = true;
+          clearHomeTourSpots();
+          return;
+        }
+        homeTourState.active = false;
+        clearHomeTourSpots();
+        if (el.homeTourDock) el.homeTourDock.hidden = true;
+        markHomeTourSeen();
+        if (typeof homeTabBtns !== "undefined" && homeTourState.prevTabIndex >= 0 && homeTourState.prevTabIndex !== homeTabIndex) {
+          selectHomeTab(homeTourState.prevTabIndex);
+        }
+      }
+
+      function endHomeTour() {
+        closeHomeTour();
+      }
+
+      function advanceHomeTour() {
+        if (!homeTourState.active) return;
+        if (homeTourState.step < HOME_TOUR_STEPS.length - 1) {
+          homeTourState.step++;
+          renderHomeTourStep();
+        } else {
+          endHomeTour();
+        }
       }
 
       function onTutorialCellAction(r, c, actionMode) {
@@ -4819,6 +4939,18 @@
           if (typeof operatorState.onPrimary === "function") operatorState.onPrimary();
         });
       }
+      if (el.btnHomeTourNext) {
+        el.btnHomeTourNext.addEventListener("click", () => {
+          Sound.uiTap();
+          advanceHomeTour();
+        });
+      }
+      if (el.btnHomeTourSkip) {
+        el.btnHomeTourSkip.addEventListener("click", () => {
+          Sound.uiTap();
+          endHomeTour();
+        });
+      }
       document.addEventListener("pointerdown", (e) => {
         if (!activeHintGuide || operatorState.mode !== "hint") return;
         if (el.tutorialDock && el.tutorialDock.contains(e.target)) return;
@@ -5537,6 +5669,10 @@
               syncDailyCooldownUI();
               renderHome();
               showToast("DEV: Daily cooldown reset!");
+            }),
+            makeDevBtn(getLang() === "tr" ? "Ana Menü Tanıtımı" : "Home Tour", () => {
+              startHomeTour();
+              showToast("DEV: Home tour started");
             })
           );
           const homePlanetRow = document.createElement("div");
@@ -5565,6 +5701,8 @@
       navigateTo("home");
       if (!hasSeenTutorial()) {
         startInteractiveTutorial();
+      } else if (!hasSeenHomeTour()) {
+        startHomeTour();
       }
 
       // PWA Service Worker registration (relative path for GitHub Pages compatibility)
