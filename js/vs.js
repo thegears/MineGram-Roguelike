@@ -171,7 +171,14 @@ function createAblyTransport(roomCode, onEvent) {
   let ws = null;
   let closed = false;
   let msgSerial = 0;
+  let hbTimer = null;
+  let reconnectTimer = null;
   const channel = `vs:${roomCode}`;
+
+  const stopTimers = () => {
+    if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  };
 
   const connect = () => new Promise((resolve, reject) => {
     let settled = false;
@@ -179,6 +186,7 @@ function createAblyTransport(roomCode, onEvent) {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      stopTimers();
       try { if (ws) ws.close(); } catch {}
       reject(err || new Error("Ably connection failed"));
     };
@@ -207,6 +215,12 @@ function createAblyTransport(roomCode, onEvent) {
       }
       if (msg.action === 11) {
         // ATTACHED
+        if (hbTimer) clearInterval(hbTimer);
+        hbTimer = setInterval(() => {
+          if (ws && ws.readyState === 1) {
+            try { ws.send(JSON.stringify({ action: 0 })); } catch {}
+          }
+        }, 10000);
         if (!settled) {
           settled = true;
           clearTimeout(timer);
@@ -232,9 +246,15 @@ function createAblyTransport(roomCode, onEvent) {
 
     ws.onerror = () => fail(new Error("Ably socket error"));
     ws.onclose = () => {
-      if (!settled) fail(new Error("Ably closed"));
+      if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+      if (!settled) { fail(new Error("Ably closed")); return; }
       if (!closed && vsState.active && !vsState.finished) {
         setVsStatus(t("vsDisconnected"), true);
+        reconnectTimer = setTimeout(() => {
+          if (!closed && vsState.active && !vsState.finished) {
+            connect().catch(() => {});
+          }
+        }, 1000);
       }
     };
   });
@@ -254,6 +274,7 @@ function createAblyTransport(roomCode, onEvent) {
 
   const close = () => {
     closed = true;
+    stopTimers();
     try { if (ws) ws.close(); } catch {}
     ws = null;
   };
@@ -395,15 +416,15 @@ function handleVsEvent(type, payload) {
   if (!payload || payload.sender === vsState.playerId) return;
 
   if (type === "hello" && vsState.role === "host" && !vsState.active) {
-    vsState.oppNick = String(payload.nick || "").trim().slice(0, 14) || t("vsOpp");
+    vsState.oppNick = String(payload.nick || "").trim().slice(0, 14);
     const dim = parseVsSize(vsState.size);
     const seed = Math.floor(Math.random() * 2147483647);
     vsState.transport.send("start", {
       seed,
       rows: dim.rows,
       cols: dim.cols,
-      hostName: vsState.nick || t("vsYou"),
-      guestName: vsState.oppNick
+      hostName: vsState.nick || "",
+      guestName: vsState.oppNick || ""
     });
     startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick);
     return;
@@ -411,7 +432,7 @@ function handleVsEvent(type, payload) {
 
   if (type === "start" && vsState.role === "guest") {
     if (vsState.helloTimer) { clearInterval(vsState.helloTimer); vsState.helloTimer = null; }
-    const opp = String(payload.hostName || "").trim().slice(0, 14) || t("vsOpp");
+    const opp = String(payload.hostName || "").trim().slice(0, 14);
     startVsMatch(Number(payload.seed) || 1, Number(payload.rows) || 6, Number(payload.cols) || 6, opp);
     return;
   }
@@ -428,13 +449,26 @@ function handleVsEvent(type, payload) {
           seed,
           rows: dim.rows,
           cols: dim.cols,
-          hostName: vsState.nick || t("vsYou"),
-          guestName: vsState.oppNick || t("vsOpp")
+          hostName: vsState.nick || "",
+          guestName: vsState.oppNick || ""
         });
-        startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick || t("vsOpp"));
+        startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick);
       }
     } else {
       showToast(t("vsRematchAccept"));
+    }
+    return;
+  }
+
+  if (type === "finish" && vsState.active) {
+    if (typeof payload.pct === "number") vsState.oppPct = Math.max(0, Math.min(100, Math.round(payload.pct)));
+    if (typeof payload.lives === "number") vsState.oppLives = Math.max(0, Math.floor(payload.lives));
+    if (typeof payload.ms === "number") vsState.oppMs = Math.max(0, Math.floor(payload.ms));
+    const oppWon = Boolean(payload.won);
+    vsState.oppStatus = oppWon ? "won" : "lost";
+    renderVsRaceBar();
+    if (!vsState.finished) {
+      showVsResult(!oppWon, oppWon ? "oppWon" : "oppOut");
     }
     return;
   }
@@ -443,15 +477,12 @@ function handleVsEvent(type, payload) {
     if (typeof payload.pct === "number") vsState.oppPct = Math.max(0, Math.min(100, Math.round(payload.pct)));
     if (typeof payload.lives === "number") vsState.oppLives = Math.max(0, Math.floor(payload.lives));
     if (typeof payload.ms === "number") vsState.oppMs = Math.max(0, Math.floor(payload.ms));
-    if (payload.status === "won" || payload.status === "lost") {
-      vsState.oppStatus = payload.status;
-      if (!vsState.finished) {
-        if (payload.status === "won") {
-          showVsResult(false, "oppWon");
-        } else {
-          showVsResult(true, "oppOut");
-        }
-      }
+    if (payload.status === "won" || payload.pct >= 100) {
+      vsState.oppStatus = "won";
+      if (!vsState.finished) showVsResult(false, "oppWon");
+    } else if (payload.status === "lost" || payload.lives === 0) {
+      vsState.oppStatus = "lost";
+      if (!vsState.finished) showVsResult(true, "oppOut");
     }
     renderVsRaceBar();
     return;
@@ -479,7 +510,7 @@ function startVsMatch(seed, rows, cols, oppName) {
   vsState.seed = seed;
   vsState.rows = rows;
   vsState.cols = cols;
-  vsState.oppNick = oppName || t("vsOpp");
+  vsState.oppNick = String(oppName || "").trim().slice(0, 14);
   vsState.selfPct = 0;
   vsState.selfLives = 3;
   vsState.selfMs = 0;
@@ -537,13 +568,28 @@ function onVsLocalFinish(won) {
   vsState.selfPct = won ? 100 : calcLocalVsPct();
   vsState.selfLives = Math.max(0, game.lives);
   vsState.selfMs = Math.max(0, Date.now() - vsState.matchStartTs);
+  const matchSeed = vsState.seed;
+  const payload = {
+    pct: vsState.selfPct,
+    lives: vsState.selfLives,
+    ms: vsState.selfMs,
+    status: won ? "won" : "lost"
+  };
+  const finPayload = {
+    won: Boolean(won),
+    pct: vsState.selfPct,
+    lives: vsState.selfLives,
+    ms: vsState.selfMs,
+    seed: matchSeed
+  };
   if (vsState.transport) {
-    vsState.transport.send("progress", {
-      pct: vsState.selfPct,
-      lives: vsState.selfLives,
-      ms: vsState.selfMs,
-      status: won ? "won" : "lost"
-    });
+    vsState.transport.send("progress", payload);
+    vsState.transport.send("finish", finPayload);
+    setTimeout(() => {
+      if (vsState.transport && vsState.seed === matchSeed && vsState.finished) {
+        vsState.transport.send("finish", finPayload);
+      }
+    }, 700);
   }
   renderVsRaceBar();
   if (!vsState.finished) {
@@ -713,7 +759,7 @@ async function joinVsRoom() {
     vsState.transport = transport;
     const sendHello = () => {
       if (vsState.active || !vsState.transport) return;
-      vsState.transport.send("hello", { nick: vsState.nick || t("vsOpp") });
+      vsState.transport.send("hello", { nick: vsState.nick || "" });
     };
     sendHello();
     let tries = 0;
@@ -745,10 +791,10 @@ function requestVsRematch() {
       seed,
       rows: dim.rows,
       cols: dim.cols,
-      hostName: vsState.nick || t("vsYou"),
-      guestName: vsState.oppNick || t("vsOpp")
+      hostName: vsState.nick || "",
+      guestName: vsState.oppNick || ""
     });
-    startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick || t("vsOpp"));
+    startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick);
   }
 }
 

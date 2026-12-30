@@ -3238,6 +3238,7 @@
         el.damageFlash.classList.add("active");
         setTimeout(() => el.damageFlash.classList.remove("active"), 260);
 
+        if (game.kind === "vs" && game.lives > 0 && typeof onVsLocalUpdate === "function") onVsLocalUpdate(true);
         if (game.lives <= 0) finishGame(false);
         else {
           saveActiveRun();
