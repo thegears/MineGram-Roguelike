@@ -30,6 +30,9 @@ const vsState = {
   oppLives: 3,
   oppMs: 0,
   oppStatus: "playing", // "playing" | "won" | "lost"
+  oppLeft: false,
+  selfRematchReady: false,
+  oppRematchReady: false,
   lastBlueShare: 50,
   matchStartTs: 0,
   seenEvents: new Set()
@@ -411,20 +414,25 @@ function handleVsEvent(type, payload) {
     return;
   }
 
-  if (type === "rematch") {
-    if (vsState.role === "guest" && payload.seed) {
-      startVsMatch(Number(payload.seed), Number(payload.rows) || vsState.rows, Number(payload.cols) || vsState.cols, vsState.oppNick || t("vsOpp"));
-    } else if (vsState.role === "host") {
-      const dim = parseVsSize(vsState.size);
-      const seed = Math.floor(Math.random() * 2147483647);
-      vsState.transport.send("start", {
-        seed,
-        rows: dim.rows,
-        cols: dim.cols,
-        hostName: vsState.nick || t("vsYou"),
-        guestName: vsState.oppNick || t("vsOpp")
-      });
-      startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick || t("vsOpp"));
+  if (type === "rematch" || type === "rematch_ready") {
+    if (vsState.oppLeft || !vsState.transport) return;
+    vsState.oppRematchReady = true;
+    updateVsRematchButton();
+    if (vsState.selfRematchReady && vsState.oppRematchReady) {
+      if (vsState.role === "host") {
+        const dim = parseVsSize(vsState.size);
+        const seed = Math.floor(Math.random() * 2147483647);
+        vsState.transport.send("start", {
+          seed,
+          rows: dim.rows,
+          cols: dim.cols,
+          hostName: vsState.nick || t("vsYou"),
+          guestName: vsState.oppNick || t("vsOpp")
+        });
+        startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick || t("vsOpp"));
+      }
+    } else {
+      showToast(t("vsRematchAccept"));
     }
     return;
   }
@@ -448,8 +456,15 @@ function handleVsEvent(type, payload) {
   }
 
   if (type === "leave") {
+    vsState.oppLeft = true;
+    vsState.selfRematchReady = false;
+    vsState.oppRematchReady = false;
     if (!vsState.finished && vsState.active) {
       showVsResult(true, "oppLeft");
+    } else if (vsState.finished) {
+      const subEl = vsEl("vsResultReason");
+      if (subEl) subEl.textContent = t("vsReasonOppLeft");
+      updateVsRematchButton();
     } else {
       setVsStatus(t("vsOppLeft"), true);
     }
@@ -470,6 +485,9 @@ function startVsMatch(seed, rows, cols, oppName) {
   vsState.oppLives = 3;
   vsState.oppMs = 0;
   vsState.oppStatus = "playing";
+  vsState.oppLeft = false;
+  vsState.selfRematchReady = false;
+  vsState.oppRematchReady = false;
   vsState.lastBlueShare = 50;
   vsState.matchStartTs = Date.now();
 
@@ -538,6 +556,24 @@ function fmtVsTime(ms) {
   return `${m}:${s}`;
 }
 
+function updateVsRematchButton() {
+  const btn = vsEl("btnVsRematch");
+  if (!btn) return;
+  if (vsState.oppLeft || !vsState.transport) {
+    btn.disabled = true;
+    btn.textContent = t("vsOppLeft");
+  } else if (vsState.selfRematchReady) {
+    btn.disabled = true;
+    btn.textContent = t("vsRematchWait");
+  } else if (vsState.oppRematchReady) {
+    btn.disabled = false;
+    btn.textContent = t("vsRematchAccept");
+  } else {
+    btn.disabled = false;
+    btn.textContent = t("vsRematch");
+  }
+}
+
 function showVsResult(selfWon, reason) {
   vsState.finished = true;
   if (typeof stopTimer === "function") stopTimer();
@@ -569,6 +605,7 @@ function showVsResult(selfWon, reason) {
       `<div class="vs-res-row ${selfWon ? "is-winner" : ""}"><span>${selfName}</span><span>${vsState.selfPct}% · ${fmtVsTime(vsState.selfMs)}</span></div>` +
       `<div class="vs-res-row ${!selfWon ? "is-winner" : ""}"><span>${oppName}</span><span>${vsState.oppPct}% · ${fmtVsTime(vsState.oppMs)}</span></div>`;
   }
+  updateVsRematchButton();
   if (overlay) overlay.classList.add("visible");
   if (selfWon) Sound.win();
   else Sound.lose();
@@ -593,6 +630,9 @@ function leaveVsRoom(sendLeave = true) {
   vsState.role = null;
   vsState.provider = null;
   vsState.roomCode = null;
+  vsState.oppLeft = false;
+  vsState.selfRematchReady = false;
+  vsState.oppRematchReady = false;
   vsState.seenEvents.clear();
   hideVsRaceBar();
   const ov = vsEl("vsOverlay");
@@ -692,13 +732,12 @@ async function joinVsRoom() {
 }
 
 function requestVsRematch() {
-  if (!vsState.transport) {
-    leaveVsRoom(false);
-    openVsModal();
-    return;
-  }
-  const dim = parseVsSize(vsState.size);
-  if (vsState.role === "host") {
+  if (vsState.oppLeft || !vsState.transport || vsState.selfRematchReady) return;
+  vsState.selfRematchReady = true;
+  updateVsRematchButton();
+  vsState.transport.send("rematch_ready", {});
+  if (vsState.selfRematchReady && vsState.oppRematchReady && vsState.role === "host") {
+    const dim = parseVsSize(vsState.size);
     const seed = Math.floor(Math.random() * 2147483647);
     vsState.transport.send("start", {
       seed,
@@ -708,9 +747,6 @@ function requestVsRematch() {
       guestName: vsState.oppNick || t("vsOpp")
     });
     startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick || t("vsOpp"));
-  } else {
-    vsState.transport.send("rematch", {});
-    showToast(t("vsRematchWait"));
   }
 }
 
@@ -767,6 +803,11 @@ function initVsBindings() {
       vsState.size = btn.dataset.vsSize || "6x6";
       sizeBtns.forEach((b) => b.classList.toggle("active", b === btn));
     });
+  });
+  window.addEventListener("pagehide", () => {
+    if (vsState.transport) {
+      try { vsState.transport.send("leave", {}); } catch {}
+    }
   });
 }
 

@@ -5540,6 +5540,11 @@
       background: rgba(16, 185, 129, 0.14);
       color: #ecfdf5;
     }
+    #btnVsRematch:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
     .ach-card.codex-locked { opacity: 0.42; filter: grayscale(1); }
     .codex-filters {
       display: flex;
