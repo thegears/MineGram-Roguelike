@@ -1351,11 +1351,14 @@
         const cols = game.cols;
         const rect = el.boardStage.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return;
+        const appZoom = (el.app && parseFloat(window.getComputedStyle(el.app).zoom)) || 1;
+        const rectW = rect.width / appZoom;
+        const rectH = rect.height / appZoom;
 
         const maxRowClueLen = Math.max(...game.puzzle.rowClues.map(c => c.length));
         const maxColClueLen = Math.max(...game.puzzle.colClues.map(c => c.length));
 
-        const compact = rect.height < 300 || rect.width < 320;
+        const compact = rectH < 300 || rectW < 320;
         const isLarge = Math.max(rows, cols) >= 10;
         const gap = Math.max(rows, cols) >= 8 || compact ? (isLarge ? 2 : 3) : 4;
 
@@ -1373,8 +1376,8 @@
             (parseFloat(frameCS.borderTopWidth) || 0) + (parseFloat(frameCS.borderBottomWidth) || 0)
           : (compact ? 16 : 26);
 
-        const availW = Math.max(100, Math.floor(rect.width - stagePadX - frameChromeX - 4));
-        const availH = Math.max(100, Math.floor(rect.height - stagePadY - frameChromeY - 6));
+        const availW = Math.max(100, Math.floor(rectW - stagePadX - frameChromeX - 4));
+        const availH = Math.max(100, Math.floor(rectH - stagePadY - frameChromeY - 6));
 
         const clueWRatio = Math.max(1.12, 0.48 + maxRowClueLen * 0.34);
         const clueHRatio = Math.max(1.08, 0.42 + maxColClueLen * 0.34);

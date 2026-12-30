@@ -600,6 +600,24 @@
                 </div>
                 <button class="toggle on" id="toggleBgEffects" role="switch" aria-checked="true"></button>
               </div>
+              <div class="setting-row">
+                <div class="setting-info" data-setting-icon="Aa">
+                  <span class="setting-name" data-i18n="settingFontSize">Font Size</span>
+                  <span class="setting-desc" data-i18n="settingFontSizeDesc">Text size across the interface</span>
+                </div>
+                <div class="lang-switch font-size-switch" role="group" aria-label="Font Size">
+                  <button type="button" class="lang-btn" data-font-pick="sm" data-i18n="fontSizeSmall">Small</button>
+                  <button type="button" class="lang-btn active" data-font-pick="md" data-i18n="fontSizeNormal">Normal</button>
+                  <button type="button" class="lang-btn" data-font-pick="lg" data-i18n="fontSizeLarge">Large</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info" data-setting-icon="◈">
+                  <span class="setting-name" data-i18n="settingColorBlind">Colorblind-Friendly Markers</span>
+                  <span class="setting-desc" data-i18n="settingColorBlindDesc">Add patterns and letters to flags and mines</span>
+                </div>
+                <button class="toggle" id="toggleColorBlind" role="switch" aria-checked="false"></button>
+              </div>
             </div>
             <div class="dev-planet-preview settings-dev-preview" hidden></div>
           </section>

@@ -362,6 +362,8 @@
         toggleAutoClue: document.getElementById("toggleAutoClue"),
         toggleTimer: document.getElementById("toggleTimer"),
         toggleBgEffects: document.getElementById("toggleBgEffects"),
+        toggleColorBlind: document.getElementById("toggleColorBlind"),
+        fontSizeBtns: Array.from(document.querySelectorAll("[data-font-pick]")),
         langBtns: Array.from(document.querySelectorAll("[data-lang-pick]")),
         themeSwatches: Array.from(document.querySelectorAll("[data-theme-pick]")),
         // Stats
@@ -698,6 +700,16 @@
         el.toggleTimer.setAttribute("aria-checked", String(s.showTimer));
         el.toggleBgEffects.classList.toggle("on", s.bgEffects !== false);
         el.toggleBgEffects.setAttribute("aria-checked", String(s.bgEffects !== false));
+        if (el.toggleColorBlind) {
+          el.toggleColorBlind.classList.toggle("on", Boolean(s.colorBlind));
+          el.toggleColorBlind.setAttribute("aria-checked", String(Boolean(s.colorBlind)));
+        }
+        el.app.setAttribute("data-cb", s.colorBlind ? "true" : "false");
+        const fontKey = (s.fontSize === "sm" || s.fontSize === "lg") ? s.fontSize : "md";
+        document.documentElement.setAttribute("data-font", fontKey);
+        el.fontSizeBtns.forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.fontPick === fontKey);
+        });
         if (el.bgSwirlCanvas) el.bgSwirlCanvas.hidden = s.bgEffects === false;
         BgSwirl.sync();
         if (el.rogueBar) el.rogueBar.classList.toggle("no-timer", !s.showTimer);
@@ -708,6 +720,7 @@
 
         if (game.puzzle && appState.activeScreen === "game") {
           updateClueStates();
+          if (typeof updateBoardSizing === "function") requestAnimationFrame(() => updateBoardSizing());
         }
       }
 
@@ -5188,6 +5201,19 @@
       bindToggle(el.toggleAutoClue, "autoClue");
       bindToggle(el.toggleTimer, "showTimer");
       bindToggle(el.toggleBgEffects, "bgEffects");
+      if (el.toggleColorBlind) bindToggle(el.toggleColorBlind, "colorBlind");
+
+      el.fontSizeBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.fontPick === "sm" || btn.dataset.fontPick === "lg" ? btn.dataset.fontPick : "md";
+          if (save.settings.fontSize === next) return;
+          save.settings.fontSize = next;
+          persistSave();
+          applySettingsToDOM();
+          Sound.unlock();
+          Sound.uiTap();
+        });
+      });
 
       el.sliderVolume.addEventListener("input", () => {
         save.settings.volume = Number(el.sliderVolume.value);

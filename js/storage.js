@@ -87,6 +87,8 @@
             autoClue: true,
             showTimer: true,
             bgEffects: true,
+            colorBlind: false,
+            fontSize: "md",
             theme: "midnight"
           },
           daily: {},    // "YYYY-MM-DD" -> { won: true, time: sec, stars: 1..3 }

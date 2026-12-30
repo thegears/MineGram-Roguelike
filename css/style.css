@@ -6063,3 +6063,95 @@
       background: rgba(71, 85, 105, 0.08);
       color: #475569;
     }
+
+    /* =========================================================
+       ACCESSIBILITY: FONT SIZE & COLORBLIND-FRIENDLY MARKERS
+       ========================================================= */
+    .font-size-switch .lang-btn {
+      padding: 6px 8px;
+      font-size: 11px;
+      letter-spacing: 0;
+    }
+    html[data-font="lg"] .app {
+      zoom: 1.12;
+      width: min(89.29vw, 411px);
+      height: 89.29dvh;
+      max-height: 89.29dvh;
+    }
+    html[data-font="sm"] .app {
+      zoom: 0.92;
+      width: min(108.7vw, 500px);
+      height: 108.7dvh;
+      max-height: 108.7dvh;
+    }
+    @media (min-width: 520px) and (min-height: 580px) {
+      html[data-font="lg"] .app {
+        width: min(89.29vw, 393px);
+        height: min(83.93dvh, 768px);
+        max-height: 768px;
+      }
+      html[data-font="sm"] .app {
+        width: min(108.7vw, 478px);
+        height: min(102.17dvh, 935px);
+        max-height: 935px;
+      }
+    }
+
+    /* Flagged cells: diagonal blue stripes + "F" tag */
+    .app[data-cb="true"] .cell.flagged {
+      background: repeating-linear-gradient(45deg, #1d4ed8 0 5px, #dbeafe 5px 10px);
+      border-color: #ffffff;
+      box-shadow: inset 0 0 0 2px #fde047;
+    }
+    .app[data-cb="true"] .cell.flagged .cell-svg {
+      color: #ffffff;
+    }
+    .app[data-cb="true"] .cell.flagged::before {
+      content: "F";
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      z-index: 3;
+      font-size: clamp(7px, calc(var(--cell-size) * 0.32), 12px);
+      line-height: 1.05;
+      font-weight: 900;
+      color: #0f172a;
+      background: #ffffff;
+      border-radius: 3px;
+      padding: 0 2px;
+      pointer-events: none;
+    }
+
+    /* Mines / exploded cells: opposite red stripes + "M" tag */
+    .app[data-cb="true"] .cell.exploded,
+    .app[data-cb="true"] .cell.missed-mine {
+      background: repeating-linear-gradient(-45deg, #7f1d1d 0 5px, #fecaca 5px 10px);
+      border-color: #ffffff;
+      box-shadow: inset 0 0 0 2px #ffffff;
+    }
+    .app[data-cb="true"] .cell.exploded .cell-svg,
+    .app[data-cb="true"] .cell.missed-mine .cell-svg {
+      color: #111827;
+      opacity: 1;
+    }
+    .app[data-cb="true"] .cell.exploded::before,
+    .app[data-cb="true"] .cell.missed-mine::before {
+      content: "M";
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      z-index: 3;
+      font-size: clamp(7px, calc(var(--cell-size) * 0.32), 12px);
+      line-height: 1.05;
+      font-weight: 900;
+      color: #7f1d1d;
+      background: #ffffff;
+      border-radius: 3px;
+      padding: 0 2px;
+      pointer-events: none;
+    }
+    .app[data-cb="true"] .cell.wrong-flag {
+      background: repeating-linear-gradient(-45deg, #7f1d1d 0 5px, #fecaca 5px 10px);
+      border-color: #ffffff;
+      box-shadow: inset 0 0 0 2px #ffffff;
+    }
