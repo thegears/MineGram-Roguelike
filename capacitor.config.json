@@ -4,6 +4,7 @@
   "webDir": "www",
   "server": {
     "url": "https://thegears.github.io/MineGram-Roguelike/",
-    "cleartext": false
+    "cleartext": false,
+    "errorPath": "index.html"
   }
 }

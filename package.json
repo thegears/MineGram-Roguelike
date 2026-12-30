@@ -4,6 +4,8 @@
   "description": "https://thegears.github.io/MineGram-Roguelike/",
   "main": "record.js",
   "scripts": {
+    "prepare:www": "node -e \"const fs=require('fs'); fs.rmSync('www',{recursive:true,force:true}); fs.mkdirSync('www',{recursive:true}); ['index.html','privacy.html','manifest.json','sw.js','icon.svg','icon-192.png','icon-512.png','maskable-512.png','css','js'].forEach(p=>fs.cpSync(p,'www/'+p,{recursive:true}));\"",
+    "postinstall": "npm run prepare:www",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

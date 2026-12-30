@@ -4857,6 +4857,66 @@
         }
       });
 
+      // Android Hardware / Gesture Back Button Handler (called from MainActivity.java)
+      window.handleAndroidBack = function() {
+        try {
+          if (el.relicDetailOverlay && el.relicDetailOverlay.classList.contains("visible")) {
+            el.relicDetailOverlay.classList.remove("visible");
+            Sound.uiTap();
+            return true;
+          }
+          if (el.inventoryOverlay && el.inventoryOverlay.classList.contains("visible")) {
+            if (el.btnCloseInv) el.btnCloseInv.click();
+            else el.inventoryOverlay.classList.remove("visible");
+            return true;
+          }
+          const closableOverlays = [
+            el.codexOverlay,
+            el.achievementsOverlay,
+            el.dailyCalendarOverlay,
+            el.modeResumeOverlay,
+            el.planetTransitionOverlay,
+            el.settingsOverlay,
+            el.statsOverlay,
+            el.upgradesOverlay,
+            el.planetsOverlay,
+            el.helpOverlay,
+            el.installOverlay
+          ];
+          for (const ov of closableOverlays) {
+            if (ov && ov.classList.contains("visible")) {
+              ov.classList.remove("visible");
+              Sound.uiTap();
+              return true;
+            }
+          }
+          if (el.pauseOverlay && el.pauseOverlay.classList.contains("visible")) {
+            closePause();
+            return true;
+          }
+          if (
+            (el.rewardOverlay && el.rewardOverlay.classList.contains("visible")) ||
+            (el.eventOverlay && el.eventOverlay.classList.contains("visible")) ||
+            (el.endOverlay && el.endOverlay.classList.contains("visible"))
+          ) {
+            return true;
+          }
+          if (appState.activeScreen === "game") {
+            if (typeof tutorialState !== "undefined" && tutorialState.active) {
+              exitTutorial(false);
+              return true;
+            }
+            if (game.status === "playing") {
+              openPause();
+              return true;
+            }
+            navigateTo("home");
+            return true;
+          }
+        } catch {}
+        return false;
+      };
+
       // Responsive Board & FX Canvas Sizing
       if (typeof ResizeObserver !== "undefined") {
         new ResizeObserver(() => {
