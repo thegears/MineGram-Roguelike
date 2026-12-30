@@ -1769,6 +1769,11 @@
       }
 
       function launchDailyChallenge() {
+        const remMs = getDailyCooldownRemainingMs();
+        if (remMs > 0) {
+          showToast(t("dailyCooldownToast", { time: formatTime(Math.ceil(remMs / 1000)) }));
+          return;
+        }
         game.kind = "daily";
         game.dailyKey = getTodayKey();
         resetRoguelikeRun();
@@ -1799,6 +1804,13 @@
       }
 
       function requestModeLaunch(kind, size = null) {
+        if (kind === "daily") {
+          const remMs = getDailyCooldownRemainingMs();
+          if (remMs > 0) {
+            showToast(t("dailyCooldownToast", { time: formatTime(Math.ceil(remMs / 1000)) }));
+            return;
+          }
+        }
         const saved = kind === "daily" ? loadDailySave() : loadFreePlaySave();
         if (!saved) {
           launchRequestedMode(kind, size);
@@ -1842,6 +1854,15 @@
         }
         if (game.run.pendingCheckpointRespawn && game.run.checkpointFloor !== null) {
           respawnAtCheckpoint();
+          return;
+        }
+        if (game.kind === "daily") {
+          const remMs = getDailyCooldownRemainingMs();
+          if (remMs > 0) {
+            showToast(t("dailyCooldownToast", { time: formatTime(Math.ceil(remMs / 1000)) }));
+            return;
+          }
+          launchDailyChallenge();
           return;
         }
         startRoguelikeRun();

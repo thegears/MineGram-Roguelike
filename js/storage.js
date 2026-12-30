@@ -7,11 +7,46 @@
       const RUN_SAVE_KEY = "nonosweeper_active_run_v1";
       const FREE_PLAY_SAVE_KEY = "nonosweeper_free_play_v1";
       const DAILY_SAVE_KEY = "nonosweeper_daily_v1";
+      const DAILY_COOLDOWN_KEY = "nonosweeper_daily_cooldown_v1";
+      const DAILY_COOLDOWN_MS = 5 * 60 * 1000;
       const ENDLESS_RECORD_SAVE_KEY = "nonosweeper_endless_record_v1";
       const TUTORIAL_SEEN_KEY = "minegram_tutorial_seen_v1";
       const CAMPAIGN_COMPLETED_KEY = "minegram_campaign_completed_v1";
       const LANG_SAVE_KEY = "minegram_lang_v1";
       const GOLD_ECONOMY_VERSION = 2;
+
+      function getDailyCooldownRemainingMs() {
+        try {
+          const raw = localStorage.getItem(DAILY_COOLDOWN_KEY);
+          if (!raw) return 0;
+          const parsed = JSON.parse(raw);
+          if (!parsed || parsed.date !== getTodayKey() || typeof parsed.until !== "number") {
+            localStorage.removeItem(DAILY_COOLDOWN_KEY);
+            return 0;
+          }
+          const rem = parsed.until - Date.now();
+          if (rem <= 0) {
+            localStorage.removeItem(DAILY_COOLDOWN_KEY);
+            return 0;
+          }
+          return rem;
+        } catch {
+          return 0;
+        }
+      }
+
+      function setDailyCooldown(ms = DAILY_COOLDOWN_MS) {
+        try {
+          localStorage.setItem(DAILY_COOLDOWN_KEY, JSON.stringify({
+            date: getTodayKey(),
+            until: Date.now() + ms
+          }));
+        } catch {}
+      }
+
+      function clearDailyCooldown() {
+        try { localStorage.removeItem(DAILY_COOLDOWN_KEY); } catch {}
+      }
 
       function detectDefaultLang() {
         try {

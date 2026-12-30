@@ -656,8 +656,15 @@
           el.dailyStatusBadge.textContent = `✓ ${formatTime(dailyRec.time)}`;
           el.dailyStatusBadge.classList.remove("pending");
         } else {
-          el.dailyStatusBadge.textContent = t("badgeNew");
-          el.dailyStatusBadge.classList.add("pending");
+          const cdMs = getDailyCooldownRemainingMs();
+          if (cdMs > 0) {
+            el.dailyStatusBadge.textContent = `⏳ ${formatTime(Math.ceil(cdMs / 1000))}`;
+            el.dailyStatusBadge.classList.remove("pending");
+            startDailyCooldownTicker();
+          } else {
+            el.dailyStatusBadge.textContent = t("badgeNew");
+            el.dailyStatusBadge.classList.add("pending");
+          }
         }
       }
 
@@ -930,8 +937,77 @@
         });
       }
 
+      let dailyCooldownTimerId = null;
+
+      function syncDailyCooldownUI() {
+        const remMs = getDailyCooldownRemainingMs();
+        const todayKey = getTodayKey();
+        const dailyDone = Boolean(save.daily && save.daily[todayKey] && save.daily[todayKey].won);
+        if (remMs > 0) {
+          const remText = formatTime(Math.ceil(remMs / 1000));
+          if (el.dailyStatusBadge && !dailyDone) {
+            el.dailyStatusBadge.textContent = `⏳ ${remText}`;
+            el.dailyStatusBadge.classList.remove("pending");
+          }
+          if (el.btnDailyCalPlay) {
+            el.btnDailyCalPlay.disabled = true;
+            el.btnDailyCalPlay.textContent = t("dailyCooldownBtn", { time: remText });
+          }
+          if (game.kind === "daily" && game.status === "lost") {
+            if (el.endDesc) el.endDesc.textContent = t("dailyFailDesc", { time: remText });
+            if (el.btnEndPrimary) {
+              el.btnEndPrimary.disabled = true;
+              el.btnEndPrimary.textContent = t("dailyCooldownBtn", { time: remText });
+            }
+            if (el.btnBannerAction) {
+              el.btnBannerAction.disabled = true;
+              el.btnBannerAction.textContent = t("dailyCooldownBtn", { time: remText });
+            }
+          }
+        } else {
+          if (dailyCooldownTimerId !== null) {
+            clearInterval(dailyCooldownTimerId);
+            dailyCooldownTimerId = null;
+          }
+          if (el.dailyStatusBadge && !dailyDone) {
+            el.dailyStatusBadge.textContent = t("badgeNew");
+            el.dailyStatusBadge.classList.add("pending");
+          }
+          if (el.btnDailyCalPlay) {
+            el.btnDailyCalPlay.disabled = false;
+            el.btnDailyCalPlay.textContent = t("dailyCalPlayBtn");
+          }
+          if (game.kind === "daily" && game.status === "lost") {
+            if (el.btnEndPrimary) {
+              el.btnEndPrimary.disabled = false;
+              el.btnEndPrimary.textContent = t("dailyRetryBtn");
+            }
+            if (el.btnBannerAction) {
+              el.btnBannerAction.disabled = false;
+              el.btnBannerAction.textContent = t("dailyRetryBtn");
+            }
+          }
+        }
+      }
+
+      function startDailyCooldownTicker() {
+        if (dailyCooldownTimerId !== null || getDailyCooldownRemainingMs() <= 0) return;
+        dailyCooldownTimerId = setInterval(syncDailyCooldownUI, 1000);
+      }
+
       function renderDailyCalendarSheet() {
         if (!el.dailyCalGrid || !el.dailyCalSummary) return;
+        if (el.btnDailyCalPlay) {
+          const cdMs = getDailyCooldownRemainingMs();
+          if (cdMs > 0) {
+            el.btnDailyCalPlay.disabled = true;
+            el.btnDailyCalPlay.textContent = t("dailyCooldownBtn", { time: formatTime(Math.ceil(cdMs / 1000)) });
+            startDailyCooldownTicker();
+          } else {
+            el.btnDailyCalPlay.disabled = false;
+            el.btnDailyCalPlay.textContent = t("dailyCalPlayBtn");
+          }
+        }
         const daily = save.daily || {};
         const wonKeys = Object.keys(daily).filter(k => daily[k] && daily[k].won);
         let bestTime = null;
@@ -3733,6 +3809,7 @@
           });
 
           if (game.kind === "daily") {
+            clearDailyCooldown();
             const prev = save.daily[game.dailyKey];
             if (!prev || !prev.won) save.stats.dailyWon++;
             if (prev && game.seconds < prev.time) isNewRecord = true;
@@ -3911,11 +3988,30 @@
 
         el.endStarsRow.style.display = "none";
         el.endRecordPill.style.display = "none";
+        if (el.btnEndPrimary) el.btnEndPrimary.disabled = false;
+        if (el.btnBannerAction) el.btnBannerAction.disabled = false;
         el.statTime.textContent = formatTime(game.seconds);
         el.statLives.textContent = t("floorLabel", { n: game.run.floor });
         el.statMines.textContent = `${game.run.runGold || 0}G`;
 
-        if (game.run.phoenixCharges > 0) {
+        if (game.kind === "daily") {
+          clearModeSave("daily");
+          setDailyCooldown();
+          const remSec = Math.ceil(getDailyCooldownRemainingMs() / 1000);
+          const remText = formatTime(remSec);
+          el.statLives.textContent = `${cols}×${rows}`;
+          el.statMines.textContent = `${game.puzzle.mines}`;
+          el.endBadge.className = "modal-badge lose";
+          el.endBadge.innerHTML = ICONS.boom;
+          el.endTitle.textContent = t("dailyFailTitle");
+          el.endDesc.textContent = t("dailyFailDesc", { time: remText });
+          el.btnEndPrimary.textContent = t("dailyCooldownBtn", { time: remText });
+          el.btnEndPrimary.disabled = true;
+          el.btnBannerAction.textContent = t("dailyCooldownBtn", { time: remText });
+          el.btnBannerAction.disabled = true;
+          el.resultBannerText.textContent = t("dailyFailBanner");
+          startDailyCooldownTicker();
+        } else if (game.run.phoenixCharges > 0) {
           // Phoenix Feather (Anka Kuşu Tüyü): revive at current floor WITHOUT consuming Checkpoint
           game.run.pendingPhoenixRevive = true;
           saveActiveRun();
