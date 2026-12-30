@@ -1411,7 +1411,7 @@
 
       let sectorTransitioning = false;
       let sectorTransitionFailsafe = null;
-      const devElevatorConfig = { scale: 0.84, slideMs: 550 };
+      const devElevatorConfig = { scale: 0.84, slideMs: 820 };
 
       function runWithSectorTransition(onSwap, forcePreview = false) {
         const frame = el && el.boardFrame;
@@ -1423,17 +1423,21 @@
         }
         sectorTransitioning = true;
         const elevScale = Math.max(0.7, Math.min(0.95, Number(devElevatorConfig.scale) || 0.84));
-        const slideMs = Math.max(250, Math.min(900, Number(devElevatorConfig.slideMs) || 550));
+        const slideMs = Math.max(250, Math.min(1400, Number(devElevatorConfig.slideMs) || 820));
         frame.style.setProperty("--elev-scale", String(elevScale));
         if (sectorTransitionFailsafe) clearTimeout(sectorTransitionFailsafe);
-        sectorTransitionFailsafe = setTimeout(() => {
-          stage.querySelectorAll(".elevator-viewport").forEach(n => n.remove());
-          frame.classList.remove("elev-phase1", "elev-phase3");
-          frame.style.visibility = "";
-          frame.style.pointerEvents = "";
-          sectorTransitioning = false;
-          sectorTransitionFailsafe = null;
-        }, 200 + slideMs + 360);
+        const armFailsafe = (ms) => {
+          if (sectorTransitionFailsafe) clearTimeout(sectorTransitionFailsafe);
+          sectorTransitionFailsafe = setTimeout(() => {
+            stage.querySelectorAll(".elevator-viewport").forEach(n => n.remove());
+            frame.classList.remove("elev-phase1", "elev-phase3");
+            frame.style.visibility = "";
+            frame.style.pointerEvents = "";
+            sectorTransitioning = false;
+            sectorTransitionFailsafe = null;
+          }, ms);
+        };
+        armFailsafe(260 + slideMs + 900);
 
         // Stage 1 (0–200ms): pull outgoing board back to scale(0.84)
         frame.classList.remove("elev-phase1", "elev-phase3");
@@ -1496,23 +1500,29 @@
           frame.style.pointerEvents = "none";
           stage.appendChild(viewport);
 
-          setTimeout(() => {
+          requestAnimationFrame(() => requestAnimationFrame(() => {
             if (!sectorTransitioning) return;
-            viewport.remove();
-            frame.style.visibility = prevVis;
-            frame.style.pointerEvents = "";
-            // Stage 3 (750–1000ms): zoom incoming board back to scale(1)
-            frame.classList.remove("elev-phase1");
-            void frame.offsetWidth;
-            frame.classList.add("elev-phase3");
+            viewport.classList.add("is-sliding");
+            armFailsafe(slideMs + 600);
 
             setTimeout(() => {
-              if (sectorTransitionFailsafe) { clearTimeout(sectorTransitionFailsafe); sectorTransitionFailsafe = null; }
-              frame.classList.remove("elev-phase3");
-              sectorTransitioning = false;
-            }, 255);
-          }, slideMs + 8);
-        }, 200);
+              if (!sectorTransitioning) return;
+              viewport.remove();
+              frame.style.visibility = prevVis;
+              frame.style.pointerEvents = "";
+              // Stage 3: zoom incoming board back to scale(1)
+              frame.classList.remove("elev-phase1");
+              void frame.offsetWidth;
+              frame.classList.add("elev-phase3");
+
+              setTimeout(() => {
+                if (sectorTransitionFailsafe) { clearTimeout(sectorTransitionFailsafe); sectorTransitionFailsafe = null; }
+                frame.classList.remove("elev-phase3");
+                sectorTransitioning = false;
+              }, 330);
+            }, slideMs + 16);
+          }));
+        }, 260);
       }
 
       function testElevatorTransition() {
@@ -1554,11 +1564,12 @@
           }
           return;
         }
+        const nextFloor = game.run.floor + 1;
+        const cfg = getFloorConfig(nextFloor, getActivePlanet());
+        const nextPuzzle = generateSolvablePuzzle(cfg.rows, cfg.cols, Math.random, cfg, (game.run.safeZoneFloors || 0) > 0);
         runWithSectorTransition(() => {
-          game.run.floor++;
-          const cfg = getFloorConfig(game.run.floor, getActivePlanet());
-          const puzzle = generateSolvablePuzzle(cfg.rows, cfg.cols, Math.random, cfg, (game.run.safeZoneFloors || 0) > 0);
-          initGameSession(puzzle, "", "", true);
+          game.run.floor = nextFloor;
+          initGameSession(nextPuzzle, "", "", true);
         });
       }
 

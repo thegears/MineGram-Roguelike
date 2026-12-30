@@ -4803,29 +4803,31 @@
         updateInstallButton();
       });
 
-      el.btnInstallApp.addEventListener("click", async () => {
-        Sound.unlock();
-        Sound.uiTap();
-        if (isInstalled() && !deferredPrompt) {
-          showToast(t("toastAlreadyInstalled"), 3400);
-          return;
-        }
-        if (deferredPrompt) {
-          try {
-            deferredPrompt.prompt();
-            const choice = await deferredPrompt.userChoice;
-            deferredPrompt = null;
-            if (choice && choice.outcome === "accepted") {
-              markInstalled(true);
-              updateInstallButton();
-            }
-          } catch {
-            deferredPrompt = null;
+      if (el.btnInstallApp) {
+        el.btnInstallApp.addEventListener("click", async () => {
+          Sound.unlock();
+          Sound.uiTap();
+          if (isInstalled() && !deferredPrompt) {
+            showToast(t("toastAlreadyInstalled"), 3400);
+            return;
           }
-          return;
-        }
-        el.installOverlay.classList.add("visible");
-      });
+          if (deferredPrompt) {
+            try {
+              deferredPrompt.prompt();
+              const choice = await deferredPrompt.userChoice;
+              deferredPrompt = null;
+              if (choice && choice.outcome === "accepted") {
+                markInstalled(true);
+                updateInstallButton();
+              }
+            } catch {
+              deferredPrompt = null;
+            }
+            return;
+          }
+          el.installOverlay.classList.add("visible");
+        });
+      }
 
       el.btnCloseInstall.addEventListener("click", () => {
         Sound.uiTap();

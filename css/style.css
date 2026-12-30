@@ -515,9 +515,14 @@
       gap: 10px;
       overflow-y: auto;
       overflow-x: hidden;
+      scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
       padding-top: max(8px, env(safe-area-inset-top));
       padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    .home-screen::-webkit-scrollbar {
+      display: none;
     }
 
     .home-top {
@@ -657,9 +662,12 @@
       display: flex;
       flex-direction: column;
       gap: 11px;
-      flex: 1;
+      flex: 1 0 auto;
       justify-content: center;
-      min-height: 0;
+    }
+
+    .home-actions > * {
+      flex-shrink: 0;
     }
 
     .play-cta {
@@ -4117,21 +4125,30 @@
     /* =========================================================
        COMPACT & SMALL MOBILE VIEWPORT ADAPTATIONS
        ========================================================= */
-    @media (max-height: 700px) {
-      .home-screen { gap: 8px; }
-      .home-hero { gap: 6px; padding: 4px 0 0; }
-      .hero-emblem { width: 64px; height: 64px; padding: 9px; border-radius: 17px; gap: 4px; }
-      .hero-title { font-size: 24px; }
-      .hero-tagline { font-size: 11.5px; }
-      .home-actions { gap: 8px; }
-      .play-cta { min-height: 56px; padding: 10px 14px; border-radius: 15px; }
-      .play-cta-label { font-size: 17px; }
-      .play-cta-icon { width: 36px; height: 36px; }
-      .menu-card { padding: 11px 11px; gap: 6px; border-radius: 14px; }
-      .menu-card-icon { width: 32px; height: 32px; }
-      .endless-card { padding: 10px 11px; }
-      .nav-pill-btn { padding: 8px 4px; gap: 3px; font-size: 11px; }
+    @media (max-height: 820px) {
+      .home-screen {
+        gap: 6px;
+        padding-top: max(6px, env(safe-area-inset-top));
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+      }
+      .home-hero { gap: 5px; padding: 2px 0 0; }
+      .hero-emblem { width: 54px; height: 54px; padding: 8px; border-radius: 15px; gap: 4px; }
+      .hero-title { font-size: 23px; }
+      .hero-tagline { font-size: 11px; }
+      .home-actions { gap: 7px; }
+      .play-cta { min-height: 52px; padding: 8px 14px; border-radius: 15px; }
+      .play-cta-label { font-size: 16.5px; }
+      .play-cta-icon { width: 34px; height: 34px; }
+      .menu-card { flex-direction: row; align-items: center; padding: 9px 10px; gap: 9px; border-radius: 14px; }
+      .menu-card-icon { width: 32px; height: 32px; flex-shrink: 0; }
+      .daily-row-card { min-height: 44px; padding: 8px 12px; border-radius: 14px; }
+      .endless-card { padding: 8px 11px; gap: 6px; border-radius: 14px; }
+      .chip-play { padding: 5px 8px; font-size: 11px; }
+      .home-footer { padding-top: 2px; }
+      .nav-pill-btn { min-height: 44px; padding: 5px 2px; gap: 2px; }
+    }
 
+    @media (max-height: 700px) {
       .screen-header { min-height: 36px; }
       .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
       .hud-card { min-height: 38px; padding: 5px 8px; border-radius: 12px; }
@@ -5314,41 +5331,56 @@
       pointer-events: none;
       will-change: transform;
       transform-origin: center center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      contain: layout style paint;
+      box-shadow: none !important;
+    }
+    .elevator-car-out::after,
+    .elevator-car-in::after {
+      display: none !important;
+      animation: none !important;
     }
     .elevator-car-out {
-      animation: elevatorOutStage var(--elev-slide-ms, 550ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform: translate3d(0, 0, 0) scale(var(--elev-scale, 0.84));
     }
     .elevator-car-in {
-      animation: elevatorInStage var(--elev-slide-ms, 550ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform: translate3d(0, var(--elev-dist, 420px), 0) scale(var(--elev-scale, 0.84));
+    }
+    .elevator-viewport.is-sliding .elevator-car-out {
+      animation: elevatorOutStage var(--elev-slide-ms, 820ms) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .elevator-viewport.is-sliding .elevator-car-in {
+      animation: elevatorInStage var(--elev-slide-ms, 820ms) cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
     @keyframes elevatorOutStage {
-      from { transform: translateY(0) scale(var(--elev-scale, 0.84)); }
-      to   { transform: translateY(calc(var(--elev-dist, 420px) * -1)) scale(var(--elev-scale, 0.84)); }
+      from { transform: translate3d(0, 0, 0) scale(var(--elev-scale, 0.84)); }
+      to   { transform: translate3d(0, calc(var(--elev-dist, 420px) * -1), 0) scale(var(--elev-scale, 0.84)); }
     }
     @keyframes elevatorInStage {
-      from { transform: translateY(var(--elev-dist, 420px)) scale(var(--elev-scale, 0.84)); }
-      to   { transform: translateY(0) scale(var(--elev-scale, 0.84)); }
+      from { transform: translate3d(0, var(--elev-dist, 420px), 0) scale(var(--elev-scale, 0.84)); }
+      to   { transform: translate3d(0, 0, 0) scale(var(--elev-scale, 0.84)); }
     }
     .board-frame.elev-phase1 {
       pointer-events: none;
       will-change: transform;
       transform-origin: center center;
-      animation: elevatorZoomShrink 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: elevatorZoomShrink 260ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
     .board-frame.elev-phase3 {
       pointer-events: none;
       will-change: transform;
       transform-origin: center center;
-      animation: elevatorZoomGrowSettle 250ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: elevatorZoomGrowSettle 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes elevatorZoomShrink {
-      from { transform: scale(1); }
-      to   { transform: scale(var(--elev-scale, 0.84)); }
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to   { transform: translate3d(0, 0, 0) scale(var(--elev-scale, 0.84)); }
     }
     @keyframes elevatorZoomGrowSettle {
-      0%   { transform: translateY(0) scale(var(--elev-scale, 0.84)); }
-      82%  { transform: translateY(-2px) scale(1.008); }
-      100% { transform: translateY(0) scale(1); }
+      0%   { transform: translate3d(0, 0, 0) scale(var(--elev-scale, 0.84)); }
+      82%  { transform: translate3d(0, -2px, 0) scale(1.008); }
+      100% { transform: translate3d(0, 0, 0) scale(1); }
     }
     .dev-elev-row {
       display: flex;
