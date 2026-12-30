@@ -6,7 +6,7 @@
       const I18N = {
         en: {
           pageTitle: "MineGram — Nonogram × Minesweeper",
-          tagline: "Decode the Grid · Survive the Deep",
+          tagline: "Minesweeper × Nonogram",
           bestFloorPill: "Best Sec {n}",
           streak: "{n} Streak",
           enterDungeon: "DEPLOY: AQUA-01",
@@ -696,7 +696,7 @@
         },
         tr: {
           pageTitle: "MineGram — Nonogram × Mayın Tarlası",
-          tagline: "İpuçlarını Çöz · Derinlikte Hayatta Kal",
+          tagline: "Mayın Tarlası × Nonogram",
           bestFloorPill: "Rekor Sek {n}",
           streak: "{n} Seri",
           enterDungeon: "GÖREVE BAŞLA: AQUA-01",
