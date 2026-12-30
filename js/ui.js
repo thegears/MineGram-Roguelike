@@ -360,7 +360,6 @@
         volumePct: document.getElementById("volumePct"),
         toggleHaptics: document.getElementById("toggleHaptics"),
         toggleAutoClue: document.getElementById("toggleAutoClue"),
-        toggleChord: document.getElementById("toggleChord"),
         toggleTimer: document.getElementById("toggleTimer"),
         toggleBgEffects: document.getElementById("toggleBgEffects"),
         langBtns: Array.from(document.querySelectorAll("[data-lang-pick]")),
@@ -685,8 +684,6 @@
         el.toggleHaptics.setAttribute("aria-checked", String(s.haptics));
         el.toggleAutoClue.classList.toggle("on", s.autoClue);
         el.toggleAutoClue.setAttribute("aria-checked", String(s.autoClue));
-        el.toggleChord.classList.toggle("on", s.chord);
-        el.toggleChord.setAttribute("aria-checked", String(s.chord));
         el.toggleTimer.classList.toggle("on", s.showTimer);
         el.toggleTimer.setAttribute("aria-checked", String(s.showTimer));
         el.toggleBgEffects.classList.toggle("on", s.bgEffects !== false);
@@ -2193,7 +2190,7 @@
             div.classList.add("safe-zero");
             div.textContent = "0";
           } else {
-            div.classList.add(`n${adjCount}`, "chordable");
+            div.classList.add(`n${adjCount}`);
             div.textContent = String(adjCount);
           }
         } else if (st === "flagged") {
@@ -2958,10 +2955,7 @@
         }
 
         if (st === "flagged" || st === "exploded") return;
-        if (st === "open") {
-          if (!(opts && opts.isDrag) && save.settings.chord) tryChordOpen(r, c);
-          return;
-        }
+        if (st === "open") return;
         openHiddenCell(r, c);
       }
 
@@ -3118,74 +3112,6 @@
           }
         }
         return { opened, newlyRewarded };
-      }
-
-      function tryChordOpen(r, c) {
-        const rows = game.rows;
-        const cols = game.cols;
-        const needed = game.puzzle.adj[r][c];
-        if (needed === 0) return;
-
-        let markedAdj = 0;
-        const hiddenAdj = [];
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            if (dr === 0 && dc === 0) continue;
-            const nr = r + dr, nc = c + dc;
-            if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
-            const nst = game.cells[nr][nc];
-            if (nst === "flagged" || nst === "exploded") markedAdj++;
-            else if (nst === "hidden") hiddenAdj.push([nr, nc]);
-          }
-        }
-        if (markedAdj !== needed || hiddenAdj.length === 0) return;
-
-        let totalOpened = 0;
-        let totalNewlyRewarded = 0;
-        let hitMine = false;
-        for (const [nr, nc] of hiddenAdj) {
-          if (game.status !== "playing") break;
-          if (game.cells[nr][nc] !== "hidden") continue;
-          if (game.puzzle.grid[nr][nc]) {
-            triggerMineHit(nr, nc, true);
-            hitMine = true;
-          } else {
-            const res = revealSafeFlood(nr, nc, true);
-            totalOpened += res.opened;
-            totalNewlyRewarded += res.newlyRewarded;
-          }
-        }
-        if (totalOpened > 0 && !hitMine) {
-          bumpCombo(r, c);
-          if (game.kind === "roguelike" && game.run.pulseScanner) {
-            game.run.floorSafeOpenedForPulse = (game.run.floorSafeOpenedForPulse || 0) + totalOpened;
-            triggerPulseScannerCheck();
-          }
-          Sound.dig(game.combo);
-          vibrate(15);
-          const pos = getCellCenterInApp(r, c);
-          if (pos) FX.burst(pos.x, pos.y, "dig");
-          if (totalNewlyRewarded > 0) {
-            let totalGold = addSafeCellGold(totalNewlyRewarded);
-            if (game.run.floorFirstSafeBonus > 0) {
-              const bonus = game.run.floorFirstSafeBonus;
-              game.run.floorFirstSafeBonus = 0;
-              totalGold += addGold(bonus);
-            }
-            if (totalGold > 0) {
-              spawnFloatOnCell(r, c, `+${totalGold} G`, "gold");
-              spawnCoinFly(r, c, totalGold);
-            }
-          }
-        }
-        autoFlagCertainMines();
-        updateHUD();
-        updateClueStates(true);
-        if (game.status === "playing") {
-          saveActiveRun();
-          if (totalOpened > 0 && game.kind === "vs" && typeof onVsLocalUpdate === "function") onVsLocalUpdate(false);
-          checkWin();
-        }
       }
 
       function triggerMineHit(r, c, deferAutoFlag = false) {
@@ -5007,12 +4933,6 @@
           setDragHighlight(r, c);
           handleCellAction(r, c, "flag", { flagIntent: drag.flagIntent });
         } else {
-          if (st === "open") {
-            highlightCrosshair(r, c, true);
-            handleCellAction(r, c, "dig", { isDrag: false });
-            setTimeout(() => highlightCrosshair(r, c, false), 180);
-            return;
-          }
           if (st !== "hidden") return;
           e.preventDefault();
           drag.active = true;
@@ -5134,7 +5054,6 @@
       bindToggle(el.toggleSound, "sound");
       bindToggle(el.toggleHaptics, "haptics");
       bindToggle(el.toggleAutoClue, "autoClue");
-      bindToggle(el.toggleChord, "chord");
       bindToggle(el.toggleTimer, "showTimer");
       bindToggle(el.toggleBgEffects, "bgEffects");
 

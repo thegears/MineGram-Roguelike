@@ -32,7 +32,7 @@
 
 ## Core Mechanics & Fairness
 - `maxShield = 1`.
-- No auto-reveal or auto-fill mechanics. Auto-flag exists **only** while the player owns the Auto-Flag Chip relic (never part of default gameplay). Classic 0-mine flood-fill exists **only** while the player owns the Legendary **Cascade Chip (`cascade_chip`)** relic (not a Setting toggle). Chord works only when enabled in Settings.
+- No auto-reveal or auto-fill mechanics. Auto-flag exists **only** while the player owns the Auto-Flag Chip relic (never part of default gameplay). Classic 0-mine flood-fill exists **only** while the player owns the Legendary **Cascade Chip (`cascade_chip`)** relic (not a Setting toggle). No Chord (Quick Neighbor Open) mechanic.
 - Drag-to-flag and drag-to-dig (Sweep) are both enabled; flagged cells are never opened during drag-digging. Always reset drag/pointer state on `pointerup`, `pointercancel`, `touchend`, `touchcancel`, `mouseleave`, `window.blur`, and `visibilitychange`, with `try/catch` around `releasePointerCapture`.
 - Drag-to-dig **Sweep** grants tight base gold bonuses in Run mode only (`4–6` cells → `+1G`, `7+` → `+2G`) and tracks `save.stats.bestSweep`.
 - Every new Run starts with **`+1` free Hint charge** (stacks with permanent `startHint` upgrade).

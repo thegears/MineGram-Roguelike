@@ -84,7 +84,6 @@
             volume: 80,
             haptics: true,
             autoClue: true,
-            chord: true,
             showTimer: true,
             bgEffects: true,
             theme: "midnight"

@@ -2841,14 +2841,6 @@
       opacity: 0.85;
     }
 
-    .cell.open.chordable {
-      cursor: pointer;
-    }
-
-    .cell.open.chordable:active {
-      transform: scale3d(0.93, 0.93, 1);
-    }
-
     @keyframes cellPop {
       0% { transform: scale3d(0.78, 0.78, 1); opacity: 0.65; }
       58% { transform: scale3d(1.06, 1.06, 1); opacity: 1; }
