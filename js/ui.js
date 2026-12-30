@@ -4027,10 +4027,11 @@
         el.endRecordPill.style.display = "none";
         {
           const isDailyLoss = game.kind === "daily";
+          const hideGoldBox = isDailyLoss || game.kind === "endless";
           const goldBox = el.statMines ? el.statMines.closest(".stat-box") : null;
           const statsGrid = el.statMines ? el.statMines.closest(".stats-grid") : null;
-          if (goldBox) goldBox.style.display = isDailyLoss ? "none" : "";
-          if (statsGrid) statsGrid.style.gridTemplateColumns = isDailyLoss ? "repeat(2, 1fr)" : "";
+          if (goldBox) goldBox.style.display = hideGoldBox ? "none" : "";
+          if (statsGrid) statsGrid.style.gridTemplateColumns = hideGoldBox ? "repeat(2, 1fr)" : "";
           if (el.btnCopyRunSummary) el.btnCopyRunSummary.style.display = isDailyLoss ? "none" : "";
         }
         if (el.btnEndPrimary) el.btnEndPrimary.disabled = false;
@@ -4055,6 +4056,16 @@
           el.btnBannerAction.disabled = true;
           el.resultBannerText.textContent = t("dailyFailBanner");
           startDailyCooldownTicker();
+        } else if (game.kind === "endless") {
+          clearModeSave("endless");
+          el.statLives.textContent = `${cols}×${rows}`;
+          el.endBadge.className = "modal-badge lose";
+          el.endBadge.innerHTML = ICONS.boom;
+          el.endTitle.textContent = t("freePlayFailTitle");
+          el.endDesc.textContent = t("freePlayFailDesc");
+          el.btnEndPrimary.textContent = t("freePlayRetryBtn");
+          el.btnBannerAction.textContent = t("freePlayRetryBtn");
+          el.resultBannerText.textContent = t("freePlayFailTitle");
         } else if (game.run.phoenixCharges > 0) {
           // Phoenix Feather (Anka Kuşu Tüyü): revive at current floor WITHOUT consuming Checkpoint
           game.run.pendingPhoenixRevive = true;

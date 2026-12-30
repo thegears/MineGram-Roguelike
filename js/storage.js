@@ -393,6 +393,7 @@
       }
 
       function settleRunGold() {
+        if (game.puzzle && game.kind !== "roguelike") return 0;
         let runGold = 0;
         if (game.puzzle && game.run && !game.run.goldSettled) {
           runGold = Math.max(0, Math.floor(game.run.runGold || 0));

@@ -4060,6 +4060,11 @@
       box-sizing: border-box;
     }
 
+    #btnCopyRunSummary {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+
     .secondary-btn {
       width: 100%;
       min-height: 44px;

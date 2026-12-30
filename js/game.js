@@ -1869,6 +1869,10 @@
           launchDailyChallenge();
           return;
         }
+        if (game.kind === "endless") {
+          launchEndlessGame(`${game.cols}x${game.rows}`, false);
+          return;
+        }
         startRoguelikeRun();
       }
 
