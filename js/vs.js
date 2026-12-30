@@ -21,6 +21,7 @@ const vsState = {
   seed: 0,
   transport: null,
   helloTimer: null,
+  progressFlushTimer: null,
   lastProgressSentTs: 0,
   finished: false,
   selfPct: 0,
@@ -128,8 +129,18 @@ function hideVsRaceBar() {
 
 function calcLocalVsPct() {
   if (!game || !game.puzzle) return 0;
-  const totalSafe = Math.max(1, (game.rows * game.cols) - game.puzzle.totalMines);
-  return Math.max(0, Math.min(100, Math.round((game.revealedSafe / totalSafe) * 100)));
+  let correctFlags = 0;
+  const rows = game.rows || 0;
+  const cols = game.cols || 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (game.cells[r][c] === "flagged" && game.puzzle.grid[r][c]) correctFlags++;
+    }
+  }
+  const totalCells = Math.max(1, rows * cols);
+  const rawPct = Math.round(((game.revealedSafe + correctFlags) / totalCells) * 100);
+  if (game.status === "playing") return Math.max(0, Math.min(99, rawPct));
+  return Math.max(0, Math.min(100, rawPct));
 }
 
 function renderVsRaceBar() {
@@ -537,6 +548,7 @@ function startVsMatch(seed, rows, cols, oppName) {
   vsState.selfRematchReady = false;
   vsState.oppRematchReady = false;
   vsState.lastBlueShare = 50;
+  if (vsState.progressFlushTimer) { clearTimeout(vsState.progressFlushTimer); vsState.progressFlushTimer = null; }
   vsState.matchStartTs = Date.now();
 
   const overlay = vsEl("vsOverlay");
@@ -566,7 +578,16 @@ function onVsLocalUpdate(force = false) {
   vsState.selfMs = Math.max(0, now - vsState.matchStartTs);
   renderVsRaceBar();
 
-  if (!force && now - vsState.lastProgressSentTs < 180) return;
+  if (!force && now - vsState.lastProgressSentTs < 180) {
+    if (!vsState.progressFlushTimer) {
+      vsState.progressFlushTimer = setTimeout(() => {
+        vsState.progressFlushTimer = null;
+        onVsLocalUpdate(true);
+      }, 190);
+    }
+    return;
+  }
+  if (vsState.progressFlushTimer) { clearTimeout(vsState.progressFlushTimer); vsState.progressFlushTimer = null; }
   vsState.lastProgressSentTs = now;
   if (vsState.transport) {
     vsState.transport.send("progress", {
@@ -677,6 +698,7 @@ function showVsResult(selfWon, reason) {
 /* ---------------- Public Lobby Actions ---------------- */
 function cleanupVsTransport() {
   if (vsState.helloTimer) { clearInterval(vsState.helloTimer); vsState.helloTimer = null; }
+  if (vsState.progressFlushTimer) { clearTimeout(vsState.progressFlushTimer); vsState.progressFlushTimer = null; }
   if (vsState.transport) {
     try { vsState.transport.close(); } catch {}
     vsState.transport = null;

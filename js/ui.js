@@ -2834,6 +2834,7 @@
           updateClueStates(false);
           if (drag.active) drag.needsSave = true;
           else saveActiveRun();
+          if (game.kind === "vs" && typeof onVsLocalUpdate === "function") onVsLocalUpdate(false);
           if (tutorialState.active) onTutorialCellAction(r, c, "flag");
           checkWin();
           return;
@@ -3065,6 +3066,7 @@
         updateClueStates(true);
         if (game.status === "playing") {
           saveActiveRun();
+          if (totalOpened > 0 && game.kind === "vs" && typeof onVsLocalUpdate === "function") onVsLocalUpdate(false);
           checkWin();
         }
       }
