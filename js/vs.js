@@ -184,7 +184,7 @@ function createAblyTransport(roomCode, onEvent) {
     const timer = setTimeout(() => fail(new Error("Ably timeout")), 5000);
 
     try {
-      const url = `wss://realtime.ably.io/?key=${encodeURIComponent(VS_ABLY_KEY)}&format=json&v=1.2&heartbeats=true`;
+      const url = `wss://realtime.ably.io/?key=${encodeURIComponent(VS_ABLY_KEY)}&clientId=${encodeURIComponent(vsState.playerId)}&format=json&v=2&heartbeats=true`;
       ws = new WebSocket(url);
     } catch (err) {
       fail(err);
