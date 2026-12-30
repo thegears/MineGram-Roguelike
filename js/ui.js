@@ -395,6 +395,10 @@
         planetsList: document.getElementById("planetsList"),
         // Pause
         pauseOverlay: document.getElementById("pauseOverlay"),
+        confirmNewGameOverlay: document.getElementById("confirmNewGameOverlay"),
+        btnCloseConfirmNewGame: document.getElementById("btnCloseConfirmNewGame"),
+        btnConfirmNewGameYes: document.getElementById("btnConfirmNewGameYes"),
+        btnConfirmNewGameNo: document.getElementById("btnConfirmNewGameNo"),
         btnClosePause: document.getElementById("btnClosePause"),
         pauseSubDesc: document.getElementById("pauseSubDesc"),
         btnResume: document.getElementById("btnResume"),
@@ -2105,8 +2109,57 @@
         highlightC: -1,
         digCount: 0,
         lastDigR: -1,
-        lastDigC: -1
+        lastDigC: -1,
+        gridMetrics: null,
+        appRect: null,
+        maxZoomScale: 1.06,
+        needsSave: false,
+        lastBurstTs: 0,
+        lastVibrateTs: 0
       };
+
+      function cacheDragGridMetrics() {
+        try {
+          const rows = game.rows || 0;
+          const cols = game.cols || 0;
+          if (!rows || !cols || !cellEls || !cellEls[0] || !cellEls[0][0]) {
+            drag.gridMetrics = null;
+            return;
+          }
+          const first = cellEls[0][0].getBoundingClientRect();
+          const last = cellEls[rows - 1][cols - 1].getBoundingClientRect();
+          const stepX = cols > 1 ? (last.left - first.left) / (cols - 1) : first.width;
+          const stepY = rows > 1 ? (last.top - first.top) / (rows - 1) : first.height;
+          drag.gridMetrics = {
+            left: first.left,
+            top: first.top,
+            right: last.right,
+            bottom: last.bottom,
+            stepX: stepX || first.width || 1,
+            stepY: stepY || first.height || 1,
+            cellW: first.width,
+            cellH: first.height,
+            rows,
+            cols
+          };
+          drag.appRect = el.app ? el.app.getBoundingClientRect() : null;
+          if (el.boardFrame) {
+            const bw = el.boardFrame.offsetWidth || 1;
+            const bh = el.boardFrame.offsetHeight || 1;
+            const host = (el.boardFrame.parentElement && el.boardFrame.parentElement.clientWidth > 0)
+              ? el.boardFrame.parentElement
+              : (el.app || document.documentElement);
+            const pad = 16;
+            const availW = Math.max(bw, (host.clientWidth || window.innerWidth) - pad);
+            const availH = Math.max(bh, (host.clientHeight || window.innerHeight) - pad);
+            drag.maxZoomScale = Math.min(1.06, Math.max(1, Math.min(availW / bw, availH / bh)));
+          } else {
+            drag.maxZoomScale = 1.06;
+          }
+        } catch {
+          drag.gridMetrics = null;
+        }
+      }
 
       function clearDragHighlight() {
         if (drag.highlightR !== -1 || drag.highlightC !== -1) {
@@ -2127,16 +2180,7 @@
       function updateDragZoom(r, c, count) {
         if (!el.boardFrame || sectorTransitioning || count < 2) return;
         if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const bw = el.boardFrame.offsetWidth || 1;
-        const bh = el.boardFrame.offsetHeight || 1;
-        const host = (el.boardFrame.parentElement && el.boardFrame.parentElement.clientWidth > 0)
-          ? el.boardFrame.parentElement
-          : (el.app || document.documentElement);
-        const pad = 16; // keep safe breathing margin on both sides
-        const availW = Math.max(bw, (host.clientWidth || window.innerWidth) - pad);
-        const availH = Math.max(bh, (host.clientHeight || window.innerHeight) - pad);
-        const maxSafeScale = Math.max(1, Math.min(availW / bw, availH / bh));
-        const targetMax = Math.min(1.06, maxSafeScale);
+        const targetMax = drag.maxZoomScale || 1.06;
         // Gentle step: 2 -> 1.01, 3 -> 1.02, 4 -> 1.03, 5 -> 1.04, 6 -> 1.05, 7+ -> max 1.06 (clamped by maxSafeScale)
         const scale = Math.min(targetMax, 1 + (count - 1) * 0.01);
         if (scale <= 1.001) return;
@@ -2144,7 +2188,7 @@
         el.boardFrame.classList.add("is-drag-zoom");
         el.boardFrame.dataset.dragScale = scale.toFixed(3);
         el.boardFrame.style.transformOrigin = "center center";
-        el.boardFrame.style.transform = `scale(${scale.toFixed(3)})`;
+        el.boardFrame.style.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(3)})`;
       }
 
       function resetDragZoom() {
@@ -2193,6 +2237,7 @@
         if (prevPointerId !== null && el.boardGrid && el.boardGrid.releasePointerCapture) {
           try { el.boardGrid.releasePointerCapture(prevPointerId); } catch {}
         }
+        const shouldSave = drag.needsSave;
         drag.active = false;
         drag.pointerId = null;
         drag.flagIntent = null;
@@ -2200,6 +2245,11 @@
         drag.digCount = 0;
         drag.lastDigR = -1;
         drag.lastDigC = -1;
+        drag.gridMetrics = null;
+        drag.appRect = null;
+        drag.maxZoomScale = 1.06;
+        drag.needsSave = false;
+        if (shouldSave && game.status === "playing") saveActiveRun();
         if (el.boardFrame && el.boardFrame.style.pointerEvents === "none" && !sectorTransitioning) {
           el.boardFrame.style.pointerEvents = "";
         }
@@ -2208,6 +2258,14 @@
       }
 
       function getCellCoordsFromPoint(clientX, clientY) {
+        if (drag.active && drag.gridMetrics) {
+          const m = drag.gridMetrics;
+          if (clientX < m.left - 4 || clientX > m.right + 4 || clientY < m.top - 4 || clientY > m.bottom + 4) return null;
+          const c = Math.floor((clientX - m.left) / m.stepX);
+          const r = Math.floor((clientY - m.top) / m.stepY);
+          if (r >= 0 && r < m.rows && c >= 0 && c < m.cols) return { r, c };
+          return null;
+        }
         const hit = document.elementFromPoint(clientX, clientY);
         if (!hit) return null;
         const cell = hit.closest ? hit.closest(".cell") : null;
@@ -2770,7 +2828,8 @@
           autoFlagCertainMines();
           updateHUD();
           updateClueStates(false);
-          saveActiveRun();
+          if (drag.active) drag.needsSave = true;
+          else saveActiveRun();
           if (tutorialState.active) onTutorialCellAction(r, c, "flag");
           checkWin();
           return;
@@ -2856,10 +2915,27 @@
             game.run.floorSafeOpenedForPulse = (game.run.floorSafeOpenedForPulse || 0) + res.opened;
             triggerPulseScannerCheck();
           }
+          const isSweeping = drag.active && drag.actionMode === "dig" && drag.digCount >= 2;
+          const nowTs = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
           Sound.dig(game.combo);
-          vibrate(15);
-          const pos = getCellCenterInApp(r, c);
-          if (pos) FX.burst(pos.x, pos.y, "dig");
+          if (!isSweeping || nowTs - drag.lastVibrateTs >= 65) {
+            drag.lastVibrateTs = nowTs;
+            vibrate(isSweeping ? 10 : 15);
+          }
+          if (!isSweeping || nowTs - drag.lastBurstTs >= 55) {
+            drag.lastBurstTs = nowTs;
+            let pos = null;
+            if (drag.active && drag.gridMetrics && drag.appRect) {
+              const m = drag.gridMetrics;
+              pos = {
+                x: (m.left + c * m.stepX + m.cellW * 0.5) - drag.appRect.left,
+                y: (m.top + r * m.stepY + m.cellH * 0.5) - drag.appRect.top
+              };
+            } else {
+              pos = getCellCenterInApp(r, c);
+            }
+            if (pos) FX.burst(pos.x, pos.y, "dig");
+          }
           let goldGained = 0;
           if (res.newlyRewarded > 0) {
             goldGained += addSafeCellGold(res.newlyRewarded);
@@ -2871,13 +2947,14 @@
           }
           if (goldGained > 0) {
             spawnFloatOnCell(r, c, `+${goldGained} G`, "gold");
-            spawnCoinFly(r, c, goldGained);
+            if (!isSweeping) spawnCoinFly(r, c, goldGained);
           }
         }
         autoFlagCertainMines();
         updateHUD();
         updateClueStates(true);
-        saveActiveRun();
+        if (drag.active) drag.needsSave = true;
+        else saveActiveRun();
         if (tutorialState.active) onTutorialCellAction(r, c, "dig");
         checkWin();
       }
@@ -4181,10 +4258,58 @@
         }
       });
 
+      let pendingConfirmNewGame = null;
+      let confirmNewGameFromPause = false;
+
+      function openConfirmNewGame(onConfirm, fromPause = false) {
+        pendingConfirmNewGame = onConfirm;
+        confirmNewGameFromPause = fromPause;
+        if (fromPause && el.pauseOverlay) {
+          el.pauseOverlay.classList.remove("visible");
+        }
+        if (el.confirmNewGameOverlay) {
+          el.confirmNewGameOverlay.classList.add("visible");
+        } else if (typeof onConfirm === "function") {
+          onConfirm();
+        }
+      }
+
+      function closeConfirmNewGame(restorePause = true) {
+        if (el.confirmNewGameOverlay) {
+          el.confirmNewGameOverlay.classList.remove("visible");
+        }
+        const wasFromPause = confirmNewGameFromPause;
+        pendingConfirmNewGame = null;
+        confirmNewGameFromPause = false;
+        if (restorePause && wasFromPause && appState.activeScreen === "game" && game.status === "paused" && el.pauseOverlay) {
+          el.pauseOverlay.classList.add("visible");
+        }
+      }
+
+      if (el.btnCloseConfirmNewGame) {
+        el.btnCloseConfirmNewGame.addEventListener("click", () => { Sound.uiTap(); closeConfirmNewGame(true); });
+      }
+      if (el.btnConfirmNewGameNo) {
+        el.btnConfirmNewGameNo.addEventListener("click", () => { Sound.uiTap(); closeConfirmNewGame(true); });
+      }
+      if (el.confirmNewGameOverlay) {
+        el.confirmNewGameOverlay.addEventListener("click", (e) => {
+          if (e.target === el.confirmNewGameOverlay) { Sound.uiTap(); closeConfirmNewGame(true); }
+        });
+      }
+      if (el.btnConfirmNewGameYes) {
+        el.btnConfirmNewGameYes.addEventListener("click", () => {
+          Sound.uiTap();
+          const fn = pendingConfirmNewGame;
+          closeConfirmNewGame(false);
+          if (typeof fn === "function") fn();
+        });
+      }
+
       el.btnHomeNewRun.addEventListener("click", () => {
         Sound.unlock();
         Sound.uiTap();
-        startRoguelikeRun();
+        openConfirmNewGame(() => startRoguelikeRun(), false);
       });
 
       el.btnOpenDaily.addEventListener("click", () => {
@@ -4391,6 +4516,11 @@
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
         const key = (e.key || "").toLowerCase();
         if (key === "escape" || key === "p") {
+          if (el.confirmNewGameOverlay && el.confirmNewGameOverlay.classList.contains("visible")) {
+            closeConfirmNewGame(true);
+            Sound.uiTap();
+            return true;
+          }
           if (el.relicDetailOverlay && el.relicDetailOverlay.classList.contains("visible")) { closeRelicDetailModal(); return; }
           if (el.codexOverlay && el.codexOverlay.classList.contains("visible")) { closeCodex(); return; }
           if (el.inventoryOverlay && el.inventoryOverlay.classList.contains("visible")) { closeInventoryModal(); return; }
@@ -4561,6 +4691,7 @@
           drag.actionMode = "flag";
           drag.flagIntent = st === "hidden" ? "add" : "remove";
           drag.lastCellKey = `${r},${c}`;
+          cacheDragGridMetrics();
           setDragHighlight(r, c);
           handleCellAction(r, c, "flag", { flagIntent: drag.flagIntent });
         } else {
@@ -4580,6 +4711,7 @@
           drag.lastDigR = -1;
           drag.lastDigC = -1;
           drag.lastCellKey = `${r},${c}`;
+          cacheDragGridMetrics();
           setDragHighlight(r, c);
           handleCellAction(r, c, "dig", { isDrag: false });
         }
@@ -4627,7 +4759,10 @@
       // Pause Modal
       el.btnClosePause.addEventListener("click", () => { Sound.uiTap(); closePause(); });
       el.btnResume.addEventListener("click", () => { Sound.uiTap(); closePause(); });
-      el.btnPauseRestart.addEventListener("click", () => { Sound.uiTap(); restartCurrentGame(); });
+      el.btnPauseRestart.addEventListener("click", () => {
+        Sound.uiTap();
+        openConfirmNewGame(() => restartCurrentGame(), true);
+      });
       el.btnPauseHome.addEventListener("click", () => {
         Sound.uiTap();
         el.pauseOverlay.classList.remove("visible");
@@ -4860,6 +4995,11 @@
       // Android Hardware / Gesture Back Button Handler (called from MainActivity.java)
       window.handleAndroidBack = function() {
         try {
+          if (el.confirmNewGameOverlay && el.confirmNewGameOverlay.classList.contains("visible")) {
+            closeConfirmNewGame(true);
+            Sound.uiTap();
+            return true;
+          }
           if (el.relicDetailOverlay && el.relicDetailOverlay.classList.contains("visible")) {
             el.relicDetailOverlay.classList.remove("visible");
             Sound.uiTap();

@@ -1069,6 +1069,32 @@
     </div>
 
     <!-- =========================================================
+         OVERLAY: CONFIRM NEW GAME MODAL
+         ========================================================= -->
+    <div class="overlay" id="confirmNewGameOverlay" aria-modal="true" role="dialog" aria-labelledby="confirmNewGameTitleText">
+      <div class="modal help-modal terminal-panel confirm-new-game-modal">
+        <span class="help-bolt b-tl" aria-hidden="true"></span>
+        <span class="help-bolt b-tr" aria-hidden="true"></span>
+        <span class="help-bolt b-bl" aria-hidden="true"></span>
+        <span class="help-bolt b-br" aria-hidden="true"></span>
+        <div class="help-head">
+          <div class="help-head-text">
+            <p class="help-sub" data-i18n="confirmNewGameSub">CONFIRM · RESET PROGRESS</p>
+            <h2 class="help-title" id="confirmNewGameTitleText" data-i18n="confirmNewGameTitle">Start New Game?</h2>
+          </div>
+          <button class="help-close-btn" id="btnCloseConfirmNewGame" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="help-scroll confirm-new-game-body">
+          <p class="confirm-new-game-desc" data-i18n="confirmNewGameBody">Your current run progress will be lost. Are you sure you want to start from Floor 1?</p>
+          <div class="stack-btns">
+            <button class="primary-btn" id="btnConfirmNewGameYes" type="button" data-i18n="confirmNewGameYes">Yes, Start New Game</button>
+            <button class="secondary-btn" id="btnConfirmNewGameNo" type="button" data-i18n="confirmNewGameNo">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
          OVERLAY 6: PWA INSTALL GUIDE MODAL (iOS / FALLBACK)
          ========================================================= -->
     <div class="overlay" id="installOverlay" aria-modal="true" role="dialog">

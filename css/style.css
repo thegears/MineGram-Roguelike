@@ -5284,7 +5284,26 @@
 
     /* Codex modal stacking, filter chips & silhouette */
     #codexOverlay { z-index: 125; }
+    #confirmNewGameOverlay { z-index: 126; }
     #eventOverlay { z-index: 118; }
+    .confirm-new-game-modal {
+      max-width: 340px;
+      border-top-color: #f59e0b;
+    }
+    .confirm-new-game-body {
+      padding: 14px 16px 18px;
+      gap: 14px;
+    }
+    .confirm-new-game-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      text-align: center;
+    }
+    html[data-theme="light"] .confirm-new-game-desc {
+      color: #334155;
+    }
     .ach-card.codex-locked { opacity: 0.42; filter: grayscale(1); }
     .codex-filters {
       display: flex;
