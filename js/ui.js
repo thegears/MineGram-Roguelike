@@ -5381,7 +5381,43 @@
             if (typeof testElevatorTransition === "function") testElevatorTransition();
           });
 
-          devBox.append(devTitle, planetRow, testElevBtn);
+          const goldRow = document.createElement("div");
+          goldRow.style.cssText = "display:flex; gap:6px; width:100%;";
+
+          const addRunGoldBtn = document.createElement("button");
+          addRunGoldBtn.type = "button";
+          addRunGoldBtn.id = "btnPauseDevRunGold";
+          addRunGoldBtn.className = "secondary-btn";
+          addRunGoldBtn.style.cssText = "flex:1; border-color: rgba(251, 191, 36, 0.5); color: #fde047; font-size: 12px; padding: 8px 6px;";
+          addRunGoldBtn.textContent = getLang() === "tr" ? "+500 Koşu G" : "+500 Run G";
+          addRunGoldBtn.addEventListener("click", () => {
+            Sound.uiTap();
+            if (game && game.run) {
+              game.run.runGold = (game.run.runGold || 0) + 500;
+              updateHUD();
+              saveActiveRun();
+              showToast("DEV: +500 Run G");
+            }
+          });
+
+          const addBankGoldBtn = document.createElement("button");
+          addBankGoldBtn.type = "button";
+          addBankGoldBtn.id = "btnPauseDevBankGold";
+          addBankGoldBtn.className = "secondary-btn";
+          addBankGoldBtn.style.cssText = "flex:1; border-color: rgba(251, 191, 36, 0.5); color: #fde047; font-size: 12px; padding: 8px 6px;";
+          addBankGoldBtn.textContent = getLang() === "tr" ? "+500 Kasa G" : "+500 Bank G";
+          addBankGoldBtn.addEventListener("click", () => {
+            Sound.uiTap();
+            save.bankGold = (save.bankGold || 0) + 500;
+            persistSave();
+            updateHUD();
+            renderHome();
+            showToast("DEV: +500 Bank G");
+          });
+
+          goldRow.append(addRunGoldBtn, addBankGoldBtn);
+
+          devBox.append(devTitle, planetRow, goldRow, testElevBtn);
           pauseHost.appendChild(devBox);
         }
 
