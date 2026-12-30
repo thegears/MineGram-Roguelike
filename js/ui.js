@@ -891,7 +891,33 @@
         save.achievements[id] = Date.now();
         persistSave();
         const title = getLang() === "tr" ? ach.titleTr : ach.titleEn;
-        setTimeout(() => showToast(t("achUnlockedToast", { name: title }), 2600), 120);
+        setTimeout(() => {
+          spawnAchievementBurst();
+          showToast(t("achUnlockedToast", { name: title }), 2600);
+        }, 120);
+      }
+
+      function spawnAchievementBurst() {
+        if (!el.app) return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const layer = document.createElement("div");
+        layer.className = "ach-unlock-burst";
+        layer.setAttribute("aria-hidden", "true");
+        const colors = ["#fde047", "#22d3ee", "#c084fc", "#34d399", "#fb7185", "#ffffff"];
+        const count = 14;
+        for (let i = 0; i < count; i++) {
+          const star = document.createElement("span");
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const dist = 48 + Math.random() * 52;
+          star.style.setProperty("--dx", `${Math.round(Math.cos(ang) * dist)}px`);
+          star.style.setProperty("--dy", `${Math.round(Math.sin(ang) * dist - 6)}px`);
+          star.style.setProperty("--rot", `${Math.round((Math.random() * 2 - 1) * 200)}deg`);
+          star.style.setProperty("--dur", `${520 + Math.round(Math.random() * 240)}ms`);
+          star.style.background = colors[i % colors.length];
+          layer.appendChild(star);
+        }
+        el.app.appendChild(layer);
+        setTimeout(() => { if (layer.parentNode) layer.remove(); }, 1000);
       }
 
       function renderAchievementsSheet() {
@@ -1959,6 +1985,11 @@
       function updateComboUI(bump = true) {
         const c = game.combo || 0;
         if (el.hudComboVal) el.hudComboVal.textContent = `×${c}`;
+        if (el.boardFrame) {
+          el.boardFrame.classList.toggle("combo-edge-1", c >= 2 && c < 5);
+          el.boardFrame.classList.toggle("combo-edge-2", c >= 5 && c < 10);
+          el.boardFrame.classList.toggle("combo-edge-3", c >= 10);
+        }
         if (el.hudComboPill) {
           el.hudComboPill.classList.toggle("combo-hot", c >= 2);
           if (bump && c >= 2) {
@@ -2052,7 +2083,7 @@
 
       function resetCombo() {
         game.combo = 0;
-        if (el.boardFrame) el.boardFrame.classList.remove("combo-hot");
+        if (el.boardFrame) el.boardFrame.classList.remove("combo-hot", "combo-edge-1", "combo-edge-2", "combo-edge-3");
         updateComboUI(false);
       }
 
@@ -3735,7 +3766,9 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = `reward-card rarity-${rarity}`;
+          const shineHtml = rarity !== "common" ? `<span class="rarity-shine-sweep" aria-hidden="true"></span>` : "";
           btn.innerHTML = `
+            ${shineHtml}
             <div class="reward-card-icon" style="background:${card.bg}; color:${card.color};">${card.icon}</div>
             <div class="reward-card-body">
               <span class="reward-rarity-tag">${rarityLabel}</span>
@@ -4466,11 +4499,17 @@
       /* =========================================================
          PAUSE / OVERLAY HANDLERS
          ========================================================= */
+      function syncPauseActionLabel() {
+        if (!el.btnPauseRestart) return;
+        el.btnPauseRestart.textContent = game.kind === "endless" ? t("freePlayRetryBtn") : t("btnPauseRestart");
+      }
+
       function openPause() {
         if (game.status !== "playing") {
           navigateTo("home");
           return;
         }
+        syncPauseActionLabel();
         game.status = "paused";
         cancelDrag();
         stopTimer();
@@ -4619,6 +4658,18 @@
       let pendingConfirmNewGame = null;
       let confirmNewGameFromPause = false;
 
+      function applyConfirmNewGameTexts() {
+        if (!el.confirmNewGameOverlay) return;
+        const isFreePlay = game.kind === "endless";
+        const sub = el.confirmNewGameOverlay.querySelector(".help-sub");
+        const title = el.confirmNewGameOverlay.querySelector(".help-title");
+        const body = el.confirmNewGameOverlay.querySelector(".confirm-new-game-desc");
+        if (sub) sub.textContent = t(isFreePlay ? "freePlayConfirmSub" : "confirmNewGameSub");
+        if (title) title.textContent = t(isFreePlay ? "freePlayConfirmTitle" : "confirmNewGameTitle");
+        if (body) body.textContent = t(isFreePlay ? "freePlayConfirmBody" : "confirmNewGameBody");
+        if (el.btnConfirmNewGameYes) el.btnConfirmNewGameYes.textContent = t(isFreePlay ? "freePlayConfirmYes" : "confirmNewGameYes");
+      }
+
       function openConfirmNewGame(onConfirm, fromPause = false) {
         pendingConfirmNewGame = onConfirm;
         confirmNewGameFromPause = fromPause;
@@ -4626,6 +4677,7 @@
           el.pauseOverlay.classList.remove("visible");
         }
         if (el.confirmNewGameOverlay) {
+          applyConfirmNewGameTexts();
           el.confirmNewGameOverlay.classList.add("visible");
         } else if (typeof onConfirm === "function") {
           onConfirm();
@@ -4635,6 +4687,7 @@
       function closeConfirmNewGame(restorePause = true) {
         if (el.confirmNewGameOverlay) {
           el.confirmNewGameOverlay.classList.remove("visible");
+          if (game.kind !== "endless") applyConfirmNewGameTexts();
         }
         const wasFromPause = confirmNewGameFromPause;
         pendingConfirmNewGame = null;

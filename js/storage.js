@@ -691,6 +691,7 @@
         document.querySelectorAll("[data-i18n-html]").forEach(node => {
           node.innerHTML = t(node.dataset.i18nHtml);
         });
+        if (typeof syncPauseActionLabel === "function") syncPauseActionLabel();
 
         // Update active state on EN | TR language switcher
         el.langBtns.forEach(btn => {

@@ -1575,7 +1575,7 @@
         const armFailsafe = (ms) => {
           if (sectorTransitionFailsafe) clearTimeout(sectorTransitionFailsafe);
           sectorTransitionFailsafe = setTimeout(() => {
-            stage.querySelectorAll(".elevator-viewport").forEach(n => n.remove());
+            stage.querySelectorAll(".elevator-viewport, .sector-title-card").forEach(n => n.remove());
             frame.classList.remove("elev-phase1", "elev-phase3");
             frame.style.visibility = "";
             frame.style.pointerEvents = "";
@@ -1645,6 +1645,22 @@
           frame.style.visibility = "hidden";
           frame.style.pointerEvents = "none";
           stage.appendChild(viewport);
+
+          // Brief sector title card (SECTOR 03 · AQUA-01)
+          stage.querySelectorAll(".sector-title-card").forEach(n => n.remove());
+          if (game.run && Number.isFinite(game.run.floor)) {
+            const planet = getActivePlanet();
+            const planetCode = getPlanetCode(planet);
+            const titleCard = document.createElement("div");
+            titleCard.className = "sector-title-card";
+            titleCard.setAttribute("aria-hidden", "true");
+            titleCard.textContent = t("sectorTitleCard", {
+              n: String(game.run.floor).padStart(2, "0"),
+              p: planetCode
+            });
+            stage.appendChild(titleCard);
+            setTimeout(() => { if (titleCard.parentNode) titleCard.remove(); }, 1250);
+          }
 
           requestAnimationFrame(() => requestAnimationFrame(() => {
             if (!sectorTransitioning) return;
@@ -1830,6 +1846,10 @@
       }
 
       function restartCurrentGame() {
+        if (game.kind === "endless") {
+          launchEndlessGame(`${game.cols}x${game.rows}`, false);
+          return;
+        }
         startRoguelikeRun();
       }
 
