@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MineGram — Reels Beat-Sync (AudioContext Clock)</title>
+  <title>MineGram — Reels Beat-Sync</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="stylesheet" href="./css/style.css" />
   <style>
@@ -33,7 +33,7 @@
       box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.14);
     }
 
-    /* Camera rig wraps the REAL game iframe; transform driven smoothly in rAF */
+    /* Camera rig wraps the REAL game iframe */
     .camera-rig {
       position: absolute;
       inset: 0;
@@ -41,7 +41,7 @@
       transform-origin: 50% 48%;
       will-change: transform;
       background: #050811;
-      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Real MineGram game rendered at exact 9:16 (450×800), scaled edge-to-edge to 1080×1920 (2.4x) */
@@ -68,17 +68,7 @@
       overflow: hidden;
     }
 
-    /* Crisp particle & shockwave ring overlay (no shadowBlur) */
-    .fx-canvas {
-      position: absolute;
-      inset: 0;
-      width: 1080px;
-      height: 1920px;
-      z-index: 62;
-      pointer-events: none;
-    }
-
-    /* Minimal single-word corner badge */
+    /* Minimal single-word corner badge (ultra-clean, zero clutter) */
     .corner-tag {
       position: absolute;
       top: 90px;
@@ -129,7 +119,7 @@
       100% { opacity: 0; transform: scale(1.9); }
     }
 
-    /* Swipe cursor ring */
+    /* Drag / swipe touch ring + continuous neon trail (pointer-events: none) */
     .swipe-cursor {
       position: absolute;
       width: 78px;
@@ -138,16 +128,35 @@
       border-radius: 50%;
       border: 6px solid #67e8f9;
       background: rgba(34, 211, 238, 0.28);
-      box-shadow: 0 0 24px rgba(34, 211, 238, 0.72), inset 0 0 12px rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 32px rgba(34, 211, 238, 0.9), inset 0 0 14px rgba(255, 255, 255, 0.55);
       z-index: 58;
       opacity: 0;
       pointer-events: none;
       transform: scale(1.12);
-      transition: left 0.09s linear, top 0.09s linear, opacity 0.14s ease, transform 0.1s ease;
+      transition: left 0.1s linear, top 0.1s linear, opacity 0.14s ease, transform 0.12s ease;
     }
     .swipe-cursor.show { opacity: 1; transform: scale(1); }
     .swipe-cursor.pressing { opacity: 1; transform: scale(0.76); border-color: #ffffff; background: rgba(34, 211, 238, 0.48); }
-    .swipe-cursor.is-flag { border-color: #fbbf24; background: rgba(245, 158, 11, 0.32); box-shadow: 0 0 24px rgba(245, 158, 11, 0.75), inset 0 0 10px rgba(255, 255, 255, 0.4); }
+    .swipe-cursor.is-flag { border-color: #fbbf24; background: rgba(245, 158, 11, 0.32); box-shadow: 0 0 32px rgba(245, 158, 11, 0.88), inset 0 0 12px rgba(255, 255, 255, 0.45); }
+
+    .swipe-trail-dot {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      margin: -24px 0 0 -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(165, 243, 252, 0.95) 0%, rgba(34, 211, 238, 0.38) 55%, transparent 100%);
+      z-index: 54;
+      pointer-events: none;
+      animation: trailFade 0.52s ease-out forwards;
+    }
+    .swipe-trail-dot.is-flag {
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(245, 158, 11, 0.38) 55%, transparent 100%);
+    }
+    @keyframes trailFade {
+      0% { opacity: 0.95; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.24); }
+    }
 
     /* Top thin retention progress bar */
     .reel-progress {
@@ -161,7 +170,7 @@
       pointer-events: none;
     }
 
-    /* Live combo pill */
+    /* Minimal single-word corner tag + live combo pill */
     .combo-pill {
       position: absolute;
       top: 90px;
@@ -179,10 +188,21 @@
       opacity: 0;
       transform: scale(0.75);
       pointer-events: none;
-      transition: opacity 0.14s ease, transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .combo-pill.show { opacity: 1; transform: scale(1); }
-    .combo-pill.bump { transform: scale(1.16); border-color: #fde68a; color: #fde68a; }
+
+    .final-cta-pill {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #e2e8f0;
+      padding: 14px 32px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 2px solid rgba(34, 211, 238, 0.55);
+    }
 
     /* Clean subtle flash on reward pick & planet jump */
     .pick-flash {
@@ -216,7 +236,7 @@
       font-weight: 900;
       letter-spacing: 0.02em;
       white-space: nowrap;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 0 36px rgba(244, 63, 94, 0.42), 0 14px 36px rgba(0, 0, 0, 0.72);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.48s ease, transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
@@ -231,19 +251,56 @@
       z-index: 66;
       border-radius: 14px;
       border: 4px solid rgba(251, 191, 36, 0.92);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.65), inset 0 0 12px rgba(251, 191, 36, 0.24);
       opacity: 0;
       pointer-events: none;
     }
     .final-pulse-box.show {
       opacity: 1;
-      animation: finalBoxPulse 0.5s ease-in-out infinite alternate;
+      animation: finalBoxPulse 0.82s ease-in-out infinite alternate;
     }
     @keyframes finalBoxPulse {
       from { transform: scale(0.96); border-color: rgba(251, 191, 36, 0.72); }
       to { transform: scale(1.07); border-color: rgba(244, 63, 94, 0.95); }
     }
 
-    /* Compact terminal-styled Beat Sync Control Panel */
+    /* Single clean play button (completely hidden during playback) */
+    .play-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 200;
+      appearance: none;
+      border: 1.5px solid #67e8f9;
+      background: linear-gradient(180deg, #06b6d4, #0284c7);
+      color: #03131e;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 900;
+      padding: 11px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.58);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    body.is-playing .play-btn {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+    }
+
+    /* Beat-Sync additions (layered cleanly on top of reels.html) */
+    .play-btn { display: none; }
+
+    .fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 62;
+      pointer-events: none;
+    }
+
     .beat-controls {
       position: fixed;
       right: 16px;
@@ -262,9 +319,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    .beat-controls.collapsed .bc-body {
-      display: none;
-    }
+    .beat-controls.collapsed .bc-body { display: none; }
     .bc-head {
       display: flex;
       align-items: center;
@@ -360,9 +415,7 @@
       user-select: text;
       -webkit-user-select: text;
     }
-    .bc-field input:focus {
-      border-color: #22d3ee;
-    }
+    .bc-field input:focus { border-color: #22d3ee; }
     .bc-primary {
       appearance: none;
       border: 1.5px solid #67e8f9;
@@ -399,10 +452,8 @@
     <div class="corner-tag" id="cornerTag">AQUA-01</div>
     <div class="combo-pill" id="comboPill">×3</div>
 
-    <!-- Crisp Canvas FX layer (particles + shockwave rings, zero shadowBlur) -->
+    <!-- Visual tap pulse & swipe indicator synced to bot moves -->
     <canvas id="fxCanvas" width="1080" height="1920" class="fx-canvas" aria-hidden="true"></canvas>
-
-    <!-- Visual tap pulse & swipe indicator -->
     <div class="tap-dot" id="tapDot"></div>
     <div class="swipe-cursor" id="swipeCursor" aria-hidden="true"></div>
     <div class="pick-flash" id="pickFlash"></div>
@@ -413,7 +464,8 @@
     <div class="final-question-pill" id="finalQuestion">Sence son mayın hangi kutuda?</div>
   </div>
 
-  <!-- Compact Beat Sync Control Panel -->
+  <button type="button" class="play-btn" id="btnPlay">▶ Oynat / Tekrarla (Space)</button>
+
   <div class="beat-controls" id="beatControls">
     <div class="bc-head">
       <span class="bc-title">BEAT SYNC</span>
@@ -445,8 +497,6 @@
       const stageWrap = document.getElementById("stageWrap");
       const cameraRig = document.getElementById("cameraRig");
       const gameFrame = document.getElementById("gameFrame");
-      const fxCanvas = document.getElementById("fxCanvas");
-      const fxCtx = fxCanvas.getContext("2d");
       const cornerTag = document.getElementById("cornerTag");
       const comboPill = document.getElementById("comboPill");
       const reelProgress = document.getElementById("reelProgress");
@@ -456,17 +506,7 @@
       const finalQuestion = document.getElementById("finalQuestion");
       const finalBox1 = document.getElementById("finalBox1");
       const finalBox2 = document.getElementById("finalBox2");
-
-      // Control panel elements
-      const beatControls = document.getElementById("beatControls");
-      const btnTogglePanel = document.getElementById("btnTogglePanel");
-      const audioFileInput = document.getElementById("audioFileInput");
-      const btnChooseAudio = document.getElementById("btnChooseAudio");
-      const audioFileName = document.getElementById("audioFileName");
-      const bpmInput = document.getElementById("bpmInput");
-      const offsetInput = document.getElementById("offsetInput");
-      const beatReadout = document.getElementById("beatReadout");
-      const btnStartStop = document.getElementById("btnStartStop");
+      const btnPlay = document.getElementById("btnPlay");
 
       const FRAME_W = 450;
       const FRAME_H = 800;
@@ -483,247 +523,100 @@
       window.addEventListener("resize", fitStage);
       fitStage();
 
-      // =========================================================
-      // AUDIO ENGINE (AudioContext.currentTime Clock + Local File)
-      // =========================================================
-      let audioCtx = null;
-      let masterGain = null;
-      let noiseBuffer = null;
-      let decodedAudioBuffer = null;
-      let sourceNode = null;
-
-      let isPlaying = false;
-      let rafId = null;
-      let lastFrameMs = 0;
-      let musicStartAudioTime = 0;
-      let activeBpm = 150;
-      let activeOffset = 0;
-      let lastBeatIndex = -1;
-
-      const CHORDS = [
-        { bass: 55.0,  arp: [220.0, 261.63, 329.63, 440.0, 523.25, 659.25] }, // Am
-        { bass: 43.65, arp: [174.61, 220.0, 261.63, 349.23, 440.0, 523.25] }, // F
-        { bass: 65.41, arp: [261.63, 329.63, 392.0, 523.25, 659.25, 783.99] }, // C
-        { bass: 49.0,  arp: [196.0, 246.94, 293.66, 392.0, 493.88, 587.33] }  // G
-      ];
-
-      function ensureAudio() {
-        if (!audioCtx) {
+      // Web Audio API synced SFX
+      let ac = null;
+      function audio() {
+        if (!ac) {
           const C = window.AudioContext || window.webkitAudioContext;
-          if (!C) return null;
-          audioCtx = new C();
-          masterGain = audioCtx.createGain();
-          masterGain.gain.value = 0.85;
-          masterGain.connect(audioCtx.destination);
-          const len = Math.floor(audioCtx.sampleRate * 0.2);
-          noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-          const data = noiseBuffer.getChannelData(0);
-          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          if (C) ac = new C();
         }
-        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-        return audioCtx;
+        if (ac && ac.state === "suspended") ac.resume().catch(() => {});
+        return ac;
       }
-
-      function currentChord(beatIdx) {
-        const bar = Math.floor(beatIdx / 4) % CHORDS.length;
-        return CHORDS[bar];
+      function sfxDig(freq = 620) {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(freq, t);
+        o.frequency.exponentialRampToValueAtTime(freq * 0.52, t + 0.055);
+        g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.065);
       }
-
-      function synthFallbackBeat(beatIdx, t, beatDur) {
-        const ctx = ensureAudio();
-        if (!ctx) return;
-        const step = beatIdx % 4;
-        const chord = currentChord(beatIdx);
-
-        // Kick on every beat
-        const ko = ctx.createOscillator(), kg = ctx.createGain();
-        ko.type = "sine";
-        ko.frequency.setValueAtTime(155, t);
-        ko.frequency.exponentialRampToValueAtTime(42, t + 0.14);
-        kg.gain.setValueAtTime(0.38, t);
-        kg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-        ko.connect(kg); kg.connect(masterGain);
-        ko.start(t); ko.stop(t + 0.24);
-
-        // Snare on beats 2 & 4
-        if ((step === 1 || step === 3) && noiseBuffer) {
-          const src = ctx.createBufferSource();
-          src.buffer = noiseBuffer;
-          const bp = ctx.createBiquadFilter();
-          bp.type = "bandpass";
-          bp.frequency.setValueAtTime(1750, t);
-          bp.Q.value = 0.85;
-          const sg = ctx.createGain();
-          sg.gain.setValueAtTime(0.16, t);
-          sg.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
-          src.connect(bp); bp.connect(sg); sg.connect(masterGain);
-          src.start(t); src.stop(t + 0.15);
-        }
-
-        // Off-beat hi-hat scheduled on audioCtx.currentTime
-        if (noiseBuffer) {
-          const hatTime = t + beatDur * 0.5;
-          const src = ctx.createBufferSource();
-          src.buffer = noiseBuffer;
-          const hp = ctx.createBiquadFilter();
-          hp.type = "highpass";
-          hp.frequency.setValueAtTime(7600, hatTime);
-          const hg = ctx.createGain();
-          hg.gain.setValueAtTime(0.075, hatTime);
-          hg.gain.exponentialRampToValueAtTime(0.001, hatTime + 0.055);
-          src.connect(hp); hp.connect(hg); hg.connect(masterGain);
-          src.start(hatTime); src.stop(hatTime + 0.065);
-        }
-
-        // Driving bass pulse
-        const bo = ctx.createOscillator(), flt = ctx.createBiquadFilter(), bg = ctx.createGain();
-        bo.type = "sawtooth";
-        bo.frequency.setValueAtTime(chord.bass * (step === 2 ? 2 : 1), t);
-        flt.type = "lowpass";
-        flt.frequency.setValueAtTime(520, t);
-        flt.frequency.exponentialRampToValueAtTime(150, t + 0.18);
-        bg.gain.setValueAtTime(0.13, t);
-        bg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-        bo.connect(flt); flt.connect(bg); bg.connect(masterGain);
-        bo.start(t); bo.stop(t + 0.24);
+      function sfxFlag() {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(420, t);
+        o.frequency.exponentialRampToValueAtTime(760, t + 0.075);
+        g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.095);
       }
-
-      function sfxDigNote(noteIdx, t) {
-        const ctx = ensureAudio(); if (!ctx) return;
-        const chord = currentChord(Math.max(0, lastBeatIndex));
-        const f = chord.arp[noteIdx % chord.arp.length];
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        const vol = decodedAudioBuffer ? 0.07 : 0.15;
-        o.type = "triangle";
-        o.frequency.setValueAtTime(f, t);
-        o.frequency.exponentialRampToValueAtTime(f * 0.985, t + 0.12);
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-        o.connect(g); g.connect(masterGain);
-        o.start(t); o.stop(t + 0.16);
+      function sfxReward() {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        [440, 554.37, 659.25, 880].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle"; o.frequency.setValueAtTime(f, t + i * 0.05);
+          g.gain.setValueAtTime(0.11, t + i * 0.05); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.05 + 0.3);
+          o.connect(g); g.connect(ctx.destination); o.start(t + i * 0.05); o.stop(t + i * 0.05 + 0.32);
+        });
       }
-
-      function sfxFlagNote(t) {
-        const ctx = ensureAudio(); if (!ctx) return;
-        const chord = currentChord(Math.max(0, lastBeatIndex));
-        const f = chord.arp[3] * 1.5;
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        const vol = decodedAudioBuffer ? 0.065 : 0.13;
-        o.type = "sine";
-        o.frequency.setValueAtTime(f, t);
-        o.frequency.exponentialRampToValueAtTime(f * 1.24, t + 0.07);
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-        o.connect(g); g.connect(masterGain);
-        o.start(t); o.stop(t + 0.11);
-      }
-
-      function sfxChime(t, freqs, vol = 0.1) {
-        const ctx = ensureAudio(); if (!ctx) return;
-        const scale = decodedAudioBuffer ? 0.55 : 1;
-        freqs.forEach((f, i) => {
+      function sfxMythicPick() {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        // Deep sub thump
+        const sub = ctx.createOscillator(), sg = ctx.createGain();
+        sub.type = "sine";
+        sub.frequency.setValueAtTime(145, t);
+        sub.frequency.exponentialRampToValueAtTime(42, t + 0.38);
+        sg.gain.setValueAtTime(0.32, t);
+        sg.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        sub.connect(sg); sg.connect(ctx.destination);
+        sub.start(t); sub.stop(t + 0.45);
+        // Radiant mythic chime arpeggio
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
           const o = ctx.createOscillator(), g = ctx.createGain();
           o.type = "triangle";
-          o.frequency.setValueAtTime(f, t + i * 0.055);
-          g.gain.setValueAtTime(vol * scale, t + i * 0.055);
-          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.36);
-          o.connect(g); g.connect(masterGain);
-          o.start(t + i * 0.055); o.stop(t + i * 0.055 + 0.38);
+          o.frequency.setValueAtTime(f, t + i * 0.045);
+          g.gain.setValueAtTime(0.11, t + i * 0.045);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.045 + 0.55);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t + i * 0.045); o.stop(t + i * 0.045 + 0.6);
+        });
+      }
+      function sfxWhoosh() {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(160, t);
+        o.frequency.exponentialRampToValueAtTime(520, t + 0.22);
+        o.frequency.exponentialRampToValueAtTime(120, t + 0.45);
+        g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.5);
+      }
+      function sfxTension() {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        [110, 116.54].forEach((f) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(f, t);
+          o.frequency.linearRampToValueAtTime(f * 0.94, t + 1.3);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.11, t + 0.14);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 1.65);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 1.7);
+        });
+      }
+      function sfxLogo() {
+        const ctx = audio(); if (!ctx) return;
+        const t = ctx.currentTime;
+        [220, 329.63, 440, 659.25].forEach((f) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle"; o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+          o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.9);
         });
       }
 
-      // =========================================================
-      // JUICE: Camera Zoom Pulse, Screen Shake & Canvas Particles
-      // =========================================================
-      let pulseScale = 0; // added to scale(1)
-      let shakeMag = 0;   // px magnitude
-      const particles = [];
-      const rings = [];
-
-      function addCameraJuice(pulse = 0.018, shake = 6) {
-        pulseScale = Math.max(pulseScale, pulse);
-        shakeMag = Math.max(shakeMag, shake);
-      }
-
-      function spawnBurst(sx, sy, color, count = 14, ringRadius = 92) {
-        rings.push({
-          x: sx, y: sy, r: 18, maxR: ringRadius, alpha: 0.95, color, lw: 6
-        });
-        for (let i = 0; i < count; i++) {
-          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-          const speed = 150 + Math.random() * 290;
-          particles.push({
-            x: sx,
-            y: sy,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            size: 5 + Math.random() * 7,
-            life: 0.38 + Math.random() * 0.24,
-            maxLife: 0.62,
-            color
-          });
-        }
-      }
-
-      function updateJuice(dt) {
-        // Exponential decay for crisp zoom pulse & shake
-        const decayPulse = Math.exp(-14 * dt);
-        const decayShake = Math.exp(-18 * dt);
-        pulseScale *= decayPulse;
-        shakeMag *= decayShake;
-        if (pulseScale < 0.0004) pulseScale = 0;
-        if (shakeMag < 0.15) shakeMag = 0;
-
-        const sx = shakeMag > 0 ? (Math.random() * 2 - 1) * shakeMag : 0;
-        const sy = shakeMag > 0 ? (Math.random() * 2 - 1) * shakeMag : 0;
-        cameraRig.style.transform = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0) scale(${(1 + pulseScale).toFixed(4)})`;
-
-        // Render particles & shockwave rings (NO shadowBlur)
-        fxCtx.clearRect(0, 0, 1080, 1920);
-
-        for (let i = rings.length - 1; i >= 0; i--) {
-          const rg = rings[i];
-          rg.r += (rg.maxR - rg.r) * Math.min(1, dt * 11);
-          rg.alpha -= dt * 2.4;
-          if (rg.alpha <= 0.02) {
-            rings.splice(i, 1);
-            continue;
-          }
-          fxCtx.save();
-          fxCtx.globalAlpha = Math.max(0, rg.alpha);
-          fxCtx.strokeStyle = rg.color;
-          fxCtx.lineWidth = rg.lw;
-          fxCtx.beginPath();
-          fxCtx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
-          fxCtx.stroke();
-          fxCtx.restore();
-        }
-
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.life -= dt;
-          if (p.life <= 0) {
-            particles.splice(i, 1);
-            continue;
-          }
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.vx *= Math.exp(-5 * dt);
-          p.vy *= Math.exp(-5 * dt);
-          const a = Math.max(0, p.life / p.maxLife);
-          fxCtx.save();
-          fxCtx.globalAlpha = a;
-          fxCtx.fillStyle = p.color;
-          fxCtx.beginPath();
-          fxCtx.arc(p.x, p.y, p.size * a + 1.5, 0, Math.PI * 2);
-          fxCtx.fill();
-          fxCtx.restore();
-        }
-      }
-
-      // =========================================================
-      // HELPERS & REAL GAME IFRAME BRIDGE
-      // =========================================================
       function setTag(text, cls = "") {
         if (!text) {
           cornerTag.classList.remove("show");
@@ -761,26 +654,11 @@
         tapDot.className = `tap-dot${isFlag ? " flag" : ""}`;
         void tapDot.offsetWidth;
         tapDot.classList.add("pop");
-        return p;
       }
 
-      function positionPulseBox(box, el) {
-        if (!box || !el) return;
-        const er = el.getBoundingClientRect();
-        const fr = gameFrame.getBoundingClientRect();
-        const sr = stageWrap.getBoundingClientRect();
-        const sx = fr.width / FRAME_W;
-        const sy = fr.height / FRAME_H;
-        const kX = 1080 / sr.width;
-        const kY = 1920 / sr.height;
-        const pad = 6;
-        box.style.left = `${((fr.left + er.left * sx) - sr.left) * kX - pad}px`;
-        box.style.top = `${((fr.top + er.top * sy) - sr.top) * kY - pad}px`;
-        box.style.width = `${er.width * sx * kX + pad * 2}px`;
-        box.style.height = `${er.height * sy * kY + pad * 2}px`;
-        box.classList.add("show");
-      }
-
+      // =========================================================
+      // DIRECTOR / BOT (drives 100% real ./index.html iframe)
+      // =========================================================
       // Force Turkish language & skip tutorial BEFORE loading iframe
       try {
         localStorage.setItem("minegram_lang_v1", "tr");
@@ -803,6 +681,7 @@
           const doc = gameFrame.contentDocument;
           win.localStorage.setItem("minegram_lang_v1", "tr");
           win.localStorage.setItem("minegram_tutorial_seen_v1", "1");
+          // Hide scrollbars and prevent horizontal overflow inside iframe without altering game layout
           if (doc && !doc.getElementById("reelsOverflowGuard")) {
             const st = doc.createElement("style");
             st.id = "reelsOverflowGuard";
@@ -816,20 +695,15 @@
           `);
         } catch (_) {}
       });
+      // Boot real game in Turkish
       gameFrame.src = "./index.html";
 
       const gWin = () => gameFrame.contentWindow;
       const gDoc = () => gameFrame.contentDocument;
-      const gEval = (code) => { try { return gWin().eval(code); } catch (_) { return null; } };
-
-      function getCellEl(r, c) {
-        const doc = gDoc();
-        return doc ? doc.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`) : null;
-      }
 
       function realClick(el, showPulse = false, isFlag = false) {
-        if (!el) return null;
-        const pos = showPulse ? pulseAtEl(el, isFlag) : cellCenterStage(el);
+        if (!el) return;
+        if (showPulse) pulseAtEl(el, isFlag);
         const win = gWin();
         const isCell = el.classList && el.classList.contains("cell");
         if (isCell) {
@@ -838,34 +712,26 @@
           const y = rect.top + rect.height / 2;
           const btn = isFlag ? 2 : 0;
           try {
-            el.dispatchEvent(new win.PointerEvent("pointerdown", {
-              bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
-              button: btn, buttons: isFlag ? 2 : 1, clientX: x, clientY: y
-            }));
-            el.dispatchEvent(new win.PointerEvent("pointerup", {
-              bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
-              button: btn, buttons: 0, clientX: x, clientY: y
-            }));
+            el.dispatchEvent(new win.PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", button: btn, clientX: x, clientY: y }));
+            el.dispatchEvent(new win.PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", button: btn, clientX: x, clientY: y }));
           } catch (_) {
             el.click();
           }
         } else {
           el.click();
         }
-        return pos;
       }
 
-      function ensureMode(wantFlag) {
-        const mode = wantFlag ? "flag" : "dig";
-        gEval(`
-          if (typeof cancelDrag === "function") cancelDrag(false);
-          if (typeof setMode === "function") setMode("${mode}");
-          else if (typeof game !== "undefined") game.mode = "${mode}";
-        `);
-        const btn = gDoc()?.getElementById(wantFlag ? "btnModeFlag" : "btnModeDig");
-        if (btn && !btn.classList.contains("active")) btn.click();
+      function gEval(code) {
+        try { return gWin().eval(code); } catch (_) { return null; }
       }
 
+      function getCellEl(r, c) {
+        const doc = gDoc();
+        return doc ? doc.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`) : null;
+      }
+
+      // Real game state reader: game.puzzle.grid[r][c] (Boolean mine) & game.cells[r][c] ("hidden"|"open"|"flagged")
       function getHiddenCells(wantMine) {
         const st = gEval("game");
         if (!st || !st.puzzle || !Array.isArray(st.puzzle.grid) || !Array.isArray(st.cells)) return [];
@@ -877,19 +743,25 @@
           for (let c = 0; c < cols; c++) {
             const state = st.cells[r] && st.cells[r][c];
             if (state !== "hidden") continue;
-            if (Boolean(p.grid[r][c]) === wantMine) list.push({ r, c, el: getCellEl(r, c) });
+            const isMine = Boolean(p.grid[r][c]);
+            if (isMine === wantMine) {
+              list.push({ r, c, el: getCellEl(r, c) });
+            }
           }
         }
         return list;
       }
 
+      // Pick the next best logical safe cell (prefer rows with fewest remaining mines/hidden cells)
       function pickNextLogicalCell(wantMine, doneSet) {
         const candidates = getHiddenCells(wantMine).filter(x => !doneSet.has(`${x.r},${x.c}`));
         if (candidates.length === 0) return null;
         const st = gEval("game");
         const p = st && st.puzzle;
         if (!p || !Array.isArray(p.grid)) return candidates[0];
+
         if (!wantMine) {
+          // Sort safe cells so rows with 0 mines or fewest hidden cells open first (clean Nonogram feel)
           candidates.sort((a, b) => {
             const rowMinesA = p.grid[a.r].filter(Boolean).length;
             const rowMinesB = p.grid[b.r].filter(Boolean).length;
@@ -897,6 +769,7 @@
             return (a.r - b.r) || (a.c - b.c);
           });
         } else {
+          // Sort mines top-to-bottom, left-to-right for natural flagging
           candidates.sort((a, b) => (a.r - b.r) || (a.c - b.c));
         }
         return candidates[0];
@@ -908,24 +781,6 @@
           try { localStorage.setItem("minegram_lang_v1", "tr"); } catch (_) {}
           if (typeof applyLanguage === "function") applyLanguage();
           else if (typeof applyTranslations === "function") applyTranslations();
-        `);
-      }
-
-      function installDraftGuards() {
-        gEval(`
-          if (typeof showRewardDraftModal === "function" && !window.__reelsOrigDraft) {
-            window.__reelsOrigDraft = showRewardDraftModal;
-          }
-          window.__reelsDraftLock = false;
-          window.showRewardDraftModal = function (ids, isReroll) {
-            if (window.__reelsDraftLock) return;
-            window.__reelsDraftLock = true;
-            return window.__reelsOrigDraft.call(this, ids, isReroll);
-          };
-          if (typeof showSupplyChoiceModal === "function" && !window.__reelsOrigSupply) {
-            window.__reelsOrigSupply = showSupplyChoiceModal;
-            window.showSupplyChoiceModal = function () {};
-          }
         `);
       }
 
@@ -963,6 +818,367 @@
         }
       }
 
+      function smoothScrollPlanetsToEnd(durationMs = 1700) {
+        const doc = gDoc();
+        const scroller = doc && doc.getElementById("planetsList");
+        if (!scroller) return;
+        scroller.scrollTop = 0;
+        const target = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        const start = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - start) / durationMs);
+          // easeInOutCubic
+          const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          scroller.scrollTop = target * e;
+          if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      let timers = [];
+      const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+      const stopAll = () => { timers.forEach(clearTimeout); timers = []; };
+
+      function spawnTrailDot(sx, sy, isFlag = false) {
+        const dot = document.createElement("div");
+        dot.className = `swipe-trail-dot${isFlag ? " is-flag" : ""}`;
+        dot.style.left = `${sx}px`;
+        dot.style.top = `${sy}px`;
+        stageWrap.appendChild(dot);
+        setTimeout(() => dot.remove(), 560);
+      }
+
+      function spawnInterpolatedTrail(a, b, isFlag = false, steps = 4) {
+        for (let k = 1; k <= steps; k++) {
+          const t = k / steps;
+          spawnTrailDot(a.sx + (b.sx - a.sx) * t, a.sy + (b.sy - a.sy) * t, isFlag);
+        }
+      }
+
+      function ensureMode(wantFlag) {
+        const mode = wantFlag ? "flag" : "dig";
+        gEval(`
+          if (typeof cancelDrag === "function") cancelDrag(false);
+          if (typeof setMode === "function") setMode("${mode}");
+          else if (typeof game !== "undefined") game.mode = "${mode}";
+        `);
+        const btn = gDoc()?.getElementById(wantFlag ? "btnModeFlag" : "btnModeDig");
+        if (btn && !btn.classList.contains("active")) btn.click();
+      }
+
+      function isCellStillValid(r, c, wantMine) {
+        const st = gEval("game");
+        if (!st || !st.puzzle || !Array.isArray(st.puzzle.grid) || !Array.isArray(st.cells)) return false;
+        if (!st.cells[r] || st.cells[r][c] !== "hidden") return false;
+        return Boolean(st.puzzle.grid[r][c]) === wantMine;
+      }
+
+      // Find the best contiguous horizontal/vertical run (prefers 0-mine Nonogram lines when digging)
+      function findBestRun(wantMine, doneSet, maxLen = 8) {
+        const st = gEval("game");
+        if (!st || !st.puzzle || !Array.isArray(st.puzzle.grid) || !Array.isArray(st.cells)) return [];
+        const p = st.puzzle;
+        const rows = p.rows || p.grid.length;
+        const cols = p.cols || (p.grid[0] ? p.grid[0].length : 0);
+        const match = (r, c) =>
+          st.cells[r] && st.cells[r][c] === "hidden" && Boolean(p.grid[r][c]) === wantMine && !doneSet.has(`${r},${c}`);
+
+        let best = [];
+        let bestScore = -1;
+        // Horizontal runs
+        for (let r = 0; r < rows; r++) {
+          const rowZeroMine = !wantMine && p.grid[r].every(m => !m);
+          let cur = [];
+          for (let c = 0; c < cols; c++) {
+            if (match(r, c)) {
+              cur.push({ r, c, el: getCellEl(r, c) });
+              const score = cur.length + (rowZeroMine ? 100 : 0);
+              if (score > bestScore) { bestScore = score; best = cur.slice(0, maxLen); }
+            } else { cur = []; }
+          }
+        }
+        // Vertical runs
+        for (let c = 0; c < cols; c++) {
+          let colZeroMine = !wantMine;
+          if (colZeroMine) {
+            for (let rr = 0; rr < rows; rr++) { if (p.grid[rr][c]) { colZeroMine = false; break; } }
+          }
+          let cur = [];
+          for (let r = 0; r < rows; r++) {
+            if (match(r, c)) {
+              cur.push({ r, c, el: getCellEl(r, c) });
+              const score = cur.length + (colZeroMine ? 100 : 0);
+              if (score > bestScore) { bestScore = score; best = cur.slice(0, maxLen); }
+            } else { cur = []; }
+          }
+        }
+        return best.filter(x => x.el);
+      }
+
+      // Smooth verified drag (pointerdown -> pointermove -> pointerup) for safe cells ONLY
+      let swipeCombo = 0;
+      function performRunSwipe(wantMine, doneSet, stepMs = 105, maxLen = 8, onDone = null) {
+        const run = findBestRun(wantMine, doneSet, maxLen);
+        if (run.length === 0) {
+          if (onDone) onDone(0);
+          return 0;
+        }
+        ensureMode(wantMine);
+        if (!isCellStillValid(run[0].r, run[0].c, wantMine)) {
+          if (onDone) onDone(0);
+          return 0;
+        }
+
+        const win = gWin();
+        const btnCode = wantMine ? 2 : 0;
+        let prevPos = cellCenterStage(run[0].el);
+        doneSet.add(`${run[0].r},${run[0].c}`);
+
+        swipeCursor.style.left = `${prevPos.sx}px`;
+        swipeCursor.style.top = `${prevPos.sy}px`;
+        swipeCursor.className = `swipe-cursor show${wantMine ? " is-flag" : ""}`;
+        void swipeCursor.offsetWidth;
+        swipeCursor.classList.add("pressing");
+        spawnTrailDot(prevPos.sx, prevPos.sy, wantMine);
+
+        try {
+          run[0].el.dispatchEvent(new win.PointerEvent("pointerdown", {
+            bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+            button: btnCode, buttons: wantMine ? 2 : 1, clientX: prevPos.ix, clientY: prevPos.iy
+          }));
+        } catch (_) {}
+        if (wantMine) sfxFlag();
+        else {
+          swipeCombo = Math.min(14, swipeCombo + 1);
+          sfxDig(520 + swipeCombo * 52);
+          if (swipeCombo >= 3) {
+            comboPill.textContent = `COMBO ×${swipeCombo}`;
+            comboPill.classList.add("show");
+          }
+        }
+
+        for (let i = 1; i < run.length; i++) {
+          at(i * stepMs, () => {
+            const item = run[i];
+            if (!isCellStillValid(item.r, item.c, wantMine)) return;
+            const pos = cellCenterStage(item.el);
+            doneSet.add(`${item.r},${item.c}`);
+            swipeCursor.style.left = `${pos.sx}px`;
+            swipeCursor.style.top = `${pos.sy}px`;
+            spawnInterpolatedTrail(prevPos, pos, wantMine, 4);
+            prevPos = pos;
+            try {
+              item.el.dispatchEvent(new win.PointerEvent("pointermove", {
+                bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+                button: btnCode, buttons: wantMine ? 2 : 1, clientX: pos.ix, clientY: pos.iy
+              }));
+            } catch (_) {}
+            if (wantMine) sfxFlag();
+            else {
+              swipeCombo = Math.min(14, swipeCombo + 1);
+              sfxDig(520 + swipeCombo * 52);
+              if (swipeCombo >= 3) {
+                comboPill.textContent = `COMBO ×${swipeCombo}`;
+                comboPill.classList.add("show");
+              }
+            }
+          });
+        }
+
+        const last = run[run.length - 1];
+        at(run.length * stepMs + 28, () => {
+          const lastPos = cellCenterStage(last.el);
+          try {
+            last.el.dispatchEvent(new win.PointerEvent("pointerup", {
+              bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+              button: btnCode, buttons: 0, clientX: lastPos.ix, clientY: lastPos.iy
+            }));
+          } catch (_) {}
+          gEval('if (typeof cancelDrag === "function") cancelDrag(true);');
+          swipeCursor.className = "swipe-cursor";
+          if (onDone) onDone(run.length);
+        });
+
+        return run.length * stepMs + 36;
+      }
+
+      // Flag real hidden mines cleanly one by one (zero chance of crossing a safe cell)
+      function flagExactMines(doneSet, deadlineMs, stepMs = 200) {
+        ensureMode(true);
+        const startNow = performance.now();
+        function next() {
+          if (performance.now() >= startNow + deadlineMs) return;
+          const m = pickNextLogicalCell(true, doneSet);
+          if (!m || !m.el || !isCellStillValid(m.r, m.c, true)) return;
+          doneSet.add(`${m.r},${m.c}`);
+          const pos = cellCenterStage(m.el);
+          swipeCursor.style.left = `${pos.sx}px`;
+          swipeCursor.style.top = `${pos.sy}px`;
+          swipeCursor.className = "swipe-cursor show is-flag pressing";
+          pulseAtEl(m.el, true);
+          try {
+            m.el.dispatchEvent(new (gWin().PointerEvent)("pointerdown", {
+              bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+              button: 2, buttons: 2, clientX: pos.ix, clientY: pos.iy
+            }));
+            m.el.dispatchEvent(new (gWin().PointerEvent)("pointerup", {
+              bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+              button: 2, buttons: 0, clientX: pos.ix, clientY: pos.iy
+            }));
+          } catch (_) {}
+          sfxFlag();
+          at(110, () => { swipeCursor.className = "swipe-cursor"; });
+          at(stepMs, next);
+        }
+        next();
+      }
+
+      // Chain rapid swipes automatically until budget expires or board phase is cleared
+      function chainSwipes(wantMine, doneSet, deadlineMs, stepMs = 36, gapMs = 85) {
+        const startNow = performance.now();
+        function next() {
+          if (performance.now() >= startNow + deadlineMs) return;
+          const took = performRunSwipe(wantMine, doneSet, stepMs, 8, (count) => {
+            if (count > 0 && performance.now() < startNow + deadlineMs) {
+              at(gapMs, next);
+            }
+          });
+          if (took === 0) return;
+        }
+        next();
+      }
+
+      function positionPulseBox(box, el) {
+        if (!box || !el) return;
+        const er = el.getBoundingClientRect();
+        const fr = gameFrame.getBoundingClientRect();
+        const sr = stageWrap.getBoundingClientRect();
+        const sx = fr.width / FRAME_W;
+        const sy = fr.height / FRAME_H;
+        const kX = 1080 / sr.width;
+        const kY = 1920 / sr.height;
+        const pad = 6;
+        const left = ((fr.left + er.left * sx) - sr.left) * kX - pad;
+        const top = ((fr.top + er.top * sy) - sr.top) * kY - pad;
+        const width = er.width * sx * kX + pad * 2;
+        const height = er.height * sy * kY + pad * 2;
+        box.style.left = `${left}px`;
+        box.style.top = `${top}px`;
+        box.style.width = `${width}px`;
+        box.style.height = `${height}px`;
+        box.classList.add("show");
+      }
+
+      // Prepare CYBER-05 board so EXACTLY 2 unrevealed cells remain (1 safe + 1 mine)
+      function prepareTwoCellDilemma() {
+        const res = gEval(`
+          (function () {
+            if (!game || !game.puzzle || !Array.isArray(game.puzzle.grid)) return null;
+            const rows = game.rows, cols = game.cols;
+            const safes = [], mines = [];
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                if (game.puzzle.grid[r][c]) mines.push([r, c]);
+                else safes.push([r, c]);
+              }
+            }
+            if (!safes.length || !mines.length) return null;
+            // Choose a safe cell and a mine near the middle/lower area so clues stay dramatic
+            const keepMine = mines[Math.floor(mines.length / 2)];
+            // Prefer a safe cell close to keepMine
+            safes.sort((a, b) =>
+              (Math.abs(a[0] - keepMine[0]) + Math.abs(a[1] - keepMine[1])) -
+              (Math.abs(b[0] - keepMine[0]) + Math.abs(b[1] - keepMine[1]))
+            );
+            const keepSafe = safes[0];
+
+            let openCount = 0, flagCount = 0;
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const isKeep = (r === keepSafe[0] && c === keepSafe[1]) || (r === keepMine[0] && c === keepMine[1]);
+                if (isKeep) {
+                  game.cells[r][c] = "hidden";
+                } else if (game.puzzle.grid[r][c]) {
+                  game.cells[r][c] = "flagged";
+                  flagCount++;
+                } else {
+                  game.cells[r][c] = "open";
+                  openCount++;
+                }
+                if (typeof renderCell === "function") renderCell(r, c);
+              }
+            }
+            game.revealedSafe = openCount;
+            game.flaggedCount = flagCount;
+            game.status = "playing";
+            if (typeof updateClueStates === "function") updateClueStates(false);
+            if (typeof updateHUD === "function") updateHUD();
+            return { keepSafe, keepMine };
+          })();
+        `);
+        return res;
+      }
+
+      function resetAll() {
+        cameraRig.style.transform = "scale(1)";
+        finalQuestion.classList.remove("show");
+        finalBox1.classList.remove("show");
+        finalBox2.classList.remove("show");
+        swipeCursor.className = "swipe-cursor";
+        comboPill.classList.remove("show");
+        reelProgress.style.transition = "none";
+        reelProgress.style.width = "0%";
+        stageWrap.querySelectorAll(".swipe-trail-dot").forEach(d => d.remove());
+        setTag("");
+      }
+
+      // Completion-driven swipe chain (no fixed timeout jumpscene)
+      function chainSwipesUntilDone(wantMine, doneSet, stepMs = 105, gapMs = 300, onComplete = null) {
+        function next() {
+          const took = performRunSwipe(wantMine, doneSet, stepMs, 8, (count) => {
+            if (count > 0 && findBestRun(wantMine, doneSet, 8).length > 0) {
+              at(gapMs, next);
+            } else if (onComplete) {
+              onComplete();
+            }
+          });
+          if (took === 0 && onComplete) onComplete();
+        }
+        next();
+      }
+
+      // Completion-driven mine flagger (flags every real mine not in doneSet)
+      function flagAllMines(doneSet, stepMs = 200, onComplete = null) {
+        ensureMode(true);
+        function next() {
+          const m = pickNextLogicalCell(true, doneSet);
+          if (!m || !m.el || !isCellStillValid(m.r, m.c, true)) {
+            if (onComplete) onComplete();
+            return;
+          }
+          doneSet.add(`${m.r},${m.c}`);
+          const pos = cellCenterStage(m.el);
+          swipeCursor.style.left = `${pos.sx}px`;
+          swipeCursor.style.top = `${pos.sy}px`;
+          swipeCursor.className = "swipe-cursor show is-flag pressing";
+          pulseAtEl(m.el, true);
+          try {
+            m.el.dispatchEvent(new (gWin().PointerEvent)("pointerdown", {
+              bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+              button: 2, buttons: 2, clientX: pos.ix, clientY: pos.iy
+            }));
+            m.el.dispatchEvent(new (gWin().PointerEvent)("pointerup", {
+              bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+              button: 2, buttons: 0, clientX: pos.ix, clientY: pos.iy
+            }));
+          } catch (_) {}
+          sfxFlag();
+          at(100, () => { swipeCursor.className = "swipe-cursor"; });
+          at(stepMs, next);
+        }
+        next();
+      }
+
       function chooseFinalPair() {
         return gEval(`
           (function () {
@@ -986,153 +1202,62 @@
         `);
       }
 
-      function smoothScrollPlanetsToEnd(durationMs = 1400) {
-        const doc = gDoc();
-        const scroller = doc && doc.getElementById("planetsList");
-        if (!scroller) return;
-        scroller.scrollTop = 0;
-        const target = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-        const start = performance.now();
-        function step(now) {
-          if (!isPlaying) return;
-          const t = Math.min(1, (now - start) / durationMs);
-          const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-          scroller.scrollTop = target * e;
-          if (t < 1) requestAnimationFrame(step);
+      function waitForBoardReady(cb, tries = 20) {
+        if (getHiddenCells(false).length > 0 && tries >= 0) {
+          cb();
+          return;
         }
-        requestAnimationFrame(step);
-      }
-
-      // =========================================================
-      // BEAT-DRIVEN GAMEPLAY STATE MACHINE (0 setTimeout!)
-      // =========================================================
-      let phase = "idle";
-      let phaseBeats = 0;
-      let cycleBeat = 0;
-      const EST_CYCLE_BEATS = 64;
-      let swipeCombo = 0;
-      let aquaDone = new Set();
-      let aquaReservedKey = null;
-      let cyberDone = new Set();
-      let cyberPair = null;
-
-      function resetVisuals() {
-        finalQuestion.classList.remove("show");
-        finalBox1.classList.remove("show");
-        finalBox2.classList.remove("show");
-        swipeCursor.className = "swipe-cursor";
-        comboPill.classList.remove("show", "bump");
-        reelProgress.style.width = "0%";
-        setTag("");
-        pulseScale = 0;
-        shakeMag = 0;
-        particles.length = 0;
-        rings.length = 0;
-        fxCtx.clearRect(0, 0, 1080, 1920);
-      }
-
-      function bumpCombo() {
-        swipeCombo = Math.min(16, swipeCombo + 1);
-        if (swipeCombo >= 3) {
-          comboPill.textContent = `COMBO ×${swipeCombo}`;
-          comboPill.classList.add("show", "bump");
+        if (tries <= 0) {
+          cb();
+          return;
         }
+        at(40, () => waitForBoardReady(cb, tries - 1));
       }
 
-      function initAquaStage() {
-        resetVisuals();
-        installDraftGuards();
+      function play() {
+        if (!frameReady) {
+          setTimeout(play, 120);
+          return;
+        }
+        stopAll();
+        resetAll();
+        document.body.classList.add("is-playing");
+
+        // Natural-pace progress bar (~22s smooth fill)
+        void reelProgress.offsetWidth;
+        reelProgress.style.transition = "width 22s linear";
+        reelProgress.style.width = "100%";
+
+        // =========================================================
+        // STAGE 1: AQUA-01 (5x5 Floor 3, reserve lastSafe so ALL mines are flagged first!)
+        // =========================================================
         startPlanetBoard(false, 3, true);
         setTag("AQUA-01");
         swipeCombo = 0;
-        aquaDone = new Set();
-        const allSafes = getHiddenCells(false);
-        const reserved = allSafes.length > 1 ? allSafes[allSafes.length - 1] : null;
-        aquaReservedKey = reserved ? `${reserved.r},${reserved.c}` : null;
-        if (aquaReservedKey) aquaDone.add(aquaReservedKey);
-        phase = "aqua_dig";
-        phaseBeats = 0;
-        cycleBeat = 0;
-      }
+        const aquaDone = new Set();
+        let draftShownOnce = false;
 
-      function setCursorAt(pos, isFlag = false) {
-        if (!pos) return;
-        swipeCursor.style.left = `${pos.sx}px`;
-        swipeCursor.style.top = `${pos.sy}px`;
-        swipeCursor.className = `swipe-cursor show pressing${isFlag ? " is-flag" : ""}`;
-      }
-
-      function onBeat(beatIndex, nowAudio, beatDur) {
-        cycleBeat++;
-        phaseBeats++;
-        comboPill.classList.remove("bump");
-
-        // Fallback music beat if no local audio file is loaded
-        if (!decodedAudioBuffer) {
-          synthFallbackBeat(beatIndex, nowAudio, beatDur);
-        }
-
-        // Base subtle beat pulse
-        addCameraJuice(0.012, 3.5);
-
-        if (phase === "aqua_dig") {
-          const cell = pickNextLogicalCell(false, aquaDone);
-          if (!cell || !cell.el) {
-            phase = "aqua_flag";
-            phaseBeats = 0;
-          } else {
-            ensureMode(false);
-            aquaDone.add(`${cell.r},${cell.c}`);
-            const pos = realClick(cell.el, true, false);
-            setCursorAt(pos, false);
-            if (pos) spawnBurst(pos.sx, pos.sy, "#22d3ee", 14, 90);
-            addCameraJuice(0.018, 6);
-            bumpCombo();
-            sfxDigNote(swipeCombo, nowAudio);
-            return;
+        // Intercept real game's auto showRewardDraftModal so draft opens EXACTLY ONCE (zero double-trigger!)
+        gEval(`
+          if (typeof showRewardDraftModal === "function" && !window.__reelsOrigDraft) {
+            window.__reelsOrigDraft = showRewardDraftModal;
           }
-        }
-
-        if (phase === "aqua_flag") {
-          const mine = pickNextLogicalCell(true, aquaDone);
-          if (!mine || !mine.el) {
-            phase = "aqua_last";
-            phaseBeats = 0;
-          } else {
-            ensureMode(true);
-            aquaDone.add(`${mine.r},${mine.c}`);
-            const pos = realClick(mine.el, true, true);
-            setCursorAt(pos, true);
-            if (pos) spawnBurst(pos.sx, pos.sy, "#fbbf24", 12, 86);
-            addCameraJuice(0.016, 5.5);
-            sfxFlagNote(nowAudio);
-            return;
+          window.__reelsDraftLock = false;
+          window.showRewardDraftModal = function (ids, isReroll) {
+            if (window.__reelsDraftLock) return;
+            window.__reelsDraftLock = true;
+            return window.__reelsOrigDraft.call(this, ids, isReroll);
+          };
+          // Suppress supply choice popups during Reels recording
+          if (typeof showSupplyChoiceModal === "function" && !window.__reelsOrigSupply) {
+            window.__reelsOrigSupply = showSupplyChoiceModal;
+            window.showSupplyChoiceModal = function () {};
           }
-        }
+        `);
 
-        if (phase === "aqua_last") {
-          if (aquaReservedKey) {
-            aquaDone.delete(aquaReservedKey);
-            aquaReservedKey = null;
-          }
-          const last = pickNextLogicalCell(false, aquaDone);
-          if (last && last.el) {
-            ensureMode(false);
-            aquaDone.add(`${last.r},${last.c}`);
-            const pos = realClick(last.el, true, false);
-            setCursorAt(pos, false);
-            if (pos) spawnBurst(pos.sx, pos.sy, "#67e8f9", 22, 130);
-            addCameraJuice(0.026, 9);
-            bumpCombo();
-            sfxDigNote(5, nowAudio);
-          }
-          phase = "draft_open";
-          phaseBeats = 0;
-          return;
-        }
-
-        if (phase === "draft_open") {
-          swipeCursor.className = "swipe-cursor";
+        const runStage2Draft = () => {
+          if (draftShownOnce) return;
+          draftShownOnce = true;
           comboPill.classList.remove("show");
           setTag("YADİGAR", "gold");
           gEval(`
@@ -1149,86 +1274,61 @@
               else _orig();
             }
           `);
-          sfxChime(nowAudio, [440, 554.37, 659.25, 880], 0.11);
-          addCameraJuice(0.022, 7);
-          phase = "draft_wait";
-          phaseBeats = 0;
-          return;
-        }
+          sfxReward();
 
-        if (phase === "draft_wait") {
-          phase = "draft_hover";
-          phaseBeats = 0;
-          return;
-        }
-
-        if (phase === "draft_hover") {
-          const doc = gDoc();
-          const mythicBtn = doc ? doc.querySelector("#rewardOverlay .reward-card.rarity-mythic") : null;
-          if (mythicBtn) {
-            const p = cellCenterStage(mythicBtn);
-            swipeCursor.style.left = `${p.sx}px`;
-            swipeCursor.style.top = `${p.sy}px`;
-            swipeCursor.className = "swipe-cursor show";
-          }
-          phase = "draft_pick";
-          phaseBeats = 0;
-          return;
-        }
-
-        if (phase === "draft_pick") {
-          const doc = gDoc();
-          const pick = doc ? (
-            doc.querySelector("#rewardOverlay .reward-card.rarity-mythic") ||
-            doc.querySelector("#rewardOverlay .reward-card.rarity-legendary") ||
-            doc.querySelector("#rewardOverlay .reward-card")
-          ) : null;
-          if (pick) {
-            const pos = realClick(pick, true, false);
-            if (pos) spawnBurst(pos.sx, pos.sy, "#fde68a", 28, 175);
-            flashPick();
-            addCameraJuice(0.036, 12);
-            sfxChime(nowAudio, [523.25, 659.25, 783.99, 1046.5, 1318.5], 0.12);
-          }
-          swipeCursor.className = "swipe-cursor";
-          phase = "planets_open";
-          phaseBeats = 0;
-          return;
-        }
-
-        if (phase === "planets_open") {
-          if (phaseBeats === 1) {
-            setTag("GEZEGENLER");
+          // Preview Mythic card clearly (~1.0s)
+          at(850, () => {
             const doc = gDoc();
-            if (doc) {
-              doc.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
-              doc.getElementById("screenGame")?.classList.remove("active");
-              doc.getElementById("screenHome")?.classList.add("active");
-              const pBtn = doc.getElementById("btnHomePlanets");
-              if (pBtn) realClick(pBtn, false);
+            const mythicBtn = doc ? doc.querySelector("#rewardOverlay .reward-card.rarity-mythic") : null;
+            if (mythicBtn) {
+              const p = cellCenterStage(mythicBtn);
+              swipeCursor.style.left = `${p.sx}px`;
+              swipeCursor.style.top = `${p.sy}px`;
+              swipeCursor.className = "swipe-cursor show";
             }
-            smoothScrollPlanetsToEnd(beatDur * 3000);
-          }
-          if (phaseBeats >= 3) {
-            phase = "planets_cyber";
-            phaseBeats = 0;
-          }
-          return;
-        }
+          });
+          // Pick Mythic card and go directly to Planets (zero second draft, zero flash board!)
+          at(1750, () => {
+            const doc = gDoc();
+            const pick = doc ? (
+              doc.querySelector("#rewardOverlay .reward-card.rarity-mythic") ||
+              doc.querySelector("#rewardOverlay .reward-card.rarity-legendary") ||
+              doc.querySelector("#rewardOverlay .reward-card")
+            ) : null;
+            if (pick) {
+              swipeCursor.classList.add("pressing");
+              realClick(pick, true, false);
+              flashPick();
+              sfxMythicPick();
+              at(220, () => { swipeCursor.className = "swipe-cursor"; });
+            }
+            at(360, runStage3Planets);
+          });
+        };
 
-        if (phase === "planets_cyber") {
-          setTag("CYBER-05", "cyber");
-          flashPick();
-          spawnBurst(540, 960, "#e879f9", 24, 180);
-          addCameraJuice(0.03, 10);
-          sfxDigNote(5, nowAudio);
-          phase = "cyber_start";
-          phaseBeats = 0;
-          return;
-        }
+        const runStage3Planets = () => {
+          setTag("GEZEGENLER");
+          const doc = gDoc();
+          if (doc) {
+            doc.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
+            doc.getElementById("screenGame")?.classList.remove("active");
+            doc.getElementById("screenHome")?.classList.add("active");
+            const pBtn = doc.getElementById("btnHomePlanets");
+            if (pBtn) realClick(pBtn, false);
+          }
+          sfxWhoosh();
+          at(220, () => smoothScrollPlanetsToEnd(1750));
+          at(2000, () => {
+            setTag("CYBER-05", "cyber");
+            flashPick();
+            sfxDig(920);
+          });
+          at(2500, runStage4CyberFinal);
+        };
 
-        if (phase === "cyber_start") {
+        const runStage4CyberFinal = () => {
           swipeCombo = 0;
+          // Use Floor 4 (NOT Floor 5!) so no Supply Choice / bonus popup interrupts the clean 5x5 finale
           startPlanetBoard(true, 4, true);
           gEval(`
             if (typeof game !== "undefined" && game.run) {
@@ -1238,83 +1338,565 @@
             }
             document.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
           `);
-          cyberPair = chooseFinalPair();
-          cyberDone = new Set();
-          if (cyberPair) {
-            cyberDone.add(`${cyberPair.keepSafe[0]},${cyberPair.keepSafe[1]}`);
-            cyberDone.add(`${cyberPair.keepMine[0]},${cyberPair.keepMine[1]}`);
+          cameraRig.style.transform = "scale(1)";
+          sfxWhoosh();
+
+          const pair = chooseFinalPair();
+          const cyberDone = new Set();
+          if (pair) {
+            cyberDone.add(`${pair.keepSafe[0]},${pair.keepSafe[1]}`);
+            cyberDone.add(`${pair.keepMine[0]},${pair.keepMine[1]}`);
           }
-          phase = "cyber_dig";
-          phaseBeats = 0;
+
+          const finishDilemma = () => {
+            comboPill.classList.remove("show");
+            swipeCursor.className = "swipe-cursor";
+            at(280, () => {
+              // Ensure zero lingering overlays/popups on top of the final 5x5 puzzle
+              const doc = gDoc();
+              if (doc) doc.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
+              if (pair) {
+                positionPulseBox(finalBox1, getCellEl(pair.keepSafe[0], pair.keepSafe[1]));
+                positionPulseBox(finalBox2, getCellEl(pair.keepMine[0], pair.keepMine[1]));
+              }
+              finalQuestion.classList.add("show");
+              sfxTension();
+              at(3800, play);
+            });
+          };
+
+          // Play ENTIRE 5×5 CYBER-05 board live around the final 2 reserved cells!
+          at(180, () => {
+            chainSwipesUntilDone(false, cyberDone, 105, 300, () => {
+              at(280, () => {
+                flagAllMines(cyberDone, 200, () => {
+                  at(280, () => {
+                    chainSwipesUntilDone(false, cyberDone, 100, 290, finishDilemma);
+                  });
+                });
+              });
+            });
+          });
+        };
+
+        // Start AQUA-01 once board DOM is ready:
+        // 1) Reserve 1 safe cell so board CANNOT prematurely win
+        // 2) Swipe all other safe cells
+        // 3) Flag EVERY real mine one by one (200ms)
+        // 4) Un-reserve & open final safe cell -> single clean Reward Draft!
+        waitForBoardReady(() => {
+          const allSafes = getHiddenCells(false);
+          const reservedSafe = allSafes.length > 1 ? allSafes[allSafes.length - 1] : null;
+          const reservedKey = reservedSafe ? `${reservedSafe.r},${reservedSafe.c}` : null;
+          if (reservedKey) aquaDone.add(reservedKey);
+
+          at(120, () => {
+            chainSwipesUntilDone(false, aquaDone, 105, 300, () => {
+              at(280, () => {
+                flagAllMines(aquaDone, 200, () => {
+                  at(280, () => {
+                    if (reservedKey) aquaDone.delete(reservedKey);
+                    chainSwipesUntilDone(false, aquaDone, 100, 290, () => {
+                      at(340, runStage2Draft);
+                    });
+                  });
+                });
+              });
+            });
+          });
+        });
+      }
+
+      // =========================================================
+      // BEAT-SYNC LAYER (wired directly to reels.html functions)
+      // =========================================================
+      const fxCanvas = document.getElementById("fxCanvas");
+      const fxCtx = fxCanvas.getContext("2d");
+      const beatControls = document.getElementById("beatControls");
+      const btnTogglePanel = document.getElementById("btnTogglePanel");
+      const audioFileInput = document.getElementById("audioFileInput");
+      const btnChooseAudio = document.getElementById("btnChooseAudio");
+      const audioFileName = document.getElementById("audioFileName");
+      const bpmInput = document.getElementById("bpmInput");
+      const offsetInput = document.getElementById("offsetInput");
+      const beatReadout = document.getElementById("beatReadout");
+      const btnStartStop = document.getElementById("btnStartStop");
+
+      let decodedAudioBuffer = null;
+      let musicSourceNode = null;
+      let fallbackNoiseBuffer = null;
+      let beatPlaying = false;
+      let beatRafId = null;
+      let beatStartAudioTime = 0;
+      let beatLastFrameMs = 0;
+      let beatActiveBpm = 150;
+      let beatActiveOffset = 0;
+      let lastBeatIndex = -1;
+
+      // Juice state (zoom pulse, micro shake, crisp particles/rings)
+      let pulseScale = 0;
+      let shakeMag = 0;
+      const fxParticles = [];
+      const fxRings = [];
+
+      function ensureFallbackNoise(ctx) {
+        if (fallbackNoiseBuffer) return fallbackNoiseBuffer;
+        const len = Math.floor(ctx.sampleRate * 0.2);
+        fallbackNoiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = fallbackNoiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        return fallbackNoiseBuffer;
+      }
+
+      function synthFallbackBeatAt(beatIdx, t, beatDur) {
+        const ctx = audio();
+        if (!ctx) return;
+        const step = beatIdx % 4;
+        const bassFreqs = [55.0, 43.65, 65.41, 49.0];
+        const barBass = bassFreqs[Math.floor(beatIdx / 4) % bassFreqs.length];
+
+        // Kick on every beat
+        const ko = ctx.createOscillator(), kg = ctx.createGain();
+        ko.type = "sine";
+        ko.frequency.setValueAtTime(155, t);
+        ko.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+        kg.gain.setValueAtTime(0.32, t);
+        kg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        ko.connect(kg); kg.connect(ctx.destination);
+        ko.start(t); ko.stop(t + 0.24);
+
+        // Snare on beats 2 & 4
+        const nb = ensureFallbackNoise(ctx);
+        if (step === 1 || step === 3) {
+          const src = ctx.createBufferSource();
+          src.buffer = nb;
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(1750, t);
+          bp.Q.value = 0.85;
+          const sg = ctx.createGain();
+          sg.gain.setValueAtTime(0.14, t);
+          sg.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          src.connect(bp); bp.connect(sg); sg.connect(ctx.destination);
+          src.start(t); src.stop(t + 0.15);
+        }
+
+        // Off-beat hi-hat scheduled directly on audioCtx.currentTime
+        const ht = t + beatDur * 0.5;
+        const hsrc = ctx.createBufferSource();
+        hsrc.buffer = nb;
+        const hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.setValueAtTime(7600, ht);
+        const hg = ctx.createGain();
+        hg.gain.setValueAtTime(0.065, ht);
+        hg.gain.exponentialRampToValueAtTime(0.001, ht + 0.055);
+        hsrc.connect(hp); hp.connect(hg); hg.connect(ctx.destination);
+        hsrc.start(ht); hsrc.stop(ht + 0.065);
+
+        // Bass pulse
+        const bo = ctx.createOscillator(), flt = ctx.createBiquadFilter(), bg = ctx.createGain();
+        bo.type = "sawtooth";
+        bo.frequency.setValueAtTime(barBass * (step === 2 ? 2 : 1), t);
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(520, t);
+        flt.frequency.exponentialRampToValueAtTime(150, t + 0.18);
+        bg.gain.setValueAtTime(0.11, t);
+        bg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        bo.connect(flt); flt.connect(bg); bg.connect(ctx.destination);
+        bo.start(t); bo.stop(t + 0.24);
+      }
+
+      function addBeatJuice(pulse = 0.018, shake = 6) {
+        pulseScale = Math.max(pulseScale, pulse);
+        shakeMag = Math.max(shakeMag, shake);
+      }
+
+      function spawnFxBurst(sx, sy, color, count = 14, maxR = 92) {
+        fxRings.push({ x: sx, y: sy, r: 18, maxR, alpha: 0.95, color, lw: 6 });
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const speed = 150 + Math.random() * 290;
+          fxParticles.push({
+            x: sx, y: sy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 5 + Math.random() * 7,
+            life: 0.38 + Math.random() * 0.24,
+            maxLife: 0.62,
+            color
+          });
+        }
+      }
+
+      function renderBeatJuice(dt) {
+        pulseScale *= Math.exp(-14 * dt);
+        shakeMag *= Math.exp(-18 * dt);
+        if (pulseScale < 0.0004) pulseScale = 0;
+        if (shakeMag < 0.15) shakeMag = 0;
+
+        const sx = shakeMag > 0 ? (Math.random() * 2 - 1) * shakeMag : 0;
+        const sy = shakeMag > 0 ? (Math.random() * 2 - 1) * shakeMag : 0;
+        cameraRig.style.transform = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0) scale(${(1 + pulseScale).toFixed(4)})`;
+
+        fxCtx.clearRect(0, 0, 1080, 1920);
+        for (let i = fxRings.length - 1; i >= 0; i--) {
+          const rg = fxRings[i];
+          rg.r += (rg.maxR - rg.r) * Math.min(1, dt * 11);
+          rg.alpha -= dt * 2.4;
+          if (rg.alpha <= 0.02) { fxRings.splice(i, 1); continue; }
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, rg.alpha);
+          fxCtx.strokeStyle = rg.color;
+          fxCtx.lineWidth = rg.lw;
+          fxCtx.beginPath();
+          fxCtx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+          fxCtx.stroke();
+          fxCtx.restore();
+        }
+        for (let i = fxParticles.length - 1; i >= 0; i--) {
+          const p = fxParticles[i];
+          p.life -= dt;
+          if (p.life <= 0) { fxParticles.splice(i, 1); continue; }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= Math.exp(-5 * dt);
+          p.vy *= Math.exp(-5 * dt);
+          const a = Math.max(0, p.life / p.maxLife);
+          fxCtx.save();
+          fxCtx.globalAlpha = a;
+          fxCtx.fillStyle = p.color;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.size * a + 1.5, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.restore();
+        }
+      }
+
+      // Beat-synced state machine driving reels.html's EXISTING functions
+      let bPhase = "idle";
+      let bPhaseBeats = 0;
+      let bCycleBeat = 0;
+      const EST_BEAT_CYCLE = 64;
+      let bAquaDone = new Set();
+      let bAquaReservedKey = null;
+      let bCyberDone = new Set();
+      let bCyberPair = null;
+      let bLastCursorPos = null;
+
+      function installReelsDraftGuards() {
+        gEval(`
+          if (typeof showRewardDraftModal === "function" && !window.__reelsOrigDraft) {
+            window.__reelsOrigDraft = showRewardDraftModal;
+          }
+          window.__reelsDraftLock = false;
+          window.showRewardDraftModal = function (ids, isReroll) {
+            if (window.__reelsDraftLock) return;
+            window.__reelsDraftLock = true;
+            return window.__reelsOrigDraft.call(this, ids, isReroll);
+          };
+          if (typeof showSupplyChoiceModal === "function" && !window.__reelsOrigSupply) {
+            window.__reelsOrigSupply = showSupplyChoiceModal;
+            window.showSupplyChoiceModal = function () {};
+          }
+        `);
+      }
+
+      function beatInitAqua() {
+        stopAll();
+        resetAll();
+        fxParticles.length = 0;
+        fxRings.length = 0;
+        fxCtx.clearRect(0, 0, 1080, 1920);
+        bLastCursorPos = null;
+        swipeCombo = 0;
+        installReelsDraftGuards();
+        startPlanetBoard(false, 3, true);
+        setTag("AQUA-01");
+        bAquaDone = new Set();
+        const allSafes = getHiddenCells(false);
+        const reserved = allSafes.length > 1 ? allSafes[allSafes.length - 1] : null;
+        bAquaReservedKey = reserved ? `${reserved.r},${reserved.c}` : null;
+        if (bAquaReservedKey) bAquaDone.add(bAquaReservedKey);
+        bPhase = "aqua_dig";
+        bPhaseBeats = 0;
+        bCycleBeat = 0;
+      }
+
+      function moveCursorAndTrail(el, isFlag) {
+        if (!el) return null;
+        const pos = cellCenterStage(el);
+        swipeCursor.style.left = `${pos.sx}px`;
+        swipeCursor.style.top = `${pos.sy}px`;
+        swipeCursor.className = `swipe-cursor show pressing${isFlag ? " is-flag" : ""}`;
+        if (bLastCursorPos) spawnInterpolatedTrail(bLastCursorPos, pos, isFlag, 3);
+        else spawnTrailDot(pos.sx, pos.sy, isFlag);
+        bLastCursorPos = pos;
+        return pos;
+      }
+
+      function onBeat(beatIndex, nowAudio, beatDur) {
+        bCycleBeat++;
+        bPhaseBeats++;
+
+        if (!decodedAudioBuffer) {
+          synthFallbackBeatAt(beatIndex, nowAudio, beatDur);
+        }
+        addBeatJuice(0.012, 3.5);
+
+        if (bPhase === "aqua_dig") {
+          const cell = pickNextLogicalCell(false, bAquaDone);
+          if (!cell || !cell.el) {
+            bPhase = "aqua_flag";
+            bPhaseBeats = 0;
+          } else {
+            ensureMode(false);
+            bAquaDone.add(`${cell.r},${cell.c}`);
+            const pos = moveCursorAndTrail(cell.el, false);
+            realClick(cell.el, true, false);
+            if (pos) spawnFxBurst(pos.sx, pos.sy, "#22d3ee", 14, 90);
+            addBeatJuice(0.018, 6);
+            swipeCombo = Math.min(14, swipeCombo + 1);
+            sfxDig(520 + swipeCombo * 52);
+            if (swipeCombo >= 3) {
+              comboPill.textContent = `COMBO ×${swipeCombo}`;
+              comboPill.classList.add("show");
+            }
+            return;
+          }
+        }
+
+        if (bPhase === "aqua_flag") {
+          const mine = pickNextLogicalCell(true, bAquaDone);
+          if (!mine || !mine.el) {
+            bPhase = "aqua_last";
+            bPhaseBeats = 0;
+          } else {
+            ensureMode(true);
+            bAquaDone.add(`${mine.r},${mine.c}`);
+            const pos = moveCursorAndTrail(mine.el, true);
+            realClick(mine.el, true, true);
+            if (pos) spawnFxBurst(pos.sx, pos.sy, "#fbbf24", 12, 86);
+            addBeatJuice(0.016, 5.5);
+            sfxFlag();
+            return;
+          }
+        }
+
+        if (bPhase === "aqua_last") {
+          if (bAquaReservedKey) {
+            bAquaDone.delete(bAquaReservedKey);
+            bAquaReservedKey = null;
+          }
+          const last = pickNextLogicalCell(false, bAquaDone);
+          if (last && last.el) {
+            ensureMode(false);
+            bAquaDone.add(`${last.r},${last.c}`);
+            const pos = moveCursorAndTrail(last.el, false);
+            realClick(last.el, true, false);
+            if (pos) spawnFxBurst(pos.sx, pos.sy, "#67e8f9", 22, 130);
+            addBeatJuice(0.026, 9);
+            swipeCombo = Math.min(14, swipeCombo + 1);
+            sfxDig(520 + swipeCombo * 52);
+          }
+          bPhase = "draft_open";
+          bPhaseBeats = 0;
           return;
         }
 
-        if (phase === "cyber_dig") {
-          const cell = pickNextLogicalCell(false, cyberDone);
+        if (bPhase === "draft_open") {
+          swipeCursor.className = "swipe-cursor";
+          bLastCursorPos = null;
+          comboPill.classList.remove("show");
+          setTag("YADİGAR", "gold");
+          gEval(`
+            if (typeof sectorTransitioning !== "undefined") sectorTransitioning = false;
+            window.__reelsDraftLock = false;
+            const _orig = window.__reelsOrigDraft || showRewardDraftModal;
+            if (typeof _orig === "function" && Array.isArray(ROGUELIKE_CARDS)) {
+              const _mythic = ROGUELIKE_CARDS.find(c => c.id === "oracle_lens") || ROGUELIKE_CARDS.find(c => c.rarity === "mythic");
+              const _legend = ROGUELIKE_CARDS.find(c => c.id === "cascade_chip") || ROGUELIKE_CARDS.find(c => c.rarity === "legendary");
+              const _epic = ROGUELIKE_CARDS.find(c => c.id === "lucky_dice") || ROGUELIKE_CARDS.find(c => c.rarity === "epic");
+              const _ids = [_epic, _mythic, _legend].filter(Boolean).map(c => c.id);
+              window.__reelsDraftLock = true;
+              if (_ids.length === 3) _orig(_ids);
+              else _orig();
+            }
+          `);
+          sfxReward();
+          addBeatJuice(0.022, 7);
+          bPhase = "draft_wait";
+          bPhaseBeats = 0;
+          return;
+        }
+
+        if (bPhase === "draft_wait") {
+          bPhase = "draft_hover";
+          bPhaseBeats = 0;
+          return;
+        }
+
+        if (bPhase === "draft_hover") {
+          const doc = gDoc();
+          const mythicBtn = doc ? doc.querySelector("#rewardOverlay .reward-card.rarity-mythic") : null;
+          if (mythicBtn) {
+            const p = cellCenterStage(mythicBtn);
+            swipeCursor.style.left = `${p.sx}px`;
+            swipeCursor.style.top = `${p.sy}px`;
+            swipeCursor.className = "swipe-cursor show";
+          }
+          bPhase = "draft_pick";
+          bPhaseBeats = 0;
+          return;
+        }
+
+        if (bPhase === "draft_pick") {
+          const doc = gDoc();
+          const pick = doc ? (
+            doc.querySelector("#rewardOverlay .reward-card.rarity-mythic") ||
+            doc.querySelector("#rewardOverlay .reward-card.rarity-legendary") ||
+            doc.querySelector("#rewardOverlay .reward-card")
+          ) : null;
+          if (pick) {
+            const pos = cellCenterStage(pick);
+            swipeCursor.classList.add("pressing");
+            realClick(pick, true, false);
+            spawnFxBurst(pos.sx, pos.sy, "#fde68a", 28, 175);
+            flashPick();
+            sfxMythicPick();
+            addBeatJuice(0.036, 12);
+          }
+          swipeCursor.className = "swipe-cursor";
+          bPhase = "planets_open";
+          bPhaseBeats = 0;
+          return;
+        }
+
+        if (bPhase === "planets_open") {
+          if (bPhaseBeats === 1) {
+            setTag("GEZEGENLER");
+            const doc = gDoc();
+            if (doc) {
+              doc.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
+              doc.getElementById("screenGame")?.classList.remove("active");
+              doc.getElementById("screenHome")?.classList.add("active");
+              const pBtn = doc.getElementById("btnHomePlanets");
+              if (pBtn) realClick(pBtn, false);
+            }
+            sfxWhoosh();
+            smoothScrollPlanetsToEnd(beatDur * 3000);
+          }
+          if (bPhaseBeats >= 3) {
+            bPhase = "planets_cyber";
+            bPhaseBeats = 0;
+          }
+          return;
+        }
+
+        if (bPhase === "planets_cyber") {
+          setTag("CYBER-05", "cyber");
+          flashPick();
+          spawnFxBurst(540, 960, "#e879f9", 24, 180);
+          addBeatJuice(0.03, 10);
+          sfxDig(920);
+          bPhase = "cyber_start";
+          bPhaseBeats = 0;
+          return;
+        }
+
+        if (bPhase === "cyber_start") {
+          swipeCombo = 0;
+          bLastCursorPos = null;
+          startPlanetBoard(true, 4, true);
+          gEval(`
+            if (typeof game !== "undefined" && game.run) {
+              game.run.shields = 1;
+              game.combo = 4;
+              if (typeof updateHUD === "function") updateHUD();
+            }
+            document.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
+          `);
+          sfxWhoosh();
+          bCyberPair = chooseFinalPair();
+          bCyberDone = new Set();
+          if (bCyberPair) {
+            bCyberDone.add(`${bCyberPair.keepSafe[0]},${bCyberPair.keepSafe[1]}`);
+            bCyberDone.add(`${bCyberPair.keepMine[0]},${bCyberPair.keepMine[1]}`);
+          }
+          bPhase = "cyber_dig";
+          bPhaseBeats = 0;
+          return;
+        }
+
+        if (bPhase === "cyber_dig") {
+          const cell = pickNextLogicalCell(false, bCyberDone);
           if (!cell || !cell.el) {
-            phase = "cyber_flag";
-            phaseBeats = 0;
+            bPhase = "cyber_flag";
+            bPhaseBeats = 0;
           } else {
             ensureMode(false);
-            cyberDone.add(`${cell.r},${cell.c}`);
-            const pos = realClick(cell.el, true, false);
-            setCursorAt(pos, false);
-            if (pos) spawnBurst(pos.sx, pos.sy, "#e879f9", 14, 92);
-            addCameraJuice(0.019, 6.5);
-            bumpCombo();
-            sfxDigNote(swipeCombo, nowAudio);
+            bCyberDone.add(`${cell.r},${cell.c}`);
+            const pos = moveCursorAndTrail(cell.el, false);
+            realClick(cell.el, true, false);
+            if (pos) spawnFxBurst(pos.sx, pos.sy, "#e879f9", 14, 92);
+            addBeatJuice(0.019, 6.5);
+            swipeCombo = Math.min(14, swipeCombo + 1);
+            sfxDig(520 + swipeCombo * 52);
+            if (swipeCombo >= 3) {
+              comboPill.textContent = `COMBO ×${swipeCombo}`;
+              comboPill.classList.add("show");
+            }
             return;
           }
         }
 
-        if (phase === "cyber_flag") {
-          const mine = pickNextLogicalCell(true, cyberDone);
+        if (bPhase === "cyber_flag") {
+          const mine = pickNextLogicalCell(true, bCyberDone);
           if (!mine || !mine.el) {
-            phase = "dilemma_show";
-            phaseBeats = 0;
+            bPhase = "dilemma_show";
+            bPhaseBeats = 0;
           } else {
             ensureMode(true);
-            cyberDone.add(`${mine.r},${mine.c}`);
-            const pos = realClick(mine.el, true, true);
-            setCursorAt(pos, true);
-            if (pos) spawnBurst(pos.sx, pos.sy, "#fbbf24", 12, 86);
-            addCameraJuice(0.017, 5.5);
-            sfxFlagNote(nowAudio);
+            bCyberDone.add(`${mine.r},${mine.c}`);
+            const pos = moveCursorAndTrail(mine.el, true);
+            realClick(mine.el, true, true);
+            if (pos) spawnFxBurst(pos.sx, pos.sy, "#fbbf24", 12, 86);
+            addBeatJuice(0.017, 5.5);
+            sfxFlag();
             return;
           }
         }
 
-        if (phase === "dilemma_show") {
-          if (phaseBeats === 1) {
+        if (bPhase === "dilemma_show") {
+          if (bPhaseBeats === 1) {
             comboPill.classList.remove("show");
             swipeCursor.className = "swipe-cursor";
             const doc = gDoc();
             if (doc) doc.querySelectorAll(".overlay.visible").forEach(o => o.classList.remove("visible"));
-            if (cyberPair) {
-              positionPulseBox(finalBox1, getCellEl(cyberPair.keepSafe[0], cyberPair.keepSafe[1]));
-              positionPulseBox(finalBox2, getCellEl(cyberPair.keepMine[0], cyberPair.keepMine[1]));
+            if (bCyberPair) {
+              positionPulseBox(finalBox1, getCellEl(bCyberPair.keepSafe[0], bCyberPair.keepSafe[1]));
+              positionPulseBox(finalBox2, getCellEl(bCyberPair.keepMine[0], bCyberPair.keepMine[1]));
             }
             finalQuestion.classList.add("show");
-            addCameraJuice(0.032, 10);
-            sfxChime(nowAudio, [220, 233.08, 164.81], 0.11);
+            addBeatJuice(0.032, 10);
+            sfxTension();
           }
-          if (phaseBeats >= 6) {
-            initAquaStage();
+          if (bPhaseBeats >= 6) {
+            beatInitAqua();
           }
         }
       }
 
-      // =========================================================
-      // DRIFT-FREE rAF CLOCK
-      // =========================================================
-      function frameLoop(nowMs) {
-        if (!isPlaying) return;
-        const dt = lastFrameMs ? Math.min(0.05, (nowMs - lastFrameMs) / 1000) : 1 / 60;
-        lastFrameMs = nowMs;
+      function beatFrameLoop(nowMs) {
+        if (!beatPlaying) return;
+        const ctx = audio();
+        if (!ctx) return;
+        const dt = beatLastFrameMs ? Math.min(0.05, (nowMs - beatLastFrameMs) / 1000) : 1 / 60;
+        beatLastFrameMs = nowMs;
 
-        const nowAudio = audioCtx.currentTime;
-        const beatDur = 60 / activeBpm;
-        const elapsed = nowAudio - musicStartAudioTime - activeOffset;
+        const nowAudio = ctx.currentTime;
+        const beatDur = 60 / beatActiveBpm;
+        const elapsed = nowAudio - beatStartAudioTime - beatActiveOffset;
 
         if (elapsed >= 0) {
           const beatIndex = Math.floor(elapsed / beatDur);
@@ -1323,68 +1905,71 @@
             beatReadout.textContent = `BEAT ${beatIndex}`;
             onBeat(beatIndex, nowAudio, beatDur);
           }
-          const frac = Math.min(1, (cycleBeat + ((elapsed % beatDur) / beatDur)) / EST_CYCLE_BEATS);
+          const frac = Math.min(1, (bCycleBeat + ((elapsed % beatDur) / beatDur)) / EST_BEAT_CYCLE);
+          reelProgress.style.transition = "none";
           reelProgress.style.width = `${(frac * 100).toFixed(2)}%`;
         }
 
-        updateJuice(dt);
-        rafId = requestAnimationFrame(frameLoop);
+        renderBeatJuice(dt);
+        beatRafId = requestAnimationFrame(beatFrameLoop);
       }
 
-      function stopPlayback() {
-        isPlaying = false;
-        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-        if (sourceNode) {
-          try { sourceNode.stop(); } catch (_) {}
-          try { sourceNode.disconnect(); } catch (_) {}
-          sourceNode = null;
+      function stopBeatSync() {
+        beatPlaying = false;
+        if (beatRafId) { cancelAnimationFrame(beatRafId); beatRafId = null; }
+        if (musicSourceNode) {
+          try { musicSourceNode.stop(); } catch (_) {}
+          try { musicSourceNode.disconnect(); } catch (_) {}
+          musicSourceNode = null;
         }
+        stopAll();
+        pulseScale = 0;
+        shakeMag = 0;
+        cameraRig.style.transition = "";
+        cameraRig.style.transform = "scale(1)";
         btnStartStop.textContent = "▶ Başlat";
         btnStartStop.classList.remove("running");
         document.body.classList.remove("is-playing");
-        pulseScale = 0;
-        shakeMag = 0;
-        cameraRig.style.transform = "translate3d(0, 0, 0) scale(1)";
       }
 
-      function startPlayback() {
+      function startBeatSync() {
         if (!frameReady) {
           beatReadout.textContent = "YÜKLENİYOR";
           return;
         }
-        const ctx = ensureAudio();
+        const ctx = audio();
         if (!ctx) return;
 
-        stopPlayback();
+        stopBeatSync();
 
-        activeBpm = Math.min(240, Math.max(60, parseFloat(bpmInput.value) || 150));
-        activeOffset = Math.max(0, parseFloat(offsetInput.value) || 0);
-        bpmInput.value = String(activeBpm);
-        offsetInput.value = activeOffset.toFixed(2);
+        beatActiveBpm = Math.min(240, Math.max(60, parseFloat(bpmInput.value) || 150));
+        beatActiveOffset = Math.max(0, parseFloat(offsetInput.value) || 0);
+        bpmInput.value = String(beatActiveBpm);
+        offsetInput.value = beatActiveOffset.toFixed(2);
 
-        initAquaStage();
+        beatInitAqua();
 
         lastBeatIndex = -1;
         beatReadout.textContent = "BEAT 0";
-        musicStartAudioTime = ctx.currentTime + 0.06;
+        beatStartAudioTime = ctx.currentTime + 0.06;
 
         if (decodedAudioBuffer) {
-          sourceNode = ctx.createBufferSource();
-          sourceNode.buffer = decodedAudioBuffer;
-          sourceNode.loop = true;
-          sourceNode.connect(masterGain);
-          sourceNode.start(musicStartAudioTime);
+          musicSourceNode = ctx.createBufferSource();
+          musicSourceNode.buffer = decodedAudioBuffer;
+          musicSourceNode.loop = true;
+          musicSourceNode.connect(ctx.destination);
+          musicSourceNode.start(beatStartAudioTime);
         }
 
-        isPlaying = true;
-        lastFrameMs = 0;
+        beatPlaying = true;
+        beatLastFrameMs = 0;
+        cameraRig.style.transition = "none";
         btnStartStop.textContent = "■ Durdur";
         btnStartStop.classList.add("running");
         document.body.classList.add("is-playing");
-        rafId = requestAnimationFrame(frameLoop);
+        beatRafId = requestAnimationFrame(beatFrameLoop);
       }
 
-      // Control panel listeners
       btnTogglePanel.addEventListener("click", () => {
         const collapsed = beatControls.classList.toggle("collapsed");
         btnTogglePanel.textContent = collapsed ? "+" : "−";
@@ -1395,14 +1980,14 @@
       audioFileInput.addEventListener("change", async () => {
         const file = audioFileInput.files && audioFileInput.files[0];
         if (!file) return;
-        const ctx = ensureAudio();
+        const ctx = audio();
         if (!ctx) return;
         audioFileName.textContent = "Yükleniyor...";
         try {
           const buf = await file.arrayBuffer();
           decodedAudioBuffer = await ctx.decodeAudioData(buf);
           audioFileName.textContent = file.name;
-          if (isPlaying) startPlayback();
+          if (beatPlaying) startBeatSync();
         } catch (_) {
           decodedAudioBuffer = null;
           audioFileName.textContent = "Hata (Dahili)";
@@ -1410,17 +1995,18 @@
       });
 
       btnStartStop.addEventListener("click", () => {
-        if (isPlaying) stopPlayback();
-        else startPlayback();
+        if (beatPlaying) stopBeatSync();
+        else startBeatSync();
       });
 
+      btnPlay.addEventListener("click", () => { startBeatSync(); });
       window.addEventListener("keydown", (e) => {
         const tag = document.activeElement && document.activeElement.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA") return;
         if (e.code === "Space") {
           e.preventDefault();
-          if (isPlaying) stopPlayback();
-          else startPlayback();
+          if (beatPlaying) stopBeatSync();
+          else startBeatSync();
         }
       });
     })();
