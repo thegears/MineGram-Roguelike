@@ -397,20 +397,18 @@
         </div>
       </section>
 
-      <!-- 1v1 Live Race Progress Bar -->
+      <!-- 1v1 Live Tug-of-War Race Bar -->
       <section class="vs-race-bar" id="vsRaceBar" hidden aria-live="polite">
         <div class="vs-race-top">
-          <span class="vs-race-name self" id="vsSelfName">You (3♥)</span>
+          <span class="vs-race-name self" id="vsSelfName">You (3♥) · 0%</span>
           <span class="vs-lead-badge" id="vsLeadBadge">TIED</span>
-          <span class="vs-race-name opp" id="vsOppName">Opponent (3♥)</span>
+          <span class="vs-race-name opp" id="vsOppName">0% · Opponent (3♥)</span>
         </div>
-        <div class="vs-race-track">
-          <div class="vs-race-fill self" id="vsSelfFill" style="width:0%"></div>
-          <span class="vs-race-pct left" id="vsSelfPct">0%</span>
-        </div>
-        <div class="vs-race-track">
-          <div class="vs-race-fill opp" id="vsOppFill" style="width:0%"></div>
-          <span class="vs-race-pct right" id="vsOppPct">0%</span>
+        <div class="vs-tug-track" id="vsTugTrack">
+          <div class="vs-tug-self" id="vsSelfFill" style="width:50%"></div>
+          <div class="vs-tug-clash" id="vsClashMarker" style="left:50%"></div>
+          <span class="vs-race-pct left" id="vsSelfPct">50%</span>
+          <span class="vs-race-pct right" id="vsOppPct">50%</span>
         </div>
       </section>
 
@@ -1159,9 +1157,13 @@
 
             <span class="vs-label" data-i18n="vsSizeLabel">Board Size</span>
             <div class="vs-size-row">
+              <button type="button" class="vs-size-btn" data-vs-size="5x5">5×5</button>
               <button type="button" class="vs-size-btn active" data-vs-size="6x6">6×6</button>
               <button type="button" class="vs-size-btn" data-vs-size="7x8">7×8</button>
               <button type="button" class="vs-size-btn" data-vs-size="8x10">8×10</button>
+              <button type="button" class="vs-size-btn" data-vs-size="8x12">8×12</button>
+              <button type="button" class="vs-size-btn" data-vs-size="9x13">9×13</button>
+              <button type="button" class="vs-size-btn" data-vs-size="9x15">9×15</button>
             </div>
             <button type="button" class="primary-btn" id="btnVsCreate" data-i18n="vsCreateBtn">Create Room</button>
 

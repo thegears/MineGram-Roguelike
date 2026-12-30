@@ -30,6 +30,7 @@ const vsState = {
   oppLives: 3,
   oppMs: 0,
   oppStatus: "playing", // "playing" | "won" | "lost"
+  lastBlueShare: 50,
   matchStartTs: 0,
   seenEvents: new Set()
 };
@@ -62,7 +63,7 @@ function genRoomDigits() {
 function parseVsSize(sizeStr) {
   const parts = String(sizeStr || "6x6").split("x").map(Number);
   const cols = Math.max(5, Math.min(9, parts[0] || 6));
-  const rows = Math.max(5, Math.min(12, parts[1] || 6));
+  const rows = Math.max(5, Math.min(15, parts[1] || 6));
   return { rows, cols, key: `${cols}x${rows}` };
 }
 
@@ -124,15 +125,30 @@ function renderVsRaceBar() {
   const selfPctEl = vsEl("vsSelfPct");
   const oppPctEl = vsEl("vsOppPct");
   const selfFill = vsEl("vsSelfFill");
-  const oppFill = vsEl("vsOppFill");
+  const clash = vsEl("vsClashMarker");
+  const track = vsEl("vsTugTrack");
   const leadBadge = vsEl("vsLeadBadge");
 
-  if (selfNameEl) selfNameEl.textContent = `${selfName} (${vsState.selfLives}♥)`;
-  if (oppNameEl) oppNameEl.textContent = `${oppName} (${vsState.oppLives}♥)`;
-  if (selfPctEl) selfPctEl.textContent = `${vsState.selfPct}%`;
-  if (oppPctEl) oppPctEl.textContent = `${vsState.oppPct}%`;
-  if (selfFill) selfFill.style.width = `${vsState.selfPct}%`;
-  if (oppFill) oppFill.style.width = `${vsState.oppPct}%`;
+  let blueShare;
+  if (vsState.finished) {
+    blueShare = vsState.selfPct >= vsState.oppPct ? 100 : 0;
+  } else {
+    blueShare = Math.max(8, Math.min(92, Math.round(50 + (vsState.selfPct - vsState.oppPct) * 0.5)));
+  }
+  const redShare = 100 - blueShare;
+
+  if (selfNameEl) selfNameEl.textContent = `${selfName} (${vsState.selfLives}♥) · ${vsState.selfPct}%`;
+  if (oppNameEl) oppNameEl.textContent = `${vsState.oppPct}% · ${oppName} (${vsState.oppLives}♥)`;
+  if (selfPctEl) selfPctEl.textContent = `${blueShare}%`;
+  if (oppPctEl) oppPctEl.textContent = `${redShare}%`;
+  if (selfFill) selfFill.style.width = `${blueShare}%`;
+  if (clash) clash.style.left = `${blueShare}%`;
+  if (track && blueShare !== vsState.lastBlueShare) {
+    vsState.lastBlueShare = blueShare;
+    track.classList.remove("is-pushing");
+    void track.offsetWidth;
+    track.classList.add("is-pushing");
+  }
   if (leadBadge) {
     leadBadge.classList.remove("is-lead", "is-behind");
     if (vsState.selfPct > vsState.oppPct) {
@@ -454,6 +470,7 @@ function startVsMatch(seed, rows, cols, oppName) {
   vsState.oppLives = 3;
   vsState.oppMs = 0;
   vsState.oppStatus = "playing";
+  vsState.lastBlueShare = 50;
   vsState.matchStartTs = Date.now();
 
   const overlay = vsEl("vsOverlay");
