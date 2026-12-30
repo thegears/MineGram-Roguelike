@@ -1,11 +1,16 @@
 package io.github.thegears.minegram;
 
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -38,11 +43,33 @@ public class MainActivity extends BridgeActivity {
         Pattern.compile("[\"']\\./([^\"']+)[\"']");
 
     private final ExecutorService otaExecutor = Executors.newSingleThreadExecutor();
+    private volatile boolean webReady = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
+        splashScreen.setKeepOnScreenCondition(() -> !webReady);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
+        if (getBridge() != null) {
+            WebView initialWebView = getBridge().getWebView();
+            if (initialWebView != null) {
+                initialWebView.setBackgroundColor(Color.parseColor("#070b14"));
+            }
+            getBridge().addWebViewListener(new WebViewListener() {
+                @Override
+                public void onPageLoaded(WebView webView) {
+                    webView.postDelayed(() -> webReady = true, 80);
+                }
+
+                @Override
+                public void onReceivedError(WebView webView) {
+                    webReady = true;
+                }
+            });
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(() -> webReady = true, 2500);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
