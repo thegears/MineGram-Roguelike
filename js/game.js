@@ -1268,7 +1268,7 @@
         el.shieldDisplay.textContent = `${Math.min(MAX_SHIELDS, Math.max(0, game.run.shields || 0))}/${MAX_SHIELDS}`;
         el.shieldPill.classList.toggle("has-shield", game.run.shields > 0);
         el.goldDisplay.textContent = String(game.run.runGold || 0);
-        el.goldPill.style.display = (game.kind === "endless" || game.kind === "tutorial" || game.kind === "endless_record" || game.kind === "vs") ? "none" : "";
+        el.goldPill.style.display = (game.kind === "endless" || game.kind === "daily" || game.kind === "tutorial" || game.kind === "endless_record" || game.kind === "vs") ? "none" : "";
         el.goldPill.title = t("runGoldLabel");
         el.homeGoldVal.textContent = String(save.bankGold || 0);
         el.homeGoldPill.title = t("bankGoldLabel");
@@ -1287,7 +1287,7 @@
 
       function addGold(baseAmount) {
         if (!(baseAmount > 0)) return 0;
-        if (game.kind === "endless" || game.kind === "tutorial" || game.kind === "endless_record" || game.kind === "vs") return 0; // Free Play, Tutorial, Endless Record & VS grant no gold
+        if (game.kind === "endless" || game.kind === "daily" || game.kind === "tutorial" || game.kind === "endless_record" || game.kind === "vs") return 0; // Free Play, Daily, Tutorial, Endless Record & VS grant no gold
         const scaledBase = Math.max(1, Math.round(baseAmount * getTotalGoldMultiplier()));
         const gained = scaledBase;
         game.run.runGold = Math.max(0, Math.floor(game.run.runGold || 0)) + gained;
@@ -1300,7 +1300,7 @@
       function addSafeCellGold(safeCellCount) {
         const cells = Math.max(0, Math.floor(Number(safeCellCount) || 0));
         if (cells === 0) return 0;
-        if (game.kind === "endless" || game.kind === "tutorial" || game.kind === "endless_record" || game.kind === "vs") return 0; // Free Play, Tutorial, Endless Record & VS grant no gold
+        if (game.kind === "endless" || game.kind === "daily" || game.kind === "tutorial" || game.kind === "endless_record" || game.kind === "vs") return 0; // Free Play, Daily, Tutorial, Endless Record & VS grant no gold
 
         const earned = Math.max(0, Math.floor(game.run.floorSafeGoldEarned || 0));
         const remaining = MAX_SAFE_CELL_GOLD_PER_SECTOR - earned;
@@ -1324,7 +1324,7 @@
         const overflow = requested - added;
         game.run.shields = current + added;
         const overflowGold = overflow * SHIELD_OVERFLOW_GOLD;
-        if (overflowGold > 0) {
+        if (overflowGold > 0 && game.kind === "roguelike") {
           game.run.runGold = Math.max(0, Math.floor(game.run.runGold || 0)) + overflowGold;
           el.goldPill.classList.remove("pop-anim");
           void el.goldPill.offsetWidth;
@@ -1833,6 +1833,10 @@
       function handleEndPrimaryAction() {
         el.endOverlay.classList.remove("visible");
         if (game.status === "won") {
+          if (game.kind === "daily") {
+            navigateTo("home");
+            return;
+          }
           if (game.run.pendingPlanetVictory) {
             game.run.pendingPlanetVictory = false;
             if (game.run.expeditionComplete) {

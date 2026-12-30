@@ -3732,7 +3732,16 @@
         el.endRecordPill.style.display = "none";
         el.endBadge.className = "modal-badge win";
         el.endBadge.innerHTML = ICONS.trophy;
+        function setEndOverlayModeLayout(isDaily) {
+          const goldBox = el.statMines ? el.statMines.closest(".stat-box") : null;
+          const statsGrid = el.statMines ? el.statMines.closest(".stats-grid") : null;
+          if (goldBox) goldBox.style.display = isDaily ? "none" : "";
+          if (statsGrid) statsGrid.style.gridTemplateColumns = isDaily ? "repeat(2, 1fr)" : "";
+          if (el.btnCopyRunSummary) el.btnCopyRunSummary.style.display = isDaily ? "none" : "";
+        }
+
         let title, desc, btn;
+        setEndOverlayModeLayout(false);
         if (next) {
           title = t("planetSavedTitle");
           desc = t("planetSavedDescNext", { code: getPlanetCode(planet), next: getPlanetCode(next) });
@@ -3926,6 +3935,34 @@
             if (center) spawnFloatTextAt(center.x, center.y - 16, `+${floorGoldEarned} G`, "gold", 240);
           }
 
+          if (game.kind === "daily") {
+            const goldBox = el.statMines ? el.statMines.closest(".stat-box") : null;
+            const statsGrid = el.statMines ? el.statMines.closest(".stats-grid") : null;
+            if (goldBox) goldBox.style.display = "none";
+            if (statsGrid) statsGrid.style.gridTemplateColumns = "repeat(2, 1fr)";
+            if (el.btnCopyRunSummary) el.btnCopyRunSummary.style.display = "none";
+            if (el.btnEndPrimary) el.btnEndPrimary.disabled = false;
+            if (el.btnBannerAction) el.btnBannerAction.disabled = false;
+            const stars = game.lives >= game.maxLives ? 3 : game.lives >= 2 ? 2 : 1;
+            el.endStarsRow.style.display = "flex";
+            el.endStarsRow.querySelectorAll(".end-star").forEach((s, idx) => {
+              s.classList.toggle("earned", idx < stars);
+            });
+            el.endRecordPill.style.display = isNewRecord ? "" : "none";
+            el.endBadge.className = "modal-badge win";
+            el.endBadge.innerHTML = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+            el.endTitle.textContent = t("dailyWinTitle");
+            el.endDesc.textContent = t("dailyWinDesc", { date: getTodayDisplay() });
+            el.statTime.textContent = formatTime(game.seconds);
+            el.statLives.textContent = `${cols}×${rows}`;
+            el.btnEndPrimary.textContent = t("mainMenu");
+            el.btnBannerAction.textContent = t("mainMenu");
+            el.resultBannerText.textContent = t("dailyWinBanner");
+            const sweepTotalMs = Math.max(660, (maxDimension * 2 - 2) * 25 + 280);
+            setTimeout(() => el.endOverlay.classList.add("visible"), sweepTotalMs);
+            return;
+          }
+
           const activePlanet = getActivePlanet();
           if (game.kind === "roguelike" && game.run.floor === activePlanet.totalSectors) {
             // Sector 30 Finale: Planet Rescued Victory Screen!
@@ -3988,6 +4025,14 @@
 
         el.endStarsRow.style.display = "none";
         el.endRecordPill.style.display = "none";
+        {
+          const isDailyLoss = game.kind === "daily";
+          const goldBox = el.statMines ? el.statMines.closest(".stat-box") : null;
+          const statsGrid = el.statMines ? el.statMines.closest(".stats-grid") : null;
+          if (goldBox) goldBox.style.display = isDailyLoss ? "none" : "";
+          if (statsGrid) statsGrid.style.gridTemplateColumns = isDailyLoss ? "repeat(2, 1fr)" : "";
+          if (el.btnCopyRunSummary) el.btnCopyRunSummary.style.display = isDailyLoss ? "none" : "";
+        }
         if (el.btnEndPrimary) el.btnEndPrimary.disabled = false;
         if (el.btnBannerAction) el.btnBannerAction.disabled = false;
         el.statTime.textContent = formatTime(game.seconds);
@@ -4000,7 +4045,6 @@
           const remSec = Math.ceil(getDailyCooldownRemainingMs() / 1000);
           const remText = formatTime(remSec);
           el.statLives.textContent = `${cols}×${rows}`;
-          el.statMines.textContent = `${game.puzzle.mines}`;
           el.endBadge.className = "modal-badge lose";
           el.endBadge.innerHTML = ICONS.boom;
           el.endTitle.textContent = t("dailyFailTitle");
