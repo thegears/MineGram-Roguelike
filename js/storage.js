@@ -13,6 +13,16 @@
       const LANG_SAVE_KEY = "minegram_lang_v1";
       const GOLD_ECONOMY_VERSION = 2;
 
+      function detectDefaultLang() {
+        try {
+          const langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+          for (const l of langs) {
+            if (typeof l === "string" && l.toLowerCase().startsWith("tr")) return "tr";
+          }
+        } catch {}
+        return "en";
+      }
+
       function defaultSave() {
         return {
           bankGold: 0,
@@ -26,7 +36,7 @@
             skipAquaGoldClaimed: false
           },
           settings: {
-            lang: "en",
+            lang: detectDefaultLang(),
             sound: true,
             volume: 80,
             haptics: true,

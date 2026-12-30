@@ -438,6 +438,7 @@
         tutorialStepTag: document.getElementById("tutorialStepTag"),
         tutorialDots: document.getElementById("tutorialDots"),
         tutorialText: document.getElementById("tutorialText"),
+        btnTutorialLang: document.getElementById("btnTutorialLang"),
         btnTutorialNext: document.getElementById("btnTutorialNext"),
         btnTutorialSkip: document.getElementById("btnTutorialSkip"),
         // Install Guide
@@ -2386,11 +2387,25 @@
           }
         }
         if (el.tutorialText) el.tutorialText.textContent = text || "";
+        if (el.btnTutorialLang) {
+          el.btnTutorialLang.hidden = mode !== "tutorial";
+          el.btnTutorialLang.textContent = getLang() === "tr" ? "EN" : "TR";
+        }
         if (el.btnTutorialNext) {
           el.btnTutorialNext.hidden = !primaryLabel;
           if (primaryLabel) el.btnTutorialNext.textContent = primaryLabel;
         }
-        if (el.btnTutorialSkip) {
+        if (el.btnTutorialLang) {
+        el.btnTutorialLang.addEventListener("click", () => {
+          save.settings.lang = getLang() === "tr" ? "en" : "tr";
+          persistSave();
+          applyLanguage();
+          renderTutorialStep();
+          Sound.unlock();
+          Sound.uiTap();
+        });
+      }
+      if (el.btnTutorialSkip) {
           el.btnTutorialSkip.hidden = !dismissLabel;
           if (dismissLabel) el.btnTutorialSkip.textContent = dismissLabel;
         }
@@ -4438,6 +4453,16 @@
         startInteractiveTutorial();
       });
 
+      if (el.btnTutorialLang) {
+        el.btnTutorialLang.addEventListener("click", () => {
+          save.settings.lang = getLang() === "tr" ? "en" : "tr";
+          persistSave();
+          applyLanguage();
+          renderTutorialStep();
+          Sound.unlock();
+          Sound.uiTap();
+        });
+      }
       if (el.btnTutorialSkip) {
         el.btnTutorialSkip.addEventListener("click", () => {
           Sound.uiTap();
@@ -4705,6 +4730,7 @@
           save.settings.lang = nextLang;
           persistSave();
           applyLanguage();
+          if (typeof renderTutorialStep === "function" && tutorialState.active) renderTutorialStep();
           Sound.unlock();
           Sound.uiTap();
         });
