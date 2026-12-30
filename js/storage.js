@@ -548,7 +548,7 @@
       }
 
       function applyModeHudVisibility() {
-        const isRun = game.kind !== "daily" && game.kind !== "endless";
+        const isRun = game.kind !== "daily" && game.kind !== "endless" && game.kind !== "vs";
         const d = isRun ? "" : "none";
         const wrap = document.getElementById("planetProgressWrap");
         if (wrap) wrap.style.display = d;

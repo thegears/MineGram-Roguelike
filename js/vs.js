@@ -690,9 +690,11 @@ function showVsResult(selfWon, reason) {
   if (rowsEl) {
     const selfName = vsState.nick || t("vsYou");
     const oppName = vsState.oppNick || t("vsOpp");
+    const selfLabel = (selfWon ? "🏆 " : "") + selfName;
+    const oppLabel = (!selfWon ? "🏆 " : "") + oppName;
     rowsEl.innerHTML =
-      `<div class="vs-res-row ${selfWon ? "is-winner" : ""}"><span>${selfName}</span><span>${vsState.selfPct}% · ${fmtVsTime(vsState.selfMs)}</span></div>` +
-      `<div class="vs-res-row ${!selfWon ? "is-winner" : ""}"><span>${oppName}</span><span>${vsState.oppPct}% · ${fmtVsTime(vsState.oppMs)}</span></div>`;
+      `<div class="vs-res-row is-winner"><span>${selfLabel}</span><span>${vsState.selfPct}% · ${fmtVsTime(vsState.selfMs)}</span></div>` +
+      `<div class="vs-res-row is-opp"><span>${oppLabel}</span><span>${vsState.oppPct}% · ${fmtVsTime(vsState.oppMs)}</span></div>`;
   }
   updateVsRematchButton();
   if (overlay) overlay.classList.add("visible");

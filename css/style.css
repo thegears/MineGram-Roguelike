@@ -5545,6 +5545,10 @@
       background: rgba(16, 185, 129, 0.14);
       color: #ecfdf5;
     }
+    .vs-res-row.is-opp {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.1);
+    }
     #btnVsRematch:disabled {
       opacity: 0.45;
       cursor: not-allowed;
