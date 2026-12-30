@@ -1,7 +1,8 @@
-const CACHE_NAME = "minegram-v10";
+const CACHE_NAME = "minegram-v11";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./privacy.html",
   "./css/style.css",
   "./js/data.js",
   "./js/storage.js",
@@ -10,7 +11,8 @@ const PRECACHE_URLS = [
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./maskable-512.png"
 ];
 
 self.addEventListener("install", (event) => {
