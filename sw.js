@@ -1,4 +1,4 @@
-const CACHE_NAME = "minegram-v25";
+const CACHE_NAME = "minegram-v26";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

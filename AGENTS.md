@@ -8,7 +8,7 @@
   - `js/storage.js`: `localStorage` persistence (Run / Free Play / Daily saves, auto-save & resume).
   - `js/game.js`: PRNG, nonogram logic/solver/generator, game state, gameplay engine (flood-fill, `flagRuns === clues`, economy, combo), game launchers.
   - `js/ui.js`: audio, DOM refs, navigation, HUD, modals, settings/stats, canvas background effects, particles, event bindings, bootstrap.
-  - `js/vs.js`: optional 1v1 Online VS mode (Ably WebSocket primary `Axxxx` + Firebase Realtime DB REST/SSE fallback `Fxxxx`, deterministic seeded board, live head-to-head race bar, zero impact on single-player saves).
+  - `js/vs.js`: optional 1v1 Online VS mode (Firebase Realtime DB REST/SSE primary `Fxxxx` + Ably WebSocket fallback `Axxxx`, deterministic seeded board, live tug-of-war race bar, zero impact on single-player saves).
   - Load order is `data → storage → game → ui` and files share one global scope (no IIFE); keep top-level names unique across files.
   - If you add a file, also add it to `PRECACHE_URLS` in `sw.js` and bump `CACHE_NAME`.
   - Bumping `CACHE_NAME` in `sw.js` also triggers the Capacitor Android OTA web-bundle auto-updater (`MainActivity.java`, single-origin `https://localhost`, persisted via `CAP_SERVER_PATH` for offline startup).

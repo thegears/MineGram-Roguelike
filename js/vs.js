@@ -182,6 +182,7 @@ function createAblyTransport(roomCode, onEvent) {
 
   const connect = () => new Promise((resolve, reject) => {
     let settled = false;
+    msgSerial = 0;
     const fail = (err) => {
       if (settled) return;
       settled = true;
@@ -209,8 +210,8 @@ function createAblyTransport(roomCode, onEvent) {
         return;
       }
       if (msg.action === 4) {
-        // CONNECTED -> attach channel
-        try { ws.send(JSON.stringify({ action: 10, channel })); } catch (err) { fail(err); }
+        // CONNECTED -> attach channel with rewind so brief reconnects replay recent finish/rematch events
+        try { ws.send(JSON.stringify({ action: 10, channel, params: { rewind: "5" } })); } catch (err) { fail(err); }
         return;
       }
       if (msg.action === 11) {
@@ -701,20 +702,7 @@ async function createVsRoom() {
   setVsStatus(t("vsConnecting"));
 
   const digits = genRoomDigits();
-  // 1) Primary: Ably (Axxxx)
-  const ablyCode = "A" + digits;
-  const ably = createAblyTransport(ablyCode, handleVsEvent);
-  try {
-    await ably.connect();
-    vsState.transport = ably;
-    vsState.provider = "ably";
-    vsState.roomCode = ablyCode;
-    showVsLobbyWaiting(true);
-    setVsStatus(t("vsWaitingOpp"));
-    return;
-  } catch {}
-
-  // 2) Fallback: Firebase Realtime DB (Fxxxx)
+  // 1) Primary: Firebase Realtime DB (Fxxxx) — stateful, ultra-stable on mobile networks
   const fbCode = "F" + digits;
   const fb = createFirebaseTransport(fbCode, handleVsEvent);
   try {
@@ -722,6 +710,19 @@ async function createVsRoom() {
     vsState.transport = fb;
     vsState.provider = "firebase";
     vsState.roomCode = fbCode;
+    showVsLobbyWaiting(true);
+    setVsStatus(t("vsWaitingOpp"));
+    return;
+  } catch {}
+
+  // 2) Fallback: Ably Realtime WebSocket (Axxxx)
+  const ablyCode = "A" + digits;
+  const ably = createAblyTransport(ablyCode, handleVsEvent);
+  try {
+    await ably.connect();
+    vsState.transport = ably;
+    vsState.provider = "ably";
+    vsState.roomCode = ablyCode;
     showVsLobbyWaiting(true);
     setVsStatus(t("vsWaitingOpp"));
   } catch {
