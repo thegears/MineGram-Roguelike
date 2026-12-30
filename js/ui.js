@@ -383,6 +383,7 @@
         },
         stDailyWon: document.getElementById("stDailyWon"),
         stBestSweep: document.getElementById("stBestSweep"),
+        stTotalTime: document.getElementById("stTotalTime"),
         // Upgrades
         upgradesOverlay: document.getElementById("upgradesOverlay"),
         btnCloseUpgrades: document.getElementById("btnCloseUpgrades"),
@@ -463,6 +464,17 @@
         const m = Math.floor(sec / 60);
         const s = sec % 60;
         return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function formatTotalTime(totalSec) {
+        const sec = Math.max(0, Math.floor(Number(totalSec) || 0));
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        const isTr = getLang() === "tr";
+        if (h > 0) return isTr ? `${h}sa ${m}dk ${s}sn` : `${h}h ${m}m ${s}s`;
+        if (m > 0) return isTr ? `${m}dk ${s}sn` : `${m}m ${s}s`;
+        return isTr ? `${s}sn` : `${s}s`;
       }
 
       function showToast(msg, durationMs = 2200) {
@@ -1085,12 +1097,16 @@
       }
 
       function renderStatsSheet() {
+        flushPlayTime(false);
         const st = save.stats;
         const rate = st.played > 0 ? Math.round((st.won / st.played) * 100) : 0;
         el.stWon.textContent = String(st.won);
         el.stRate.textContent = `${rate}%`;
         el.stBestStreak.textContent = String(st.bestStreak);
         el.stPerfect.textContent = String(st.perfect);
+        if (el.stTotalTime) {
+          el.stTotalTime.textContent = formatTotalTime(st.totalPlaySeconds || 0);
+        }
         for (const [size, node] of Object.entries(el.bestTimeEls)) {
           node.textContent = formatTime(st.bestTimes[size]);
         }
@@ -5238,13 +5254,49 @@
         });
       }
 
+      let playTimeLastMs = document.visibilityState === "visible" ? Date.now() : 0;
+      let playTimeCarryMs = 0;
+
+      function flushPlayTime(shouldPersist = false) {
+        const now = Date.now();
+        if (playTimeLastMs > 0) {
+          const delta = now - playTimeLastMs;
+          if (delta > 0) {
+            playTimeCarryMs += Math.min(delta, 15000);
+          }
+          playTimeLastMs = document.visibilityState === "visible" ? now : 0;
+        } else if (document.visibilityState === "visible") {
+          playTimeLastMs = now;
+        }
+        const wholeSec = Math.floor(playTimeCarryMs / 1000);
+        if (wholeSec > 0) {
+          playTimeCarryMs -= wholeSec * 1000;
+          if (!save.stats) save.stats = {};
+          save.stats.totalPlaySeconds = (save.stats.totalPlaySeconds || 0) + wholeSec;
+          if (shouldPersist) persistSave();
+        }
+      }
+
+      setInterval(() => {
+        if (document.visibilityState !== "visible") return;
+        flushPlayTime(true);
+        if (el.statsOverlay && el.statsOverlay.classList.contains("visible") && el.stTotalTime) {
+          el.stTotalTime.textContent = formatTotalTime(save.stats.totalPlaySeconds || 0);
+        }
+      }, 5000);
+
       // Persist active run cleanly if user switches tabs or closes browser
       window.addEventListener("pagehide", () => {
+        flushPlayTime(true);
         if (appState.activeScreen === "game" && game.status !== "lost") saveActiveRun();
       });
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden") {
+          flushPlayTime(true);
+          playTimeLastMs = 0;
           if (appState.activeScreen === "game" && game.status !== "lost") saveActiveRun();
+        } else {
+          playTimeLastMs = Date.now();
         }
         BgSwirl.sync();
       });

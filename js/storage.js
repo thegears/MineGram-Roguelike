@@ -71,7 +71,8 @@
               "9x13": null,
               "9x15": null
             },
-            dailyWon: 0
+            dailyWon: 0,
+            totalPlaySeconds: 0
           }
         };
       }

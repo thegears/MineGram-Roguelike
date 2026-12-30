@@ -3883,6 +3883,19 @@
       gap: 3px;
     }
 
+    .kpi-card.kpi-card-wide {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+    }
+
+    .kpi-val.kpi-val-time {
+      font-size: 18px;
+      color: var(--accent);
+    }
+
     .kpi-val {
       font-size: 22px;
       font-weight: 900;
