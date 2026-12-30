@@ -31,7 +31,9 @@ jobs:
         run: npm ci || npm install
 
       - name: Sync Capacitor Android
-        run: npx cap sync android
+        run: |
+          mkdir -p www android/app/src/main/assets
+          npx cap sync android
 
       - name: Build APK and AAB
         working-directory: android
