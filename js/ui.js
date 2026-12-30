@@ -4259,6 +4259,44 @@
          EVENT BINDINGS
          ========================================================= */
       // Home Navigation
+      // Settings modal tabs (General / Audio / Gameplay)
+      const settingsTabBtns = Array.from(document.querySelectorAll("[data-settings-tab]"));
+      const settingsTabPanels = Array.from(document.querySelectorAll("[data-settings-panel]"));
+      settingsTabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.settingsTab;
+          settingsTabBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          settingsTabPanels.forEach((p) => {
+            p.classList.toggle("active", p.dataset.settingsPanel === target);
+          });
+          Sound.unlock();
+          Sound.uiTap();
+        });
+      });
+
+      // Home screen segmented tabs (Campaign / Modes / 1v1 VS)
+      const homeTabBtns = Array.from(document.querySelectorAll("[data-home-tab]"));
+      const homeTabPanels = Array.from(document.querySelectorAll("[data-home-panel]"));
+      homeTabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.homeTab;
+          homeTabBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          homeTabPanels.forEach((p) => {
+            p.classList.toggle("active", p.dataset.homePanel === target);
+          });
+          Sound.unlock();
+          Sound.uiTap();
+        });
+      });
+
       el.btnHomePlay.addEventListener("click", () => {
         Sound.unlock();
         Sound.uiTap();

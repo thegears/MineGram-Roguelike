@@ -657,11 +657,117 @@
       letter-spacing: 0.04em;
     }
 
+    /* Main Menu Segmented Tabs */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
+    .profile-card {
+      flex-direction: row;
+      align-items: center;
+      padding: 15px 14px;
+      gap: 12px;
+      min-height: 80px;
+    }
+    .profile-card-wide {
+      grid-column: 1 / -1;
+      min-height: 68px;
+    }
+    .home-tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+      width: 100%;
+    }
+    .home-tab-panel.active {
+      display: flex;
+      animation: homeTabIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes homeTabIn {
+      from { opacity: 0; transform: translate3d(0, 6px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .vs-tab-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .settings-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      margin: 10px 14px 2px;
+      border-radius: 12px;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      flex-shrink: 0;
+    }
+    .settings-tab-btn {
+      min-height: 34px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    .settings-tab-btn.active {
+      background: rgba(34, 211, 238, 0.2);
+      color: #ecfeff;
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.45);
+    }
+    .settings-tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .settings-tab-panel.active {
+      display: flex;
+      animation: homeTabIn 160ms ease;
+    }
+    html[data-theme="light"] .settings-tabs {
+      background: rgba(234, 229, 220, 0.9);
+      border-color: rgba(51, 65, 85, 0.2);
+    }
+    html[data-theme="light"] .settings-tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .vs-tab-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      color: #fecdd3;
+    }
+    html[data-theme="light"] .home-tabs {
+      background: rgba(234, 229, 220, 0.92);
+      border-color: rgba(51, 65, 85, 0.2);
+    }
+    html[data-theme="light"] .home-tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    html[data-theme="light"] .vs-tab-pill {
+      background: rgba(255, 241, 242, 0.9);
+      color: #9f1239;
+    }
+
     /* Main Menu Action Stack */
     .home-actions {
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 14px;
       flex: 1 0 auto;
       justify-content: center;
     }
@@ -672,13 +778,13 @@
 
     .play-cta {
       width: 100%;
-      min-height: 68px;
+      min-height: 80px;
       border: 2px solid rgba(255, 255, 255, 0.24);
       border-bottom: 5px solid #172554;
       border-radius: 18px;
       background: linear-gradient(135deg, var(--accent-strong) 0%, var(--accent-deep) 100%);
       color: #ffffff;
-      padding: 12px 18px;
+      padding: 16px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -777,11 +883,19 @@
       background: linear-gradient(160deg, rgba(34, 211, 238, 0.12) 0%, rgba(14, 21, 36, 0.95) 62%);
     }
 
+    .mode-cards-grid .menu-card {
+      min-height: 112px;
+      padding: 16px 15px;
+      gap: 12px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
     .daily-row-card {
       width: 100%;
       max-width: 100%;
       box-sizing: border-box;
-      min-height: 52px;
+      min-height: 64px;
       min-width: 0;
       overflow: hidden;
       flex-shrink: 0;
@@ -789,7 +903,7 @@
       border: 1.5px solid rgba(245, 158, 11, 0.28);
       border-bottom: 4px solid #050914;
       border-radius: 16px;
-      padding: 11px 14px;
+      padding: 13px 15px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1085,17 +1199,22 @@
       background: var(--accent-soft);
     }
 
-    /* Home Bottom Nav (5-column responsive utility bar) */
+    /* Home Bottom Nav (3-column icon bar) */
     .home-footer {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 5px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
       width: 100%;
       max-width: 100%;
       box-sizing: border-box;
       flex-shrink: 0;
       margin-top: auto;
-      padding-top: 4px;
+      padding-top: 6px;
+    }
+    .nav-pill-btn.active {
+      border-color: rgba(34, 211, 238, 0.55);
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent);
     }
 
     .nav-pill-btn {
@@ -1103,12 +1222,12 @@
       max-width: 100%;
       min-width: 0;
       box-sizing: border-box;
-      min-height: 44px;
+      min-height: 50px;
       background: rgba(14, 21, 36, 0.94);
       border: 1.5px solid rgba(148, 163, 184, 0.22);
       border-bottom: 4px solid #050914;
       border-radius: 14px;
-      padding: 7px 2px;
+      padding: 10px 4px;
       color: var(--text-muted);
       font-size: clamp(9.5px, 2.4vw, 11px);
       font-weight: 700;
@@ -4127,25 +4246,17 @@
        ========================================================= */
     @media (max-height: 820px) {
       .home-screen {
-        gap: 6px;
+        gap: 8px;
         padding-top: max(6px, env(safe-area-inset-top));
         padding-bottom: max(8px, env(safe-area-inset-bottom));
       }
-      .home-hero { gap: 5px; padding: 2px 0 0; }
-      .hero-emblem { width: 54px; height: 54px; padding: 8px; border-radius: 15px; gap: 4px; }
-      .hero-title { font-size: 23px; }
-      .hero-tagline { font-size: 11px; }
-      .home-actions { gap: 7px; }
-      .play-cta { min-height: 52px; padding: 8px 14px; border-radius: 15px; }
-      .play-cta-label { font-size: 16.5px; }
-      .play-cta-icon { width: 34px; height: 34px; }
-      .menu-card { flex-direction: row; align-items: center; padding: 9px 10px; gap: 9px; border-radius: 14px; }
-      .menu-card-icon { width: 32px; height: 32px; flex-shrink: 0; }
-      .daily-row-card { min-height: 44px; padding: 8px 12px; border-radius: 14px; }
-      .endless-card { padding: 8px 11px; gap: 6px; border-radius: 14px; }
-      .chip-play { padding: 5px 8px; font-size: 11px; }
-      .home-footer { padding-top: 2px; }
-      .nav-pill-btn { min-height: 44px; padding: 5px 2px; gap: 2px; }
+      .home-hero { gap: 6px; padding: 6px 0 2px; }
+      .hero-emblem { width: 64px; height: 64px; padding: 10px; border-radius: 18px; gap: 5px; }
+      .hero-title { font-size: 26px; }
+      .hero-tagline { font-size: 12px; }
+      .home-actions { gap: 12px; }
+      .home-footer { padding-top: 4px; }
+      .nav-pill-btn { min-height: 48px; padding: 8px 4px; }
     }
 
     @media (max-height: 700px) {
@@ -5309,6 +5420,8 @@
     #vsOverlay { z-index: 124; }
     #vsResultOverlay { z-index: 127; }
     .vs-entry-card {
+      min-height: 68px;
+      padding: 14px 16px;
       border-color: rgba(244, 63, 94, 0.36);
       border-bottom-color: #4c0519;
       background: linear-gradient(160deg, rgba(244, 63, 94, 0.1) 0%, rgba(14, 21, 36, 0.95) 68%);

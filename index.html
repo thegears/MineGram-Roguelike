@@ -64,6 +64,7 @@
       </div>
 
       <div class="home-actions">
+        <div class="home-tab-panel active" role="tabpanel" data-home-panel="campaign">
         <!-- 1. Primary Play / Resume CTA (Endless Roguelike Dungeon) -->
         <button class="play-cta" id="btnHomePlay">
           <div class="play-cta-left">
@@ -104,8 +105,33 @@
             </div>
           </button>
         </div>
+        </div>
 
-        <!-- 3. Daily Defusal Mission -->
+        <div class="home-tab-panel" role="tabpanel" data-home-panel="modes">
+        <!-- 1. 1v1 Online VS Mode (Firebase primary + Ably fallback) -->
+        <button class="daily-row-card vs-entry-card" id="btnOpenVs" type="button">
+          <div class="endless-left">
+            <div class="menu-card-icon" style="background: rgba(244, 63, 94, 0.16); color: #fb7185; flex-shrink:0;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
+                <line x1="13" y1="19" x2="19" y2="13"/>
+                <line x1="16" y1="16" x2="20" y2="20"/>
+                <line x1="19" y1="21" x2="21" y2="19"/>
+                <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/>
+                <line x1="5" y1="14" x2="9" y2="18"/>
+                <line x1="7" y1="17" x2="4" y2="20"/>
+                <line x1="3" y1="19" x2="5" y2="21"/>
+              </svg>
+            </div>
+            <div>
+              <div class="menu-card-title" style="font-size: 13.5px;" data-i18n="vsEntryTitle">1v1 VS Mode</div>
+              <div class="menu-card-sub" style="font-size: 11px;" data-i18n="vsEntrySub">Race a friend · Live bar</div>
+            </div>
+          </div>
+          <span class="card-badge" style="position: static; background: rgba(244, 63, 94, 0.18); border-color: rgba(251, 113, 133, 0.45); color: #fda4af;">VS</span>
+        </button>
+
+        <!-- 2. Daily Defusal Mission -->
         <div class="daily-row-card" id="btnOpenDaily" role="button" tabindex="0">
           <div class="endless-left">
             <div class="menu-card-icon" style="background: rgba(245, 158, 11, 0.16); color: var(--accent-flag); flex-shrink:0;">
@@ -127,7 +153,7 @@
           </div>
         </div>
 
-        <!-- 4. Free / Endless Quick Play -->
+        <!-- 3. Free / Endless Quick Play -->
         <div class="endless-card">
           <div class="endless-left">
             <div class="menu-card-icon" style="background: rgba(16, 185, 129, 0.15); color: #34d399; flex-shrink:0;">
@@ -151,7 +177,7 @@
           </div>
         </div>
 
-        <!-- 5. Endless Record Mode (Prestige high-score climb) -->
+        <!-- 4. Endless Record Mode (Prestige high-score climb) -->
         <button class="daily-row-card endless-record-card" id="btnEndlessRecord" type="button">
           <div class="endless-left">
             <div class="menu-card-icon" style="background: rgba(232, 121, 249, 0.16); color: #e879f9; flex-shrink:0;">
@@ -166,68 +192,80 @@
           </div>
           <span class="card-badge" id="endlessRecBadge" style="position: static;">REC 0</span>
         </button>
+        </div>
 
-        <!-- 6. 1v1 Online VS Mode (Ably primary + Firebase fallback) -->
-        <button class="daily-row-card vs-entry-card" id="btnOpenVs" type="button">
-          <div class="endless-left">
-            <div class="menu-card-icon" style="background: rgba(244, 63, 94, 0.16); color: #fb7185; flex-shrink:0;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
-                <line x1="13" y1="19" x2="19" y2="13"/>
-                <line x1="16" y1="16" x2="20" y2="20"/>
-                <line x1="19" y1="21" x2="21" y2="19"/>
-                <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/>
-                <line x1="5" y1="14" x2="9" y2="18"/>
-                <line x1="7" y1="17" x2="4" y2="20"/>
-                <line x1="3" y1="19" x2="5" y2="21"/>
-              </svg>
-            </div>
-            <div>
-              <div class="menu-card-title" style="font-size: 13.5px;" data-i18n="vsEntryTitle">1v1 VS Mode</div>
-              <div class="menu-card-sub" style="font-size: 11px;" data-i18n="vsEntrySub">Race a friend · Live bar</div>
-            </div>
+        <div class="home-tab-panel" role="tabpanel" data-home-panel="profile">
+          <div class="profile-grid">
+            <button type="button" class="menu-card profile-card" id="btnHomeStats">
+              <div class="menu-card-icon" style="background: rgba(56, 189, 248, 0.16); color: #38bdf8;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10"/>
+                  <line x1="12" y1="20" x2="12" y2="4"/>
+                  <line x1="6" y1="20" x2="6" y2="14"/>
+                </svg>
+              </div>
+              <div class="menu-card-title" data-i18n="navStats">Stats</div>
+            </button>
+            <button type="button" class="menu-card profile-card" id="btnHomeAchievements">
+              <div class="menu-card-icon" style="background: rgba(251, 191, 36, 0.16); color: #fbbf24;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="6"/>
+                  <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+                </svg>
+              </div>
+              <div class="menu-card-title" data-i18n="navAchievements">Badges</div>
+            </button>
+            <button type="button" class="menu-card profile-card" id="btnOpenCodex">
+              <div class="menu-card-icon" style="background: rgba(192, 132, 252, 0.16); color: #c084fc;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+              </div>
+              <div class="menu-card-title" data-i18n="codexBtn">Codex</div>
+            </button>
+            <button type="button" class="menu-card profile-card" id="btnHomeHelp">
+              <div class="menu-card-icon" style="background: rgba(52, 211, 153, 0.16); color: #34d399;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </div>
+              <div class="menu-card-title" data-i18n="navHelp">How to Play</div>
+            </button>
+            <button type="button" class="menu-card profile-card profile-card-wide" id="btnHomeSettings">
+              <div class="menu-card-icon" style="background: rgba(148, 163, 184, 0.18); color: #cbd5e1;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+              </div>
+              <div class="menu-card-title" data-i18n="navSettings">Settings</div>
+            </button>
           </div>
-          <span class="card-badge" style="position: static; background: rgba(244, 63, 94, 0.18); border-color: rgba(251, 113, 133, 0.45); color: #fda4af;">VS</span>
-        </button>
+        </div>
       </div>
 
-      <nav class="home-footer" aria-label="Bottom Navigation">
-        <button class="nav-pill-btn" id="btnHomeStats">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="20" x2="18" y2="10"/>
-            <line x1="12" y1="20" x2="12" y2="4"/>
-            <line x1="6" y1="20" x2="6" y2="14"/>
+      <nav class="home-footer" role="tablist" aria-label="Bottom Navigation">
+        <button type="button" class="nav-pill-btn active" role="tab" aria-selected="true" aria-label="Campaign" title="Campaign" data-home-tab="campaign">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"/>
           </svg>
-          <span data-i18n="navStats">Stats</span>
         </button>
-        <button class="nav-pill-btn" id="btnHomeAchievements">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="8" r="6"/>
-            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+        <button type="button" class="nav-pill-btn" role="tab" aria-selected="false" aria-label="Modes" title="Modes" data-home-tab="modes">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
           </svg>
-          <span data-i18n="navAchievements">Badges</span>
         </button>
-        <button class="nav-pill-btn" id="btnOpenCodex">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        <button type="button" class="nav-pill-btn" role="tab" aria-selected="false" aria-label="Profile" title="Profile" data-home-tab="profile">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
           </svg>
-          <span data-i18n="codexBtn">Codex</span>
-        </button>
-        <button class="nav-pill-btn" id="btnHomeHelp">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-            <line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
-          <span data-i18n="navHelp">How to Play</span>
-        </button>
-        <button class="nav-pill-btn" id="btnHomeSettings">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
-          <span data-i18n="navSettings">Settings</span>
         </button>
       </nav>
     </section>
@@ -491,7 +529,14 @@
           <button type="button" class="help-close-btn" id="btnCloseSettings" aria-label="Close settings">&times;</button>
         </div>
 
+        <div class="settings-tabs" role="tablist" aria-label="Settings Sections">
+          <button type="button" class="settings-tab-btn active" role="tab" aria-selected="true" data-settings-tab="general" data-i18n="settingsTabGeneral">General</button>
+          <button type="button" class="settings-tab-btn" role="tab" aria-selected="false" data-settings-tab="audio" data-i18n="settingsTabAudio">Audio</button>
+          <button type="button" class="settings-tab-btn" role="tab" aria-selected="false" data-settings-tab="gameplay" data-i18n="settingsTabGameplay">Gameplay</button>
+        </div>
+
         <div class="help-scroll settings-scroll">
+          <div class="settings-tab-panel active" role="tabpanel" data-settings-panel="general">
           <section class="help-card settings-section">
             <div class="help-card-head">
               <span class="help-tag">01</span>
@@ -514,6 +559,25 @@
           <section class="help-card settings-section">
             <div class="help-card-head">
               <span class="help-tag">02</span>
+              <h3 class="help-card-title" data-i18n="settingsGroupAppearance">Appearance</h3>
+            </div>
+            <div class="setting-group">
+              <div class="setting-row">
+                <div class="setting-info" data-setting-icon="✧">
+                  <span class="setting-name" data-i18n="settingBgEffects">Background Effects</span>
+                  <span class="setting-desc" data-i18n="settingBgEffectsDesc">Planet ambience animation</span>
+                </div>
+                <button class="toggle on" id="toggleBgEffects" role="switch" aria-checked="true"></button>
+              </div>
+            </div>
+            <div class="dev-planet-preview settings-dev-preview" hidden></div>
+          </section>
+          </div>
+
+          <div class="settings-tab-panel" role="tabpanel" data-settings-panel="audio">
+          <section class="help-card settings-section">
+            <div class="help-card-head">
+              <span class="help-tag">03</span>
               <h3 class="help-card-title" data-i18n="settingsGroupAudio">Sound &amp; Haptics</h3>
             </div>
             <div class="setting-group">
@@ -543,10 +607,12 @@
               </div>
             </div>
           </section>
+          </div>
 
+          <div class="settings-tab-panel" role="tabpanel" data-settings-panel="gameplay">
           <section class="help-card settings-section">
             <div class="help-card-head">
-              <span class="help-tag">03</span>
+              <span class="help-tag">04</span>
               <h3 class="help-card-title" data-i18n="settingsGroupGameplay">Gameplay</h3>
             </div>
             <div class="setting-group">
@@ -573,23 +639,7 @@
               </div>
             </div>
           </section>
-
-          <section class="help-card settings-section">
-            <div class="help-card-head">
-              <span class="help-tag">04</span>
-              <h3 class="help-card-title" data-i18n="settingsGroupAppearance">Appearance</h3>
-            </div>
-            <div class="setting-group">
-              <div class="setting-row">
-                <div class="setting-info" data-setting-icon="✧">
-                  <span class="setting-name" data-i18n="settingBgEffects">Background Effects</span>
-                  <span class="setting-desc" data-i18n="settingBgEffectsDesc">Planet ambience animation</span>
-                </div>
-                <button class="toggle on" id="toggleBgEffects" role="switch" aria-checked="true"></button>
-              </div>
-            </div>
-            <div class="dev-planet-preview settings-dev-preview" hidden></div>
-          </section>
+          </div>
         </div>
       </div>
     </div>
