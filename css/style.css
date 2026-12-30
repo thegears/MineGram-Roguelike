@@ -4984,7 +4984,6 @@
       align-items: center;
       gap: 6px;
     }
-    .tutorial-lang-btn,
     .tutorial-next-btn,
     .tutorial-skip-btn {
       font-size: 11px;
@@ -4996,11 +4995,6 @@
       border: 1px solid rgba(148, 163, 184, 0.35);
       background: rgba(30, 41, 59, 0.85);
       color: #e2e8f0;
-    }
-    .tutorial-lang-btn {
-      padding: 6px 8px;
-      border-color: rgba(34, 211, 238, 0.45);
-      color: #67e8f9;
     }
     .tutorial-next-btn {
       border-color: rgba(34, 211, 238, 0.7);
