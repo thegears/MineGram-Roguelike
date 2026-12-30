@@ -101,11 +101,25 @@ function showVsRaceBar(show) {
   const bar = vsEl("vsRaceBar");
   if (!bar) return;
   bar.hidden = !show;
-  const hideInVs = ["planetProgressWrap", "passiveBar", "planetModBar", "btnCheckpoint", "btnHint"];
+  const hideInVs = [
+    "planetProgressWrap",
+    "passiveBar",
+    "planetModBar",
+    "btnCheckpoint",
+    "btnHint",
+    "floorPill",
+    "shieldPill",
+    "hudComboPill",
+    "btnPauseCheckpoint",
+    "btnPauseRestart",
+    "btnPauseInventory"
+  ];
   hideInVs.forEach((id) => {
     const node = document.getElementById(id);
     if (node) node.style.display = show ? "none" : "";
   });
+  const consoleHud = document.querySelector(".console-hud");
+  if (consoleHud) consoleHud.style.display = show ? "none" : "";
 }
 
 function hideVsRaceBar() {

@@ -536,6 +536,8 @@
         }
         if (game.kind === "daily") {
           el.consoleHudTop.textContent = `${getLang() === "en" ? "DAILY" : "GÜNLÜK"} // ${game.cols}×${game.rows}`;
+        } else if (game.kind === "vs") {
+          el.consoleHudTop.textContent = `1v1 VS // ${game.cols}×${game.rows}`;
         } else if (game.kind === "endless") {
           el.consoleHudTop.textContent = `${getLang() === "en" ? "FREE PLAY" : "SERBEST"} // ${game.cols}×${game.rows}`;
         } else {
@@ -602,6 +604,10 @@
         if (game.kind === "daily") {
           el.gameModeTag.textContent = t("tagDaily");
           el.gameLevelName.textContent = `${getTodayDisplay()} · ${game.cols}×${game.rows}`;
+        } else if (game.kind === "vs") {
+          el.gameModeTag.textContent = "1v1 ONLINE VS";
+          const codePrefix = (typeof vsState !== "undefined" && vsState.roomCode) ? `${vsState.roomCode} · ` : "";
+          el.gameLevelName.textContent = `${codePrefix}${game.cols}×${game.rows}`;
         } else if (game.kind === "endless") {
           el.gameModeTag.textContent = t("tagEndless");
           el.gameLevelName.textContent = `${sectorTitle} · ${game.cols}×${game.rows}`;
