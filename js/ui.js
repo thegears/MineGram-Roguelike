@@ -557,8 +557,7 @@
           requestAnimationFrame(() => updateBoardSizing());
         }
         if (typeof BgSwirl !== "undefined") {
-          if (screenName === "game") BgSwirl.start();
-          else BgSwirl.pause();
+          if (typeof BgSwirl !== "undefined") BgSwirl.sync();
         }
       }
 
@@ -622,7 +621,8 @@
             volkan_04: { accent: "#fb923c", glow: "rgba(251, 146, 60, 0.32)" },
             cyber_05:  { accent: "#c084fc", glow: "rgba(192, 132, 252, 0.34)" }
           };
-          const pal = planetPalette[road.planet && road.planet.id] || planetPalette.aqua_01;
+          const visualPlanet = (typeof getVisualPlanet === "function" ? getVisualPlanet() : null) || road.planet;
+          const pal = planetPalette[visualPlanet && visualPlanet.id] || planetPalette.aqua_01;
           if (el.screenHome) {
             el.screenHome.style.setProperty("--home-planet-accent", pal.accent);
             el.screenHome.style.setProperty("--home-planet-glow", pal.glow);
@@ -631,6 +631,7 @@
           if (glowEl && appState.activeScreen === "home") {
             glowEl.style.setProperty("--accent-glow", pal.glow);
           }
+          if (typeof BgSwirl !== "undefined") BgSwirl.sync();
         }
 
         const todayKey = getTodayKey();
@@ -1491,7 +1492,7 @@
         function canAnimate() {
           return !document.hidden &&
             save.settings.bgEffects !== false &&
-            appState.activeScreen === "game" &&
+            (appState.activeScreen === "game" || appState.activeScreen === "home") &&
             !document.querySelector(".overlay.visible, .result-banner.visible");
         }
 
@@ -5374,6 +5375,21 @@
               showToast("DEV: Endless Record unlocked!");
             })
           );
+          const homePlanetRow = document.createElement("div");
+          homePlanetRow.style.cssText = "width:100%; display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin-top:2px;";
+          PLANETS.forEach(planet => {
+            const pBtn = makeDevBtn(getPlanetCode(planet), () => {
+              if (typeof setDevPlanetPreview === "function") setDevPlanetPreview(planet.id);
+              homePlanetRow.querySelectorAll(".dev-planet-preview-btn").forEach(b => b.classList.remove("active"));
+              if (typeof getVisualPlanet === "function" && getVisualPlanet().id === planet.id) {
+                pBtn.classList.add("active");
+              }
+              renderHome();
+              showToast("DEV: " + getPlanetCode(planet));
+            });
+            homePlanetRow.appendChild(pBtn);
+          });
+          homeDev.appendChild(homePlanetRow);
           homeScreen.appendChild(homeDev);
         }
       }
