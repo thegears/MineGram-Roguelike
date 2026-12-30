@@ -4259,43 +4259,100 @@
          EVENT BINDINGS
          ========================================================= */
       // Home Navigation
+      function attachHorizontalTabSwipe(container, onSwipe, canSwipe) {
+        if (!container) return;
+        let sx = 0, sy = 0, st = 0, tracking = false;
+        container.addEventListener("touchstart", (e) => {
+          if (e.touches.length !== 1 || (canSwipe && !canSwipe())) { tracking = false; return; }
+          const t = e.target;
+          if (t && t.closest && t.closest("input, textarea, select, .range-slider")) { tracking = false; return; }
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          st = Date.now();
+          tracking = true;
+        }, { passive: true });
+        container.addEventListener("touchend", (e) => {
+          if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+          tracking = false;
+          if (canSwipe && !canSwipe()) return;
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          const dt = Date.now() - st;
+          if (dt <= 600 && Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+            onSwipe(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+      }
+
       // Settings modal tabs (General / Audio / Gameplay)
       const settingsTabBtns = Array.from(document.querySelectorAll("[data-settings-tab]"));
       const settingsTabPanels = Array.from(document.querySelectorAll("[data-settings-panel]"));
-      settingsTabBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = btn.dataset.settingsTab;
-          settingsTabBtns.forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle("active", active);
-            b.setAttribute("aria-selected", active ? "true" : "false");
-          });
-          settingsTabPanels.forEach((p) => {
-            p.classList.toggle("active", p.dataset.settingsPanel === target);
-          });
-          Sound.unlock();
-          Sound.uiTap();
+      let settingsTabIndex = Math.max(0, settingsTabBtns.findIndex(b => b.classList.contains("active")));
+      function selectSettingsTab(idx, dir = 0) {
+        if (idx < 0 || idx >= settingsTabBtns.length || idx === settingsTabIndex) return;
+        const moveDir = dir || (idx > settingsTabIndex ? 1 : -1);
+        settingsTabIndex = idx;
+        const target = settingsTabBtns[idx].dataset.settingsTab;
+        settingsTabBtns.forEach((b, i) => {
+          const active = i === idx;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
         });
+        settingsTabPanels.forEach((p) => {
+          const active = p.dataset.settingsPanel === target;
+          p.classList.remove("slide-from-left", "slide-from-right");
+          p.classList.toggle("active", active);
+          if (active) {
+            void p.offsetWidth;
+            p.classList.add(moveDir > 0 ? "slide-from-right" : "slide-from-left");
+          }
+        });
+        Sound.unlock();
+        Sound.uiTap();
+      }
+      settingsTabBtns.forEach((btn, idx) => {
+        btn.addEventListener("click", () => selectSettingsTab(idx));
       });
+      attachHorizontalTabSwipe(
+        el.settingsOverlay && el.settingsOverlay.querySelector(".settings-modal"),
+        (dir) => selectSettingsTab(settingsTabIndex + dir, dir),
+        () => el.settingsOverlay && el.settingsOverlay.classList.contains("visible")
+      );
 
-      // Home screen segmented tabs (Campaign / Modes / 1v1 VS)
+      // Home screen bottom tabs (Campaign / Modes / Profile)
       const homeTabBtns = Array.from(document.querySelectorAll("[data-home-tab]"));
       const homeTabPanels = Array.from(document.querySelectorAll("[data-home-panel]"));
-      homeTabBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = btn.dataset.homeTab;
-          homeTabBtns.forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle("active", active);
-            b.setAttribute("aria-selected", active ? "true" : "false");
-          });
-          homeTabPanels.forEach((p) => {
-            p.classList.toggle("active", p.dataset.homePanel === target);
-          });
-          Sound.unlock();
-          Sound.uiTap();
+      let homeTabIndex = Math.max(0, homeTabBtns.findIndex(b => b.classList.contains("active")));
+      function selectHomeTab(idx, dir = 0) {
+        if (idx < 0 || idx >= homeTabBtns.length || idx === homeTabIndex) return;
+        const moveDir = dir || (idx > homeTabIndex ? 1 : -1);
+        homeTabIndex = idx;
+        const target = homeTabBtns[idx].dataset.homeTab;
+        homeTabBtns.forEach((b, i) => {
+          const active = i === idx;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
         });
+        homeTabPanels.forEach((p) => {
+          const active = p.dataset.homePanel === target;
+          p.classList.remove("slide-from-left", "slide-from-right");
+          p.classList.toggle("active", active);
+          if (active) {
+            void p.offsetWidth;
+            p.classList.add(moveDir > 0 ? "slide-from-right" : "slide-from-left");
+          }
+        });
+        Sound.unlock();
+        Sound.uiTap();
+      }
+      homeTabBtns.forEach((btn, idx) => {
+        btn.addEventListener("click", () => selectHomeTab(idx));
       });
+      attachHorizontalTabSwipe(
+        el.screenHome,
+        (dir) => selectHomeTab(homeTabIndex + dir, dir),
+        () => appState.activeScreen === "home" && !document.querySelector(".overlay.visible")
+      );
 
       el.btnHomePlay.addEventListener("click", () => {
         Sound.unlock();
