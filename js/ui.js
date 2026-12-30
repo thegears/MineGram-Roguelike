@@ -5601,6 +5601,12 @@
               markCampaignCompleted();
               renderHome();
               showToast("DEV: Endless Record unlocked!");
+            }),
+            makeDevBtn(getLang() === "tr" ? "Günlük CD Sıfırla" : "Reset Daily CD", () => {
+              clearDailyCooldown();
+              syncDailyCooldownUI();
+              renderHome();
+              showToast("DEV: Daily cooldown reset!");
             })
           );
           const homePlanetRow = document.createElement("div");

@@ -8,7 +8,7 @@
       const FREE_PLAY_SAVE_KEY = "nonosweeper_free_play_v1";
       const DAILY_SAVE_KEY = "nonosweeper_daily_v1";
       const DAILY_COOLDOWN_KEY = "nonosweeper_daily_cooldown_v1";
-      const DAILY_COOLDOWN_MS = 5 * 60 * 1000;
+      const DAILY_COOLDOWN_STEPS_MIN = [1, 3, 5, 10, 30];
       const ENDLESS_RECORD_SAVE_KEY = "nonosweeper_endless_record_v1";
       const TUTORIAL_SEEN_KEY = "minegram_tutorial_seen_v1";
       const CAMPAIGN_COMPLETED_KEY = "minegram_campaign_completed_v1";
@@ -20,26 +20,34 @@
           const raw = localStorage.getItem(DAILY_COOLDOWN_KEY);
           if (!raw) return 0;
           const parsed = JSON.parse(raw);
-          if (!parsed || parsed.date !== getTodayKey() || typeof parsed.until !== "number") {
+          if (!parsed || parsed.date !== getTodayKey()) {
             localStorage.removeItem(DAILY_COOLDOWN_KEY);
             return 0;
           }
+          if (typeof parsed.until !== "number") return 0;
           const rem = parsed.until - Date.now();
-          if (rem <= 0) {
-            localStorage.removeItem(DAILY_COOLDOWN_KEY);
-            return 0;
-          }
-          return rem;
+          return rem > 0 ? rem : 0;
         } catch {
           return 0;
         }
       }
 
-      function setDailyCooldown(ms = DAILY_COOLDOWN_MS) {
+      function setDailyCooldown() {
         try {
+          let prevFails = 0;
+          const raw = localStorage.getItem(DAILY_COOLDOWN_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.date === getTodayKey()) {
+              prevFails = Math.max(0, Math.floor(parsed.fails || 0));
+            }
+          }
+          const nextFails = prevFails + 1;
+          const mins = DAILY_COOLDOWN_STEPS_MIN[Math.min(nextFails - 1, DAILY_COOLDOWN_STEPS_MIN.length - 1)];
           localStorage.setItem(DAILY_COOLDOWN_KEY, JSON.stringify({
             date: getTodayKey(),
-            until: Date.now() + ms
+            fails: nextFails,
+            until: Date.now() + mins * 60 * 1000
           }));
         } catch {}
       }
