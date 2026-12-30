@@ -16,6 +16,7 @@ const vsState = {
   nick: "",
   oppNick: "",
   size: "6x6",
+  maxLives: 3,
   rows: 6,
   cols: 6,
   seed: 0,
@@ -449,17 +450,18 @@ function handleVsEvent(type, payload) {
       seed,
       rows: dim.rows,
       cols: dim.cols,
+      lives: vsState.maxLives,
       hostName: vsState.nick || "",
       guestName: vsState.oppNick || ""
     });
-    startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick);
+    startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick, vsState.maxLives);
     return;
   }
 
   if (type === "start" && vsState.role === "guest") {
     if (vsState.helloTimer) { clearInterval(vsState.helloTimer); vsState.helloTimer = null; }
     const opp = String(payload.hostName || "").trim().slice(0, 14);
-    startVsMatch(Number(payload.seed) || 1, Number(payload.rows) || 6, Number(payload.cols) || 6, opp);
+    startVsMatch(Number(payload.seed) || 1, Number(payload.rows) || 6, Number(payload.cols) || 6, opp, Number(payload.lives) || 3);
     return;
   }
 
@@ -475,10 +477,11 @@ function handleVsEvent(type, payload) {
           seed,
           rows: dim.rows,
           cols: dim.cols,
+          lives: vsState.maxLives,
           hostName: vsState.nick || "",
           guestName: vsState.oppNick || ""
         });
-        startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick);
+        startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick, vsState.maxLives);
       }
     } else {
       showToast(t("vsRematchAccept"));
@@ -530,18 +533,20 @@ function handleVsEvent(type, payload) {
   }
 }
 
-function startVsMatch(seed, rows, cols, oppName) {
+function startVsMatch(seed, rows, cols, oppName, maxLives = 3) {
+  const lives = Math.max(1, Math.min(5, Math.floor(Number(maxLives) || 3)));
   vsState.active = true;
   vsState.finished = false;
   vsState.seed = seed;
   vsState.rows = rows;
   vsState.cols = cols;
+  vsState.maxLives = lives;
   vsState.oppNick = String(oppName || "").trim().slice(0, 14);
   vsState.selfPct = 0;
-  vsState.selfLives = 3;
+  vsState.selfLives = lives;
   vsState.selfMs = 0;
   vsState.oppPct = 0;
-  vsState.oppLives = 3;
+  vsState.oppLives = lives;
   vsState.oppMs = 0;
   vsState.oppStatus = "playing";
   vsState.oppLeft = false;
@@ -560,8 +565,8 @@ function startVsMatch(seed, rows, cols, oppName) {
   resetRoguelikeRun();
   const puzzle = generateSolvablePuzzle(rows, cols, mulberry32(seed), 0.55);
   initGameSession(puzzle, "1v1 VS", `${cols}×${rows}`, true);
-  game.maxLives = 3;
-  game.lives = 3;
+  game.maxLives = lives;
+  game.lives = lives;
   game.hintsLeft = 0;
   renderHearts();
   updateHUD();
@@ -828,10 +833,11 @@ function requestVsRematch() {
       seed,
       rows: dim.rows,
       cols: dim.cols,
+      lives: vsState.maxLives,
       hostName: vsState.nick || "",
       guestName: vsState.oppNick || ""
     });
-    startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick);
+    startVsMatch(seed, dim.rows, dim.cols, vsState.oppNick, vsState.maxLives);
   }
 }
 
@@ -887,6 +893,14 @@ function initVsBindings() {
       Sound.uiTap();
       vsState.size = btn.dataset.vsSize || "6x6";
       sizeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+  const livesBtns = Array.from(document.querySelectorAll("[data-vs-lives]"));
+  livesBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      Sound.uiTap();
+      vsState.maxLives = Math.max(1, Math.min(5, Number(btn.dataset.vsLives) || 3));
+      livesBtns.forEach((b) => b.classList.toggle("active", b === btn));
     });
   });
   window.addEventListener("pagehide", () => {
