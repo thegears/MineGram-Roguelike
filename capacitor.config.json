@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.thegears.minegram",
+  "appName": "MineGram: Roguelike",
+  "webDir": "www",
+  "server": {
+    "url": "https://thegears.github.io/MineGram-Roguelike/",
+    "cleartext": false
+  }
+}
