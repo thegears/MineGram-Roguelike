@@ -104,6 +104,7 @@
             streak: 0,
             bestStreak: 0,
             bestSweep: 0,
+            bestCombo: 0,
             bestFloor: 0,
             bestEndlessRecord: 0,
             bestEndlessCombo: 0,
@@ -173,6 +174,8 @@
             upgrades: mergedUpgrades,
             settings: mergedSettings,
             daily: parsed.daily || {},
+            achievements: (parsed.achievements && typeof parsed.achievements === "object") ? parsed.achievements : {},
+            discoveredRelics: Array.isArray(parsed.discoveredRelics) ? parsed.discoveredRelics : [],
             planets: mergedPlanets,
             stats: {
               ...def.stats,

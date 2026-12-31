@@ -1418,6 +1418,9 @@
       function initGameSession(puzzle, tag, title, keepRunLives = false) {
         stopTimer();
         if (game.kind !== "tutorial" && typeof tutorialState !== "undefined") {
+          if (tutorialState.active) {
+            if (typeof markTutorialSeen === "function") markTutorialSeen();
+          }
           tutorialState.active = false;
           tutorialState.savedGame = null;
           if (typeof clearTutorialSpots === "function") clearTutorialSpots();

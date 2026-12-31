@@ -558,6 +558,7 @@
           stopTimer();
           clearLoreTicker();
           if (typeof tutorialState !== "undefined" && tutorialState.active) {
+            if (typeof markTutorialSeen === "function") markTutorialSeen();
             tutorialState.active = false;
             tutorialState.savedGame = null;
             clearTutorialSpots();
@@ -920,6 +921,38 @@
         setTimeout(() => { if (layer.parentNode) layer.remove(); }, 1000);
       }
 
+      function getAchievementProgress(id) {
+        const s = (save && save.stats) || {};
+        const planetRecords = (save && save.planets) || {};
+        const records = Object.values(planetRecords);
+        const maxCleared = records.reduce((m, p) => Math.max(m, (p && p.clearedSectors) || 0), 0);
+        const rescuedCount = records.filter(p => p && p.rescued).length;
+        const codexCount = Array.isArray(save && save.discoveredRelics) ? save.discoveredRelics.length : 0;
+        const comboBest = Math.max(s.bestCombo || 0, s.bestEndlessCombo || 0);
+        let cur = 0, max = 1;
+        switch (id) {
+          case "first_sector": cur = maxCleared >= 1 ? 1 : 0; max = 1; break;
+          case "floor_10": cur = maxCleared; max = 10; break;
+          case "floor_20": cur = maxCleared; max = 20; break;
+          case "combo_10": cur = comboBest; max = 10; break;
+          case "combo_20": cur = comboBest; max = 20; break;
+          case "combo_30": cur = comboBest; max = 30; break;
+          case "planet_clear": cur = maxCleared; max = 30; break;
+          case "all_planets": cur = rescuedCount; max = (typeof PLANETS !== "undefined" && PLANETS.length) ? PLANETS.length : 5; break;
+          case "daily_3": cur = s.dailyWon || 0; max = 3; break;
+          case "daily_7": cur = s.dailyWon || 0; max = 7; break;
+          case "endless_5": cur = s.bestEndlessRecord || 0; max = 5; break;
+          case "endless_10": cur = s.bestEndlessRecord || 0; max = 10; break;
+          case "sweep_4": cur = s.bestSweep || 0; max = 4; break;
+          case "sweep_7": cur = s.bestSweep || 0; max = 7; break;
+          case "codex_15": cur = codexCount; max = 15; break;
+          case "codex_30": cur = codexCount; max = 30; break;
+          default: cur = 0; max = 1; break;
+        }
+        cur = Math.max(0, Math.min(max, Math.floor(cur)));
+        return { cur, max };
+      }
+
       function renderAchievementsSheet() {
         if (!el.achGrid || typeof ACHIEVEMENTS === "undefined") return;
         if (!save.achievements) save.achievements = {};
@@ -935,12 +968,24 @@
           card.style.setProperty("--ach-color", ach.color);
           const title = getLang() === "tr" ? ach.titleTr : ach.titleEn;
           const desc = getLang() === "tr" ? ach.descTr : ach.descEn;
+          let progressHtml = "";
+          if (!unlocked) {
+            const prog = getAchievementProgress(ach.id);
+            const pct = Math.max(0, Math.min(100, Math.round((prog.cur / Math.max(1, prog.max)) * 100)));
+            progressHtml = `
+              <div class="ach-progress" aria-hidden="true">
+                <span class="ach-progress-track"><span class="ach-progress-fill" style="width:${pct}%"></span></span>
+                <span class="ach-progress-text">${prog.cur}/${prog.max}</span>
+              </div>
+            `;
+          }
           card.innerHTML = `
             <div class="ach-card-top">
               <div class="ach-icon" style="background:${ach.bg}; color:${ach.color};">${ach.icon}</div>
               <span class="ach-title">${title}</span>
             </div>
             <span class="ach-desc">${desc}</span>
+            ${progressHtml}
           `;
           el.achGrid.appendChild(card);
         });
@@ -2025,6 +2070,11 @@
         if (game.kind === "endless_record" && game.combo > ((save.stats && save.stats.bestEndlessCombo) || 0)) {
           save.stats.bestEndlessCombo = game.combo;
         }
+        if (!save.stats) save.stats = {};
+        if (game.combo > (save.stats.bestCombo || 0)) {
+          save.stats.bestCombo = game.combo;
+          persistSave();
+        }
         if (game.combo >= 10) unlockAchievement("combo_10");
         if (game.combo >= 20) unlockAchievement("combo_20");
         if (game.combo >= 30) unlockAchievement("combo_30");
@@ -2767,6 +2817,7 @@
             }
           : null;
         tutorialState.active = true;
+        if (typeof markTutorialSeen === "function") markTutorialSeen();
         tutorialState.step = 1;
         game.kind = "tutorial";
         game.mode = "dig";
@@ -2851,6 +2902,7 @@
       function startHomeTour() {
         if (!el.homeTourDock || appState.activeScreen !== "home") return;
         homeTourState.active = true;
+        if (typeof markHomeTourSeen === "function") markHomeTourSeen();
         homeTourState.step = 0;
         homeTourState.prevTabIndex = homeTabIndex;
         renderHomeTourStep();
@@ -5437,6 +5489,11 @@
       // Android Hardware / Gesture Back Button Handler (called from MainActivity.java)
       window.handleAndroidBack = function() {
         try {
+          if (typeof homeTourState !== "undefined" && homeTourState.active) {
+            closeHomeTour();
+            Sound.uiTap();
+            return true;
+          }
           if (el.confirmNewGameOverlay && el.confirmNewGameOverlay.classList.contains("visible")) {
             closeConfirmNewGame(true);
             Sound.uiTap();

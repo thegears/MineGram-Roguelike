@@ -1,6 +1,20 @@
 # AGENTS.md
 
+## Role Split (READ FIRST)
+
+- **If you are `agy` (Planner):**
+  - Do NOT edit code files directly.
+  - Break requests into small, clear steps and output copy-pasteable prompts for `freebuff` with exact target files.
+  - Only read files when strictly necessary to plan.
+
+- **If you are NOT `agy` (Executor):**
+  - Ignore the Planner rules above completely.
+  - Implement the exact task given in the user prompt.
+  - Touch ONLY the target files mentioned in the prompt.
+  - Unless the user explicitly says not to, run `git commit` and `git push` after completing the changes, then summarize what was done.
+
 ## Scope & Token Rules
+
 - Modular, build-free structure (classic `<script src defer>`, NO `type="module"`, no bundler; must work on `file://` and GitHub Pages):
   - `index.html`: HTML skeleton + `<link>`/`<script>` tags only.
   - `css/style.css`: all CSS.
@@ -11,18 +25,20 @@
   - `js/vs.js`: optional 1v1 Online VS mode (Firebase Realtime DB REST/SSE primary `Fxxxx` + Ably WebSocket fallback `Axxxx`, deterministic seeded board, live tug-of-war race bar, zero impact on single-player saves).
   - Load order is `data → storage → game → ui` and files share one global scope (no IIFE); keep top-level names unique across files.
   - If you add a file, also add it to `PRECACHE_URLS` in `sw.js` and bump `CACHE_NAME`.
-  - Bumping `CACHE_NAME` in `sw.js` also triggers the Capacitor Android OTA web-bundle auto-updater (`MainActivity.java`, single-origin `https://localhost`, persisted via `CAP_SERVER_PATH` for offline startup).
+  - `CACHE_NAME` in `sw.js` MUST be bumped on every commit that modifies web assets (`index.html`, `css/*`, `js/*`). This also triggers the Capacitor Android OTA web-bundle auto-updater (`MainActivity.java`, single-origin `https://localhost`, persisted via `CAP_SERVER_PATH` for offline startup).
 - Only edit the file relevant to the change. Do not create extra files or start servers unless asked.
 - Inspect only the relevant section/function before editing; avoid rescanning whole files unnecessarily.
 - Always commit with a clear English message and push to GitHub after changes.
 - Keep `AGENTS.md` automatically updated whenever new features, rules, or conventions are added so context persists across conversations.
 
 ## Design System & Performance
+
 - All menus/modals use the **Floating Terminal Modal** layout (`max-height: 86vh`, `overflow-y: auto; flex: 1; min-height: 0;`, `flex-shrink: 0` on cards, 4 corner rivets, top neon cyan line, dark gradient background, `×` close button).
 - **No heavy `filter: blur()` or `backdrop-filter`.**
 - Extra gold cells use a subtle corner dot (`::after`, low opacity), never a full yellow border or pulse animation.
 
 ## Economy & Progression
+
 - Keep `runGold` and `bankGold` strictly separated.
 - Tight gold economy: target ~10–15G per sector (~50–75G total in the first 5 sectors).
 - Dynamic hint cost starts at `75G` and scales `1.5x` per use.
@@ -31,6 +47,7 @@
 - **Combo:** carries over across sectors within an active Run; resets only on an unshielded mine hit or when a Run ends/restarts. Save/load `combo` with Run state.
 
 ## Core Mechanics & Fairness
+
 - `maxShield = 1`.
 - No auto-reveal or auto-fill mechanics. Auto-flag exists **only** while the player owns the Auto-Flag Chip relic (never part of default gameplay). Classic 0-mine flood-fill exists **only** while the player owns the Legendary **Cascade Chip (`cascade_chip`)** relic (not a Setting toggle). No Chord (Quick Neighbor Open) mechanic.
 - Drag-to-flag and drag-to-dig (Sweep) are both enabled; flagged cells are never opened during drag-digging. Always reset drag/pointer state on `pointerup`, `pointercancel`, `touchend`, `touchcancel`, `mouseleave`, `window.blur`, and `visibilitychange`, with `try/catch` around `releasePointerCapture`.
@@ -40,8 +57,9 @@
 - No starter-cell or BIO-03 yellow corner dots on the board.
 
 ## Progression, Modes & UI Conventions
+
 - **Relic Pool (5 tiers, 51 unique relics):** `common` (64.5%), `rare` (23%), `epic` (8%), `legendary` (4%), `mythic` (0.5%). Relic draft supports per-card `dropWeight` (default `1`); `lucky_dice` (**Şanslı Zar / Lucky Dice**) is `epic` with `dropWeight: 0.25`. Relic draft modals open **every 3 sectors** (and on milestone floors **10** and **20** with upgraded odds + `+5` base G, without a visible Mini-Boss HUD label). Supply Choice Risk/Reward events appear on floors **5, 11, 17, 23**.
-- **Achievements (22 unique prestige badges):** stored in `save.achievements`, displayed in `#achievementsOverlay` (0 duplicates).
+- **Achievements (22 unique prestige badges):** stored in `save.achievements`, displayed in `#achievementsOverlay` (0 duplicates). Locked badges show progress bars (`.ach-progress`) computed by `getAchievementProgress(id)`; sector/floor achievements use `maxCleared` (`clearedSectors`), not `bestFloor`.
 - **HUD Relic Detail Popup:** tapping any `#passiveBar` chip opens `#relicDetailOverlay` (`z-index: 128`) styled with the relic's rarity border/color instead of a plain toast.
 - **Run Summary & Codex Filters:** `#endOverlay` includes `#btnCopyRunSummary`; `#codexOverlay` includes rarity filter chips (`All` / `Common` / `Rare` / `Epic` / `Legendary` / `Mythic`).
 - **Desktop Keyboard Shortcuts:** `F` (Dig ↔ Flag), `H` (Hint), `P`/`Esc` (Pause or close active overlay).
@@ -55,6 +73,7 @@
 - **Local Dev Panel:** Render **exactly one** `DEV` section (`#pauseDevSection`) inside `#pauseOverlay` and the Home quick-test bar (`#homeDevBar`: Quick Run `+500G`, Test Draft, Unlock Endless) **only** when `window.location.hostname.startsWith("10.")`.
 
 ## Save-State Isolation (`localStorage`)
+
 - Use separate `localStorage` keys for **Run**, **Free Play**, **Daily**, **Endless Record** (`nonosweeper_endless_record_v1`), **Tutorial Seen** (`minegram_tutorial_seen_v1`), and **Campaign Completed** (`minegram_campaign_completed_v1`).
 - Free Play, Daily, Tutorial, and Endless Record must never overwrite or clear an active Run save.
 - Main menu **"GÖREVE DEVAM ET"** applies strictly to active Runs; Free Play and Daily show their Resume/New Game choice inside their own modals.
