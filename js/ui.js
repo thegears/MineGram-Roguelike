@@ -956,6 +956,17 @@
       function renderAchievementsSheet() {
         if (!el.achGrid || typeof ACHIEVEMENTS === "undefined") return;
         if (!save.achievements) save.achievements = {};
+        // Backfill legacy saves: unlock any achievement whose tracked progress is already full.
+        let syncedUnlocked = false;
+        ACHIEVEMENTS.forEach(ach => {
+          if (save.achievements[ach.id]) return;
+          const prog = getAchievementProgress(ach.id);
+          if (prog.max > 0 && prog.cur >= prog.max) {
+            save.achievements[ach.id] = Date.now();
+            syncedUnlocked = true;
+          }
+        });
+        if (syncedUnlocked) persistSave();
         const unlockedCount = ACHIEVEMENTS.filter(a => Boolean(save.achievements[a.id])).length;
         if (el.achProgressSub) {
           el.achProgressSub.textContent = t("achProgress", { cur: unlockedCount, max: ACHIEVEMENTS.length });
@@ -3914,7 +3925,7 @@
       }
 
       function finishGame(won) {
-        cancelDrag();
+        cancelDrag(Boolean(won));
         game.status = won ? "won" : "lost";
         stopTimer();
         updateLowHpVignette();
